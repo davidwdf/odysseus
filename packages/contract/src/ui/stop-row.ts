@@ -75,6 +75,25 @@ export const STOP_ROW_SPEC: ComponentSpec = {
             'The whole id when it cannot be parsed, so an unreadable id still shows the rider something rather than an empty chip.',
         },
         {
+          /**
+           * **That the rider saved this route, said in words** (ADR-186).
+           *
+           * The visible mark is `SavedFlag`, which is `aria-hidden` with no text node on purpose — a
+           * word inside a shared decoration would land in every row's projection on one renderer only,
+           * which is the trap ADR-093 found in the bus token. So the *row* says it, and because a
+           * screen reader hearing it is a rider being told something, it is **content** and is declared
+           * here rather than being smuggled past the walker as chrome.
+           *
+           * Visually hidden, which the format has no vocabulary for and does not need one for: a
+           * projection is what a rider can be told, and both renderers must tell them. How each hides it
+           * — `sr-only` here, `accessibilityElementsHidden` and a label on native — is idiom.
+           */
+          name: 'savedFlag',
+          text: { message: 'saved' },
+          when: 'saved',
+          why: 'Only on a row the rider saved at this pole — `savedRows` stamps it, by construction (ADR-042). Absent on every discovery row, which is most of Home.',
+        },
+        {
           name: 'headlineArrow',
           text: {
             literal: '→',

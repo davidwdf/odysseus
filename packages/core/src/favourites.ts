@@ -417,6 +417,15 @@ export function favouritesView(input: FavouritesInput, opts: StopCardOptions): S
     // own example). A label repeated on both rows claims a distinction it does not make, so there is none.
     // What a rider gets is both buses instead of one, and Place detail — which has room for ADR-080's
     // compass side, pole name and "check the sign" ladder — is one tap away.
+    //
+    // **Re-examined for Home's "before leaving the office" case and left alone** (`proposals/07` H-9,
+    // ADR-186). The worry was that a rider deciding when to walk out of the door cares which side of the
+    // road they are walking to, and a card that says nothing about the kerb leaves them to find out on
+    // arrival. It does not apply, and the reason is one level down: **ADR-042's clustering is
+    // direction-aware**, so the two poles of a place are on the *same* side by construction — opposite
+    // kerbs are two places, with two cards and two captions. The direction the rider needs is already on
+    // the card, in `stopCardCaption`'s compass half, and it is the *place's* because on a merged place
+    // that is the only level at which it is true. A per-row label would repeat it or contradict it.
     const rows = savedRows(detail.routes, savedKeys, opts)
 
     const shown = rows.slice(0, policy.maxRows)

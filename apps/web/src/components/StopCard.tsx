@@ -63,9 +63,23 @@ function RouteRow({
       <span className="relative shrink-0">
         <RouteChip operator={row.operator} routeNo={row.routeNo} />
         {row.saved ? (
-          <span className="-top-1.5 -right-1.5 absolute">
-            <SavedFlag halo="bg" />
-          </span>
+          <>
+            <span className="-top-1.5 -right-1.5 absolute">
+              <SavedFlag halo="bg" />
+            </span>
+            {/*
+              **The flag is a drawing; this is what a screen reader hears.** `SavedFlag` is `aria-hidden`
+              with no text node, deliberately — a projection compares text, and a word inside it would
+              appear in every row's projection on one renderer only (ADR-093's bus-token trap). So the
+              row announces it instead, which is where the fact belongs: *this route, the one you
+              saved*, rather than a nameless graphic beside it.
+
+              `sr-only` rather than an `aria-label` on the row, because the row's name is composed by the
+              browser from its contents and a label would **replace** all of it — the number, the
+              destination and the time — with one word.
+            */}
+            <span className="sr-only">{t(locale, 'saved')}</span>
+          </>
         ) : null}
       </span>
       <div className="min-w-0 flex-1">

@@ -824,6 +824,12 @@
       "target": "savedCards",
       "goes": "StopRow’s own targets — place detail from a card’s heading, and the route from a row. A chip in the strip beneath goes to the same place a saved row does, which is why the strip is a new *source* of this navigation rather than a new destination.",
       "note": "Declared once, in `StopRow`’s spec. A screen that named the same destinations again would be a second declaration of them."
+    },
+    {
+      "target": "moreLines",
+      "goes": "Nowhere. It is the one control on this screen that changes the screen instead of leaving it: the rest of the place’s line-up appears in place, and a chevron appears beside it to put them back.",
+      "optional": true,
+      "note": "And this is the edge of what a projection can hold (ADR-186). A state is a still frame, so the slots above declare the strip *collapsed* — six chips and a badge — and can say nothing about what a tap does. The expansion is the owner’s own feature, so the gap is named here rather than left for a reader to find: `apps/web/test/line-strip.test.tsx` is what enforces it, and a second renderer owes an equivalent. `optional` because a place whose whole line-up already fits draws no badge at all."
     }
   ],
   "a11y": {

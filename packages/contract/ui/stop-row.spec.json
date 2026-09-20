@@ -46,6 +46,14 @@
           }
         },
         {
+          "name": "savedFlag",
+          "when": "saved",
+          "why": "Only on a row the rider saved at this pole — `savedRows` stamps it, by construction (ADR-042). Absent on every discovery row, which is most of Home.",
+          "text": {
+            "message": "saved"
+          }
+        },
+        {
           "name": "headlineArrow",
           "when": "headline",
           "why": "No arrow without a destination to point at.",

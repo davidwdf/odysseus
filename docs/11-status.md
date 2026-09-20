@@ -2,7 +2,91 @@
 
 > **Living handoff doc — update it at the end of each working session.**
 
-## 🔵 Snapshot 2026-09-09 (latest) — the type scale's weights finally reach the web
+## 🟢 Snapshot 2026-09-21 (latest) — Home: Nearby and Favourites are one screen, and the tab bar is gone
+
+> **Shipped:** ADR-169, 177, 179, 181, 183, 185, 186 — eleven commits, `proposals/07` rungs 1–3.
+> The owner asked to revamp Nearby/Favourites and to carry Route detail's design language outward. Four
+> rounds of mockups settled the design; the build is done to the end of rung 3.
+>
+> ### What a rider sees now
+>
+> `/` is **Home**: one board over a full-bleed map, in a three-detent draggable sheet. Three exclusive
+> sections — **Catch it · Saved · Around you** — and **one card shape** throughout: a place, the routes
+> you saved *there* with their arrivals, then every other route there as a badge with no time on it.
+> A floating card says where you are; Settings and Search are floating lenses. **There is no tab bar.**
+> `/favorites` redirects. Nearby and Favourites are unreachable but still in the tree with their specs
+> and suites intact — a native porter vendors those specs, so retiring one is a contract change rather
+> than a tidy-up (ADR-181 decision 1), and that is the next thing to close once a native client has Home.
+>
+> ### The finding that settled the merge, and it was not aesthetic
+>
+> Put `nearby.spec.json` and `favourites.spec.json` side by side and **five of their seventeen states are
+> an apology the other screen could have answered** — Nearby's four location branches are a permission
+> prompt and grey bars while every saved place sits live on the next tab; Favourites' `empty` is an
+> onboarding sentence while six stops the rider is standing next to sit on the previous one. **Four of
+> those five are the first thing a new rider ever sees.** `home.spec.json` declares **eleven** states, and
+> the six that went are exactly those: `noSaved`, `noPosition` and `denied` are *content* states here,
+> each drawn over a full board of the other half, and the suite asserts it rather than describing it.
+>
+> ### The ranking, in one line
+>
+> > **Saved outranks near. Due-soon outranks far.**
+>
+> A saved place is never demoted for being distant — the owner's second occasion (*"check when the next
+> bus is coming before leaving the office"*) made structural: the distance is *why* they are asking. Two
+> corpus rows are deliberate mirrors, because ordering by distance passes one and fails the other.
+> **"Catch it"** is `arrival − walk`, **banded and never printed**: both inputs are approximations, so the
+> difference would claim a precision neither has. A bus that can no longer be made has no band and does
+> **not** enter the section — a rider is never shown a bus they were told they would catch.
+>
+> ### Four defects this found that would have shipped
+>
+> 1. 🔴 **A device with no WebGL2 lost the whole screen, not just the map.** `MapView` constructed MapLibre
+>    unguarded, and the throw is inside an effect, so React re-throws it and the screen unmounts — no stop
+>    list, no arrival times, no back control, none of which need a map. **Latent on Route detail since the
+>    map landed**; it surfaced only because Home's suite mounts in jsdom, where there is never a GPU.
+>    *The environment the repo tests in was the one environment reproducing a real-world failure.*
+> 2. 🔴 **`partialize` had lost its only guard.** The suite that caught a dropped field
+>    (`shell-parity.test.ts`) died with `apps/mobile` and was still cited in **eight live comments, in the
+>    present tense**. zustand writes that output as the *whole* blob, so removing `favoriteRoutes` would
+>    have typechecked, passed 431 tests, and **erased saved lists in the field**. It is a return type now.
+> 3. 🔴 **`/v1/board`'s first draft would have published `lines.length > routeCount`** — it de-duplicated
+>    on route *id*, where the shard builder counts `operator|route|bound`, so KMB's service-type variants
+>    stayed two. A "+N" badge against that shows a negative remainder or hides routes behind a zero.
+> 4. 🔴 **`cold` drew the permission prompt *and* a "locating" skeleton**, and `cold`/`denied` claimed
+>    *"No scheduled service"* — a statement about Hong Kong made out of our own silence. Both caught by
+>    writing `home.spec.json` before the screen.
+>
+> ### Three lessons worth carrying
+>
+> · **A citation reads exactly like a gate** (ADR-185). This repo's comments are load-bearing, so a reader
+>   meets *"X.test.ts fails if these disagree"* and stops looking — and nothing in the build tells a
+>   sentence about a test from the test. The sweep is two shell commands and is filed in `docs/07`.
+> · **An invariant over a fixture is only as strong as the fixture's worst case.** `lines.length ===
+>   routeCount` passed with the de-duplication mutated away, because no fixture pole shares a line.
+>   Mutation is the only way to find that out. (The live endpoint later confirmed it on real Mong Kok
+>   data: 18/18, 16/16, 32/32.)
+> · **Where the spec format could not express a condition, the kernel changed rather than the claim being
+>   weakened** — `homeView` caps the chips so a slot can say *these chips*; and `oneOf` turned out to take
+>   a `when`, so the catchability marker is declared precisely instead of in a unit test standing in for
+>   a spec.
+>
+> ### What is open, in the order I would take it
+>
+> 1. **No way to save a route from Home** (`proposals/07` H-4b) — the largest rider-facing gap left. The
+>    app shows a rider every route around them and the only save affordance is the route schematic's
+>    sheet. `docs/07` says it wants designing before code, and it is one piece of work with the "better
+>    way to favourite from the stop screen" row.
+> 2. **Place detail onto the shared map** — which is also where Q5's approved merge goes (timeline ·
+>    saved · grouped by kerb) and which still draws a `MiniMap` of `<img>` tiles. It is the **second
+>    consumer** `MapIntent` needs before H-7b can be designed rather than guessed.
+> 3. **H-7b, the shell map layer** — deliberately not started; see the row's note.
+> 4. **Nothing exercises a map's markers or camera on either screen** — jsdom has no WebGL and a driven
+>    Chrome tab is `hidden`, so `load` never fires in either. Wants a headless-Chrome-over-CDP harness.
+> 5. **The "when do I leave" wording** — the one derived number deliberately kept out of the kernel.
+> 6. **Q4 is settled "for now"** (option A, the owner's words) and worth revisiting after use.
+
+## 🔵 Snapshot 2026-09-09 — the type scale's weights finally reach the web
 
 > **Shipped:** [ADR-164](./08-decision-log.md#adr-164--the-type-scales-weights-reach-the-web-and-h3-stops-shouting).
 > Asked whether the app's fonts were too heavy, the honest first answer was *we cannot tell from one
