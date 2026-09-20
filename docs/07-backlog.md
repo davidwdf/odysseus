@@ -902,6 +902,20 @@ written down.
       carries stops, so **any future rule about distance, order or adjacency inherits the problem.**
 
 ## Infra / hardening
+- [ ] 🟠 **Nothing exercises a map's markers or its camera, on either map screen** — noticed while
+      walking Home in a browser after ADR-183. The two environments available both fail for the same
+      reason at different points: **jsdom** has no WebGL, so `MapView` catches `GPUInitializationError`
+      and `onReady` never fires; the **driven Chrome tab is `hidden`**, so it gets no `requestAnimationFrame`,
+      MapLibre never draws a frame, and `load` — which is what `onReady` hangs off — never fires either.
+      Verified rather than assumed: the canvas exists at 750 × 1334 and `document.hidden` is `true`.
+      So every effect gated on the live map instance is unrun in CI *and* unrun in a driven browser:
+      `PlacesMap`'s place markers and its `fitBounds`, `RouteMap`'s stop markers, the route line, the
+      chevrons, the rider mark and the accuracy circle. That is a lot of behaviour with the same blind
+      spot, and `RouteMap`'s own comments record two camera bugs that shipped through it.
+      **The fix is the one this repo's memory already names: drive headless Chrome over CDP**, where the
+      page is visible and rAF runs. It is a new harness rather than a new test file, which is why it is
+      filed rather than squeezed in — but it would have caught both of the camera bugs, and it is the
+      only way `fitBounds` ever gets an assertion.
 - [ ] 🟡 **Sweep for named-but-missing test files whenever a suite is deleted** —
       [ADR-185](./08-decision-log.md#adr-185--a-citation-is-not-a-gate-shell-paritytestts-outlived-itself-in-eight-comments).
       `shell-parity.test.ts` was cited in eight live comments, in the present tense, for a month after it
