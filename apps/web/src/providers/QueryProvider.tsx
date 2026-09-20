@@ -19,7 +19,10 @@ import { safeLocalStorage } from '../adapters/storage'
  * duplicated rather than hoisted because the honest home for them does not exist yet: `packages/core` is
  * hand-ported to Swift and Kotlin, and a TanStack storage key means nothing to either — a `ui-spec` that
  * has grown a `stopId` is ADR-075's own early warning, and this would be the same mistake pointed the
- * other way. So `test/shell-parity.test.ts` reads the RN provider's source and fails if any of them moves
+ * other way. So `shell-parity.test.ts` read the RN provider's source and failed if any of them moved — **until that
+ * suite died with `apps/mobile` (ADR-157)**. The numbers below are now a single declaration with nothing
+ * to be compared against, which is the correct end state for a one-renderer app and is stated rather than
+ * left as a citation a reader would believe (ADR-185)
  * in one app and not the other. The duplication is deleted, not resolved, when `apps/mobile` retires.
  *
  * `NETWORK_MODE` is a **fifth** value bound the same way and for the same reason, and it is kept out of
@@ -50,7 +53,7 @@ const STALE_TIME_MS = 15_000
  * policy. The hazard is identical though — it is declared once here and once in
  * `apps/mobile/providers/QueryProvider.tsx`, and the two disagreeing means one renderer draws a false empty
  * state offline while the other draws an honest error. So it is bound the same way, by
- * `test/shell-parity.test.ts` reading the RN provider's source.
+ * `shell-parity.test.ts` reading the RN provider's source, until that suite died with `apps/mobile`.
  *
  * A named constant rather than a literal in the options object is what makes that binding possible at all:
  * an exported value nothing reads is a claim, not a mechanism, and this one spent a round as exactly that.
@@ -123,7 +126,13 @@ export function QueryProvider({ children }: { children: ReactNode }) {
   )
 }
 
-/** The persisted-cache policy, exported for `test/shell-parity.test.ts` to bind to the RN provider's. */
+/**
+ * The persisted-cache policy.
+ *
+ * Exported because `shell-parity.test.ts` bound it to the RN provider's; that suite is gone with
+ * `apps/mobile` (ADR-157) and the export is kept because ADR-058's four numbers are worth naming in one
+ * place whether or not anything compares them.
+ */
 export const PERSISTED_CACHE = {
   key: PERSIST_KEY,
   buster: CACHE_BUSTER,

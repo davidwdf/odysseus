@@ -6,10 +6,15 @@ import { type LucideIcon, MapPin, Search, Settings } from 'lucide-react'
  *
  * ADR-075's invariant/idiom table puts *"the destination set and back semantics"* on the **identity**
  * side and *"bottom tabs vs nav rail vs whatever the platform does"* on the idiom side. So this file is
- * the identity half, written down once and mechanically comparable: `test/shell-parity.test.ts` derives
- * the same set from `apps/mobile/app/**` — the file-based routes expo-router serves — and fails if the
- * two disagree. That test dies with `apps/mobile` at WP6-8, which is correct: it exists to keep the two
- * renderers' destinations identical *while both ship*.
+ * the identity half, written down once. It **was** mechanically comparable: `shell-parity.test.ts`
+ * derived the same set from `apps/mobile/app/**` and failed if the two disagreed. That suite died with
+ * `apps/mobile` (ADR-157), exactly as this note predicted — it existed to keep two renderers' destinations
+ * identical *while both shipped*, and there is one renderer now.
+ *
+ * What still holds this file to the app is narrower and worth being honest about: `test/shell.test.tsx`
+ * opens every entry and requires a non-empty render, `screenFor`'s switch makes a destination with no
+ * screen a typecheck failure, and `test/header-taxonomy.test.tsx` makes one with no declared chrome a red
+ * build. Nothing compares it to a second renderer, because there is not one to compare to.
  *
  * **The paths are byte-identical to expo-router's on purpose**, including `/favorites` with its
  * American spelling. CLAUDE.md rule 5 exempts route and file names from British English, and there is a

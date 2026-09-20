@@ -164,9 +164,11 @@ let ancestor: PersistedPreferences | null = null
 /**
  * The five persisted fields, read off the live store.
  *
- * Deliberately not `partialize` itself: `test/shell-parity.test.ts` reads the field list out of the
- * *source* of both stores, straight from the destructuring in that option, so it has to stay an inline
- * literal or the guard standing between a rider and an erased list stops matching.
+ * Deliberately not `partialize` itself: `shell-parity.test.ts` read the field list out of the *source* of
+ * both stores, straight from the destructuring in that option, so it had to stay an inline literal.
+ * **That suite died with `apps/mobile` (ADR-157)**, which is why `partialize` now carries an explicit
+ * `PersistedPreferences` return type — see the note there. The duplication survives because the two
+ * shapes are read at different moments and a `Pick` keeps them in step either way.
  */
 function persistedNow(): PersistedPreferences {
   const { appearance, localeOverride, favoriteRoutes, recentRoutes, recentStops } =
@@ -320,7 +322,28 @@ export const usePreferences = create<Preferences>()(
       storage: mergingStorage,
       version: PREFERENCES_VERSION,
       migrate: migratePreferences,
-      partialize: ({ appearance, localeOverride, favoriteRoutes, recentRoutes, recentStops }) => ({
+      /**
+       * **Annotated `PersistedPreferences`, and that annotation is the guard.**
+       *
+       * zustand writes this output as the *whole* blob, so a field dropped here is not un-persisted —
+       * it is **deleted from a rider's storage on the next write**, silently, with no error anywhere.
+       * That is `docs/07`'s highest-severity defect and the reason this store models five fields it only
+       * reads two of.
+       *
+       * What used to catch a dropped field was `test/shell-parity.test.ts`, reading the field list out of
+       * both stores' source. **That suite died with `apps/mobile` (ADR-157) and nothing replaced it**, so
+       * from then until ADR-185 the literal below was inferred and removing `favoriteRoutes` from it
+       * would have typechecked, passed every suite, and erased saved lists in the field. The return type
+       * makes it a compile error instead — one line, no suite to keep alive, and it cannot be satisfied
+       * by a test that forgets to look.
+       */
+      partialize: ({
+        appearance,
+        localeOverride,
+        favoriteRoutes,
+        recentRoutes,
+        recentStops,
+      }): PersistedPreferences => ({
         appearance,
         localeOverride,
         favoriteRoutes,
@@ -373,5 +396,12 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   })
 }
 
-/** Exported for `test/shell-parity.test.ts`, which asserts the two stores now write the *same* key. */
+/**
+ * The storage key.
+ *
+ * Exported because `shell-parity.test.ts` asserted the two stores wrote the *same* one; that suite went
+ * with `apps/mobile` (ADR-157) and there is no second writer in this repo to disagree with. The export is
+ * still read by `test/shell.test.tsx` and `test/preferences-sync.test.ts`, which is the more useful
+ * reason for it: a key spelled twice is a rider's list in two places.
+ */
 export const PREFERENCES_STORAGE_KEY = STORAGE_KEY

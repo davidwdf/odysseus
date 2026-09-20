@@ -231,9 +231,10 @@ function screenFor(destination: Destination): ReactNode {
     case FAQ_PATH:
       return <Faq />
     default:
-      // Unreachable while `DESTINATIONS` and this switch agree, and `test/shell-parity.test.ts` asserts
-      // that they do — by mounting every declared destination and requiring a non-empty render, which is
-      // what the `owner` field used to promise in words.
+      // Unreachable while `DESTINATIONS` and this switch agree. What asserts that they do is
+      // `test/shell.test.tsx`, which mounts every declared destination and requires a non-empty render —
+      // **not** `shell-parity.test.ts`, which died with `apps/mobile` (ADR-157) and was cited here in
+      // the present tense for a month afterwards (ADR-185).
       throw new Error(`no screen for the declared destination \`${destination.path}\``)
   }
 }

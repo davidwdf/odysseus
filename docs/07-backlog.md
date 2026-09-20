@@ -902,6 +902,28 @@ written down.
       carries stops, so **any future rule about distance, order or adjacency inherits the problem.**
 
 ## Infra / hardening
+- [ ] 🟡 **Sweep for named-but-missing test files whenever a suite is deleted** —
+      [ADR-185](./08-decision-log.md#adr-185--a-citation-is-not-a-gate-shell-paritytestts-outlived-itself-in-eight-comments).
+      `shell-parity.test.ts` was cited in eight live comments, in the present tense, for a month after it
+      was deleted with `apps/mobile` — and one of those citations was standing in for the only guard on
+      `partialize`, whose failure mode is **erasing a rider's saved list**. The sweep is two commands:
+
+      ```sh
+      grep -rhoE '[a-zA-Z0-9-]+\.test\.(tsx|ts|mjs)' apps packages docs --exclude-dir=node_modules | sort -u > /tmp/claimed
+      find apps packages -name '*.test.*' -not -path '*/node_modules/*' -exec basename {} \; | sort -u > /tmp/actual
+      comm -23 /tmp/claimed /tmp/actual
+      ```
+
+      Today it returns nine more, all `apps/mobile`-era and all genuinely historical (`live-clock`,
+      `stoprow-projection`, `seam-substitution`, …) — those stay, per CLAUDE.md's rule about historical
+      prose. **What has to be checked is whether any of them is written as live enforcement**, which is
+      the distinction the sweep cannot make and a reader can.
+      · Worth considering as a gate rather than a chore: a `check-*.mjs` that fails when a comment names a
+      `*.test.*` that does not exist would have caught this the day `apps/mobile` went. The reason it is
+      filed rather than built is that the historical citations are legitimate, so the gate needs a way to
+      say *"this one is about the past"* — probably the past tense itself, which is not something a script
+      should be asked to judge. An allowlist with a reason per entry is the honest shape.
+
 - [ ] 🟡 **Wire the `age` header into the route watch's not-advanced retry** ([ADR-135](./08-decision-log.md#adr-135--the-live-path-hardened-against-the-networks-own-failure-modes-wp6-8b)
       decision 7). `nextRouteRoundMs` has an arm that answers `ttl − age` when a round was handed a stale
       CDN copy — the one question the `age` header genuinely answers — and **no production caller can reach
