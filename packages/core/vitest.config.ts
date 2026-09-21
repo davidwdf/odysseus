@@ -41,6 +41,7 @@ export default defineConfig({
       // `@spec` tag is absent from this list, because a rule worth pinning to a corpus is a rule worth
       // measuring. Declaration-only modules carry no tags and are correctly ignored by it.
       include: [
+        'src/departures.ts',
         'src/eta.ts',
         'src/favourites.ts',
         'src/geo.ts',

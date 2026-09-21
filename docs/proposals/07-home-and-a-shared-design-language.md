@@ -798,6 +798,12 @@ Two smaller things this settles:
 
 ## 11. Still open — Q4 and Q5, restated plainly
 
+> **Both are answered now.** Q4 went to option A on 2026-09-20 (ADR-183) and Q5 was built on 2026-09-21
+> (ADR-187) — *"is this worth drawing at all?"* turned out to be yes, and the four sub-questions the
+> mockups left open are settled in that ADR. The section is kept as written because the argument for and
+> against the axis is the reasoning behind a decision, and the pessimistic read below is the thing to
+> re-read first if the axis ever starts feeling wrong.
+
 Q1–Q3 are answered in §0. These two were badly explained the first time; here they are in concrete terms.
 **Nothing starts until they are answered**, because both change what gets drawn in H-0's mockups.
 
@@ -863,7 +869,8 @@ is what Q5 is asking about.
 
 ## 12. Suggested rows
 
-Scoped to the owner's answer: **rungs 1–3**. H-10 stays listed and stays out of the slice.
+Scoped to the owner's answer: **rungs 1–3**. H-10 was out of that slice and was taken on its own afterwards,
+at the owner's direction — *"Yes, Q5/H-10"*, 2026-09-21.
 
 | # | Row | Rung | Effort | Notes |
 |---|---|---|---|---|
@@ -877,7 +884,7 @@ Scoped to the owner's answer: **rungs 1–3**. H-10 stays listed and stays out o
 | ~~H-5b~~ | ~~`home.spec.json`, `/` becomes Home, `/favorites` redirects, the tab bar retires~~ | 2 | M | ✅ **done 2026-09-20** — ADR-181. **Eleven states, down from seventeen**, all driven. The spec caught two defects that would have shipped (`cold` drew a "locating" skeleton with no position to locate; `cold` and `denied` claimed *"No scheduled service"*) and one omission (Home never said the position was remembered). Settings moved tab → lens and the header taxonomy immediately failed it for having no way back |
 | ~~H-6~~ | ~~The walk-vs-ETA band rule, its ADR and its corpus~~ | 2 | M | ✅ **done 2026-09-20** — ADR-177 decision 4. Three bands, no derived number; a bus that cannot be made has no band and does not enter the section. 🟡 The *far*-case wording (§5a's "leave in about 3 min") is still open and is deliberately not in the kernel |
 | ~~H-7a~~ | ~~Home gets a map~~ | 3 | M | ✅ **done 2026-09-20** — ADR-183. **Not** `RouteMap` generalised: `MapView` was already the generic half, so `PlacesMap` is a 150-line composition beside a 700-line route screen. Q4 answered (option A). Filled the taxonomy's `root × map` cell as `mapRoot`. 🔴 Found that a device with no WebGL2 lost the **whole screen**, not just the map — latent on Route detail since the map landed |
-| H-7b | Lift the map to a shell layer; `MapIntent` + its corpus; camera keyed by history entry | 3 | L | 🟡 **Deliberately not done, on this doc's own argument.** §7e says *do not build the shared layer first* — derive `MapIntent` from what **two** screens ask of it rather than guessing from one. Home is one; the second should be Place detail (which still draws a `MiniMap` of `<img>` tiles, and is where Q5's merge goes). Lifting `RouteMap` in would also collide with the session working on the route header. Still prototype the View Transitions × persistent-canvas interaction first |
+| H-7b | Lift the map to a shell layer; `MapIntent` + its corpus; camera keyed by history entry | 3 | L | 🟡 **Still deliberately not done, and H-10 did not change the argument.** §7e says *do not build the shared layer first* — derive `MapIntent` from what **two** screens ask of it rather than guessing from one. Home is one; the second should be Place detail (which still draws a `MiniMap` of `<img>` tiles, and is where Q5's merge goes). Lifting `RouteMap` in would also collide with the session working on the route header. Still prototype the View Transitions × persistent-canvas interaction first |
 | H-8 | Shared-element transition: list `RouteChip` → context card badge | 3 | S | 🟡 **Blocked on ownership, not on difficulty.** The landing half is `RouteContextCard`'s badge, which a concurrent session has rewritten three times this week (ADR-167/170/182/184). A `view-transition-name` has to be on both ends or it is nothing, so this waits for that work to settle rather than racing it |
 | ~~H-9~~ | ~~Revisit `favouritesView`'s per-row kerb~~ | 2 | S | ✅ **closed 2026-09-21 — no change, and the reason is one level down.** ADR-042's clustering is **direction-aware**, so a place's poles are on the *same* side of the road by construction; opposite kerbs are two places with two cards and two captions. The direction the office case needs is already on the card, in `stopCardCaption`'s compass half. A per-row label would repeat it or contradict it |
-| H-10 | `DepartureView` + the time axis | 4 | L | **out of slice**; gated on Q5 and on H-0's panel |
+| ~~H-10~~ | ~~`DepartureView` + the time axis~~ | 4 | L | ✅ **done 2026-09-21** — ADR-187, and the scope grew to the whole Q5 screen rather than the axis alone: `departureAxis` (12 corpus rows, 100 % branches), the saved zone, two new spec states, both walked in a browser on real Mong Kok data. **Four open questions closed by building it**: the floor is three departures and is *not* gated on the place being merged (the grouped list is in server order at a one-kerb place too); the kerb badge is what stops the axis duplicating the list; the elasticity is disclosed rather than argued; and the same badge had to follow the saved rows, which the screenshot found and the mockup had missed. 🟡 Found that a five-kerb interchange at a busy hour is **thirteen tokens tall** — correct, nothing hidden, but a second list rather than a headline (`docs/07`, and the option is an adaptive window) |

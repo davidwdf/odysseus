@@ -57,6 +57,7 @@ interface CorpusCase {
     here?: { lat: number; lng: number }
     arrivedFromPole?: string
     policy?: typeof CLIENT_POLICY_DEFAULTS
+    saved?: string[]
   }
   expect: unknown
 }
@@ -77,6 +78,8 @@ const FIXTURE: Record<string, string> = {
   unlocated: 'without-a-fix-the-distance-and-walk-stay-silent',
   imminentRows: 'a-served-policy-moves-the-imminence-band',
   dueRows: 'an-arrival-inside-the-minute-reads-due',
+  leavingSoon: 'one-kerb-means-an-axis-with-no-badges-on-it',
+  savedHere: 'a-busy-place-gets-an-axis-and-the-riders-own-routes-above-the-list',
 }
 
 function caseNamed(name: string): CorpusCase {
@@ -102,6 +105,7 @@ function viewFor(c: CorpusCase): PlaceDetailView {
     ...(c.args.here === undefined ? {} : { here: c.args.here }),
     ...(c.args.arrivedFromPole === undefined ? {} : { arrivedFromPole: c.args.arrivedFromPole }),
     ...(c.args.policy === undefined ? {} : { policy: c.args.policy }),
+    ...(c.args.saved === undefined ? {} : { saved: c.args.saved }),
   })
 }
 
@@ -302,6 +306,11 @@ async function fixture(state: string): Promise<{ view: unknown; tree: RenderedTr
   const detail = fromCorpus<StopDetail>(c.args.detail)
   placeId = detail.stop.id
   stop = () => Promise.resolve(detail)
+  // **The saved list is a seam like the other three**, and it has to be set here rather than only passed
+  // to `viewFor`: the screen reads it from the preferences store, so a case whose `saved` the driver
+  // dropped would compare a projection built *with* the rider's list against a screen rendered without
+  // one — the same trap the `policy` note above records, one seam over.
+  usePreferences.setState({ favoriteRoutes: c.args.saved ?? [] })
   return {
     view: { ...viewFor(c), notice: noticeFor(detail, now, { online: true }) },
     tree: await mountSettled(),
@@ -316,6 +325,9 @@ beforeEach(() => {
   setOnline(true)
   now = 0
   placeId = 'CTB:000000'
+  // The saved list is a seam now, so it is reset like the other three — a key left over from one case
+  // would add a whole "Your routes here" zone to the next one's projection.
+  usePreferences.setState({ favoriteRoutes: [] })
   document.body.innerHTML = '<div id="host"></div>'
   const host = document.getElementById('host')
   if (!host) throw new Error('unreachable: the host div was just written')
@@ -405,12 +417,19 @@ describe('apps/web conforms to Place detail’s published spec, state by state',
     // keeps the two from drifting apart in silence, and it is also where the one live difference is
     // recorded: the fixture calls GMB *"Minibus"* and the English catalogue says *"GMB"* — an acronym a
     // rider has to know where the Chinese is a phrase they recognise (`專線小巴`). `docs/07` carries it.
+    //
+    // **Two cases, one divergence.** The Q5 row added a second place with a minibus on it, so the same
+    // single disagreement now shows up twice. Listing both by name rather than loosening the assertion:
+    // a set that grew for a *new* reason must fail here, and it cannot if the check is "some diverge".
     const diverging: string[] = []
     for (const c of CASES) {
       if (JSON.stringify(viewFor(c)) !== JSON.stringify(fromCorpus(c.expect)))
         diverging.push(c.name)
     }
-    expect(diverging).toEqual(['where-the-kerbs-own-names-differ-the-name-is-the-answer'])
+    expect(diverging).toEqual([
+      'where-the-kerbs-own-names-differ-the-name-is-the-answer',
+      'a-busy-place-gets-an-axis-and-the-riders-own-routes-above-the-list',
+    ])
   })
 })
 
@@ -452,17 +471,23 @@ describe('the saved-state star — the other half of WP6-8’s blocker', () => {
     expect(stars()).toHaveLength(0)
   })
 
-  it('draws exactly one, on the row that is saved, and marks it pressed', async () => {
+  it('draws one per zone the saved row appears in, and marks each pressed', async () => {
     const view = await mountWith([])
     const row = (view.grouped ? view.groups.flatMap((g) => g.rows) : view.rows)[0]
     if (!row) throw new Error('the fixture has no rows')
     const key = formatFavoriteRouteKey(row.stopId, row.routeId)
     await mountWith([key])
-    expect(stars()).toHaveLength(1)
-    expect(stars()[0]?.getAttribute('aria-pressed')).toBe('true')
-    // The name is a word, not a graphic: without it the star is invisible to a screen reader — the same
-    // hole ADR-093 found in the bus token, on a control rather than an indicator.
-    expect(stars()[0]?.getAttribute('aria-label')).toBe(t(LOCALE, 'saved'))
+    // **Two, and that is the design rather than a leak** (ADR-187). Saving a route puts its row in the
+    // "Your routes here" zone as well as under its kerb, and each row carries its own un-save control —
+    // deliberately, because the zone that lists a rider's saved routes is where they will go to drop one,
+    // and it sits at the top where the grouped list may be a long scroll away. Pressing either clears both.
+    expect(stars()).toHaveLength(2)
+    for (const star of stars()) {
+      expect(star.getAttribute('aria-pressed')).toBe('true')
+      // The name is a word, not a graphic: without it the star is invisible to a screen reader — the same
+      // hole ADR-093 found in the bus token, on a control rather than an indicator.
+      expect(star.getAttribute('aria-label')).toBe(t(LOCALE, 'saved'))
+    }
   })
 
   it('unsaves on press, and takes the star with it', async () => {
@@ -494,13 +519,36 @@ describe('the saved-state star — the other half of WP6-8’s blocker', () => {
     // The control that makes the spec's classification honest rather than convenient: if the star ever
     // carried text, every Place-row projection would differ between the renderers and this would have to
     // become a declared slot.
+    //
+    // **What saving DOES change is the "Your routes here" zone, and that is declared** (ADR-187) — so the
+    // comparison removes it before reading the text. Removing it is the point of the test rather than a
+    // dodge: everything *outside* that zone must be untouched, and if the star ever grew a word the
+    // grouped list below would differ and this would go red exactly as it used to.
     const view = await mountWith([])
     const bare = readTree(container).text
     const row = (view.grouped ? view.groups.flatMap((g) => g.rows) : view.rows)[0]
     if (!row) throw new Error('the fixture has no rows')
     await mountWith([formatFavoriteRouteKey(row.stopId, row.routeId)])
-    expect(readTree(container).text).toEqual(bare)
+    expect(readTree(withoutSavedZone()).text).toEqual(bare)
   })
+
+  /**
+   * A **copy** of the screen with the saved zone cut out — the one part saving is allowed to add.
+   *
+   * Cut from a clone rather than from the live tree, which is not fastidiousness: removing a node React
+   * still owns makes its next unmount throw `NotFoundError`, and the failure lands in whichever test runs
+   * after this one rather than in this one.
+   */
+  function withoutSavedZone(): HTMLElement {
+    const copy = container.cloneNode(true) as HTMLElement
+    const heading = [...copy.querySelectorAll('p')].find(
+      (el) => el.textContent === t(LOCALE, 'placeYourRoutes'),
+    )
+    const zone = heading?.closest('section')
+    if (!zone) throw new Error('the saved zone is not on screen, so the test is asserting nothing')
+    zone.remove()
+    return copy
+  }
 })
 
 describe('the map scroll-spy’s geometry — the half no projection can reach', () => {

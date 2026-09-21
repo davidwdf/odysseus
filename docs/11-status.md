@@ -2,7 +2,54 @@
 
 > **Living handoff doc — update it at the end of each working session.**
 
-## 🟢 Snapshot 2026-09-21 (latest) — Home: Nearby and Favourites are one screen, and the tab bar is gone
+## 🟢 Snapshot 2026-09-21 (latest) — Place detail gets the time axis: three zones, glance → decide → look up
+
+> **Shipped:** ADR-187 — `proposals/07`'s **H-10**, the last rung-4 row, taken on its own after rungs 1–3
+> at the owner's direction. Q5 is answered: the time axis is worth drawing, and it lives on Place detail.
+>
+> ### What a rider sees now
+>
+> Place detail has **three zones above its grouped list**, and each answers a different question:
+> **Leaving soon** — a ten-minute ruler with every bus at its own position, *from any boarding point*;
+> **Your routes here** — the rider's saved routes at this place, soonest first; then the kerb groups
+> exactly as before. A bus can be in all three and **none of the three is dimmed** — hiding a row because
+> it is drawn elsewhere is the silent filter ADR-008 forbids. What stops the axis being a duplicate is the
+> **boarding-point code on each token**, which carries the one fact the list below is organised around.
+>
+> ### The axis is elastic, and it says so — which is how it survives ADR-008
+>
+> Drawing a bus at a *position* is a continuous claim built from a value we insist is approximate. 780‰ of
+> the axis is shared between the instants something is due at, so three buses sixty seconds apart stay
+> three legible rows; the other 220‰ stretches with the clock, so a real gap stays a gap. **A band drawn
+> more than 1.35× wider than the clock is marked** — dashed and muted, and the axis carries the words
+> *"not to scale"* for a screen reader, which can perceive none of the dashes. Positions are integers in
+> per-mille so that three languages compare the same bytes.
+>
+> ### Two things the format taught us, worth knowing before writing the next spec
+>
+> `when` is a truthiness path and **`oneOf` needs a string**, so a view model that leaves a renderer to
+> derive a discriminant makes the corresponding text *undeclarable*. Two facts moved into the kernel for
+> that reason alone — `DepartureTick.kind` (the origin reads *Due*, every other mark a numeral) and
+> `DepartureAxis.stretched` — and both are better there anyway. This is ADR-083's five words pushing
+> decisions into the kernel by construction rather than a limitation being worked around.
+>
+> ### Found by running it, not by a test
+>
+> The saved zone shipped its first draft with **no kerb on its rows**, so at a five-kerb interchange
+> *"268X · Due"* told a rider a bus was coming and not where to stand. Caught in a browser on real Mong
+> Kok data; the badge follows the row now. Also measured there: a busy hour puts **thirteen** buses in the
+> window, so the zone is ~570 px tall and reads as a second list rather than a headline. Correct, nothing
+> hidden, and filed in `docs/07` with the adaptive-window option rather than decided unilaterally.
+>
+> ### Where to continue
+>
+> **H-7b — lift the map to a shell layer — is the last open row of `proposals/07`, and it is unchanged by
+> this one.** Place detail still draws `MiniMap`'s grid of `<img>` tiles beside `PlacesMap`'s real map, and
+> its header is still `collapsing` rather than `map`. §7e's argument still holds: derive `MapIntent` from
+> what **two** screens ask of it, prototype View Transitions against a persistent WebGL canvas first.
+> **H-4b** is the other one — Home shows every route around a rider and offers no way to save any of them.
+
+## 🟢 Snapshot 2026-09-21 — Home: Nearby and Favourites are one screen, and the tab bar is gone
 
 > **Shipped:** ADR-169, 177, 179, 181, 183, 185, 186 — eleven commits, `proposals/07` rungs 1–3.
 > The owner asked to revamp Nearby/Favourites and to carry Route detail's design language outward. Four

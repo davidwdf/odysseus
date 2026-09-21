@@ -1,4 +1,9 @@
-import { newestPlaceBoard, type PlaceRouteRow, placeDetailView } from '@nextbus/core'
+import {
+  type DepartureToken,
+  newestPlaceBoard,
+  type PlaceRouteRow,
+  placeDetailView,
+} from '@nextbus/core'
 import { operatorName, poleSideLabel, t } from '@nextbus/i18n'
 import { useQuery } from '@tanstack/react-query'
 import { MapPin } from 'lucide-react'
@@ -6,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { dataSource } from '../adapters/datasource'
 import { BearingArrow } from '../components/BearingArrow'
+import { DepartureAxis } from '../components/DepartureAxis'
 import { FeedNotice, feedNotice } from '../components/FeedNotice'
 import { MiniMap } from '../components/MiniMap'
 import { PlaceRow } from '../components/PlaceRow'
@@ -13,6 +19,7 @@ import { useClientPolicy } from '../hooks/useClientPolicy'
 import { useLiveEtas } from '../hooks/useLiveEtas'
 import { useLocation } from '../hooks/useLocation'
 import { useOnline } from '../hooks/useOnline'
+import { usePreferences } from '../lib/preferences'
 import { useLocale } from '../providers/LocaleProvider'
 import { BackButton } from '../shell/BackButton'
 import { COLLAPSED_HEIGHT, CollapsingHeader } from '../shell/CollapsingHeader'
@@ -48,6 +55,14 @@ export function PlaceDetail() {
   const locale = useLocale()
   const navigate = useNavigate()
   const { policy } = useClientPolicy()
+  /**
+   * The rider's saved keys, straight from the store — and **the screen's only new input** for Q5.
+   *
+   * The two zones the axis sits above are both derived from it in the kernel, so nothing here filters or
+   * orders anything. It is read as the raw array rather than a set because `placeDetailView` builds the
+   * set once; two of them would be a second answer to "did they save this" waiting to disagree.
+   */
+  const saved = usePreferences((s) => s.favoriteRoutes)
   // A silent read: this screen never prompts for location, and shows a distance only if a fix already exists.
   const { state: loc } = useLocation()
   const here = loc.status === 'ready' ? { lat: loc.lat, lng: loc.lng } : null
@@ -86,6 +101,7 @@ export function PlaceDetail() {
         policy,
         ...(here === null ? {} : { here }),
         ...(arrivedFromPole === undefined ? {} : { arrivedFromPole }),
+        saved,
         labels: {
           operator: (o) => operatorName(o, locale),
           servedBy: t(locale, 'servedBy'),
@@ -113,7 +129,7 @@ export function PlaceDetail() {
     staleAfterMs: policy.staleAfterMs,
   })
 
-  const openRoute = (row: PlaceRouteRow) =>
+  const openRoute = (row: PlaceRouteRow | DepartureToken) =>
     navigate(`/route/${encodeURIComponent(row.routeId)}?stop=${encodeURIComponent(row.stopId)}`)
 
   // Scroll-spy: which kerb section is at the top of the list, so its map dot can be emphasised — and the
@@ -275,6 +291,39 @@ export function PlaceDetail() {
               It answers a different question from a kerb's own `incomplete` marker: that one says an
               upstream board refused us, this says we have stopped being fed at all (ADR-133). */}
           <FeedNotice notice={notice} />
+
+          {/*
+            **The three zones, in the order a rider reads them** (`proposals/07` Q5, ADR-187): glance,
+            then decide, then look up. The axis says what is leaving here soon from any boarding point;
+            the saved zone says what about the routes you actually take; the grouped list says which kerb
+            to stand at and what else goes from it. None is a restatement of another, which is the test
+            the first two rounds of mockups failed.
+
+            **A bus can appear in all three, and none of them is dimmed.** That repetition is the accepted
+            cost, not an oversight: hiding a row because it is drawn elsewhere is the silent filter ADR-008
+            forbids, and a rider who cannot find the bus they just saw on the axis has lost more than one
+            who sees it twice. What keeps the axis from being a *duplicate* is the kerb code on each
+            token — the one fact the list below is organised around.
+          */}
+          {view.axis === undefined ? null : (
+            <DepartureAxis
+              axis={view.axis}
+              grouped={view.grouped}
+              locale={locale}
+              onPress={openRoute}
+            />
+          )}
+
+          {view.saved.length === 0 ? null : (
+            <section>
+              <p className="m-0 mb-1 px-4 text-label text-subtle">{t(locale, 'placeYourRoutes')}</p>
+              {view.saved.map((row) => (
+                // Keyed on the pair rather than the route: a line the rider starred at both kerbs of a
+                // merged place is two rows here, because it is two buses (WP6-4b).
+                <PlaceRow key={`${row.stopId}|${row.routeId}`} row={row} onPress={openRoute} />
+              ))}
+            </section>
+          )}
 
           {view.grouped ? (
             view.groups.map((group, groupIndex) => (

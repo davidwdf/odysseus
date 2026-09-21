@@ -621,6 +621,63 @@ export const CATALOGUE = {
     'zh-Hans':
       '这些是巴士公司的提示，按对方原文显示，因此措辞并不固定。凡提到“原定”“预定”或“未开出”，即表示该时间根据时间表（准确度低于实时估算）；“尾班车”则标示当天最后一班车。其他提示会照原文显示。',
   },
+  // Place detail's time axis and saved zone (proposals/07 Q5, ADR-187)
+  /**
+   * The axis's own caption — what the zone above the list is.
+   *
+   * *"Leaving soon"* and not *"Next departures"*, because the second reads as a complete list and the
+   * axis is deliberately not one: it holds a ten-minute window, and everything outside it is in the
+   * grouped list below. A caption that over-claims is the same species of problem as a silent filter.
+   */
+  placeLeavingSoon: {
+    en: 'Leaving soon',
+    'zh-Hant': '即將開出',
+    'zh-Hans': '即将开出',
+  },
+  /**
+   * The axis's subtitle, and **the sentence that makes the zone honest**: it names the window, so a
+   * rider knows the axis is not everything, and it says *any kerb*, which is the one thing the axis
+   * does that the grouped list below cannot.
+   */
+  placeAxisWindow: {
+    en: 'next {n} min · any boarding point',
+    'zh-Hant': '未來 {n} 分鐘 · 所有上車處',
+    'zh-Hans': '未来 {n} 分钟 · 所有上车处',
+  },
+  /** The same subtitle at a place with one boarding point, where "any kerb" would name nothing. */
+  placeAxisWindowFlat: {
+    en: 'next {n} min',
+    'zh-Hant': '未來 {n} 分鐘',
+    'zh-Hans': '未来 {n} 分钟',
+  },
+  /** The heading over the rider's own saved routes at this place. */
+  placeYourRoutes: {
+    en: 'Your routes here',
+    'zh-Hant': '你在此收藏的路線',
+    'zh-Hans': '你在此收藏的路线',
+  },
+  /**
+   * The ruler's origin. The app's own word for *a bus is here now* — the owner's note was *"instead of
+   * 'now' we should maybe use 'Due' to match our existing terminology"*, and it is the same word
+   * `etaLabelParts` puts on a reading under a minute rather than a second one that means the same thing.
+   */
+  placeAxisDue: {
+    en: 'Due',
+    'zh-Hant': '即將',
+    'zh-Hans': '即将',
+  },
+  /**
+   * The accessible name on a mark the layout stretched.
+   *
+   * The axis is elastic, and a screen reader gets none of the visual cue a renderer draws for that — so
+   * the one place the elasticity could go unsaid is exactly the place it must be said in words.
+   */
+  placeAxisStretched: {
+    en: 'not to scale',
+    'zh-Hant': '非等比例',
+    'zh-Hans': '非等比例',
+  },
+
   // Stop / route detail + favorites (Slice 2)
   routesAtStop: {
     en: 'Routes',

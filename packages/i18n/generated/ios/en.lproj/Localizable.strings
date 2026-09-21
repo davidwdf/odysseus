@@ -97,6 +97,14 @@
 "faqMapA" = "The route's own line is real — the Transport Department surveys and publishes it, and that is what you see drawn on the map. What Hong Kong's open data does not publish is live vehicle positions: the feeds give stop-by-stop arrival estimates, so we can't honestly show a bus moving along that line. What we can do is place it on the route's stop list, between the two stops its own arrival times put it between.";
 "faqRemarksQ" = "What do \"Scheduled\" and \"Last bus\" mean?";
 "faqRemarksA" = "They are notes from the operator, shown in its own words, so the exact wording varies. Anything about a schedule — \"Scheduled\", say — means the time is timetable-based, i.e. lower confidence than a live estimate; a last-bus note flags the final departure of the day. Other notes are passed through as the operator wrote them.";
+"placeLeavingSoon" = "Leaving soon";
+/* {n} → %1$@ */
+"placeAxisWindow" = "next %1$@ min · any boarding point";
+/* {n} → %1$@ */
+"placeAxisWindowFlat" = "next %1$@ min";
+"placeYourRoutes" = "Your routes here";
+"placeAxisDue" = "Due";
+"placeAxisStretched" = "not to scale";
 "routesAtStop" = "Routes";
 "stopsOnRoute" = "Stops";
 "servedBy" = "Served by";

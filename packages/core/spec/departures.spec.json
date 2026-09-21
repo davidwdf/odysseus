@@ -1,0 +1,1404 @@
+{
+  "module": "departures",
+  "source": "src/departures.ts",
+  "version": 1,
+  "doc": "The time axis on Place detail (proposals/07 Q5, ADR-187). Two ways to show the same six departures: a list, which the app uses everywhere, or a ruler with each bus at its own position on it. The ruler is the only view on that screen that ignores kerb boundaries — the grouped list exists precisely to respect them — so a rider at a three-kerb interchange who just wants the next bus no longer has to read three lists and merge them. Its risk is the one ADR-008 names: a position is a continuous claim built from a value we insist is approximate. Three things answer that and all three are pinned below. The window is SHORT (ten minutes), so the axis is a headline rather than a second list. The layout is ELASTIC and says where it stretched, so a reader is not asked to trust a uniform ruler that is not uniform. And nothing is hidden: a bus on the axis is also a row in the saved zone and a row under its kerb, because dropping the duplicate is the silent filter ADR-008 forbids.",
+  "groups": {
+    "departureAxis": {
+      "doc": "The ten-minute time axis on Place detail: which departures are on it, in what order, and where each sits — as per-mille of the axis height, 0 at Due and 1000 at the window’s end. Elastic: every occupied instant is guaranteed an equal share of AXIS_PACKED (780 per-mille, split between them) so that a clump stays legible, and the remaining 220 is distributed across the mark-to-mark spans in proportion to elapsed seconds so that a real gap stays visible. A tick is `stretched` where the band between it and the tick above is drawn more than AXIS_STRETCH_FACTOR wider than a uniform ruler would draw it — the axis saying out loud that it is not linear there. The whole thing is absent, rather than empty, below AXIS_MIN_DEPARTURES placeable rows. `nowIso` is the clock, passed in; positions are integers so that three languages compare the same bytes.",
+      "cases": [
+        {
+          "name": "four-spread-across-the-window",
+          "why": "THE ORDINARY CASE, and the one to read the layout off. Four buses at 1, 4, 6 and 9 minutes. Check the arithmetic by hand once: four occupied marks share AXIS_PACKED (780) at 195 each, the remaining 220 is split across the five mark-to-mark spans in proportion to their seconds, and the positions come out 217/478/717/978 with the axis ending exactly at 1000. A port whose totals do not close on 1000 has distributed the free space wrong.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:01:00+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00"
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:06:00+08:00"
+              },
+              {
+                "routeId": "KMB:E21A:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "E21A",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:09:00+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": {
+            "windowMin": 10,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 304,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 478,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 6,
+                "at": 717,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 8,
+                "at": 891,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 10,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": true,
+            "tokens": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:01:00+08:00",
+                "seconds": 60,
+                "label": {
+                  "kind": "mins",
+                  "value": 1,
+                  "unit": "min"
+                },
+                "urgency": "soon",
+                "at": 217
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00",
+                "seconds": 240,
+                "label": {
+                  "kind": "mins",
+                  "value": 4,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 478
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:06:00+08:00",
+                "seconds": 360,
+                "label": {
+                  "kind": "mins",
+                  "value": 6,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 717
+              },
+              {
+                "routeId": "KMB:E21A:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "E21A",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:09:00+08:00",
+                "seconds": 540,
+                "label": {
+                  "kind": "mins",
+                  "value": 9,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 978
+              }
+            ]
+          }
+        },
+        {
+          "name": "three-clumped-inside-seventy-seconds",
+          "why": "THE CASE THE ELASTICITY EXISTS FOR. Three buses at 4:05, 4:40 and 5:10 — 65 seconds apart end to end, which a linear ruler would draw as three tokens on top of each other. Packed, they take about 40 % of the axis and are each legible. This is also the row that proves the cue: the 4-to-6 band is drawn far wider than the clock and its tick says so.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:05+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:40+08:00"
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:05:10+08:00"
+              },
+              {
+                "routeId": "KMB:1:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "1",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:09:30+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": {
+            "windowMin": 10,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 140,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 279,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 6,
+                "at": 755,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 8,
+                "at": 889,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 10,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": true,
+            "tokens": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:05+08:00",
+                "seconds": 245,
+                "label": {
+                  "kind": "mins",
+                  "value": 4,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 285
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:40+08:00",
+                "seconds": 280,
+                "label": {
+                  "kind": "mins",
+                  "value": 4,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 493
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:05:10+08:00",
+                "seconds": 310,
+                "label": {
+                  "kind": "mins",
+                  "value": 5,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 699
+              },
+              {
+                "routeId": "KMB:1:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "1",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:09:30+08:00",
+                "seconds": 570,
+                "label": {
+                  "kind": "mins",
+                  "value": 9,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 989
+              }
+            ]
+          }
+        },
+        {
+          "name": "two-departures-is-no-axis",
+          "why": "THE FLOOR (AXIS_MIN_DEPARTURES). Two real buses, and the answer is the language’s absent value rather than an axis with two marks on it. A ruler holding two tokens shows no clumping and no gap; it is a list with a line beside it, and it costs the vertical space the real list needs. The screen draws its grouped list and nothing above it.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:02:00+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:07:00+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": null
+        },
+        {
+          "name": "nothing-has-a-live-reading",
+          "why": "Three rows, none with an arrival — a place served only by timetable, or one whose boards all refused. No axis, and note this is the SAME answer as the floor above rather than a distinct \"unavailable\" state: the axis is a headline, and a headline with nothing to say is absent, not empty. The rows themselves still appear in the list below with their headways.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry"
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": null
+        },
+        {
+          "name": "a-departed-reading-is-not-placed",
+          "why": "Four rows, one of them a bus that went four minutes ago. It is not on the axis — there is nothing to place — and the other three are, so the floor is met by exactly the rows that carry an instant. A port that counted rows rather than placeable rows would draw a four-token axis with three tokens on it.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T11:56:00+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:02:00+08:00"
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:05:00+08:00"
+              },
+              {
+                "routeId": "KMB:1:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "1",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:08:00+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": {
+            "windowMin": 10,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 304,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 521,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 6,
+                "at": 739,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 8,
+                "at": 956,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 10,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": true,
+            "tokens": [
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:02:00+08:00",
+                "seconds": 120,
+                "label": {
+                  "kind": "mins",
+                  "value": 2,
+                  "unit": "min"
+                },
+                "urgency": "soon",
+                "at": 304
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:05:00+08:00",
+                "seconds": 300,
+                "label": {
+                  "kind": "mins",
+                  "value": 5,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 630
+              },
+              {
+                "routeId": "KMB:1:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "1",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:08:00+08:00",
+                "seconds": 480,
+                "label": {
+                  "kind": "mins",
+                  "value": 8,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 956
+              }
+            ]
+          }
+        },
+        {
+          "name": "beyond-the-window-is-not-placed",
+          "why": "A bus at 14 minutes, outside the ten-minute window, alongside three inside it. Dropped from the axis and kept by the list below — which is the whole reason the window is safe: the axis is not the departures, it is the soon ones.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:01:00+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:05:00+08:00"
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:09:00+08:00"
+              },
+              {
+                "routeId": "KMB:1:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "1",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:14:00+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": {
+            "windowMin": 10,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 369,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 543,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 6,
+                "at": 717,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 8,
+                "at": 891,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 10,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": true,
+            "tokens": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:01:00+08:00",
+                "seconds": 60,
+                "label": {
+                  "kind": "mins",
+                  "value": 1,
+                  "unit": "min"
+                },
+                "urgency": "soon",
+                "at": 282
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:05:00+08:00",
+                "seconds": 300,
+                "label": {
+                  "kind": "mins",
+                  "value": 5,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 630
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:09:00+08:00",
+                "seconds": 540,
+                "label": {
+                  "kind": "mins",
+                  "value": 9,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 978
+              }
+            ]
+          }
+        },
+        {
+          "name": "inside-the-due-grace-window-lands-at-the-origin",
+          "why": "NAMED BOUNDARY ROW. A bus whose published time was 30 seconds ago. Upstream republishes about once a minute, so this is the ordinary case and not an error: `etaView` still reports it, the list one zone down still says \"Due\", and the axis places it at the origin rather than dropping it. A port that filtered on `seconds < 0` would have the two halves of one screen disagreeing about whether a bus exists.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T11:59:30+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:03:00+08:00"
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:07:00+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": {
+            "windowMin": 10,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 304,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 576,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 6,
+                "at": 815,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 8,
+                "at": 956,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 10,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": true,
+            "tokens": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T11:59:30+08:00",
+                "seconds": 0,
+                "label": {
+                  "kind": "due",
+                  "label": "Due"
+                },
+                "urgency": "due",
+                "at": 0
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:03:00+08:00",
+                "seconds": 180,
+                "label": {
+                  "kind": "mins",
+                  "value": 3,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 456
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:07:00+08:00",
+                "seconds": 420,
+                "label": {
+                  "kind": "mins",
+                  "value": 7,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 934
+              }
+            ]
+          }
+        },
+        {
+          "name": "every-bus-is-due-at-once",
+          "why": "THE DEGENERATE LAYOUT. Three buses at exactly the same instant, and it is the origin — so no mark reserves a slot, the whole axis is free space, and every token sits at 0. Rare but constructible, and the arithmetic has to survive it: a port that divided AXIS_PACKED by a count of zero would produce a NaN axis rather than a stacked one.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:00:00+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:00:00+08:00"
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:00:00+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": {
+            "windowMin": 10,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 200,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 400,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 6,
+                "at": 600,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 8,
+                "at": 800,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 10,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": false,
+            "tokens": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:00:00+08:00",
+                "seconds": 0,
+                "label": {
+                  "kind": "due",
+                  "label": "Due"
+                },
+                "urgency": "due",
+                "at": 0
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:00:00+08:00",
+                "seconds": 0,
+                "label": {
+                  "kind": "due",
+                  "label": "Due"
+                },
+                "urgency": "due",
+                "at": 0
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:00:00+08:00",
+                "seconds": 0,
+                "label": {
+                  "kind": "due",
+                  "label": "Due"
+                },
+                "urgency": "due",
+                "at": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "a-tie-keeps-the-callers-order",
+          "why": "Two buses due at the same second, four minutes out. They share one mark and therefore one slot — they are a clump, and drawing them apart would claim an order the data does not have — and between themselves they keep the order the caller passed. NOT a string comparison on the route number and NOT the sort’s own stability: `localeCompare` is the host ICU’s answer rather than ours, and Kotlin’s sort is stable where Swift’s is not.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00"
+              },
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:08:00+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": {
+            "windowMin": 10,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 239,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 478,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 6,
+                "at": 717,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 8,
+                "at": 956,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 10,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": false,
+            "tokens": [
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00",
+                "seconds": 240,
+                "label": {
+                  "kind": "mins",
+                  "value": 4,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 478
+              },
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00",
+                "seconds": 240,
+                "label": {
+                  "kind": "mins",
+                  "value": 4,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 478
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:08:00+08:00",
+                "seconds": 480,
+                "label": {
+                  "kind": "mins",
+                  "value": 8,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 956
+              }
+            ]
+          }
+        },
+        {
+          "name": "kerb-codes-and-saved-flags-ride-along",
+          "why": "The two fields the axis carries and never reads. The kerb code is what stops a token being a duplicate of the row below it — it names the boarding point the grouped list is organised around — and `saved` marks the rider’s own routes. Neither orders anything and neither filters anything: the saved bus is second because it is due second.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:02:00+08:00",
+                "kerb": "ST510"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00",
+                "kerb": "ST511",
+                "saved": true
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:GM1247",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:08:00+08:00",
+                "kerb": "GM1247"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en"
+          },
+          "expect": {
+            "windowMin": 10,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 304,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 608,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 6,
+                "at": 782,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 8,
+                "at": 956,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 10,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": true,
+            "tokens": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:02:00+08:00",
+                "kerb": "ST510",
+                "seconds": 120,
+                "label": {
+                  "kind": "mins",
+                  "value": 2,
+                  "unit": "min"
+                },
+                "urgency": "soon",
+                "at": 304
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00",
+                "kerb": "ST511",
+                "saved": true,
+                "seconds": 240,
+                "label": {
+                  "kind": "mins",
+                  "value": 4,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 608
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:GM1247",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:08:00+08:00",
+                "kerb": "GM1247",
+                "seconds": 480,
+                "label": {
+                  "kind": "mins",
+                  "value": 8,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 956
+              }
+            ]
+          }
+        },
+        {
+          "name": "a-shorter-window-is-the-callers",
+          "why": "Five buses against a FIVE-minute window: the two beyond it fall off and the remaining three re-lay out across the whole axis, ending at 1000 as always. `windowMin` is an argument so a second surface can ask for a shorter headline without a second copy of the layout — nothing ships one yet, and Place detail uses the default.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:01:00+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:02:00+08:00"
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00"
+              },
+              {
+                "routeId": "KMB:E21A:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "E21A",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:06:00+08:00"
+              },
+              {
+                "routeId": "KMB:1:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "1",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:09:00+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "en",
+            "windowMin": 5
+          },
+          "expect": {
+            "windowMin": 5,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 608,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 956,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 5,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": true,
+            "tokens": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:01:00+08:00",
+                "seconds": 60,
+                "label": {
+                  "kind": "mins",
+                  "value": 1,
+                  "unit": "min"
+                },
+                "urgency": "soon",
+                "at": 304
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:02:00+08:00",
+                "seconds": 120,
+                "label": {
+                  "kind": "mins",
+                  "value": 2,
+                  "unit": "min"
+                },
+                "urgency": "soon",
+                "at": 608
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:04:00+08:00",
+                "seconds": 240,
+                "label": {
+                  "kind": "mins",
+                  "value": 4,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "at": 956
+              }
+            ]
+          }
+        },
+        {
+          "name": "the-reading-is-the-apps-own-two-pieces",
+          "why": "Traditional Chinese, to pin that the unit word comes from the catalogue the kernel already owns for every other readout (`etaLabelParts`) rather than from this module. A token and the row for the same bus one zone down are the same call; two renderings that agree today is exactly what a shared corpus is for.",
+          "args": {
+            "rows": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:00:20+08:00"
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:03:00+08:00"
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:09:00+08:00"
+              }
+            ],
+            "nowIso": "2026-09-21T12:00:00+08:00",
+            "locale": "zh-Hant"
+          },
+          "expect": {
+            "windowMin": 10,
+            "ticks": [
+              {
+                "kind": "due",
+                "minute": 0,
+                "at": 0,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 2,
+                "at": 467,
+                "stretched": true
+              },
+              {
+                "kind": "minute",
+                "minute": 4,
+                "at": 651,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 6,
+                "at": 782,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 8,
+                "at": 913,
+                "stretched": false
+              },
+              {
+                "kind": "minute",
+                "minute": 10,
+                "at": 1000,
+                "stretched": false
+              }
+            ],
+            "stretched": true,
+            "tokens": [
+              {
+                "routeId": "KMB:6:outbound:1",
+                "stopId": "KMB:ST510",
+                "operator": "KMB",
+                "routeNo": "6",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:00:20+08:00",
+                "seconds": 20,
+                "label": {
+                  "kind": "due",
+                  "label": "即將"
+                },
+                "urgency": "due",
+                "at": 267
+              },
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:03:00+08:00",
+                "seconds": 180,
+                "label": {
+                  "kind": "mins",
+                  "value": 3,
+                  "unit": "分鐘"
+                },
+                "urgency": "normal",
+                "at": 586
+              },
+              {
+                "routeId": "KMB:970:outbound:1",
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "970",
+                "destination": "Star Ferry",
+                "arrivalIso": "2026-09-21T12:09:00+08:00",
+                "seconds": 540,
+                "label": {
+                  "kind": "mins",
+                  "value": 9,
+                  "unit": "分鐘"
+                },
+                "urgency": "normal",
+                "at": 978
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

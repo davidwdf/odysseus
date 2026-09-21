@@ -97,6 +97,14 @@
 	<string name="faqMapA">路线本身的走线是真实的 — 由运输署实地测绘并公开发布，地图上画的就是它。香港的开放数据没有提供的，是实时车辆位置：数据只有逐站到站时间估算，因此我们无法如实显示巴士在走线上移动。我们能做的，是根据各站的到站时间，把巴士标示在路线的车站列表上、它应在的两站之间。</string>
 	<string name="faqRemarksQ">“预定班次”和“尾班车”是什么意思？</string>
 	<string name="faqRemarksA">这些是巴士公司的提示，按对方原文显示，因此措辞并不固定。凡提到“原定”“预定”或“未开出”，即表示该时间根据时间表（准确度低于实时估算）；“尾班车”则标示当天最后一班车。其他提示会照原文显示。</string>
+	<string name="placeLeavingSoon">即将开出</string>
+	<!-- {n} → %1$s -->
+	<string name="placeAxisWindow">未来 %1$s 分钟 · 所有上车处</string>
+	<!-- {n} → %1$s -->
+	<string name="placeAxisWindowFlat">未来 %1$s 分钟</string>
+	<string name="placeYourRoutes">你在此收藏的路线</string>
+	<string name="placeAxisDue">即将</string>
+	<string name="placeAxisStretched">非等比例</string>
 	<string name="routesAtStop">路线</string>
 	<string name="stopsOnRoute">车站</string>
 	<string name="servedBy">服务公司</string>

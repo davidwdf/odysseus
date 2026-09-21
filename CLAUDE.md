@@ -87,6 +87,8 @@ packages/ui-spec     the component-spec FORMAT (a Zod schema) + the conformance 
                      The first thing a second app would copy; extracted on demand, not now (ADR-075 d7)
 packages/core        canonical types (`z.infer` of contract, `import type` only) · DataSource · ETA helpers
                      · `live.ts` = the live-protocol rules (frame reducer, diff, cadence, shard, socket URL)
+                     · `departures.ts` = the time axis on Place detail (ADR-187) — which buses are on it and
+                     where each sits, as integer per-mille of the axis height, elastic and self-disclosing
 packages/data-normalize  KMB + Citybus adapters (upstream → canonical)
 packages/api-client  EdgeClient (the v1 DataSource) · `watch()` = the live frame protocol over a
                      pluggable transport in `src/live/` (poll emulator = the DEFAULT · memory fake ·

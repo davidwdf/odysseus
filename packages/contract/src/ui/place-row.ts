@@ -60,6 +60,14 @@ export const PLACE_ROW_SPEC: ComponentSpec = {
         'One tone for every class (ADR-036): the honesty cue is the word "Scheduled", not a colour. A row must never be coloured to mean "not a real reading" — that is the "never colour alone" half of ADR-008.',
     },
     {
+      name: 'kerb',
+      text: { field: 'kerb' },
+      when: 'kerb',
+      why: 'Almost always: a row under its own boarding-point heading has been told which kerb it is at, and the code repeated on every row would be that heading said twice.',
+      invariant:
+        'Present only on a row the producer has **lifted out of its group** — today, Place detail’s saved zone, which ignores kerb boundaries the way the axis above it does (ADR-187). Which rows get one is the producer’s decision and not this component’s: a row cannot know whether the thing above it already named its kerb.',
+    },
+    {
       name: 'readout',
       oneOf: 'readout.kind',
       cases: {

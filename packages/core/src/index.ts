@@ -1,4 +1,5 @@
 export * from './datasource'
+export * from './departures'
 export * from './eta'
 export * from './favourites'
 export * from './geo'

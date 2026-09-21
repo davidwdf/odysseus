@@ -901,6 +901,26 @@ written down.
       Worth considering more broadly than this screen: the same sampling is in every corpus that
       carries stops, so **any future rule about distance, order or adjacency inherits the problem.**
 
+## The time axis at a real interchange is thirteen tokens tall (2026-09-21)
+
+- [ ] 🟡 **Decide whether the axis's window should shrink when a place is very busy.** Measured on the
+      shipped build at **Mong Kok Station, Argyle Centre** — five kerbs, 32 routes — at a busy hour:
+      thirteen buses inside the ten-minute window, so the zone is `13 × 44 px` ≈ **570 px tall** and is a
+      second list rather than the headline ADR-187 says it is. Everything in it is correct and nothing is
+      hidden; it is simply long. `proposals/07 §7c` predicted this shape at thirty minutes and the window
+      was set to ten to avoid it — at this place ten is still too many.
+
+      **The option worth costing is an adaptive window**, and it is available precisely because the axis
+      already states its own scope: the caption reads *"next N min"*, so shrinking N to whatever holds a
+      headline's worth of buses is a **re-scoping the screen announces**, not a silent filter — which is
+      what makes it different from capping the tokens, and capping is out (ADR-008). It would be one
+      kernel rule with its own corpus rows, and the constant `AXIS_WINDOW_MIN` becomes a ceiling rather
+      than a fixed value. Against it: a rider at an interchange might want the full ten minutes precisely
+      *because* it is busy, and a window that moves between visits is a window you cannot learn.
+
+      Not decided here because it wants the owner's eye on a real screen, which is how Q5 itself was
+      settled. Until then the constant is one number in `packages/core/src/departures.ts`.
+
 ## Infra / hardening
 - [ ] 🟠 **Nothing exercises a map's markers or its camera, on either map screen** — noticed while
       walking Home in a browser after ADR-183. The two environments available both fail for the same

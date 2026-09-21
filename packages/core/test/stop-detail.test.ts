@@ -276,6 +276,7 @@ describe('placeDetailView', () => {
     here?: { lat: number; lng: number }
     arrivedFromPole?: string
     policy?: ResolvedClientPolicy
+    saved?: string[]
   }
 
   /** Every optional argument a case may carry, forwarded — a case whose `policy` the driver dropped would
@@ -287,6 +288,7 @@ describe('placeDetailView', () => {
     ...(a.here === undefined ? {} : { here: a.here }),
     ...(a.arrivedFromPole === undefined ? {} : { arrivedFromPole: a.arrivedFromPole }),
     ...(a.policy === undefined ? {} : { policy: a.policy }),
+    ...(a.saved === undefined ? {} : { saved: a.saved }),
   })
 
   it('matches the corpus, case for case', () => {

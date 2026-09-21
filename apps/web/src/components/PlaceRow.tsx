@@ -44,6 +44,14 @@ export function PlaceRow({
           {row.remark ? <RemarkTag remark={row.remark} /> : null}
         </span>
       </span>
+      {/* The boarding point, on a row that has been lifted out of its group — the saved zone, today. The
+          producer decides when there is one to draw; a row under its own kerb heading is handed none,
+          because that would be the heading said twice (ADR-187). */}
+      {row.kerb === undefined ? null : (
+        <span className="shrink-0 rounded-sm bg-surface-2 px-1 py-px text-label text-subtle tabular-nums">
+          {row.kerb}
+        </span>
+      )}
       {row.readout.kind === 'eta' ? (
         <EtaBadge label={row.readout.label} urgency={row.readout.urgency} />
       ) : row.readout.kind === 'headway' ? (

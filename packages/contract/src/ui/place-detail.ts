@@ -97,6 +97,131 @@ const KERB_GROUPS: SlotNode = {
   ],
 }
 
+/**
+ * **The time axis** — the headline zone, and everything in it (`proposals/07` Q5, ADR-187).
+ *
+ * Declared as a factory rather than a constant because exactly one thing differs between the two states
+ * that draw it: the subtitle names *any boarding point* at a merged place and does not at a lone stop,
+ * where there is only one and the phrase would distinguish nothing. Two states rather than a `oneOf`,
+ * because the format's discriminant must be a string and `grouped` is a boolean — and because "a lone
+ * stop" and "a merged place" are already the axis on which this spec's states are cut.
+ *
+ * ## The ticks are declared, and that is not obvious
+ *
+ * They are `aria-hidden` on the web: a screen reader gets each bus's own reading on its token, and a ruler
+ * read aloud between them is noise. But the conformance walker sees **presence, not visibility** — the trap
+ * the FAQ's collapsed `<details>` found — and these carry real text, so a spec that ignored them would be
+ * describing a screen that does not exist. Declaring them is also the only way the *word* at the origin is
+ * held to being the app's own: `kind` is a string on the tick precisely so this `oneOf` can exist.
+ *
+ * ## `axisStretched` is the cue that would otherwise be lost
+ *
+ * The layout gives a clump more room than the clock does. Sighted riders are told by a dashed mark; a
+ * screen reader can perceive none of that, so the axis says it in words. It is the one slot here whose
+ * absence would be a **correctness** failure rather than a missing feature: an elastic ruler that does not
+ * admit it is elastic is read as a linear one, which is the ADR-008 objection this whole zone had to answer.
+ */
+const AXIS = (kerbs: 'one' | 'many'): SlotNode[] => [
+  {
+    name: 'axisHeading',
+    text: { message: 'placeLeavingSoon' },
+    invariant:
+      '"Leaving soon", not "Next departures": the second reads as a complete list and this is deliberately not one. The axis holds a ten-minute window and everything outside it is in the list below — a caption that over-claims is the same species of problem as a silent filter (ADR-008).',
+  },
+  {
+    name: 'axisWindow',
+    text: {
+      message: kerbs === 'many' ? 'placeAxisWindow' : 'placeAxisWindowFlat',
+      args: { n: 'axis.windowMin' },
+    },
+    invariant:
+      'The sentence that makes the zone honest, and it has to carry BOTH halves. The window, so a rider knows the axis is not everything. And — only where the place has more than one boarding point — that it spans all of them, which is the one thing the axis does that the grouped list below structurally cannot. `windowMin` comes off the view rather than from a renderer’s own constant.',
+  },
+  {
+    name: 'axisTicks',
+    each: 'axis.ticks',
+    of: [
+      {
+        name: 'tickLabel',
+        oneOf: 'kind',
+        cases: {
+          due: [
+            {
+              name: 'tickDue',
+              text: { message: 'placeAxisDue' },
+              invariant:
+                'The app’s own word for *a bus is here now*, the same one `etaLabelParts` puts on a reading under a minute — never a second word meaning the same thing. The owner’s note: *"instead of \u2018now\u2019 we should maybe use \u2018Due\u2019 to match our existing terminology"*.',
+            },
+          ],
+          minute: [{ name: 'tickMinute', text: { field: 'minute' } }],
+        },
+      },
+    ],
+    invariant:
+      'One mark every `AXIS_TICK_EVERY_MIN` minutes plus the window’s own end, each at the position the kernel computed — **not at an even fraction of the height**. The ruler moves with the content; a renderer that spaced these evenly would be drawing a linear axis under an elastic layout, which is the one way this zone could lie outright.',
+  },
+  {
+    name: 'axisStretched',
+    text: { message: 'placeAxisStretched' },
+    when: 'axis.stretched',
+    why: 'Nothing was stretched, so there is nothing to disclose — and a cue on every axis is a cue on none.',
+    invariant:
+      'Visually-hidden on the web and carried by the dashed marks for everyone else. The words are required, not the styling: `stretched` is a field of the view for exactly this reason, so neither renderer decides for itself whether the ruler owes the reader an admission.',
+  },
+  {
+    name: 'axisTokens',
+    each: 'axis.tokens',
+    of: [
+      { name: 'tokenRouteNo', text: { field: 'routeNo' } },
+      { name: 'tokenDestination', text: { field: 'destination' } },
+      ...(kerbs === 'many'
+        ? [
+            {
+              name: 'tokenKerb',
+              text: { field: 'kerb' },
+              invariant:
+                '**The anti-duplicate, and the reason the axis is not a second copy of the list below it.** It carries the one fact that list is organised around, so a rider reads a token and walks to the right boarding point. Absent at a lone stop, where it would be identical on every token.',
+            } satisfies SlotNode,
+          ]
+        : []),
+      {
+        name: 'tokenReadout',
+        oneOf: 'label.kind',
+        cases: {
+          mins: [
+            { name: 'tokenValue', text: { field: 'label.value' } },
+            { name: 'tokenUnit', text: { field: 'label.unit' } },
+          ],
+          due: [{ name: 'tokenDue', text: { field: 'label.label' } }],
+          departed: [
+            {
+              name: 'tokenDeparted',
+              text: {
+                literal: '—',
+                why: 'The same em dash `PlaceRow` draws, for the same reason: the reading exists but names a moment already past, and inventing "gone" would be a claim the feed did not make (ADR-008). Reachable here only in the seconds between a bus passing its published time and the round that drops it.',
+              },
+            },
+          ],
+        },
+      },
+    ],
+    invariant:
+      'Soonest first, one per placeable bus, **and nothing capped**. A cap here would be the most natural thing in the world to add at a busy interchange and the least honest — a rider cannot tell a short axis from a quiet place (ADR-008). The position is the kernel’s; the pixels are the renderer’s.',
+  },
+]
+
+/** The rider's own saved routes at this place — the middle zone, between the axis and the list. */
+const SAVED_ZONE: SlotNode[] = [
+  { name: 'savedHeading', text: { message: 'placeYourRoutes' } },
+  {
+    name: 'savedRows',
+    each: 'saved',
+    of: [{ name: 'row', component: 'PlaceRow' }],
+    invariant:
+      'The **same rows** that appear under their kerbs below, drawn again and not moved — a bus can be on the axis, here, and in the grouped list, and none of the three is dimmed. That repetition is the accepted cost of the three-zone screen: hiding a row because it is drawn elsewhere is the silent filter ADR-008 forbids, and a rider who cannot find a bus where they expect it has lost more than one who sees it twice. Ordered soonest-first (a live reading, then a timetable, then the dashes — ADR-144’s tiering), where the list below keeps server order: this zone is for choosing and that one is for looking up.',
+  },
+]
+
 /** The chrome above the list: the summary sentence and the basemap credit. Every loaded state shows both. */
 const LOADED_CHROME: SlotNode[] = [
   {
@@ -160,6 +285,49 @@ export const PLACE_DETAIL_SPEC: ComponentSpec = {
               '`rows` is populated only when the place is **not** grouped, and `groups` only when it is. A renderer that read both would draw every row twice; one that read only `groups` would draw nothing for a lone stop. Both are pinned by a corpus property.',
           },
         ],
+      },
+    },
+
+    /**
+     * A lone stop busy enough for a headline: the axis, then the flat list (`proposals/07` Q5).
+     *
+     * **The floor is met here and the badge is not drawn**, which is the pair of decisions this state
+     * exists to pin. Three placeable buses is `AXIS_MIN_DEPARTURES` exactly — below it there is no axis at
+     * all, because a ruler holding two marks shows no clump and no gap and is a list wearing a costume.
+     * And the kerb badge is absent, because a code identical on every token distinguishes nothing.
+     */
+    leavingSoon: {
+      must: 'The axis above the flat list: its heading, the window it covers, the ruler’s marks, and one token per bus inside it — each with its route, where it is headed, and its reading.',
+      mustNot:
+        'A boarding-point badge on a token at a place with one boarding point; or an axis where fewer than three buses are due, which would be ceremony over a list.',
+      why: 'The axis is the only view on this screen in time order — the list below is in the operators’ order, one kerb or three — so it answers a question nothing else here does even at the quietest place that clears the floor.',
+      enforcement: {
+        shows: [
+          ...LOADED_CHROME,
+          FEED_NOTICE,
+          ...AXIS('one'),
+          { name: 'routesLabel', text: { message: 'routesAtStop' } },
+          { name: 'rows', each: 'rows', of: [{ name: 'row', component: 'PlaceRow' }] },
+        ],
+      },
+    },
+
+    /**
+     * The whole Q5 screen: axis, then the rider's own routes, then the grouped list (ADR-187).
+     *
+     * Three zones answering three questions — *what is leaving here soon, from any kerb* · *what about the
+     * routes I actually take* · *which kerb do I stand at and what else goes from it* — and the state is
+     * declared as one because the **order** is the design. A rider reads top to bottom from glance to
+     * decide to look up, and a renderer that put the saved zone under the list would have inverted that
+     * while satisfying every slot taken individually.
+     */
+    savedHere: {
+      must: 'All three zones, in order: the axis with a boarding-point badge on every token, then "Your routes here" with the rider’s saved rows soonest-first, then the kerb groups.',
+      mustNot:
+        'A bus dropped, dimmed or moved because it appears in more than one zone — the repetition is the design, and hiding it is the silent filter ADR-008 forbids.',
+      why: 'The one state where the screen’s whole shape is under test rather than one of its parts, and the only one that can catch the zones being reordered.',
+      enforcement: {
+        shows: [...LOADED_CHROME, FEED_NOTICE, ...AXIS('many'), ...SAVED_ZONE, KERB_GROUPS],
       },
     },
 
