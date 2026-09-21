@@ -12652,8 +12652,25 @@ reached MapLibre's canvas. The map was, for one commit, a picture.
   DOM is the approximate-line caption, and left it `absolute inset-0` — a full-bleed sheet of glass over
   the map, invisible and impassable. It is positioned where its caption goes now.
 · **The rule is in the taxonomy rather than in three files.** `isMapBacked(kind)` in `shell/headers.ts` is
-  derived from `map` / `mapRoot`, and `test/header-taxonomy.test.tsx` asserts the class per screen across
-  the whole declared set — so a ninth screen gets the question asked of it automatically.
+  derived from `map` / `mapRoot`, and `test/header-taxonomy.test.tsx` asserts it per screen across the
+  whole declared set — so a ninth screen gets the question asked of it automatically.
+
+**Decision 1b — the action sheet, and the fact that made the first fix incomplete.** The owner reported a
+second dead surface within the hour: *"the bus route+stop actionsheet (used for favouriting) is no longer
+registering clicks."* It is a modal `<dialog>`, which *looks* exempt from all of this — it is promoted to
+the **top layer**, painted above every stacking context, focus-trapped, inert-ing the page behind it. None
+of that matters here: **`pointer-events` inherits down the DOM tree, and the top layer changes painting and
+stacking, not inheritance.** The sheet is rendered inside the screen's `<main>`, so it inherited `none`,
+opened perfectly, and registered nothing. Favouriting a route at a stop was unreachable.
+· `BottomSheet` claims `pointer-events-auto` on its `<dialog>` now, which covers both sheets behind it —
+  it is the only `<dialog>` implementation in the app and there are no portals, so that is the whole class.
+· **Two failures of the same rule in one day is a statement about the approach, not about the two files.**
+  "Every interactive descendant remembers" is not a rule anyone can follow. So the taxonomy suite walks
+  *every* control on each map screen up to `<main>` looking for a re-enabling ancestor and names the ones
+  that find none — class-based rather than computed, because jsdom loads no stylesheet and
+  `getComputedStyle` would answer `auto` for everything and pass a screen where nothing can be pressed.
+  It catches what a cold mount renders; a surface that only exists after a tap is asserted on its own
+  component, which is why `route-stop-board.test.tsx` now has the claim too.
 
 **Decision 2 — the camera is remembered against the history entry, and Back restores it.**
 
@@ -12673,14 +12690,19 @@ the rider; arriving at a fresh entry frames it.
   would otherwise decide it: a child screen publishes before its parent layer runs, so a separate effect
   would race the reconciler within one commit.
 
-**Both were found the same way, and it is the reason the tool exists.** Neither is visible to jsdom, which
-hit-tests nothing and lays nothing out, nor to the extension-driven browser tab, which is `hidden` and
-never runs a frame. `pnpm map:shot` grew a `__drag` binding for this — `Input.dispatchMouseEvent` over
-CDP, because MapLibre ignores untrusted synthetic events, so **dragging is the one thing a page can ask
-for and cannot do to itself.** The verification is: markers move by (-140, -108) for a drag of (-130,
+**All three were found the same way, and it is the reason the tool exists.** None is visible to jsdom,
+which hit-tests nothing and lays nothing out, nor to the extension-driven browser tab, which is `hidden`
+and never runs a frame. `pnpm map:shot` grew two bindings for this. `__drag` first —
+`Input.dispatchMouseEvent` over CDP, because MapLibre ignores untrusted synthetic events, so **dragging is
+the one thing a page can ask for and cannot do to itself.** Then `__press`, for the sheet, and it makes a
+sharper point: **`el.click()` dispatches straight at the element and skips hit-testing entirely**, so it
+fires happily through `pointer-events: none` and would have called the dead sheet healthy. A press at a
+*point* is the only honest way to ask whether a rider can reach something. Measured both ways — with the
+fix, opening the sheet and pressing *Add to favourites* takes the saved count 0 → 1; without it, the sheet
+still opens and the count stays 0. The verification is: markers move by (-140, -108) for a drag of (-130,
 -100); pan Home, open a place, press Back, and the panned camera comes back byte-identical while a fresh
 entry does not inherit it.
 
 **What a suite can still hold, so this is not all manual.** The pointer rule is structural and is checked
-per screen against the taxonomy. The restore is not — it needs a live camera — and that is stated here
+per screen against the taxonomy, control by control. The restore is not — it needs a live camera — and that is stated here
 rather than implied: `docs/07` carries it as the one part of this layer whose only harness is a browser.

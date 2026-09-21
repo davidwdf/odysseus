@@ -21,7 +21,9 @@
 //   pnpm map:shot <url> [out.png]
 //   pnpm map:shot http://localhost:8082/ /tmp/home.png
 //
-// Inside the page script, `__drag(JSON.stringify({x, y, dx, dy}))` performs a **trusted** mouse drag —
+// Inside the page script, `__press(JSON.stringify({x, y}))` performs a **trusted** click at a viewport
+// point — which is the only honest way to ask "can a rider reach this": `el.click()` skips hit-testing
+// and fires through `pointer-events: none`. `__drag(JSON.stringify({x, y, dx, dy}))` is a **trusted** drag —
 // the only way to move a MapLibre camera, since it ignores untrusted synthetic events. Await a tick
 // after calling it.
 //
@@ -136,9 +138,27 @@ await sleep(9000)
 // ask for and cannot do to itself. `Input.dispatchMouseEvent` is the browser's own, so this is the only
 // place in the repo that can answer "can a rider pan the map".
 await send('Runtime.addBinding', { name: '__drag' })
+await send('Runtime.addBinding', { name: '__press' })
 ws.addEventListener('message', async (e) => {
   const m = JSON.parse(e.data)
-  if (m.method !== 'Runtime.bindingCalled' || m.params.name !== '__drag') return
+  if (m.method !== 'Runtime.bindingCalled') return
+  if (m.params.name === '__press') {
+    // A **press at a point**, which is the only way to test that something is reachable. `el.click()`
+    // dispatches straight at the element and skips hit-testing altogether, so it fires happily through
+    // `pointer-events: none` — it would have called the dead action sheet healthy (ADR-190).
+    const p = JSON.parse(m.params.payload)
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await send('Input.dispatchMouseEvent', {
+        type,
+        x: p.x,
+        y: p.y,
+        button: 'left',
+        clickCount: 1,
+        buttons: type === 'mousePressed' ? 1 : 0,
+      })
+    return
+  }
+  if (m.params.name !== '__drag') return
   const { x, y, dx, dy } = JSON.parse(m.params.payload)
   await send('Input.dispatchMouseEvent', {
     type: 'mousePressed',

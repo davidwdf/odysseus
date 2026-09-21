@@ -370,6 +370,38 @@ describe('the sheet’s four arms, in order', () => {
     return (container.textContent ?? '').replace(/\s+/g, ' ')
   }
 
+  it('can be pressed at all — it claims its own pointer events', () => {
+    /**
+     * **The regression that reached the owner**, and the one a cold screen mount cannot see.
+     *
+     * A map-backed screen's `<main>` is `pointer-events-none` so the shared map underneath can be
+     * dragged (ADR-190), and this sheet is rendered inside it. `pointer-events` **inherits down the DOM
+     * tree**: a modal `<dialog>` is promoted to the top layer for painting and stacking, *not* for
+     * inheritance — so it opened, looked exactly right, trapped focus, and registered no click on any of
+     * its buttons. Favouriting a route at a stop was unreachable.
+     *
+     * `header-taxonomy.test.tsx` walks every control on each map screen for this, but it can only see
+     * what a cold mount renders, and this sheet only exists after a tap. So the claim is asserted here,
+     * on the component, where it is true regardless of who opens it.
+     */
+    render({ arrivals: [], incomplete: false, loading: false })
+    const dialog = container.querySelector('dialog')
+    expect(
+      dialog,
+      'the sheet is not a dialog any more — check the walk below still holds',
+    ).not.toBeNull()
+    expect(
+      dialog?.classList.contains('pointer-events-auto'),
+      'the sheet inherits `pointer-events: none` from a map-backed screen and cannot be pressed',
+    ).toBe(true)
+    // …and nothing between the dialog and a button turns them off again.
+    for (const button of container.querySelectorAll('button'))
+      expect(
+        (button.closest('.pointer-events-none') ?? null) === null,
+        `a control inside the sheet is switched off: ${button.textContent?.trim()}`,
+      ).toBe(true)
+  })
+
   it('shows the times when there are times', () => {
     // **Scoped to the arrivals element, not to the sheet's whole text**, and that is not fussiness: the
     // sheet gained a fare block whose child-concession label is "Child (3-11)". Against `textContent`

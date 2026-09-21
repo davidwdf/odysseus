@@ -127,11 +127,16 @@ describe('what each screen actually renders', () => {
           // on all three map screens at once (ADR-190).
           expect(cls.includes('pointer-events-none'), cls).toBe(isMapBacked(kind))
           if (!isMapBacked(kind)) return
-          // …and the chrome takes its events back, or the screen is transparent to the rider too. The
-          // sheet is the piece every map-backed screen has; it claims them itself rather than at three
-          // call sites.
-          const sheet = container.querySelector('.pointer-events-auto')
-          expect(sheet, 'nothing on this screen can be touched at all').not.toBeNull()
+          // …and **every** control takes its events back, which is the half a "something is clickable"
+          // check let through. `pointer-events` inherits down the DOM tree, so one un-reclaimed ancestor
+          // makes an entire subtree dead — and it did, twice in a day: the map itself, and then the
+          // route-stop action sheet, which is a modal `<dialog>` and therefore *looked* exempt (the top
+          // layer changes painting and stacking, not inheritance).
+          //
+          // Class-based rather than computed, deliberately: jsdom loads no stylesheet, so
+          // `getComputedStyle` would answer `auto` for everything and this would pass on a screen where
+          // nothing could be pressed. The classes are the declaration; this reads the declaration.
+          expect(unreachable(), 'controls with no way to receive a press').toEqual([])
         },
       )
 
@@ -155,6 +160,35 @@ describe('what each screen actually renders', () => {
 // The honest half, asserted so it cannot rot into a claim: the taxonomy says in its own data which of its
 // rules nothing checks, and `collapses` / `floats` are those rules. If someone later teaches a suite to see
 // a collapse, this test fails and the wording has to be updated with it — which is the point.
+/**
+ * Controls inside a pointer-transparent screen that no ancestor has re-enabled.
+ *
+ * Walks from each interactive element up to `<main>` looking for `pointer-events-auto`. Anything that
+ * reaches `<main>` without finding one is dead to a press, however perfect it looks — and looking perfect
+ * is the whole problem: nothing renders differently, jsdom hit-tests nothing, and a projection compares
+ * text. Named rather than counted, so a failure says *which* control a rider cannot touch.
+ */
+function unreachable(): string[] {
+  const root = main()
+  const dead: string[] = []
+  for (const el of root.querySelectorAll('button, a[href], dialog, input, select, textarea')) {
+    let node: HTMLElement | null = el as HTMLElement
+    let reclaimed = false
+    while (node && node !== root) {
+      if (node.classList.contains('pointer-events-auto')) {
+        reclaimed = true
+        break
+      }
+      node = node.parentElement
+    }
+    if (!reclaimed)
+      dead.push(
+        `<${el.tagName.toLowerCase()}> ${el.getAttribute('aria-label') ?? el.textContent?.trim().slice(0, 40) ?? ''}`,
+      )
+  }
+  return dead
+}
+
 describe('what is NOT enforced says so', () => {
   it('marks the two moving titles as unenforced', () => {
     for (const kind of ['collapsing', 'map'] as const) {

@@ -45,9 +45,16 @@
 > The owner reported **the map was no longer draggable**, and it was: making the screens background-less
 > so the map could show through left them still covering the viewport for *hit-testing*, so every press
 > landed on the screen and none reached the canvas. Transparent to the eye is not transparent to a press.
-> The map screens are `pointer-events-none` now and their chrome takes its events back — a rule that lives
-> in `shell/headers.ts`'s taxonomy (`isMapBacked`) and is checked per screen, so a ninth screen gets asked
-> the question automatically.
+> The map screens are `pointer-events-none` now and their chrome takes its events back. It caught a second
+> surface an hour later — the route-stop action sheet, which **looked** exempt: a modal `<dialog>` is
+> promoted to the top layer, but the top layer changes painting and stacking, **not inheritance**, so it
+> opened perfectly and registered nothing and favouriting a route was unreachable.
+>
+> Two failures of one rule in a day is a statement about the approach: *"every interactive descendant
+> remembers"* is not a rule anyone can follow. So the taxonomy suite now walks **every** control on each
+> map screen up to `<main>` and names any that no ancestor has re-enabled, and `pnpm map:shot` grew
+> `__press` — because `el.click()` skips hit-testing and fires through `pointer-events: none`, so it would
+> have called the dead sheet healthy.
 >
 > And **Back now restores the camera you left**, keyed on the history entry rather than the URL — §7e's
 > last open item, closed. It fixed a second bug on the way in: `moved` was reset per route *pattern*, so
