@@ -130,9 +130,7 @@ vi.mock('../src/adapters/datasource', () => ({
   dataSource: { getStop: () => stop(), getClientPolicy: () => Promise.resolve(undefined) },
 }))
 
-const { PlaceDetail, CARD_DOCKED_BOTTOM, SNAP_BASE, tailRoom } = await import(
-  '../src/screens/PlaceDetail'
-)
+const { PlaceDetail, tailRoom } = await import('../src/screens/PlaceDetail')
 // The preference store is real, not mocked: which routes a rider saved at this place is this screen's
 // input, so a mock of it would be a mock of the thing the star block below is about.
 const { usePreferences } = await import('../src/lib/preferences')
@@ -471,23 +469,26 @@ describe('the saved-state star — the other half of WP6-8’s blocker', () => {
     expect(stars()).toHaveLength(0)
   })
 
-  it('draws one per zone the saved row appears in, and marks each pressed', async () => {
+  it('draws the control once, in the zone a rider curates from', async () => {
     const view = await mountWith([])
     const row = (view.grouped ? view.groups.flatMap((g) => g.rows) : view.rows)[0]
     if (!row) throw new Error('the fixture has no rows')
     const key = formatFavoriteRouteKey(row.stopId, row.routeId)
     await mountWith([key])
-    // **Two, and that is the design rather than a leak** (ADR-187). Saving a route puts its row in the
-    // "Your routes here" zone as well as under its kerb, and each row carries its own un-save control —
-    // deliberately, because the zone that lists a rider's saved routes is where they will go to drop one,
-    // and it sits at the top where the grouped list may be a long scroll away. Pressing either clears both.
-    expect(stars()).toHaveLength(2)
-    for (const star of stars()) {
-      expect(star.getAttribute('aria-pressed')).toBe('true')
-      // The name is a word, not a graphic: without it the star is invisible to a screen reader — the same
-      // hole ADR-093 found in the bus token, on a control rather than an indicator.
-      expect(star.getAttribute('aria-label')).toBe(t(LOCALE, 'saved'))
-    }
+    // **One, not two, and not one per saved row** (ADR-188). The saved route appears twice on this
+    // screen — in "Your routes here" and under its kerb — and both rows wear the flag, because what a
+    // rider is told must not depend on which zone they are reading. Only the curation zone carries the
+    // tappable star: it is the screen's one un-save exit, and repeating it down a list of thirty-two
+    // routes a rider mostly has not saved is how it came to be mistaken for an indicator.
+    expect(stars()).toHaveLength(1)
+    const star = stars()[0]
+    expect(star?.getAttribute('aria-pressed')).toBe('true')
+    // The name is a word, not a graphic: without it the star is invisible to a screen reader — the same
+    // hole ADR-093 found in the bus token, on a control rather than an indicator.
+    expect(star?.getAttribute('aria-label')).toBe(t(LOCALE, 'saved'))
+    // And the flag is on both rows, as a declared word rather than as a graphic.
+    const words = readTree(container).text.filter((w) => w === t(LOCALE, 'saved'))
+    expect(words.length, 'the flag is drawn on one zone only').toBe(2)
   })
 
   it('unsaves on press, and takes the star with it', async () => {
@@ -515,21 +516,29 @@ describe('the saved-state star — the other half of WP6-8’s blocker', () => {
     expect(interactive.filter((el) => el.parentElement?.closest(INTERACTIVE))).toHaveLength(0)
   })
 
-  it('changes not one word of the projection, which is what keeps it idiom', async () => {
-    // The control that makes the spec's classification honest rather than convenient: if the star ever
-    // carried text, every Place-row projection would differ between the renderers and this would have to
-    // become a declared slot.
+  it('adds exactly one declared word to the list, and the control adds none', async () => {
+    // **The check that keeps the spec's classification honest rather than convenient**, rewritten for
+    // ADR-188's split. Two things now sit on a saved row and only one of them may be seen by a
+    // projection: the **flag** is a declared slot and contributes the word "Saved"; the **star** is a
+    // control with no text node, which is the entire basis for `place-row.spec.json` calling it idiom.
     //
-    // **What saving DOES change is the "Your routes here" zone, and that is declared** (ADR-187) — so the
-    // comparison removes it before reading the text. Removing it is the point of the test rather than a
-    // dodge: everything *outside* that zone must be untouched, and if the star ever grew a word the
-    // grouped list below would differ and this would go red exactly as it used to.
+    // So saving must change the grouped list by *precisely* that one word per saved row and nothing
+    // else. If the star ever grew a label, or the flag grew a second word, or either renderer decided to
+    // draw one and not the other, this goes red — which is what the old version of this test did before
+    // the flag existed, and what it would have stopped doing if it had simply been deleted.
     const view = await mountWith([])
     const bare = readTree(container).text
     const row = (view.grouped ? view.groups.flatMap((g) => g.rows) : view.rows)[0]
     if (!row) throw new Error('the fixture has no rows')
     await mountWith([formatFavoriteRouteKey(row.stopId, row.routeId)])
-    expect(readTree(withoutSavedZone()).text).toEqual(bare)
+    // The saved zone is a whole new zone and is declared as one (ADR-187); it is cut before comparing,
+    // because what is under test here is what saving does to the list a rider was already reading.
+    const list = readTree(withoutSavedZone()).text.filter((w) => w !== t(LOCALE, 'saved'))
+    expect(list).toEqual(bare)
+    expect(
+      readTree(withoutSavedZone()).text.filter((w) => w === t(LOCALE, 'saved')),
+      'the flag did not reach the grouped list',
+    ).toHaveLength(1)
   })
 
   /**
@@ -564,22 +573,21 @@ describe('the map scroll-spy’s geometry — the half no projection can reach',
    * snap point per section, inset-aware, and a tail expression that leaves the last kerb room to reach the
    * line. The pixels themselves were measured in a browser and are recorded in ADR-106.
    */
-  it('gives every kerb section one declared snap point, inset-aware', async () => {
+  it('snaps every kerb section to the scroller’s own top edge, and to the same one', async () => {
+    // **The claim got simpler when the map moved to the shell** (ADR-189), and the simplification IS the
+    // fix. There is no docked card to clear any more: the list scrolls inside the sheet, whose top edge is
+    // both the spy's line and where `scrollIntoView({block:'start'})` lands. So the snap point is zero —
+    // stated rather than omitted, because "no offset" and "nobody set an offset" look identical in a DOM
+    // and only one of them is a decision.
+    //
+    // What is still being guarded is the original bug: the line and the snap point were two numbers (206
+    // and 214) and disagreed, so tapping any kerb lit the dot above the one it scrolled to, every time,
+    // on every place with more than one kerb. One expression is what makes that unrepeatable.
     await fixture('groupedKerbs')
-    const sections = [...container.querySelectorAll('section')]
+    const sections = [...container.querySelectorAll('section[data-active]')]
     expect(sections.length, 'the grouped fixture rendered no kerb sections').toBeGreaterThan(1)
-    for (const section of sections) {
-      // jsdom re-serialises the `calc()` into something of its own (`calc(228px + env(0px * , * …))`), so
-      // this asserts the two things that survive that: the base offset, and that the safe-area inset is
-      // part of it. A bare `214px` — the literal this replaced — has neither.
-      expect(section.style.scrollMarginTop).toContain(`${SNAP_BASE}px`)
-      expect(section.style.scrollMarginTop).toContain('safe-area-inset-top')
-    }
-    const [first] = sections
-    expect(
-      sections.every((s) => s.style.scrollMarginTop === first?.style.scrollMarginTop),
-      'two kerbs snapped to different places',
-    ).toBe(true)
+    for (const section of sections)
+      expect((section as HTMLElement).style.scrollMarginTop).toBe('0px')
   })
 
   it('pads a grouped place so its last kerb can reach the line, and a lone stop not at all', () => {
@@ -587,8 +595,9 @@ describe('the map scroll-spy’s geometry — the half no projection can reach',
     // scrolling before its final heading gets near the line, so tapping that dot moves nothing and lights
     // nothing. `apps/mobile` measures `lastGroupH` for exactly this.
     const grouped = tailRoom(true, 400)
-    expect(grouped).toContain('100dvh')
-    expect(grouped).toContain(`${SNAP_BASE}px`)
+    // The sheet's own tallest height, not the viewport's: the scroller is what the last kerb has to reach
+    // the top of, and since ADR-189 nothing sits above it to subtract.
+    expect(grouped).toContain('88dvh')
     expect(grouped, 'the measured group height is not subtracted').toContain('400px')
     expect(grouped, 'a short last group could pad the page negatively').toMatch(/^max\(\d+px,/)
     // A place with one flat list has nothing to scroll anywhere, so it gets a flat tail — the RN screen's
@@ -610,72 +619,63 @@ describe('the map scroll-spy’s geometry — the half no projection can reach',
    * The control is the first assertion: at rest the FIRST kerb is lit. A model that could not tell the two
    * apart would pass the interesting one for free.
    */
-  it('scrolls far enough for the last kerb to reach the line, and lights that kerb', async () => {
-    /** The chrome above the first kerb — header, summary, map card. Any value: nothing depends on it. */
+  it('scrolls far enough for the last kerb to reach the line, and marks that kerb active', async () => {
+    /** The chrome above the first kerb — the sheet's heading and the summary. Any value. */
     const CHROME = 320
     /** A kerb group's height, and the one the tail is measured against. */
     const KERB = 120
-    const VIEWPORT = window.innerHeight
-    expect(VIEWPORT, 'jsdom reports no viewport height to model against').toBeGreaterThan(0)
+    /** The sheet's scroller, as tall as its tallest detent. */
+    const SHEET = Math.round(window.innerHeight * 0.88)
+    expect(SHEET, 'jsdom reports no viewport height to model against').toBeGreaterThan(0)
 
     const c = caseNamed(FIXTURE.groupedKerbs as string)
     const view = viewFor(c)
     if (!view.grouped) throw new Error('the grouped fixture is not grouped')
     const lastPole = view.groups.at(-1)?.poleId
     if (lastPole === undefined) throw new Error('the grouped fixture has no kerbs')
-    const litFor = (poleId: string) => view.pins.findIndex((pin) => pin.ids.includes(poleId))
-    // The kerbs must be on **different** dots, or "the last one lights" is true of any of them. ADR-086
-    // folds poles published at one coordinate into a single pin, so this is a claim about the fixture.
-    expect(litFor(lastPole), 'the last kerb is on no pin at all').toBeGreaterThanOrEqual(0)
-    expect(litFor(lastPole), 'every kerb in this fixture folds into one dot').not.toBe(
-      litFor(view.groups[0]?.poleId as string),
-    )
 
-    // `MiniMap` draws no pins until it has measured itself, and jsdom measures everything as zero.
-    const restoreWidth = stubClientWidth(320)
-    try {
-      await fixture('groupedKerbs')
-      const card = container.querySelector('div.sticky')
-      const sections = [...container.querySelectorAll('section')]
-      if (!card) throw new Error('the docked map card is not on screen')
-      expect(sections).toHaveLength(view.groups.length)
+    await fixture('groupedKerbs')
+    const sections = [...container.querySelectorAll('section[data-active]')] as HTMLElement[]
+    expect(sections).toHaveLength(view.groups.length)
+    const scroller = container.querySelector('.sheet-scroll')
+    if (!scroller) throw new Error('the sheet rendered no scroll container')
 
-      // The card is docked; only its bottom edge is read, and the spy adds the gap back itself.
-      card.getBoundingClientRect = () => rect(0, CARD_DOCKED_BOTTOM)
-      /** Put the page at `scroll` and let the spy look. */
-      const scrollTo = (scroll: number) => {
-        sections.forEach((section, i) => {
-          section.getBoundingClientRect = () => rect(CHROME + i * KERB - scroll, KERB)
-        })
-        act(() => window.dispatchEvent(new Event('scroll')))
-      }
-      /** Which dot `MiniMap` is drawing lit — the undimmed one. Its dots are in `view.pins` order. */
-      const lit = () => {
-        const dots = [...card.querySelectorAll('div.rounded-full')]
-        expect(dots, 'the map drew no dots to light').toHaveLength(view.pins.length)
-        const undimmed = dots.filter((dot) => (dot as HTMLElement).style.opacity === '1')
-        expect(undimmed, 'exactly one dot is lit at a time').toHaveLength(1)
-        return dots.indexOf(undimmed[0] as Element)
-      }
-
-      scrollTo(0)
-      expect(lit(), 'at rest the first kerb is the lit one').toBe(
-        litFor(view.groups[0]?.poleId as string),
-      )
-
-      // How far this page can actually scroll, from the tail the screen itself declares for a kerb of
-      // this height. `tailRoom` is the screen's own function; `evaluateLength` only does the arithmetic a
-      // browser would do to it.
-      const tail = evaluateLength(tailRoom(true, KERB), VIEWPORT)
-      const page = CHROME + sections.length * KERB + tail
-      scrollTo(Math.max(0, page - VIEWPORT))
-      expect(
-        lit(),
-        'scrolled to the very bottom, the last kerb never reaches the spy’s line — it has no tail room',
-      ).toBe(litFor(lastPole))
-    } finally {
-      restoreWidth()
+    // **What the spy reads is the scroller's top edge**, since the map moved to the shell (ADR-189) and
+    // took the docked card with it. Everything else about this test is unchanged, including the thing it
+    // is really guarding: that the tail the screen declares is enough for the last kerb to get there.
+    scroller.getBoundingClientRect = () => rect(0, SHEET)
+    const scrollTo = (scroll: number) => {
+      sections.forEach((section, i) => {
+        section.getBoundingClientRect = () => rect(CHROME + i * KERB - scroll, KERB)
+      })
+      act(() => scroller.dispatchEvent(new Event('scroll')))
     }
+    /**
+     * Which kerb the screen says is the active one.
+     *
+     * Read off `data-active` rather than off a lit map dot, and **that is a real loss recorded rather
+     * than papered over**: the marks are MapLibre's now, jsdom has no WebGL, so the map half of this
+     * claim — *the right dot lights* — is no longer observable by any suite here. What survives is the
+     * half that decides it. The other half was walked in headless Chrome and is in `docs/07`.
+     */
+    const active = () => sections.findIndex((s) => s.dataset.active === 'true')
+
+    scrollTo(0)
+    expect(active(), 'at rest the first kerb is the active one').toBe(0)
+
+    // How far this sheet can actually scroll, from the tail the screen itself declares for a kerb of this
+    // height. `tailRoom` is the screen's own function; `evaluateLength` only does the arithmetic a
+    // browser would do to it. Nothing here restates the formula, which is what stops it agreeing with a
+    // broken one.
+    // The **viewport**, because `dvh` is a share of it — `evaluateLength` applies the 88 itself, and
+    // handing it the sheet's height would apply it twice.
+    const tail = evaluateLength(tailRoom(true, KERB), window.innerHeight)
+    const content = CHROME + sections.length * KERB + tail
+    scrollTo(Math.max(0, content - SHEET))
+    expect(
+      active(),
+      'scrolled to the very bottom, the last kerb never reaches the line — it has no tail room',
+    ).toBe(sections.length - 1)
   })
 })
 
@@ -695,21 +695,6 @@ function rect(top: number, height: number): DOMRect {
 }
 
 /**
- * Make every element report a width, for as long as the returned function has not been called.
- * `MiniMap` takes its first measurement from `clientWidth`, which jsdom answers 0 for because it lays
- * nothing out — and with no width it frames no tiles and draws no dots at all.
- */
-function stubClientWidth(width: number): () => void {
-  const proto = window.HTMLElement.prototype
-  const original = Object.getOwnPropertyDescriptor(proto, 'clientWidth')
-  Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => width })
-  return () => {
-    if (original) Object.defineProperty(proto, 'clientWidth', original)
-    else Reflect.deleteProperty(proto, 'clientWidth')
-  }
-}
-
-/**
  * Evaluate a CSS length the way a browser would, so a suite can ask how tall a page is.
  *
  * jsdom's CSSOM rejects `max()` wrapping a nested `calc(env(…))` outright — that is why `tailRoom` is
@@ -719,7 +704,13 @@ function stubClientWidth(width: number): () => void {
  * cannot read fails loudly instead of quietly agreeing.
  */
 function evaluateLength(expr: string, viewportPx: number): number {
-  let s = expr.replace(/100dvh/g, `${viewportPx}px`).replace(/env\([^()]*\)/g, '0px')
+  // `<n>dvh` rather than `100dvh` alone: the tail is measured against the **sheet's** tallest detent now
+  // (88dvh, ADR-189), not the whole viewport, and an evaluator that only knew `100dvh` would throw on the
+  // very expression it exists to check. `viewportPx` is the caller's idea of 100 % of the axis in
+  // question, so the share is applied to it.
+  let s = expr
+    .replace(/([\d.]+)dvh/g, (_all, pct: string) => `${(Number(pct) / 100) * viewportPx}px`)
+    .replace(/env\([^()]*\)/g, '0px')
   const sum = (terms: string) => {
     const parts = terms.trim().split(/\s+/)
     let total = Number.NaN

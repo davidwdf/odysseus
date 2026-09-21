@@ -1,15 +1,16 @@
-import { displayName, type MarkerStop, type RoutePath } from '@nextbus/core'
+import { displayName, type LatLng, type MarkerStop, mapIntent, type RoutePath } from '@nextbus/core'
 import { useEffect, useState } from 'react'
 import { dataSource } from '../src/adapters/datasource'
-import { landsdMapProvider } from '../src/adapters/mapProvider'
+import { landsdMapProvider, mapProvider } from '../src/adapters/mapProvider'
 import { MapView } from '../src/components/MapView'
 import { RouteMap } from '../src/components/RouteMap'
+import { MapSurface, useMapIntent } from '../src/map/MapSurface'
 
 /**
  * The interactive basemap, on its own, so it can be judged before any screen depends on it (ADR-154).
  *
  * It lives here rather than on Place detail for the reason ADR-112 gives for the lab existing at all:
- * a spec'd screen is an expensive place to try something. `MiniMap` still owns every shipping screen;
+ * a spec'd screen is an expensive place to try something. `MiniMap` owned every shipping screen then;
  * this proves the `MapProvider` seam and the engine, and M4 is what moves a screen onto it.
  *
  * ## Why the second half of this page exists
@@ -182,13 +183,19 @@ function RouteLines() {
           {error} — this section needs <code>pnpm dev:edge</code>.
         </p>
       ) : (
-        <RouteMap
-          path={path}
-          pending={pending}
-          stops={stops}
-          controlLabels={{ locate: 'Show my location' }}
-          className="relative h-[420px] w-full overflow-hidden rounded-lg"
-        />
+        /*
+          **A boxed instance of the app's own shared layer** (ADR-189), not a second kind of map.
+          `RouteMap` stopped owning a map when the layer moved to the shell — it is a painter now — so
+          this panel supplies the one thing the app's shell supplies: a surface and a camera. That makes
+          the panel strictly better than it was: it proves the worker is alive *and* that the layer and
+          its painters work, which is the half nothing else here can reach.
+        */
+        <div className="relative h-[420px] w-full overflow-hidden rounded-lg">
+          <MapSurface className="absolute inset-0">
+            <LabCamera stops={stops} />
+            <RouteMap path={path} pending={pending} stops={stops} />
+          </MapSurface>
+        </div>
       )}
 
       <p className="max-w-[70ch] text-caption text-muted">
@@ -200,4 +207,14 @@ function RouteLines() {
       </p>
     </section>
   )
+}
+
+/** The camera this panel asks for — the same declaration every screen in the app makes. */
+function LabCamera({ stops }: { stops: readonly { location: LatLng }[] }) {
+  useMapIntent(
+    'lab',
+    mapIntent({ frame: stops.map((s) => s.location) }, { zooms: mapProvider }),
+    {},
+  )
+  return null
 }

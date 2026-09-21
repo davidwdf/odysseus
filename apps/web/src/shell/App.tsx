@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router'
 import { useNavigationMoment } from '../hooks/useScrollToTop'
 import { useAppearance } from '../lib/appearance'
+import { MapSurface } from '../map/MapSurface'
 import { LocaleProvider } from '../providers/LocaleProvider'
 import { QueryProvider } from '../providers/QueryProvider'
 import { AboutData } from '../screens/AboutData'
@@ -140,8 +141,18 @@ function Root() {
   return (
     <QueryProvider>
       <LocaleProvider>
-        <Outlet />
         {/*
+          **The map is mounted here, once, and outlives every screen** (ADR-189). Inside the providers
+          because it reads the locale (the label tiles are language-specific) and the appearance; above
+          the outlet in the tree so it paints behind whatever screen is up. Screens never render a map —
+          they declare a `MapIntent` and this reconciles.
+
+          It draws nothing at all until a screen has published a camera worth building one for, so Home's
+          first paint — the PWA's first paint — does not pay for a GL context it has nothing to put in.
+        */}
+        <MapSurface>
+          <Outlet />
+          {/*
           **After `<Outlet/>`, which is the shell saying it is the fallback.** React runs a host node's
           `autoFocus` in the same commit phase as layout effects and in tree order, so declared here the
           announcer asks about focus only once the new screen has had its own commit to claim it — and
@@ -155,7 +166,8 @@ function Root() {
           Inside `LocaleProvider` for the ordinary reason: what it says is a catalogue string in the
           rider's language.
         */}
-        <NavigationMoment />
+          <NavigationMoment />
+        </MapSurface>
       </LocaleProvider>
     </QueryProvider>
   )

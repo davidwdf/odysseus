@@ -2,7 +2,51 @@
 
 > **Living handoff doc — update it at the end of each working session.**
 
-## 🟢 Snapshot 2026-09-21 (latest) — Place detail gets the time axis: three zones, glance → decide → look up
+## 🟢 Snapshot 2026-09-21 (latest) — One map for the whole app, and three shipped defects nobody could see
+
+> **Shipped:** ADR-188, ADR-189 — `proposals/07`'s **H-7b**, its last open row, at the owner's direction.
+> **Every row of that proposal is now closed.**
+>
+> ### What a rider sees now
+>
+> **One map, mounted once in the shell, shared by Home, Place detail and Route detail.** Navigating no
+> longer tears a map down and builds another: the GL context, the worker and the tile cache are paid for
+> once, and Home → Place → Route is one camera moving. Place detail joined the other two as a map-backed
+> screen — full-bleed map, content in a draggable sheet, the place's name as the sheet's heading — and
+> `MiniMap`, the second tile renderer, is **deleted**. A saved route now wears its star on the route badge
+> as it does on Home (ADR-188), with the un-save control kept to the *"Your routes here"* zone.
+>
+> ### The camera is a value, which is what makes the layer safe
+>
+> Screens never touch the map. Each declares a **`MapIntent`** — a frame, a point, or `hold` — and the
+> shell reconciles. It is corpus-pinned in `packages/core` (12 rows) and says nothing about MapLibre, so a
+> native port consumes it unchanged. Two of its four rules are facts the *shared* map created: **a frame
+> with no extent is a point** (`fitBounds` on a zero-area box zooms to maximum, which is most of Hong Kong
+> at one boarding point), and **nothing to frame means don't move** — a default centre was correct
+> per-screen and is a rider watching the world leap to Victoria Harbour and back.
+>
+> ### 🔴 Three defects had shipped, and every harness we had called them green
+>
+> The **Lands Department credit was missing from Home and Route detail** — a licence obligation (ADR-049)
+> that only `MiniMap` had ever drawn. The **map layer computed to nought pixels tall**, because
+> `maplibre-gl.css` sets `position: relative` on its container and Tailwind's `fixed` loses on cascade
+> order; the map fired `load`, fetched tiles and placed markers while being invisible. And the screens
+> **painted an opaque background over it**.
+>
+> Read that list again and note what it means: **nobody had ever seen the shared map**, and two of the
+> three would have been just as invisible on the old per-screen maps. jsdom lays nothing out; the
+> extension-driven browser tab is `hidden`, so it never runs a frame and MapLibre never reaches `load`.
+> `docs/07` had carried *"nothing exercises a map's markers or its camera"* for months for exactly this
+> reason. **`pnpm map:shot <url> [out.png] ["<js>"]`** is the answer — real headless Chrome over CDP with
+> SwiftShader — and that row is closed.
+>
+> ### Where to continue
+>
+> **Back does not restore the camera you left** (`docs/07`) — §7e's own list item, the last piece of the
+> Transit feel, and the most common navigation in the app. `H-8`'s shared-element transition still waits
+> on the route header. Save affordances are deliberately parked at the owner's direction.
+
+## 🟢 Snapshot 2026-09-21 — Place detail gets the time axis: three zones, glance → decide → look up
 
 > **Shipped:** ADR-187 — `proposals/07`'s **H-10**, the last rung-4 row, taken on its own after rungs 1–3
 > at the owner's direction. Q5 is answered: the time axis is worth drawing, and it lives on Place detail.

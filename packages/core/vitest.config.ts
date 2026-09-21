@@ -50,6 +50,7 @@ export default defineConfig({
         'src/ids.ts',
         'src/live.ts',
         'src/location-mark.ts',
+        'src/map-intent.ts',
         'src/mercator.ts',
         'src/policy.ts',
         'src/route-detail.ts',

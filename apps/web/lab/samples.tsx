@@ -330,29 +330,61 @@ export const SAMPLES: readonly SampleGroup[] = [
       {
         state: 'readout · live minutes',
         how: 'An arrival five minutes out, under a served policy that moves the imminence band. The tone is the band’s, never a literal in the component.',
-        render: () => <PlaceRow row={placeRow('a-served-policy-moves-the-imminence-band')} />,
+        render: () => (
+          <PlaceRow row={placeRow('a-served-policy-moves-the-imminence-band')} locale="en" />
+        ),
       },
       {
         state: 'readout · due',
         how: 'Inside the minute: the word, not “0 min”. A rider reading a zero would think they had missed it (ADR-008).',
-        render: () => <PlaceRow row={placeRow('an-arrival-inside-the-minute-reads-due')} />,
+        render: () => (
+          <PlaceRow row={placeRow('an-arrival-inside-the-minute-reads-due')} locale="en" />
+        ),
       },
       {
         state: 'readout · timetable',
         how: 'No live reading, but a published frequency — the arm that says a quiet route is not a broken one.',
         render: () => (
-          <PlaceRow row={placeRow('a-route-with-no-reading-falls-back-to-its-timetable')} />
+          <PlaceRow
+            row={placeRow('a-route-with-no-reading-falls-back-to-its-timetable')}
+            locale="en"
+          />
         ),
       },
       {
         state: 'readout · departed',
         how: 'The board answered and its last arrival is past: a dash.',
-        render: () => <PlaceRow row={placeRow('a-lone-stop-is-one-flat-list')} />,
+        render: () => <PlaceRow row={placeRow('a-lone-stop-is-one-flat-list')} locale="en" />,
       },
       {
         state: 'remarked',
         how: 'A remark rides the row under its destination, verbatim.',
-        render: () => <PlaceRow row={placeRow('a-remark-rides-the-row')} />,
+        render: () => <PlaceRow row={placeRow('a-remark-rides-the-row')} locale="en" />,
+      },
+      {
+        state: 'saved · in the list',
+        how: 'The flag sits on the badge, as it does on Home — “saved” is a property of that route, and the row’s right edge belongs to the arrival. The halo is `--bg`, which is what the row is standing on.',
+        render: () => (
+          <PlaceRow
+            row={{ ...placeRow('a-served-policy-moves-the-imminence-band'), saved: true }}
+            locale="en"
+          />
+        ),
+      },
+      {
+        state: 'saved · in the curation zone',
+        how: 'The same saved row inside “Your routes here”, where every row is saved and the heading has already said so: no flag, and the tappable star instead — that zone is the way out (ADR-188).',
+        render: () => (
+          <PlaceRow
+            row={{
+              ...placeRow('a-served-policy-moves-the-imminence-band'),
+              saved: true,
+              kerb: 'MK511',
+            }}
+            locale="en"
+            curate
+          />
+        ),
       },
     ],
   },

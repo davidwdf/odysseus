@@ -39,6 +39,14 @@ export const PLACE_ROW_SPEC: ComponentSpec = {
         'The operators’ service-type variants are already collapsed to one row per rider line by `dedupeRoutes`, so two rows with the same number at one kerb mean two genuinely different services — never a duplicate to hide.',
     },
     {
+      name: 'savedFlag',
+      text: { message: 'saved' },
+      when: 'saved',
+      why: 'Almost every row: a place serves thirty-two routes and a rider has saved two.',
+      invariant:
+        '**The row says the word; the flag itself is silent** (ADR-186, ADR-188). `SavedFlag` is `aria-hidden` with no text node on purpose — a word inside a shared decoration lands in every row’s projection on one renderer only, which is ADR-093’s bus-token trap — so the row carries a visually-hidden one, positioned here because that is where the DOM has it. It is a slot and not idiom because "saved" is *why this row is interesting*, and a mark half the riders cannot perceive is not a mark. Drawn identically in the curation zone, where the tappable star sits beside it: what a rider is **told** must not depend on which zone they are reading.',
+    },
+    {
       name: 'destinationArrow',
       text: {
         literal: '→',

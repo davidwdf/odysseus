@@ -2,6 +2,7 @@ import {
   applyLiveEtasToRouteDetail,
   displayName,
   type LatLng,
+  mapIntent,
   nearestIndex,
   type RouteDetail as RouteDetailPayload,
   type RouteDetailView,
@@ -19,6 +20,7 @@ import { ClockFading, CreditCard, type LucideIcon, MapPin, Repeat, Star } from '
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { dataSource } from '../adapters/datasource'
+import { mapProvider } from '../adapters/mapProvider'
 import { DirectionSwapIcon } from '../components/DirectionSwapIcon'
 import { FeedNotice, feedNotice } from '../components/FeedNotice'
 import { JourneyLines } from '../components/JourneyLines'
@@ -37,8 +39,10 @@ import { useRiderPosition } from '../hooks/useRiderPosition'
 import { useRoutePath } from '../hooks/useRoutePath'
 import { usePreferences } from '../lib/preferences'
 import { useStableValue } from '../lib/useStableValue'
+import { useMapIntent, useSharedMap } from '../map/MapSurface'
 import { useLocale } from '../providers/LocaleProvider'
 import { BackButton } from '../shell/BackButton'
+import { ROUTE_PATH } from '../shell/destinations'
 import { RouteContextCard } from './route/RouteContextCard'
 
 /**
@@ -165,6 +169,36 @@ export function RouteDetail() {
    * *renderings* on this screen read the same answer.
    */
   const markers = useMemo(() => routeMarkers(stopPoints), [stopPoints])
+
+  /**
+   * Everything that has to be inside the frame: the stops **and** the drawn line, as one array.
+   *
+   * Their union rather than either alone — a line that leaves the road to follow a flyover reaches past
+   * its own stops, and stops on a route whose geometry never arrived are all there is. `useStableValue`
+   * for the reason every array handed to the camera needs it: this is rebuilt on every live round, and
+   * an array that is merely *equal* would re-frame the map every thirty seconds and discard the rider's
+   * pan on a clock.
+   */
+  const mapFrame = useStableValue(
+    useMemo(
+      () => [
+        ...stopPoints.map((p) => p.location),
+        ...(routePath.data?.path ?? []).flatMap((c) =>
+          c.length === 2 && typeof c[0] === 'number' && typeof c[1] === 'number'
+            ? // GeoJSON is `[lng, lat]`, the reverse of `LatLng` everywhere else — the one place the two
+              // orders meet, and the schema documents it.
+              [{ lat: c[1], lng: c[0] }]
+            : [],
+        ),
+      ],
+      [stopPoints, routePath.data?.path],
+    ),
+  )
+  /** What the camera is on, so a focus never zooms the rider *out*. Absent until the map reports one. */
+  const sharedMap = useSharedMap()
+  const zoomNow = sharedMap?.getZoom()
+  /** Whether this screen's camera has been placed once — `RouteMap`'s `flown` ref, one level up. */
+  const placedRef = useRef(false)
 
   /**
    * The rider's own position, for the map's mark (M5).
@@ -348,6 +382,32 @@ export function RouteDetail() {
   const [sheetFraction, setSheetFraction] = useState(
     () => resolveDetent(ROUTE_DETENTS, DEFAULT_DETENT).fraction,
   )
+  /**
+   * **What the shared map should be showing** (ADR-189) — the route, or the stop the rider tapped.
+   *
+   * The frame is the stops *and* the drawn line, as one array, because what has to be visible is their
+   * union and neither alone is it: a line that leaves the road to follow a flyover reaches past its own
+   * stops. `mapIntent` decides the rest, including the thing that used to be two effects arguing — a
+   * focus outranks the frame, and it cuts on the first placement and flies afterwards, because a rider
+   * who opened this screen *from* a stop has not asked to go anywhere.
+   */
+  const focusedAt = focusedIndex === undefined ? undefined : stopPoints[focusedIndex]?.location
+  const intent = mapIntent(
+    {
+      frame: mapFrame,
+      ...(focusedAt === undefined ? {} : { focus: focusedAt }),
+    },
+    {
+      zooms: mapProvider,
+      ...(zoomNow === undefined ? {} : { currentZoom: zoomNow }),
+      // The first *focus* on this screen is a placement rather than a movement; every later one is a
+      // flight. `placed` is the fact `RouteMap` kept in a `flown` ref, hoisted to where the camera is.
+      placed: placedRef.current,
+    },
+  )
+  placedRef.current = placedRef.current || intent.kind !== 'hold'
+  useMapIntent(ROUTE_PATH, intent, { bottom: sheetFraction, top: CHROME_INSET_FRACTION })
+
   const focusStop = useCallback(
     (index: number) => {
       setFocusedIndex(index)
@@ -591,7 +651,7 @@ export function RouteDetail() {
      * to three heights without the document's own scroll fighting it, and it is why the sticky-map
      * workaround this replaces is gone — there is no page scroll left to be sticky against.
      */
-    <main className="fixed inset-0 overflow-hidden bg-bg">
+    <main className="fixed inset-0 overflow-hidden">
       {/* The chrome, in flow and first — see the note above. The back control does not wait for the payload,
           deliberately, so a rider can leave a screen that is still loading. */}
       {/* One back control, always in the same place. It goes **flat** while the context card is open,
@@ -694,7 +754,6 @@ export function RouteDetail() {
             rider={rider}
             visibleInset={{ bottom: sheetFraction, top: CHROME_INSET_FRACTION }}
             onInteract={() => setChromeCollapsed(true)}
-            controlLabels={{ locate: t(locale, 'mapShowMyLocation') }}
             className="absolute inset-0"
           />
 

@@ -149,7 +149,13 @@ export const HEADER_KIND = {
   [SEARCH.path]: 'pushed',
   [ABOUT_PATH]: 'pushed',
   [FAQ_PATH]: 'pushed',
-  [PLACE_PATH]: 'collapsing',
+  // Place detail joined Route detail in the `map` cell when the map moved to the shell (ADR-189). It had
+  // been the taxonomy's only `collapsing` screen, and `proposals/07 §0c` predicted the move a round
+  // before it happened: *"the map is the shell's, not the screen's … Place detail stops being
+  // `collapsing` and becomes `map`"*. **`collapsing` now has no screen at all** — kept in the vocabulary
+  // rather than deleted, because it is the right answer for a tall header over a scrolling page and the
+  // next such screen should find it described rather than have to rediscover it.
+  [PLACE_PATH]: 'map',
   [ROUTE_PATH]: 'map',
 } satisfies Record<string, HeaderKind>
 
@@ -173,7 +179,9 @@ export const SCROLL_OWNER = {
   [SEARCH.path]: 'inner',
   [ABOUT_PATH]: 'page',
   [FAQ_PATH]: 'page',
-  [PLACE_PATH]: 'page',
+  // …and its scroll moved with it: the document is `fixed inset-0` now and the sheet owns the gesture,
+  // which is also what made the kerb spy simpler — its line is the scroller's own top edge.
+  [PLACE_PATH]: 'sheet',
   [ROUTE_PATH]: 'sheet',
 } satisfies Record<string, ScrollOwner>
 

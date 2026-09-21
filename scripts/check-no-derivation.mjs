@@ -74,6 +74,11 @@ const POLICED = [
   // "hoist it into a hook" becomes the way past the check. It joined with **no new allowlist entries** —
   // none of the six shape rules fires on any of the seven files already here.
   'apps/web/src/hooks/',
+  // Added with the shared map layer (ADR-189), for the same standing reason as `hooks/` above: the map's
+  // overlays moved out of three screen-owned components into painters here, and a rule that walked out
+  // of the gate's sight by changing directory would make "put it in `map/`" the way past the check.
+  // It joined with **one** allowlist entry, for a marker's pixel size — geometry, named below.
+  'apps/web/src/map/',
 ]
 
 const RULES = [
@@ -234,15 +239,6 @@ const ALLOWLIST = [
       'a finding here, and either would mean this had stopped being a drawing.',
   },
   {
-    file: 'apps/web/src/components/MiniMap.tsx',
-    rule: 'arithmetic',
-    why:
-      'The DOM twin of the RN map’s exemption, and the same argument line for line: which tiles cover the ' +
-      'viewport, where each dot lands, how thick its ring is. Every *rule* it could have held is already in ' +
-      '`packages/core` — `fitZoom`, `clampZoom`, `lngToWorldX`, `latToWorldY`, `mergeCoincidentPins` — which ' +
-      'is what made writing this component a rendering exercise rather than a second derivation.',
-  },
-  {
     file: 'apps/web/src/components/RouteStopRow.tsx',
     rule: 'arithmetic',
     snippet: 'animationDelay',
@@ -323,12 +319,6 @@ const ALLOWLIST = [
       'rider as words. The join exists precisely so the shape is declared once and both rails cut the same ' +
       'hole — writing the two `<path>`s out twice to avoid it would be the drift this file was extracted ' +
       'to prevent.',
-  },
-  {
-    file: 'apps/web/src/components/MiniMap.tsx',
-    rule: 'string-composition',
-    snippet: 'pin.ids.join(',
-    why: 'A React key for a folded pin, as in the RN twin. Not a caption; it never reaches a screen.',
   },
 ]
 

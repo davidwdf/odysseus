@@ -1,0 +1,476 @@
+{
+  "module": "map-intent",
+  "source": "src/map-intent.ts",
+  "version": 1,
+  "doc": "The camera, as a value (proposals/07 H-7b, ADR-189). One map is mounted for the whole app and screens never render one; instead each DECLARES what the camera should show and the shell reconciles. Declarative rather than imperative is the load-bearing choice and not a style preference: a screen that calls flyTo has put a decision in a view, which is the shape check-no-derivation exists to catch, while a screen that returns one of these has produced a value that can be pinned here and compared across three languages. Note what the intent deliberately does NOT carry: the visible inset. That is a live measurement of how much of the viewport a sheet is covering, changing every frame of a drag, and a corpus row pinning a pixel fraction would be pinning a gesture.",
+  "groups": {
+    "mapIntent": {
+      "doc": "What the shared map should be showing, given what a screen has. Four rules in order: a focus outranks the frame (and flies only once the camera has been placed, else cuts); otherwise fit everything including the rider where the screen asked for it; a frame with no extent is a POINT at SINGLE_POINT_ZOOM rather than a zero-area box; and nothing to frame is `hold` — leave the camera alone — never a default centre. The value says nothing about any map engine, which is what lets a native port consume it unchanged.",
+      "cases": [
+        {
+          "name": "a-places-kerbs-fill-the-frame",
+          "why": "THE ORDINARY CASE. Three boarding points of one place, no rider in the frame and nothing focused: a box around exactly those three, cut rather than flown because the app placed it and the rider did not ask to go anywhere.",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.3187,
+                  "lng": 114.1695
+                },
+                {
+                  "lat": 22.3191,
+                  "lng": 114.1699
+                },
+                {
+                  "lat": 22.3185,
+                  "lng": 114.1702
+                }
+              ]
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              }
+            }
+          },
+          "expect": {
+            "kind": "frame",
+            "bounds": {
+              "south": 22.3185,
+              "west": 114.1695,
+              "north": 22.3191,
+              "east": 114.1702
+            },
+            "ease": "cut"
+          }
+        },
+        {
+          "name": "the-rider-joins-the-frame-only-when-asked",
+          "why": "The same three kerbs with a rider a kilometre south, and the box grows to hold them both — which is what Home wants, because its whole board is ranked from where the rider is standing. Compare the row above: Place detail passes no rider, so a rider eight kilometres away cannot zoom a place’s three kerbs down to a smudge. Presence IS the decision, and it belongs to the screen.",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.3187,
+                  "lng": 114.1695
+                },
+                {
+                  "lat": 22.3191,
+                  "lng": 114.1699
+                },
+                {
+                  "lat": 22.3185,
+                  "lng": 114.1702
+                }
+              ],
+              "rider": {
+                "lat": 22.3046,
+                "lng": 114.1709
+              }
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              }
+            }
+          },
+          "expect": {
+            "kind": "frame",
+            "bounds": {
+              "south": 22.3046,
+              "west": 114.1695,
+              "north": 22.3191,
+              "east": 114.1709
+            },
+            "ease": "cut"
+          }
+        },
+        {
+          "name": "a-focus-outranks-the-frame-and-cuts-on-the-first-placement",
+          "why": "The rider tapped a stop before the camera had ever been placed — opening the screen from that stop, which is the common path. The frame is ignored and the camera CUTS: an arc from wherever the shared map happened to be would be a swoop across the harbour to arrive where the screen should have opened (ADR-045).",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.2793,
+                  "lng": 114.1628
+                },
+                {
+                  "lat": 22.3049,
+                  "lng": 114.1712
+                },
+                {
+                  "lat": 22.3193,
+                  "lng": 114.1694
+                },
+                {
+                  "lat": 22.3364,
+                  "lng": 114.1766
+                }
+              ],
+              "focus": {
+                "lat": 22.3049,
+                "lng": 114.1712
+              }
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              },
+              "currentZoom": 13
+            }
+          },
+          "expect": {
+            "kind": "point",
+            "at": {
+              "lat": 22.3049,
+              "lng": 114.1712
+            },
+            "zoom": 16,
+            "ease": "cut"
+          }
+        },
+        {
+          "name": "a-focus-flies-once-the-camera-has-been-placed",
+          "why": "NAMED PAIR with the row above — identical inputs, `placed` true. Now the rider HAS asked to go somewhere, and the arc is what connects where they were looking to where they are now. This pair is the whole of `RouteMap`’s `flown` ref, and pinning both halves is what stops a port from picking one.",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.2793,
+                  "lng": 114.1628
+                },
+                {
+                  "lat": 22.3049,
+                  "lng": 114.1712
+                },
+                {
+                  "lat": 22.3193,
+                  "lng": 114.1694
+                },
+                {
+                  "lat": 22.3364,
+                  "lng": 114.1766
+                }
+              ],
+              "focus": {
+                "lat": 22.3049,
+                "lng": 114.1712
+              }
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              },
+              "currentZoom": 13,
+              "placed": true
+            }
+          },
+          "expect": {
+            "kind": "point",
+            "at": {
+              "lat": 22.3049,
+              "lng": 114.1712
+            },
+            "zoom": 16,
+            "ease": "fly"
+          }
+        },
+        {
+          "name": "a-focus-never-zooms-a-rider-out",
+          "why": "The same tap with the rider already zoomed in past the focus zoom. `focusZoom` takes the greater of the two, so focusing a stop while looking closely at the street does not yank the camera back out to a fixed level.",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.2793,
+                  "lng": 114.1628
+                },
+                {
+                  "lat": 22.3049,
+                  "lng": 114.1712
+                },
+                {
+                  "lat": 22.3193,
+                  "lng": 114.1694
+                },
+                {
+                  "lat": 22.3364,
+                  "lng": 114.1766
+                }
+              ],
+              "focus": {
+                "lat": 22.3049,
+                "lng": 114.1712
+              }
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              },
+              "currentZoom": 18,
+              "placed": true
+            }
+          },
+          "expect": {
+            "kind": "point",
+            "at": {
+              "lat": 22.3049,
+              "lng": 114.1712
+            },
+            "zoom": 18,
+            "ease": "fly"
+          }
+        },
+        {
+          "name": "the-focus-zoom-is-clamped-to-what-the-tiles-have",
+          "why": "Zoomed past the source’s ceiling. LandsD answers 404 above z20, so the map would render as a hole rather than a coarser map (ADR-049) — the range is the tile source’s and never a compiled-in number.",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.2793,
+                  "lng": 114.1628
+                },
+                {
+                  "lat": 22.3049,
+                  "lng": 114.1712
+                },
+                {
+                  "lat": 22.3193,
+                  "lng": 114.1694
+                },
+                {
+                  "lat": 22.3364,
+                  "lng": 114.1766
+                }
+              ],
+              "focus": {
+                "lat": 22.3049,
+                "lng": 114.1712
+              }
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              },
+              "currentZoom": 25,
+              "placed": true
+            }
+          },
+          "expect": {
+            "kind": "point",
+            "at": {
+              "lat": 22.3049,
+              "lng": 114.1712
+            },
+            "zoom": 20,
+            "ease": "fly"
+          }
+        },
+        {
+          "name": "a-single-kerb-is-a-point-and-not-a-box",
+          "why": "MOST OF HONG KONG, and a defect the shared map exposed. One boarding point gives a zero-area box, and `fitBounds` on one of those zooms to the source’s maximum — a single kerb filling the screen with no street around it. Per-screen maps never met this because Place detail drew `MiniMap`, which composited its own tiles and never fitted anything.",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.3122,
+                  "lng": 114.1705
+                }
+              ]
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              }
+            }
+          },
+          "expect": {
+            "kind": "point",
+            "at": {
+              "lat": 22.3122,
+              "lng": 114.1705
+            },
+            "zoom": 16,
+            "ease": "cut"
+          }
+        },
+        {
+          "name": "two-poles-at-one-published-coordinate-are-also-a-point",
+          "why": "The same rule reached the other way, and it is not hypothetical: at Tin Shui Wai Park two members publish the IDENTICAL coordinate (ADR-086), so a place with two kerbs can still have no extent. A port that tested `frame.length === 1` instead of testing the box would send that place to maximum zoom.",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.45448,
+                  "lng": 114.00297
+                },
+                {
+                  "lat": 22.45448,
+                  "lng": 114.00297
+                }
+              ]
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              }
+            }
+          },
+          "expect": {
+            "kind": "point",
+            "at": {
+              "lat": 22.45448,
+              "lng": 114.00297
+            },
+            "zoom": 16,
+            "ease": "cut"
+          }
+        },
+        {
+          "name": "nothing-to-frame-holds-the-camera-where-it-is",
+          "why": "THE STATE A SHARED MAP CREATES. A screen that has not loaded yet asks for nothing, and the answer is *do not move* — never a default centre. With one map instance outliving every screen there is always a camera, so a `HONG_KONG` fallback (correct when each screen owned its own map) becomes a rider tapping a place and watching the world leap to Victoria Harbour and back.",
+          "args": {
+            "input": {
+              "frame": []
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              }
+            }
+          },
+          "expect": {
+            "kind": "hold"
+          }
+        },
+        {
+          "name": "a-rider-alone-is-still-only-a-point",
+          "why": "Home before any board has arrived: no places, but a fix. The rider joins an empty frame and the degenerate-box rule catches it, so the opening camera is their own position at a street zoom rather than the whole territory.",
+          "args": {
+            "input": {
+              "frame": [],
+              "rider": {
+                "lat": 22.3046,
+                "lng": 114.1709
+              }
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              }
+            }
+          },
+          "expect": {
+            "kind": "point",
+            "at": {
+              "lat": 22.3046,
+              "lng": 114.1709
+            },
+            "zoom": 16,
+            "ease": "cut"
+          }
+        },
+        {
+          "name": "a-focus-before-the-camera-has-reported-a-zoom",
+          "why": "Deep-linked straight to a route with `?stop=`, so the screen knows which stop to focus before the map has told anyone where it is. With no current zoom to be greater than, the focus zoom is the floor itself — which is the right answer and not a fallback: `focusZoom` is a floor rather than a target, so \"nothing to beat\" and \"already further out than the floor\" are the same case.",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.2793,
+                  "lng": 114.1628
+                },
+                {
+                  "lat": 22.3049,
+                  "lng": 114.1712
+                },
+                {
+                  "lat": 22.3193,
+                  "lng": 114.1694
+                },
+                {
+                  "lat": 22.3364,
+                  "lng": 114.1766
+                }
+              ],
+              "focus": {
+                "lat": 22.3049,
+                "lng": 114.1712
+              }
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              }
+            }
+          },
+          "expect": {
+            "kind": "point",
+            "at": {
+              "lat": 22.3049,
+              "lng": 114.1712
+            },
+            "zoom": 16,
+            "ease": "cut"
+          }
+        },
+        {
+          "name": "a-route-and-its-line-are-one-frame",
+          "why": "Four points spanning Kowloon — a route screen hands its stops AND its drawn line in one array, because what must be visible is their union and neither alone is it. A line that leaves the road to follow a flyover reaches past its own stops.",
+          "args": {
+            "input": {
+              "frame": [
+                {
+                  "lat": 22.2793,
+                  "lng": 114.1628
+                },
+                {
+                  "lat": 22.3049,
+                  "lng": 114.1712
+                },
+                {
+                  "lat": 22.3193,
+                  "lng": 114.1694
+                },
+                {
+                  "lat": 22.3364,
+                  "lng": 114.1766
+                }
+              ]
+            },
+            "opts": {
+              "zooms": {
+                "minZoom": 10,
+                "maxZoom": 20
+              },
+              "placed": true
+            }
+          },
+          "expect": {
+            "kind": "frame",
+            "bounds": {
+              "south": 22.2793,
+              "west": 114.1628,
+              "north": 22.3364,
+              "east": 114.1766
+            },
+            "ease": "cut"
+          }
+        }
+      ]
+    }
+  }
+}

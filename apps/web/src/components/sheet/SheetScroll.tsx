@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { useState } from 'react'
 
 /**
@@ -32,17 +32,28 @@ import { useState } from 'react'
 export function SheetScroll({
   className,
   onScroll,
+  hostRef,
   children,
 }: {
   /** The scroll container's own layout classes — this component adds the fade and nothing else. */
   className: string
   /** The content's scroll offset in px, whenever it changes. Passed through, exactly as before. */
   onScroll?: (scrollTop: number) => void
+  /**
+   * The scroll container itself, for a screen that has to **measure** it rather than react to it.
+   *
+   * Place detail's kerb spy needs the element's top edge — that edge is the line a heading has to reach
+   * to become the active one — and an offset alone cannot give it (ADR-189).
+   */
+  hostRef?: RefObject<HTMLElement | null>
   children: ReactNode
 }) {
   const [scrolled, setScrolled] = useState(false)
   return (
     <div
+      ref={(el) => {
+        if (hostRef) hostRef.current = el
+      }}
       className={`sheet-scroll ${className}`}
       data-scrolled={scrolled}
       onScroll={(event) => {

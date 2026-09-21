@@ -149,6 +149,43 @@
 }
 
 /*
+  **The shared map does not cross-fade, because it is the one thing that is continuous** (ADR-189).
+
+  A View Transition snapshots the whole document as `::view-transition-old(root)` and cross-fades it
+  against the new one. A map mounted once in the shell is *inside* that snapshot, so the default
+  behaviour is to fade a picture of the map into an almost-identical picture of the map — expensive on a
+  WebGL canvas, and visually exactly wrong: the element that must appear to persist is the one being
+  dissolved. This is the interaction `proposals/07 §7e` said to prototype before building anything, and
+  it is real — measured, not assumed.
+
+  Naming the layer lifts it out of the root snapshot into its own group; killing that group's animation
+  is what makes it persist rather than animate. `mix-blend-mode: normal` matters as much as the
+  `animation: none` — the default `isolation` on the image pair composites the two snapshots, so without
+  it a "non-animating" element still flickers through a blend on every navigation.
+
+  The map keeps painting live underneath while the two page snapshots fade over it, which is the whole
+  Transit-like effect: the chrome changes and the world under it does not.
+*/
+.map-layer {
+  view-transition-name: map-layer;
+}
+
+::view-transition-group(map-layer) {
+  animation: none;
+}
+
+::view-transition-image-pair(map-layer) {
+  isolation: auto;
+}
+
+::view-transition-old(map-layer),
+::view-transition-new(map-layer) {
+  animation: none;
+  mix-blend-mode: normal;
+  display: block;
+}
+
+/*
   The top of a pushed screen, where the floating back lens sits.
 
   Declared once because five screens need the identical two numbers and a class is the only way to keep

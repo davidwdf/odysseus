@@ -44,8 +44,9 @@ setWorkerUrl(maplibreWorkerUrl)
 /**
  * Dark mode, as raster paint rather than a CSS filter.
  *
- * `MiniMap` inverts with `.map-tiles-invert` — `invert(1) hue-rotate(180deg) brightness(1.2)` — and
- * can, because its tiles are `<img>` elements with the overlay in separate DOM. Here the basemap and
+ * `MiniMap` inverted with `.map-tiles-invert` — `invert(1) hue-rotate(180deg) brightness(1.2)` — and
+ * could, because its tiles were `<img>` elements with the overlay in separate DOM (it is gone since
+ * ADR-189; the recipe stays here because it is why this one is different). Here the basemap and
  * everything drawn over it share **one canvas**, so the same filter would invert the route line with
  * the map and hand back exactly the colour the light theme already rejected. The style spec can
  * express it per source instead: `brightness-min: 1, brightness-max: 0` is the inversion, the hue
@@ -68,10 +69,12 @@ const LIGHT_RASTER = {
 /**
  * An **interactive** basemap — drag, zoom, and a camera something else can drive (ADR-154).
  *
- * This is not a replacement for `MiniMap`, which stays exactly as it is: `MiniMap` answers *"show me
- * where this place is"* with a static, cheap, hand-composited grid, and it is what every spec'd screen
- * currently uses. This answers *"let me move around"*, and the two will coexist until a screen asks
- * for the second thing.
+ * **It is the app's only map now** (ADR-189), mounted once by `MapSurface` and shared by every screen.
+ * It arrived as a second renderer beside `MiniMap` — a static, cheap, hand-composited grid of `<img>`
+ * tiles that answered *"show me where this place is"* — on the reasoning that the two would coexist
+ * until a screen asked for *"let me move around"*. All three did, in the end, and `MiniMap` is deleted:
+ * two map renderers is two answers to "what does a pole look like", and the second answer had already
+ * cost a licence credit that only one of them drew.
  *
  * ## Why the base and label layers are declared with different `tileSize`s
  *

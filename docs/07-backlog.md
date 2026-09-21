@@ -922,7 +922,25 @@ written down.
       settled. Until then the constant is one number in `packages/core/src/departures.ts`.
 
 ## Infra / hardening
-- [ ] 🟠 **Nothing exercises a map's markers or its camera, on either map screen** — noticed while
+- [x] ✅ **Nothing exercises a map's markers or its camera** — **closed 2026-09-21 by ADR-189**, which had
+      to build the harness before it could ship. `pnpm map:shot <url> [out.png] ["<js>"]` drives real
+      headless Chrome over CDP with SwiftShader, so it paints, runs `requestAnimationFrame`, reaches
+      MapLibre's `load`, and can be screenshotted. Writing it found **three** defects that had shipped and
+      that every other harness called green — the licence credit missing from two screens, a map layer
+      computed to nought pixels tall, and screens painting over it. Not part of `pnpm test` and should not
+      be: it needs a browser and a dev server, the same reason `pnpm dev:edge` is not a test.
+
+- [ ] 🟡 **Back does not restore the camera you left** (ADR-189, `proposals/07 §7e`'s own list). The shared
+      map re-frames from scratch on every arrival, so pressing Back from a place to Home re-fits Home's
+      board rather than returning the camera the rider had. Nothing regressed — the per-screen maps did the
+      same — but it is the one part of the Transit feel still missing, and it is the most common navigation
+      in the app. The intent wants keying by history entry, which is the shape ADR-109 used to restore
+      Search's scroll offset against `location.key`. The place to put it is `MapSurface`'s `publish`.
+
+  <details><summary>The row as it was filed, kept because the diagnosis is the reason the harness looks
+  the way it does</summary>
+
+  **Nothing exercises a map's markers or its camera** — noticed while
       walking Home in a browser after ADR-183. The two environments available both fail for the same
       reason at different points: **jsdom** has no WebGL, so `MapView` catches `GPUInitializationError`
       and `onReady` never fires; the **driven Chrome tab is `hidden`**, so it gets no `requestAnimationFrame`,
@@ -936,6 +954,8 @@ written down.
       page is visible and rAF runs. It is a new harness rather than a new test file, which is why it is
       filed rather than squeezed in — but it would have caught both of the camera bugs, and it is the
       only way `fitBounds` ever gets an assertion.
+
+  </details>
 - [ ] 🟡 **Sweep for named-but-missing test files whenever a suite is deleted** —
       [ADR-185](./08-decision-log.md#adr-185--a-citation-is-not-a-gate-shell-paritytestts-outlived-itself-in-eight-comments).
       `shell-parity.test.ts` was cited in eight live comments, in the present tense, for a month after it

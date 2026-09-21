@@ -38,7 +38,8 @@
     "check:docs-freshness:selftest": "node scripts/precommit-docs-check.mjs --selftest",
     "check:adr-index": "node scripts/check-adr-index.mjs",
     "check:adr-index:write": "node scripts/check-adr-index.mjs --write",
-    "check:adr-index:selftest": "node scripts/check-adr-index.mjs --selftest"
+    "check:adr-index:selftest": "node scripts/check-adr-index.mjs --selftest",
+    "map:shot": "node scripts/map-shot.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.16",

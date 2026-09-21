@@ -109,6 +109,7 @@ object Corpus {
         "ids",
         "live",
         "location-mark",
+        "map-intent",
         "mercator",
         "policy",
         "route-detail",

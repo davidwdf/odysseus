@@ -1,4 +1,12 @@
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import {
   DEFAULT_DETENT,
   type Detent,
@@ -40,7 +48,10 @@ export function DraggableSheet({
   initial = DEFAULT_DETENT,
   onDetentChange,
   label,
+  labelVisible = false,
+  fallbackName,
   onContentScroll,
+  scrollerRef,
 }: {
   children: ReactNode
   detents?: readonly Detent[]
@@ -51,6 +62,27 @@ export function DraggableSheet({
   /** The sheet's accessible name — it is a region, and an unnamed one is announced as nothing. */
   label: string
   /**
+   * Draw the name rather than hiding it, for a sheet whose content is *about* one thing.
+   *
+   * Home's sheet is a board of many places and its title is carried by the floating card over the map, so
+   * a visible heading there was the same words twice — one for the eye and one for a screen reader. Place
+   * detail's sheet is one place: the name has to be on screen, and **the same element has to be both**,
+   * or the projection grows a duplicate and a screen reader hears the place named twice (ADR-189).
+   */
+  labelVisible?: boolean
+  /**
+   * The region's accessible name for the frames where `label` is empty — a screen whose title is data
+   * that has not arrived.
+   *
+   * It is an `aria-label` and **not a text node**, which is the whole point. A projection compares text
+   * (ADR-083), so a placeholder heading would put a generic word into the `loading` state's declared
+   * output — and Place detail's spec says, correctly, that the screen has **no name** until the place
+   * does: *"borrowing a name from anywhere else would be inventing one."* A region with no accessible
+   * name at all is announced as nothing, so the name has to exist somewhere a screen reader can find it
+   * and a projection cannot (ADR-189).
+   */
+  fallbackName?: string
+  /**
    * How far the content inside is scrolled, in pixels, whenever that changes.
    *
    * Reported rather than acted on: a sheet has no opinion about anybody's header. The screen uses it
@@ -58,6 +90,8 @@ export function DraggableSheet({
    * top" is a state a rider can reach deliberately, where "scrolled a bit" is not.
    */
   onContentScroll?: (scrollTop: number) => void
+  /** The scroll container, for a screen that has to measure it — see `SheetScroll`'s own note. */
+  scrollerRef?: RefObject<HTMLElement | null>
 }) {
   const resolved = resolveDetent(detents, initial)
   const [detent, setDetent] = useState<Detent>(resolved)
@@ -135,7 +169,7 @@ export function DraggableSheet({
   return (
     <section
       ref={host}
-      aria-labelledby={headingId}
+      {...(label ? { 'aria-labelledby': headingId } : { 'aria-label': fallbackName ?? '' })}
       className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-xl border-border border-t bg-bg"
       style={{
         height: `${fraction * 100}%`,
@@ -144,9 +178,18 @@ export function DraggableSheet({
         transition: dragFraction === null ? 'height 260ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
       }}
     >
-      <h2 id={headingId} className="sr-only">
-        {label}
-      </h2>
+      {label ? (
+        <h2
+          id={headingId}
+          className={
+            labelVisible
+              ? 'm-0 truncate px-4 pt-0.5 pb-1 font-semibold text-h3 text-text'
+              : 'sr-only'
+          }
+        >
+          {label}
+        </h2>
+      ) : null}
       {/*
         The handle. A `<button>` because it is operable — and operable by keyboard, which a bare drag
         target is not: arrow keys move it a detent at a time, which is the whole of this component's
@@ -154,7 +197,7 @@ export function DraggableSheet({
       */}
       <button
         type="button"
-        aria-label={label}
+        aria-label={label || (fallbackName ?? '')}
         className="flex w-full shrink-0 cursor-grab touch-none items-center justify-center border-0 bg-transparent py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -177,6 +220,7 @@ export function DraggableSheet({
       <SheetScroll
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         onScroll={onContentScroll}
+        hostRef={scrollerRef}
       >
         {children}
       </SheetScroll>

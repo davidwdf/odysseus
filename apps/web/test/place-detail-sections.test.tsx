@@ -115,12 +115,12 @@ vi.mock('../src/adapters/datasource', () => ({
   },
 }))
 
-const { PlaceDetail, CARD_DOCKED_BOTTOM } = await import('../src/screens/PlaceDetail')
+const { PlaceDetail } = await import('../src/screens/PlaceDetail')
 const { PLACE_PATH } = await import('../src/shell/destinations')
 
 // ── the harness ────────────────────────────────────────────────────────────────────────────────
 
-/** The chrome above the first kerb — header, summary, map card. Any value clear of the spy's line. */
+/** The chrome above the first kerb — the sheet's heading and the summary. Any value clear of the line. */
 const CHROME = 320
 /** A kerb group's height. */
 const KERB = 120
@@ -174,7 +174,7 @@ function render(initial: string) {
  */
 async function settle(sections: number): Promise<HTMLElement[]> {
   for (let attempt = 0; attempt < 20; attempt += 1) {
-    const found = [...container.querySelectorAll('section')]
+    const found = [...container.querySelectorAll('section[data-active]')]
     if (found.length === sections && !container.querySelector('.animate-pulse')) {
       return found as HTMLElement[]
     }
@@ -183,7 +183,7 @@ async function settle(sections: number): Promise<HTMLElement[]> {
     })
   }
   throw new Error(
-    `expected ${sections} kerb sections; saw ${container.querySelectorAll('section').length}` +
+    `expected ${sections} kerb sections; saw ${container.querySelectorAll('section[data-active]').length}` +
       `${container.querySelector('.animate-pulse') ? ' and the screen was still loading' : ''}`,
   )
 }
@@ -230,14 +230,17 @@ const measuredSections = () => [...new Set(measured.filter((el) => el.tagName ==
 
 /** Lay the page out at rest and let the spy look, exactly as a rider's first scroll does. */
 function scrollPass(sections: HTMLElement[]) {
-  const card = container.querySelector('div.sticky')
-  if (!card) throw new Error('the docked map card is not on screen')
-  rects.set(card, rect(0, CARD_DOCKED_BOTTOM))
+  // The **sheet's** scroller since ADR-189: the map went to the shell and took the docked card with it,
+  // so the line a heading has to reach is the scroller's own top edge and the document does not scroll
+  // at all. What this file is about — that the registry does not outlive its sections — is unchanged.
+  const scroller = container.querySelector('.sheet-scroll')
+  if (!scroller) throw new Error('the sheet rendered no scroll container')
+  rects.set(scroller, rect(0, 600))
   sections.forEach((section, i) => {
     rects.set(section, rect(CHROME + i * KERB, KERB))
   })
   measured.length = 0
-  act(() => window.dispatchEvent(new Event('scroll')))
+  act(() => scroller.dispatchEvent(new Event('scroll')))
 }
 
 /** Which kerb an element is, for a failure message that names the leak rather than printing a DOM node. */
@@ -371,18 +374,17 @@ describe('the kerb-section registry the scroll-spy reads', () => {
     const second = await navigateTo(b.detail.stop.id, viewB.groups.length)
     scrollPass(second)
 
-    const card = container.querySelector('div.sticky')
-    if (!card) throw new Error('the docked map card is not on screen')
-    const dots = [...card.querySelectorAll('div.rounded-full')]
-    expect(dots, 'the map drew no dots to light').toHaveLength(viewB.pins.length)
-    const undimmed = dots.filter((dot) => (dot as HTMLElement).style.opacity === '1')
-    expect(undimmed, 'no dot is lit, or more than one is').toHaveLength(1)
+    // **Read off the list rather than off the map, and that is a loss recorded rather than papered over.**
+    // The marks are MapLibre's since ADR-189 and jsdom has no WebGL, so "exactly one dot is lit" is no
+    // longer observable by any suite here — what the spy *decides* is, through `data-active`, and that is
+    // the half this file was always really about. The dimming itself was walked in headless Chrome.
+    const active = second.filter((el) => el.dataset.active === 'true')
+    expect(active, 'no kerb is active, or more than one is').toHaveLength(1)
     // …and it is the first kerb's: at rest no heading has cleared the line, and the spy's fallback is the
-    // top-most one. With a stale kerb in the registry that fallback is the stale one.
-    const firstPole = viewB.groups[0]?.poleId as string
-    expect(dots.indexOf(undimmed[0] as Element)).toBe(
-      viewB.pins.findIndex((pin) => pin.ids.includes(firstPole)),
-    )
+    // top-most one. **With a stale kerb in the registry that fallback is the stale one** — a kerb from the
+    // place the rider just left, which is the whole defect this test exists for. It survives the move to
+    // the shared map unchanged, because the registry is what leaks and the registry is still here.
+    expect(active[0], 'the active kerb is not the first of the place now on screen').toBe(second[0])
   })
 
   it('drops a kerb from the registry when that kerb leaves the list, and disconnects its observer', async () => {

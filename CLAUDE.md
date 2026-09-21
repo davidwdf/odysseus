@@ -43,6 +43,12 @@ pnpm check:adr-index:write   # regenerate docs/08's ADR index — the FIFTH emit
                         # (ADR-127). `pnpm boundaries` also fails on a Status outside the three-word
                         # vocabulary, a one-sided supersede/amend claim, or an `ADR-NNN` citation or
                         # `#adr-` anchor anywhere in the repo that resolves to nothing
+pnpm map:shot <url> [out.png] ["<js>"]   # drive REAL headless Chrome over CDP and look at the map
+                        # (ADR-189). The ONLY harness here that paints one: jsdom has no WebGL and the
+                        # extension-driven tab is `hidden`, so neither ever reaches MapLibre's `load`.
+                        # Needs `pnpm dev` running. Not part of `pnpm test` and should not be — but run it
+                        # whenever a change touches the map, because three shipped defects hid from
+                        # everything else, including a licence-credit breach and a layer 0 px tall
 pnpm dataset:build      # fetch + normalize + cluster the static dataset → apps/edge/.dataset/<hash>/
 pnpm dataset:publish    # …then write the shards to KV/R2 and flip `build:current` (ADR-055)
 pnpm dataset:publish --local          # …into the Miniflare state `wrangler dev` uses — exercises the KV path
@@ -56,6 +62,10 @@ Full guide incl. deploy: [`docs/10`](./docs/10-scaffold-and-running.md).
 ## Repo map
 ```
 apps/web             Vite + plain React DOM — the renderer that REPLACES the Expo PWA (ADR-075).
+                     **Since ADR-189 there is ONE map for the whole app**, mounted in the shell
+                     (`src/map/MapSurface.tsx`) and shared by Home, Place detail and Route detail. A screen
+                     never renders a map: it declares a `MapIntent` and the layer reconciles, and the
+                     overlays are *painters* that render no DOM. `MiniMap` is deleted.
                      **Since ADR-181 the front door is `Home`** — Nearby and Favourites merged into one
                      ranked board (ADR-177) served by `/v1/board` (ADR-179), and the floating tab bar
                      retired because its destinations dissolved into it. `Nearby.tsx` and `Favourites.tsx`
@@ -89,6 +99,9 @@ packages/core        canonical types (`z.infer` of contract, `import type` only)
                      · `live.ts` = the live-protocol rules (frame reducer, diff, cadence, shard, socket URL)
                      · `departures.ts` = the time axis on Place detail (ADR-187) — which buses are on it and
                      where each sits, as integer per-mille of the axis height, elastic and self-disclosing
+                     · `map-intent.ts` = what a screen asks of the SHARED map (ADR-189) — a frame, a point,
+                     or `hold`. Screens never render a map; `apps/web/src/map/MapSurface.tsx` mounts one for
+                     the whole app and reconciles whatever the topmost route declares
 packages/data-normalize  KMB + Citybus adapters (upstream → canonical)
 packages/api-client  EdgeClient (the v1 DataSource) · `watch()` = the live frame protocol over a
                      pluggable transport in `src/live/` (poll emulator = the DEFAULT · memory fake ·

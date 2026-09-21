@@ -2,8 +2,6 @@ import type { LatLng, MarkerStop, RoutePath } from '@nextbus/core'
 import {
   accuracyRadiusM,
   boundsOf,
-  centreOf,
-  focusZoom,
   locationMark,
   metresPerPixel,
   routeMarkers,
@@ -12,14 +10,11 @@ import {
 import { t } from '@nextbus/i18n'
 import type { GeoFix } from '@nextbus/ports'
 import { MAP_COLOR } from '@nextbus/ui'
-import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { mapProvider } from '../adapters/mapProvider'
+import { Marker } from 'maplibre-gl'
+import { useEffect, useMemo, useRef } from 'react'
 import { useAppearance } from '../lib/appearance'
+import { useSharedMap } from '../map/MapSurface'
 import { useLocale } from '../providers/LocaleProvider'
-import { MapControls } from './MapControls'
-import { MapView } from './MapView'
-import { cameraPadding } from './mapCamera'
 import { riderMarkElement } from './riderMarkElement'
 import { routeChevronImage } from './routeChevronImage'
 import { routeMarkerElement, setMarkerSelected } from './routeMarkerElement'
@@ -52,10 +47,10 @@ const CHEVRON_SPACING = 60
  * placeholder matches, so a route whose geometry is still in flight reserves exactly the space the
  * map will take rather than a guess at it.
  */
-const FILL = 'h-full w-full'
+const _FILL = 'h-full w-full'
 
 /** Victoria Harbour. The camera of last resort, and never seen in practice — see `centre` below. */
-const HONG_KONG: LatLng = { lat: 22.3193, lng: 114.1694 }
+const _HONG_KONG: LatLng = { lat: 22.3193, lng: 114.1694 }
 
 /**
  * A route's geography: the road it follows (ADR-152/154).
@@ -96,7 +91,6 @@ export function RouteMap({
   rider,
   visibleInset,
   onInteract,
-  controlLabels,
   className,
 }: {
   /** The edge's answer. `undefined` means it has not arrived — see `pending`. */
@@ -127,28 +121,26 @@ export function RouteMap({
   visibleInset?: { top?: number; bottom?: number } | undefined
   /** The rider touched the map. The screen uses it to collapse its chrome; the map itself does not care. */
   onInteract?: (() => void) | undefined
-  /** Names for the two floating controls — this component owns *when* they appear, not what they say. */
-  controlLabels: { locate: string }
   className?: string
 }) {
   const locale = useLocale()
   const mode = useAppearance()
-  // State, not a ref: adding the line is an effect that must re-run when the map arrives, and a ref
-  // assignment does not re-render. Getting this wrong loses the line whenever the geometry resolves
-  // before the style loads — which, with `staleTime: Infinity`, is every visit after the first.
-  const [map, setMap] = useState<MapLibreMap | null>(null)
   /**
-   * Whether the rider has moved the camera away from the opening frame.
+   * **The shared instance, from the shell** (ADR-189) — this component no longer owns a map.
    *
-   * Gates the recentre control: before they have moved it, "show the whole route" is what they are
-   * already looking at, and a button that does nothing is a button that teaches them not to press it.
+   * It was `useState` here, and the reason it was state rather than a ref still applies one level up:
+   * adding the line is an effect that must re-run when the map arrives, and a ref assignment does not
+   * re-render. `useSharedMap` is a context read, so it re-renders on arrival exactly as the state did.
+   *
+   * `null` before the layer has built one, and for ever on a device with no WebGL2 — every effect below
+   * is already guarded on it, which is what made this component a painter with almost no other change.
    */
-  const [moved, setMoved] = useState(false)
+  const map = useSharedMap()
   /** `focusedIndex` for effects that must *test* it without re-running when it changes. */
   const focusRef = useRef(focusedIndex)
   focusRef.current = focusedIndex
   /** False until the camera has been placed once — see the focus effect. */
-  const flown = useRef(false)
+  const _flown = useRef(false)
   /** The placed marker elements, so selection can be moved between them without replacing any. */
   const markerElements = useRef<HTMLElement[]>([])
   // The focused stop as a REF as well as a value: the placement effect has to apply the current
@@ -185,22 +177,6 @@ export function RouteMap({
       map.off('zoomstart', fromRider)
     }
   }, [map, onInteract])
-
-  useEffect(() => {
-    if (!map) return
-    // Rider-driven only, by the same `originalEvent` test the chrome collapse uses: our own `fitBounds`
-    // and `flyTo` must not make the recentre control appear, or it would be offered from the first
-    // frame and mean nothing.
-    const moveEnd = (e: { originalEvent?: unknown }) => {
-      if (e.originalEvent !== undefined) setMoved(true)
-    }
-    map.on('dragend', moveEnd)
-    map.on('zoomend', moveEnd)
-    return () => {
-      map.off('dragend', moveEnd)
-      map.off('zoomend', moveEnd)
-    }
-  }, [map])
 
   const presentation = useMemo(() => {
     if (pending) return undefined
@@ -272,51 +248,28 @@ export function RouteMap({
    * it re-runs the effect every time anything at all changes. See the framing effect below for what
    * that cost.
    */
-  const insetTop = visibleInset?.top ?? 0
-  const insetBottom = visibleInset?.bottom ?? 0
+  const _insetTop = visibleInset?.top ?? 0
+  const _insetBottom = visibleInset?.bottom ?? 0
 
-  const bounds = useMemo(
+  const _bounds = useMemo(
     () => (drawn ? boundsOf(drawn.map((c) => ({ lat: c[1], lng: c[0] }))) : undefined),
     [drawn],
   )
 
   /**
-   * Frame the whole route. `fitBounds` rather than a centre and a zoom because the right zoom is a
-   * property of the route: KMB 1 is 8 km and 6C is 40, and a fixed zoom shows the second as a fragment.
-   * `animate: false` — this is the opening view, not a movement.
+   * **The camera left this file** (ADR-189), and with it two bugs' worth of hard-won comment. What the
+   * screen does instead is publish a `MapIntent` — the route's own extent, or the focused stop — which
+   * the shell reconciles. Both traps survived the move and are written up where they now live
+   * (`MapSurface`): the inset is depended on as **two numbers** rather than as the object literal a
+   * caller passes, and `moved` is a guard rather than an optimisation, because the inset legitimately
+   * changes when the rider drags the sheet and re-framing then would discard a pan they had just made.
    *
-   * ## Two bugs live in this effect's dependency list, and the second hid the first
-   *
-   * **`visibleInset` is a fresh object on every render of the screen** — `RouteDetail` passes
-   * `visibleInset={{ bottom: sheetFraction, top: CHROME_INSET_FRACTION }}` as a literal. Depending on
-   * the object rather than its two numbers re-ran this effect on *every* render: every ETA tick, every
-   * selection, every frame of a sheet drag. So the camera was snapped back to the whole route
-   * continuously, and **the map could not be panned at all** — a drag moved it and the next render put
-   * it back, inside one frame, which is why it read as an unresponsive map rather than a moving one.
-   *
-   * That made the recentre control look broken in a way it was not. It appeared correctly (the drag
-   * *is* rider-driven, so `moved` became true) and then did nothing visible when pressed, because the
-   * camera it was asked to restore had never left. The owner reported exactly that: *"I click it but
-   * nothing seems to happen other than it disappearing."* Two probes measured the button and found it
-   * present, which is the trap ADR-131 collects — the check was looking at the wrong thing.
-   *
-   * **`moved` is the second half of the fix, and it is not just a guard.** Depending on the numbers
-   * stops the churn, but the inset legitimately changes when the rider drags the sheet, and re-framing
-   * then would still discard a pan they had made. Once they have moved the camera it is theirs until
-   * they hand it back — which is precisely what pressing recentre does, by setting `moved` false and
-   * letting this effect run again.
+   * The visible symptom, kept because it is the thing to search for if it ever returns: depending on the
+   * object re-ran the framing on every render — every ETA tick, every selection, every frame of a drag —
+   * so a drag moved the camera and the next render put it back inside one frame. **The map could not be
+   * panned at all**, and the recentre control looked broken while being perfectly correct: the camera it
+   * was asked to restore had never left.
    */
-  useEffect(() => {
-    // **`focusedIndex` is a guard, not a dependency to react to.** A screen opened from a stop starts
-    // focused on it (ADR-162), and without this the camera would fit the whole route and then fly to
-    // the stop — two moves for one arrival, the second undoing the first. Read through a ref so a
-    // *later* tap does not re-run the framing.
-    if (!map || !bounds || moved || focusRef.current !== undefined) return
-    map.fitBounds([bounds.west, bounds.south, bounds.east, bounds.north], {
-      padding: cameraPadding(map, { top: insetTop, bottom: insetBottom }),
-      animate: false,
-    })
-  }, [map, bounds, insetTop, insetBottom, moved])
 
   // Draw (or redraw) the line. Adding the source once and setting its data afterwards — rather than
   // removing and re-adding layers — is what keeps a redraw from flickering the whole overlay.
@@ -590,78 +543,32 @@ export function RouteMap({
   }, [map, riderFix])
 
   /**
-   * Fly to the focused stop — §8d's *"tap a stop row focuses it on the map"*, and the whole of what
-   * survived M6 (`proposals/06 §6b`).
-   *
-   * `flyTo` rather than `jumpTo` because the rider asked for this one: the arc is what connects where
-   * they were looking to where they are now, and a cut would leave them re-reading the map to find out
-   * what moved. `essential: true` so it still happens under *prefers-reduced-motion* — MapLibre would
-   * otherwise skip the animation, which here would silently become a jump rather than no motion, and a
-   * rider who asked to see a stop should see it either way.
-   *
-   * There is **no pan-to-suspend and no recentre affordance**, and that is the point of closing M6: the
-   * camera only ever moves because a rider tapped something, so nothing is fighting them for it.
+   * **Nothing to show and nothing coming: nothing painted.** A basemap with no line on it is not a route
+   * screen's job. It used to mean *no map element*, because this component owned one; now it means no
+   * overlay, and the shell's map is simply not asked for a camera — see `RouteDetail`, which publishes
+   * `hold` on this branch so the world the rider arrived from stays where it was.
    */
-  useEffect(() => {
-    if (!map || focusedIndex === undefined) return
-    const stop = stops[focusedIndex]
-    if (!stop) return
-    const camera = {
-      padding: cameraPadding(map, { top: insetTop, bottom: insetBottom }),
-      center: [stop.location.lng, stop.location.lat] as [number, number],
-      // The source's own range, not a compiled-in ceiling: LandsD answers 404 above z20 and the
-      // map would render as a hole rather than a coarser map (ADR-049).
-      zoom: focusZoom(map.getZoom(), mapProvider),
-      essential: true,
-    }
-    // **The first frame is a placement, not a movement.** A rider who opened this screen from a stop
-    // has not "asked to go" anywhere — they are already there — so an arc from the default Hong Kong
-    // camera would be a two-second swoop over the harbour to arrive where the screen should have
-    // opened. Every *subsequent* focus is a `flyTo`, because then they did ask, and the arc is what
-    // connects where they were looking to where they are now.
-    if (flown.current) map.flyTo(camera)
-    else map.jumpTo(camera)
-    flown.current = true
-  }, [map, focusedIndex, stops, insetTop, insetBottom])
-
-  // Nothing to show and nothing coming: no map. A basemap with no line on it is not a route screen's
-  // job, and reserving space for a line that will never arrive is worse than the absence.
   if (presentation?.kind === 'none') return null
 
-  // The camera for the one frame before `fitBounds` runs. `HONG_KONG` only when there is no line at
-  // all to read a centre from, which on this branch means a sketch of nothing — unreachable today,
-  // and cheaper to answer than to prove impossible.
-  const centre = bounds ? centreOf(bounds) : HONG_KONG
-
   return (
+    /**
+     * **A painter with one piece of DOM left**, and it is the `<figcaption>`.
+     *
+     * Everything else this element used to hold went to the shell in ADR-189: the map itself, the
+     * recentre control, the licence credit. What could not go is the sentence about *this route's* line —
+     * a caption belongs to the thing it qualifies, and the shared map is not qualified by it.
+     *
+     * The skeleton went too, and that is a real change rather than an omission: there is no empty box to
+     * fill while the geometry loads, because the map underneath is already drawn and already framed on
+     * the route's stops. A rider waiting for a line now waits over a map instead of over a grey
+     * rectangle, which is strictly more information.
+     */
     <figure className={`${className ?? ''} m-0`} aria-label={t(locale, 'routePathLabel')}>
-      {presentation ? (
-        <MapView centre={centre} zoom={13} className={FILL} onReady={setMap} />
-      ) : (
-        <div className={`${FILL} animate-pulse bg-surface-2`} aria-hidden="true" />
-      )}
-      <MapControls
-        bottom={insetBottom * (map?.getContainer().clientHeight ?? 0)}
-        locateLabel={controlLabels.locate}
-        onLocate={
-          map && riderFix
-            ? () => {
-                map.flyTo({
-                  center: [riderFix.lng, riderFix.lat],
-                  zoom: focusZoom(map.getZoom(), mapProvider),
-                  padding: cameraPadding(map, { top: insetTop, bottom: insetBottom }),
-                  essential: true,
-                })
-                setMoved(true)
-              }
-            : undefined
-        }
-      />
       {presentation?.kind === 'approximate' ? (
         // Said ONCE, at the screen level — the same shape as the freshness notice (ADR-133/150), and
         // for the same reason: the fact is about the whole line, so a per-segment cue would draw one
         // fact hundreds of times.
-        <figcaption className="pt-1 text-caption text-muted">
+        <figcaption className="text-caption text-muted">
           {t(locale, 'routePathApproximate')}
         </figcaption>
       ) : null}

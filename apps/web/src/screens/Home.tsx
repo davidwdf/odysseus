@@ -3,6 +3,7 @@ import {
   type HomeCard,
   type HomeSections,
   homeView,
+  mapIntent,
   newestNearbyBoard,
   newestPlaceBoard,
 } from '@nextbus/core'
@@ -12,9 +13,9 @@ import { LocateFixed } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { dataSource } from '../adapters/datasource'
+import { mapProvider } from '../adapters/mapProvider'
 import { FeedNotice, feedNotice } from '../components/FeedNotice'
 import { LineStrip } from '../components/LineStrip'
-import { PlacesMap } from '../components/PlacesMap'
 import { StopCard } from '../components/StopCard'
 import { StopCardSkeleton } from '../components/StopCardSkeleton'
 import { DraggableSheet } from '../components/sheet/DraggableSheet'
@@ -26,7 +27,10 @@ import { useOnline } from '../hooks/useOnline'
 import { useRiderPosition } from '../hooks/useRiderPosition'
 import { usePreferences } from '../lib/preferences'
 import { useStableValue } from '../lib/useStableValue'
+import { useMapIntent } from '../map/MapSurface'
+import { PlaceMarks, RiderMark } from '../map/PlaceMarks'
 import { useLocale } from '../providers/LocaleProvider'
+import { HOME_PATH } from '../shell/destinations'
 import { HereCard } from './home/HereCard'
 
 /** One array, so "no cards yet" has a stable identity — see `useLiveNearby`'s note on the storm. */
@@ -196,6 +200,25 @@ export function Home() {
     resolveDetent(ROUTE_DETENTS, DEFAULT_DETENT).fraction,
   )
 
+  /**
+   * **What the shared map should be showing, as a value** (ADR-189).
+   *
+   * Everything on the board plus the rider, because Home's whole ranking is measured from where they are
+   * standing — so a frame that cut them off would be framing the answer without the question. The rule
+   * that decides *how* (a box, a point, or leave it alone) is `mapIntent`'s and is corpus-pinned; this
+   * only says what there is.
+   */
+  const intent = mapIntent(
+    {
+      frame: mapPlaces.map((place) => place.location),
+      ...(rider.fix === undefined ? {} : { rider: { lat: rider.fix.lat, lng: rider.fix.lng } }),
+    },
+    { zooms: mapProvider },
+  )
+  // Inset by what is covering the map, so "framed" means framed in the part a rider can see. A literal
+  // object is safe because `useMapIntent` depends on its two numbers — see the trap written up there.
+  useMapIntent(HOME_PATH, intent, { bottom: sheetFraction, top: CARD_INSET_FRACTION })
+
   const openPlace = (stopId: string) => navigate(`/stop/${encodeURIComponent(stopId)}`)
   const openRoute = (routeId: string, stopId: string) =>
     navigate(`/route/${encodeURIComponent(routeId)}?stop=${encodeURIComponent(stopId)}`)
@@ -346,18 +369,12 @@ export function Home() {
      * fighting the gesture — and it is why Home's header taxonomy entry moved from `root` to `map`,
      * which is the one empty cell `docs/09` §10 said was worth revisiting.
      */
-    <main className="fixed inset-0 overflow-hidden bg-bg">
-      <PlacesMap
-        places={mapPlaces}
-        rider={rider}
-        /* Inset by what is covering the map, so "framed" means framed in the part a rider can see. A
-           literal object is safe here only because `PlacesMap` depends on its two numbers — see the
-           trap written up there, and in `RouteMap` before it. */
-        visibleInset={{ bottom: sheetFraction, top: CARD_INSET_FRACTION }}
-        onSelectPlace={openPlace}
-        controlLabels={{ locate: t(locale, 'mapShowMyLocation') }}
-        className="absolute inset-0"
-      />
+    <main className="fixed inset-0 overflow-hidden">
+      {/* **No map element here any more** (ADR-189). The map is the shell's, mounted once and outliving
+          every screen; these two are *painters* — they add what this screen has to the shared instance
+          and take it away again on unmount, and they render no DOM at all. */}
+      <PlaceMarks places={mapPlaces} onSelect={openPlace} />
+      <RiderMark fix={rider.fix} compassDeg={rider.compassDeg} />
 
       {/* Where you are (Q4 option A). Absent without a fix: a card naming a place we had not measured
           to would be claiming a position we do not have. */}

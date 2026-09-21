@@ -222,19 +222,27 @@ const SAVED_ZONE: SlotNode[] = [
   },
 ]
 
-/** The chrome above the list: the summary sentence and the basemap credit. Every loaded state shows both. */
+/**
+ * The chrome above the list — the summary sentence, and since ADR-189 that is all of it.
+ *
+ * **`mapAttribution` used to be the second member and is deliberately gone**, which is a change worth
+ * explaining rather than a slot quietly deleted. The Lands Department credit is still a licence
+ * obligation and still required on the map face (ADR-049) — what changed is *whose* face. The map is
+ * mounted once in the shell now, so the credit is too, and a screen spec that went on requiring it would
+ * be asserting that Place detail draws something the shell draws. Worse, it would pass only because the
+ * screen still happened to render a map, which is the exact coupling this move removes.
+ *
+ * Where the obligation is enforced instead: `MapSurface` renders it whenever the layer is up, and
+ * `apps/web/test/map-credit.test.tsx` holds it there. That is a **stronger** guarantee than this slot
+ * was — the slot covered one screen, and the two MapLibre screens that had no credit at all passed it by
+ * not being it.
+ */
 const LOADED_CHROME: SlotNode[] = [
   {
     name: 'summary',
     text: { field: 'summary' },
     invariant:
       'One string from the kernel, **two separator widths and all** — `" · "` binds a distance to its own walk time, the wider `"  ·  "` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).',
-  },
-  {
-    name: 'mapAttribution',
-    text: { message: 'mapAttribution' },
-    invariant:
-      'A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.',
   },
 ]
 
@@ -550,23 +558,18 @@ export const PLACE_DETAIL_SPEC: ComponentSpec = {
       goes: 'route-detail-at-this-kerb',
       note: 'Declared once, in `PlaceRow`’s spec. A screen that named the destination again would be a second declaration of it.',
     },
-    {
-      target: 'mapAttribution',
-      goes: 'the tile provider’s copyright and disclaimer page, outside the app',
-      note: 'A real link, not plain text — the mistake the old OSM attribution made (ADR-049). It opens through the `LinkOpener` port, so no renderer composes the URL.',
-    },
   ],
 
   a11y: {
-    role: 'scrollable page, whose kerb headings and rows are buttons',
+    role: 'a sheet over a map, whose kerb headings and rows are buttons',
     name: { fromSlot: 'name' },
     reducedMotion:
-      'The header collapse, the map’s shrink into a picture-in-picture and the scroll-to-kerb animation are all motion over content that is identical without them. `useScrollToY` already honours the OS setting; the collapse is driven by scroll position rather than by a timeline, so there is nothing to disable.',
+      'The sheet’s settle between detents and the scroll-to-kerb animation are both motion over content that is identical without them. The camera is the shell’s and honours the setting there — `essential: true` on a focus flight means a rider who asked to see a kerb still gets taken to it rather than silently jumped, which is the honest reading of "reduce", not "remove" (ADR-189).',
   },
 
   idiom: [
-    'the collapsing header: whether the name morphs into a pill on scroll at all, and its glass or surface treatment (ADR-033)',
-    'the map’s behaviour on scroll — a full-width hero that crops into a floating picture-in-picture on native, a plain sticky panel on the web (ADR-045). The **pins** are not idiom; where the map goes is',
+    'the sheet: how many detents it has, whether it can be dragged at all, and whether the name rides it or floats over the map beside the back control',
+    'where the map lives. It is **one instance for the whole app** on the web (ADR-189) and a screen declares only a `MapIntent`; a platform whose navigation model makes that costly may still mount one per screen, because what must not differ is the camera the intent asks for. The **pins** are not idiom either — which spots exist and what each is called is the kernel’s.',
     'pull-to-refresh: absent on both, and for the same reason as Nearby — since WP5-7 the arrivals arrive by subscription at the served cadence, so a manual refresh is reassurance rather than how a rider gets fresh data',
     'the saved-state star beside a row, and whether favouriting happens here or on the route screen',
     'the section divider under each kerb heading, and whether it is inset to the content margin or full-bleed',
