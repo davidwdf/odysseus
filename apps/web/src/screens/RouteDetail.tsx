@@ -651,7 +651,18 @@ export function RouteDetail() {
      * to three heights without the document's own scroll fighting it, and it is why the sticky-map
      * workaround this replaces is gone — there is no page scroll left to be sticky against.
      */
-    <main className="fixed inset-0 overflow-hidden">
+    /*
+      **`pointer-events-none`, and it is the map's drag rather than a style** (ADR-190).
+
+      This element is `fixed inset-0` and transparent, so it covers the whole viewport and — until this
+      class — swallowed every pointer event before it could reach the map underneath. The map looked
+      perfect and could not be panned, zoomed or tapped at all. Invisible to the eye, invisible to jsdom
+      (which hit-tests nothing) and invisible to a projection; found by dragging in headless Chrome.
+
+      Everything inside that a rider touches takes its events back with `pointer-events-auto` —
+      `DraggableSheet` and `BackButton` do it themselves, because neither is ever not interactive.
+    */
+    <main className="pointer-events-none fixed inset-0 overflow-hidden">
       {/* The chrome, in flow and first — see the note above. The back control does not wait for the payload,
           deliberately, so a rider can leave a screen that is still loading. */}
       {/* One back control, always in the same place. It goes **flat** while the context card is open,
@@ -662,54 +673,58 @@ export function RouteDetail() {
           `CollapsingHeader` is still Place detail's and is untouched — the two screens stop being one
           family here on purpose, because only this one has a map underneath to get out of the way of. */}
       {view ? (
-        <RouteContextCard
-          header={view.header}
-          facts={factsStrip}
-          collapsed={chromeCollapsed}
-          expandLabel={t(locale, 'routeShowDetails')}
-          collapseLabel={t(locale, 'routeHideDetails')}
-          onCollapse={() => setChromeCollapsed(true)}
-          onExpand={() => setChromeCollapsed(false)}
-          journey={
-            /* Origin small and muted above, destination larger below — two nodes, which is what
+        // Wrapped rather than given a class: `RouteContextCard` is shared, and a map-backed screen's
+        // pointer-transparency (ADR-190) is this screen's problem rather than that component's.
+        <div className="pointer-events-auto">
+          <RouteContextCard
+            header={view.header}
+            facts={factsStrip}
+            collapsed={chromeCollapsed}
+            expandLabel={t(locale, 'routeShowDetails')}
+            collapseLabel={t(locale, 'routeHideDetails')}
+            onCollapse={() => setChromeCollapsed(true)}
+            onExpand={() => setChromeCollapsed(false)}
+            journey={
+              /* Origin small and muted above, destination larger below — two nodes, which is what
                `route-detail.spec.json` declares and what one composed label would have collapsed into
                one. `JourneyLines` also owns the flip's lyrics-style swap, which is why the nonce goes
                here rather than to the card. */
-            <JourneyLines
-              origin={view.header.origin}
-              destination={view.header.destination}
-              nonce={swapNonce}
-            />
-          }
-          swap={
-            /* A link rather than a button: the reverse direction has its own URL, so a rider can share
+              <JourneyLines
+                origin={view.header.origin}
+                destination={view.header.destination}
+                nonce={swapNonce}
+              />
+            }
+            swap={
+              /* A link rather than a button: the reverse direction has its own URL, so a rider can share
                or bookmark it and Back returns to this direction. Absent when there is nothing to flip
                to — `reverseId`'s presence *is* the answer (ADR-093 decision 6). */
-            view.header.reverseId !== undefined ? (
-              <Link
-                to={`/route/${encodeURIComponent(view.header.reverseId)}`}
-                // **Where the rider was standing, handed to the other direction.** The reverse route's
-                // kerbs are different ids, so `?stop=` cannot survive a flip and `hereIndex` comes back
-                // -1 — which is why flipping used to drop you at the top of a 40-stop list with nothing
-                // focused. Coordinates do survive: `geo#nearestIndex` finds the stop across the road.
-                //
-                // Router state, not a query parameter. It is a hand-off between two views rather than a
-                // fact about the URL, so a shared or reloaded link opens unfocused — the right behaviour
-                // for a cold arrival, and it keeps a shareable URL free of a position.
-                state={
-                  focusedIndex !== undefined && stopPoints[focusedIndex]
-                    ? { near: stopPoints[focusedIndex]?.location }
-                    : undefined
-                }
-                onClick={armFlip}
-                aria-label={t(locale, 'reverseDirection')}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-2 text-text no-underline active:opacity-70"
-              >
-                <DirectionSwapIcon nonce={swapNonce} />
-              </Link>
-            ) : null
-          }
-        />
+              view.header.reverseId !== undefined ? (
+                <Link
+                  to={`/route/${encodeURIComponent(view.header.reverseId)}`}
+                  // **Where the rider was standing, handed to the other direction.** The reverse route's
+                  // kerbs are different ids, so `?stop=` cannot survive a flip and `hereIndex` comes back
+                  // -1 — which is why flipping used to drop you at the top of a 40-stop list with nothing
+                  // focused. Coordinates do survive: `geo#nearestIndex` finds the stop across the road.
+                  //
+                  // Router state, not a query parameter. It is a hand-off between two views rather than a
+                  // fact about the URL, so a shared or reloaded link opens unfocused — the right behaviour
+                  // for a cold arrival, and it keeps a shareable URL free of a position.
+                  state={
+                    focusedIndex !== undefined && stopPoints[focusedIndex]
+                      ? { near: stopPoints[focusedIndex]?.location }
+                      : undefined
+                  }
+                  onClick={armFlip}
+                  aria-label={t(locale, 'reverseDirection')}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-2 text-text no-underline active:opacity-70"
+                >
+                  <DirectionSwapIcon nonce={swapNonce} />
+                </Link>
+              ) : null
+            }
+          />
+        </div>
       ) : null}
 
       {view ? (
@@ -754,7 +769,11 @@ export function RouteDetail() {
             rider={rider}
             visibleInset={{ bottom: sheetFraction, top: CHROME_INSET_FRACTION }}
             onInteract={() => setChromeCollapsed(true)}
-            className="absolute inset-0"
+            // **Not `absolute inset-0` any anymore** (ADR-190). `RouteMap` owned the map when that was
+            // written; it is a painter now whose only DOM is the approximate-line caption, so a
+            // full-bleed transparent box was a sheet of glass over the map that nothing could see and
+            // nothing could drag through.
+            className="pointer-events-none absolute inset-x-0 bottom-0 px-4"
           />
 
           {/*

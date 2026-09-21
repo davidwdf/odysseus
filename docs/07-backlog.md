@@ -930,12 +930,19 @@ written down.
       computed to nought pixels tall, and screens painting over it. Not part of `pnpm test` and should not
       be: it needs a browser and a dev server, the same reason `pnpm dev:edge` is not a test.
 
-- [ ] 🟡 **Back does not restore the camera you left** (ADR-189, `proposals/07 §7e`'s own list). The shared
-      map re-frames from scratch on every arrival, so pressing Back from a place to Home re-fits Home's
-      board rather than returning the camera the rider had. Nothing regressed — the per-screen maps did the
-      same — but it is the one part of the Transit feel still missing, and it is the most common navigation
-      in the app. The intent wants keying by history entry, which is the shape ADR-109 used to restore
-      Search's scroll offset against `location.key`. The place to put it is `MapSurface`'s `publish`.
+- [x] ✅ **Back does not restore the camera you left** — **closed 2026-09-21 by ADR-190**, the day after it
+      was filed. Every `moveend` records the camera against react-router's `location.key`; arriving at an
+      entry with one on file restores it, a fresh entry is framed. It fixed a bug on the way in: `moved`
+      was reset per route *pattern*, so panning at one place and tapping through to another arrived with
+      the previous rider's claim still standing and the new place was never framed at all.
+
+- [ ] 🟡 **The camera restore has no harness but a browser** (ADR-190). It needs a live camera, so jsdom
+      cannot see it and neither can a projection; what holds it today is `pnpm map:shot` and a person
+      reading the output. The *pointer* half of the same ADR **is** checked, per screen, against
+      `shell/headers.ts`'s taxonomy — which is the shape to copy if this one ever earns a suite. The
+      honest options are a committed CDP scenario run outside `pnpm test`, or accepting that a camera is
+      one of the things only a browser can answer for. Not urgent; filed so the asymmetry is on the record
+      rather than discovered.
 
   <details><summary>The row as it was filed, kept because the diagnosis is the reason the harness looks
   the way it does</summary>

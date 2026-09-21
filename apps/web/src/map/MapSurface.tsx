@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useLocation } from 'react-router'
 import { MapControls } from '../components/MapControls'
 import { MapView } from '../components/MapView'
 import { cameraPadding } from '../components/mapCamera'
@@ -143,6 +144,9 @@ export function MapSurface({
   className?: string
 }) {
   const locale = useLocale()
+  // react-router's history **entry** id, not the URL: the same place reached by a fresh navigation is a
+  // new entry and is framed fresh, where Back to the entry you left is the one case that must not be.
+  const { key: historyKey } = useLocation()
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [declared, setDeclared] = useState<{
     owner: string
@@ -152,17 +156,16 @@ export function MapSurface({
   /** The first camera worth building a map for — see cold start, rule 3. */
   const [opening, setOpening] = useState<{ lat: number; lng: number; zoom: number } | null>(null)
   /**
-   * Whether the rider has taken the camera. Reset when the owner changes, because a pan on the screen
-   * they left is not a claim on the screen they arrived at.
+   * Whether the rider has taken the camera — the guard that stops an intent re-framing over a pan.
+   *
+   * Reset per **history entry** rather than per screen, and that is a fix as well as a prerequisite for
+   * the restore below: `owner` is the route *pattern*, so panning at one place and tapping through to
+   * another used to arrive with the previous screen's claim still standing, and the new place was never
+   * framed at all.
    */
   const [moved, setMoved] = useState(false)
-  const ownerRef = useRef<string | null>(null)
 
   const publish = useCallback((owner: string, intent: MapIntent, inset: Inset) => {
-    if (ownerRef.current !== owner) {
-      ownerRef.current = owner
-      setMoved(false)
-    }
     setDeclared({ owner, intent, inset })
   }, [])
 
@@ -207,6 +210,41 @@ export function MapSurface({
     }
   }, [map])
 
+  /**
+   * **Remember the camera against the history entry it belongs to** (ADR-190) — the last of §7e's five,
+   * and the one it said would bite.
+   *
+   * Recorded on every `moveend`, ours and the rider's alike, so the entry a rider leaves always has its
+   * last camera on file whether they panned it or the app framed it. Keyed on react-router's `key`, which
+   * is the history *entry* rather than the URL: revisiting the same place by a fresh navigation is a new
+   * entry and is framed fresh, where Back to the entry you left is the one case that should not re-frame.
+   * The same shape ADR-109 uses to restore Search's scroll offset.
+   *
+   * **Unbounded, deliberately.** Four numbers per entry, cleared with the page; a cap would be a guess
+   * about how far a rider browses, plus the arithmetic to enforce it, to save a few kilobytes.
+   */
+  const cameras = useRef(new Map<string, CameraState>())
+  /** The entry the reconciler has already decided ownership for — see its note. */
+  const settledFor = useRef<string | null>(null)
+  const keyRef = useRef(historyKey)
+  keyRef.current = historyKey
+  useEffect(() => {
+    if (!map) return
+    const remember = () => {
+      const centre = map.getCenter()
+      cameras.current.set(keyRef.current, {
+        center: [centre.lng, centre.lat],
+        zoom: map.getZoom(),
+        bearing: map.getBearing(),
+        pitch: map.getPitch(),
+      })
+    }
+    map.on('moveend', remember)
+    return () => {
+      map.off('moveend', remember)
+    }
+  }, [map])
+
   // ── The reconciler: one intent in, one camera move out ──────────────────────────────────────
   const insetTop = declared?.inset.top ?? 0
   const insetBottom = declared?.inset.bottom ?? 0
@@ -217,7 +255,31 @@ export function MapSurface({
     // **`hold` is a real answer**: a screen with nothing to show leaves the camera alone rather than
     // jumping somewhere. See `MapIntent`'s own note — this is the state a shared map creates.
     if (intent.kind === 'hold') return
-    // Once a rider has moved the camera it is theirs until they hand it back or change screens.
+
+    /**
+     * **Arriving at a history entry decides who owns the camera**, before anything is framed.
+     *
+     * A remembered camera means the rider is coming **back** to this entry, so they get the view they
+     * left rather than a fresh framing of it — §7e's *"Back should restore the camera you left"*, which
+     * it warned would be lost on the most common navigation in the app. A new entry means the app frames
+     * it, and any claim the previous screen's rider had goes with the entry they left.
+     *
+     * Decided here rather than in an effect on `key` because effect ordering would decide it: a child
+     * screen publishes before this parent runs, so a separate effect would race the reconciler for the
+     * same commit. Setting state re-runs this one, and the ref makes the second pass fall through.
+     */
+    if (settledFor.current !== historyKey) {
+      settledFor.current = historyKey
+      const left = cameras.current.get(historyKey)
+      if (left !== undefined) {
+        map.jumpTo(left)
+        setMoved(true)
+        return
+      }
+      setMoved(false)
+    }
+
+    // Once a rider has moved the camera it is theirs until they hand it back or change entries.
     // `moved` is a guard and not an optimisation: the inset legitimately changes when they drag the
     // sheet, and re-framing then would discard the pan they had just made.
     if (moved) return
@@ -240,7 +302,7 @@ export function MapSurface({
     }
     if (intent.ease === 'fly') map.flyTo(camera)
     else map.jumpTo(camera)
-  }, [map, intentKey, insetTop, insetBottom, moved])
+  }, [map, historyKey, intentKey, insetTop, insetBottom, moved])
 
   /**
    * Whether a screen currently wants the map **seen**. Not the same as whether one exists.
@@ -351,3 +413,11 @@ export function MapSurface({
  * of `fitBounds`'s own arithmetic.
  */
 const OPENING_ZOOM = 14
+
+/** What is remembered of a camera — everything MapLibre needs to put a rider back where they were. */
+interface CameraState {
+  center: [number, number]
+  zoom: number
+  bearing: number
+  pitch: number
+}

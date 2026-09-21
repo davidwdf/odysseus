@@ -187,6 +187,34 @@ export const SCROLL_OWNER = {
 
 export type ScrollOwner = 'page' | 'inner' | 'sheet'
 
+/**
+ * **Whether the shared map shows through this screen** — and therefore whether the *pointer* must too.
+ *
+ * A third axis, and it is derived rather than declared because it genuinely is a consequence of the first:
+ * `map` and `mapRoot` are exactly the kinds whose chrome floats over a map, and since ADR-189 that map is
+ * the shell's, one layer down in the stacking order.
+ *
+ * ## The rule, and the bug that makes it worth stating
+ *
+ * A map-backed screen's `<main>` is `fixed inset-0` and has **no background**. That much is visual. What
+ * is not visual is that it still covers the whole viewport for **hit-testing**: transparent pixels are
+ * still pixels to `elementFromPoint`, so every press, drag and wheel landed on the screen and none of them
+ * reached the map. The map rendered perfectly and could not be panned, zoomed or tapped at all — for one
+ * commit, on all three screens at once (ADR-190).
+ *
+ * So the `<main>` is `pointer-events-none` and each piece of chrome takes its events back with
+ * `pointer-events-auto`. `DraggableSheet` and `BackButton` do it themselves, because neither is ever not
+ * interactive; anything else does it at the call site.
+ *
+ * **Nothing about this is visible to jsdom**, which hit-tests nothing, or to a projection, which compares
+ * text. `test/header-taxonomy.test.tsx` checks the one half a suite *can* see — that the class is on the
+ * element the taxonomy says needs it — and the drag itself is `pnpm map:shot`'s, which dispatches trusted
+ * input through CDP. Between them the rule is a rule rather than a comment.
+ */
+export function isMapBacked(kind: HeaderKind): boolean {
+  return kind === 'map' || kind === 'mapRoot'
+}
+
 /** Who scrolls on `destination`, or `undefined` if it has not declared it. */
 export function scrollOwnerFor(destination: Destination): ScrollOwner | undefined {
   return (SCROLL_OWNER as Record<string, ScrollOwner | undefined>)[destination.path]

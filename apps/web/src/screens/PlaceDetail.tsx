@@ -293,7 +293,18 @@ export function PlaceDetail() {
      * change §0c of `proposals/07` predicted — *"Place detail stops being `collapsing` and becomes
      * `map`"* — and the header taxonomy entry moved with it.
      */
-    <main className="fixed inset-0 overflow-hidden">
+    /*
+      **`pointer-events-none`, and it is the map's drag rather than a style** (ADR-190).
+
+      This element is `fixed inset-0` and transparent, so it covers the whole viewport and — until this
+      class — swallowed every pointer event before it could reach the map underneath. The map looked
+      perfect and could not be panned, zoomed or tapped at all. Invisible to the eye, invisible to jsdom
+      (which hit-tests nothing) and invisible to a projection; found by dragging in headless Chrome.
+
+      Everything inside that a rider touches takes its events back with `pointer-events-auto` —
+      `DraggableSheet` and `BackButton` do it themselves, because neither is ever not interactive.
+    */
+    <main className="pointer-events-none fixed inset-0 overflow-hidden">
       {/* A painter, not a map: the pins go onto the shell's instance and come off again on unmount.
           Tapping one still brings its kerb up, which is the list-side twin of tapping a heading. */}
       <PlaceMarks places={mapPlaces} activeId={activePole} onSelect={scrollToPole} />

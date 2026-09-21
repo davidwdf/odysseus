@@ -2,7 +2,7 @@
 
 > **Living handoff doc — update it at the end of each working session.**
 
-## 🟢 Snapshot 2026-09-21 (latest) — One map for the whole app, and three shipped defects nobody could see
+## 🟢 Snapshot 2026-09-21 (latest) — One map for the whole app, and five defects nobody could see
 
 > **Shipped:** ADR-188, ADR-189 — `proposals/07`'s **H-7b**, its last open row, at the owner's direction.
 > **Every row of that proposal is now closed.**
@@ -40,11 +40,30 @@
 > reason. **`pnpm map:shot <url> [out.png] ["<js>"]`** is the answer — real headless Chrome over CDP with
 > SwiftShader — and that row is closed.
 >
+> ### Two follow-ons, same day (ADR-190)
+>
+> The owner reported **the map was no longer draggable**, and it was: making the screens background-less
+> so the map could show through left them still covering the viewport for *hit-testing*, so every press
+> landed on the screen and none reached the canvas. Transparent to the eye is not transparent to a press.
+> The map screens are `pointer-events-none` now and their chrome takes its events back — a rule that lives
+> in `shell/headers.ts`'s taxonomy (`isMapBacked`) and is checked per screen, so a ninth screen gets asked
+> the question automatically.
+>
+> And **Back now restores the camera you left**, keyed on the history entry rather than the URL — §7e's
+> last open item, closed. It fixed a second bug on the way in: `moved` was reset per route *pattern*, so
+> panning at one place and tapping through to another left the previous rider's claim standing and the new
+> place was **never framed at all**.
+>
+> `pnpm map:shot` grew a `__drag` binding for this: MapLibre ignores untrusted synthetic events, so
+> dragging is the one thing a page can ask for and cannot do to itself. CDP's `Input.dispatchMouseEvent`
+> is the only way to answer *"can a rider pan the map"* — and that is now the third question this tool has
+> answered that nothing else could.
+>
 > ### Where to continue
 >
-> **Back does not restore the camera you left** (`docs/07`) — §7e's own list item, the last piece of the
-> Transit feel, and the most common navigation in the app. `H-8`'s shared-element transition still waits
-> on the route header. Save affordances are deliberately parked at the owner's direction.
+> `H-8`'s shared-element transition still waits on the route header component. Save affordances are
+> deliberately parked at the owner's direction. The camera restore's only harness is a browser
+> (`docs/07`) — the pointer half of the same ADR *is* suite-checked, and that asymmetry is on the record.
 
 ## 🟢 Snapshot 2026-09-21 — Place detail gets the time axis: three zones, glance → decide → look up
 

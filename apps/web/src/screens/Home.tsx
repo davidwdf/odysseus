@@ -369,7 +369,18 @@ export function Home() {
      * fighting the gesture — and it is why Home's header taxonomy entry moved from `root` to `map`,
      * which is the one empty cell `docs/09` §10 said was worth revisiting.
      */
-    <main className="fixed inset-0 overflow-hidden">
+    /*
+      **`pointer-events-none`, and it is the map's drag rather than a style** (ADR-190).
+
+      This element is `fixed inset-0` and transparent, so it covers the whole viewport and — until this
+      class — swallowed every pointer event before it could reach the map underneath. The map looked
+      perfect and could not be panned, zoomed or tapped at all. Invisible to the eye, invisible to jsdom
+      (which hit-tests nothing) and invisible to a projection; found by dragging in headless Chrome.
+
+      Everything inside that a rider touches takes its events back with `pointer-events-auto` —
+      `DraggableSheet` and `BackButton` do it themselves, because neither is ever not interactive.
+    */
+    <main className="pointer-events-none fixed inset-0 overflow-hidden">
       {/* **No map element here any more** (ADR-189). The map is the shell's, mounted once and outliving
           every screen; these two are *painters* — they add what this screen has to the shared instance
           and take it away again on unmount, and they render no DOM at all. */}

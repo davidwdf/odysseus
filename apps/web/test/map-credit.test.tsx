@@ -23,6 +23,7 @@ import { mapIntent } from '@nextbus/core'
 import { t } from '@nextbus/i18n'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url', () => ({ default: '/worker.mjs' }))
@@ -57,11 +58,15 @@ function Screen({ frame }: { frame: { lat: number; lng: number }[] }) {
 const mount = (frame: { lat: number; lng: number }[]) => {
   act(() => {
     root?.render(
-      <LocaleProvider>
-        <MapSurface>
-          <Screen frame={frame} />
-        </MapSurface>
-      </LocaleProvider>,
+      // A router, because the layer keys its remembered cameras on the history **entry** (ADR-190) and
+      // therefore reads `useLocation`. Nothing here navigates; it just has to be inside one.
+      <MemoryRouter>
+        <LocaleProvider>
+          <MapSurface>
+            <Screen frame={frame} />
+          </MapSurface>
+        </LocaleProvider>
+      </MemoryRouter>,
     )
   })
 }

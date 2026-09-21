@@ -68,7 +68,9 @@ export function BackButton({ flat = false }: { flat?: boolean }) {
       type="button"
       aria-label={t(locale, 'back')}
       onClick={() => (cameFromInsideTheApp ? navigate(-1) : navigate('/'))}
-      className={`fixed left-3 z-30 flex items-center justify-center rounded-full text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
+      // `pointer-events-auto` for the reason the sheet has it: a map-backed screen's `<main>` lets the
+      // pointer through to the map, and a way back is never not interactive (ADR-190).
+      className={`pointer-events-auto fixed left-3 z-30 flex items-center justify-center rounded-full text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
         flat ? '' : 'glass-pane border border-border'
       }`}
       style={{

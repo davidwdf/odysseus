@@ -32,6 +32,7 @@ import {
   HEADER_KIND,
   HEADER_RULES,
   headerKindFor,
+  isMapBacked,
   SCROLL_OWNER,
   scrollOwnerFor,
 } from '../src/shell/headers'
@@ -110,6 +111,27 @@ describe('what each screen actually renders', () => {
             (b) => b.getAttribute('aria-label') === t('en', 'back'),
           )
           expect(back.length).toBe(rule.back ? 1 : 0)
+        },
+      )
+
+      it(
+        isMapBacked(kind)
+          ? 'lets the pointer through to the shared map, and takes it back for its chrome'
+          : 'keeps its own pointer events — there is no map under it',
+        () => {
+          mount(destination.path)
+          const cls = main().className
+          // **Transparent to the eye is not transparent to a press.** A `fixed inset-0` screen covers the
+          // whole viewport for hit-testing whatever its background is, so without this the shared map
+          // underneath receives nothing: it rendered perfectly and could not be panned, zoomed or tapped,
+          // on all three map screens at once (ADR-190).
+          expect(cls.includes('pointer-events-none'), cls).toBe(isMapBacked(kind))
+          if (!isMapBacked(kind)) return
+          // …and the chrome takes its events back, or the screen is transparent to the rider too. The
+          // sheet is the piece every map-backed screen has; it claims them itself rather than at three
+          // call sites.
+          const sheet = container.querySelector('.pointer-events-auto')
+          expect(sheet, 'nothing on this screen can be touched at all').not.toBeNull()
         },
       )
 

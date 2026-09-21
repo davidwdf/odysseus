@@ -170,7 +170,10 @@ export function DraggableSheet({
     <section
       ref={host}
       {...(label ? { 'aria-labelledby': headingId } : { 'aria-label': fallbackName ?? '' })}
-      className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-xl border-border border-t bg-bg"
+      // `pointer-events-auto` because the three map-backed screens make their `<main>` transparent to
+      // the pointer so the shared map underneath can be dragged (ADR-190). A sheet is never not
+      // interactive, so it takes its events back here rather than at each call site.
+      className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-xl border-border border-t bg-bg"
       style={{
         height: `${fraction * 100}%`,
         // No transition **while dragging** — the sheet must track the finger exactly — and one on

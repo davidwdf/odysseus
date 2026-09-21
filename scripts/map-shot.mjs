@@ -21,6 +21,10 @@
 //   pnpm map:shot <url> [out.png]
 //   pnpm map:shot http://localhost:8082/ /tmp/home.png
 //
+// Inside the page script, `__drag(JSON.stringify({x, y, dx, dy}))` performs a **trusted** mouse drag —
+// the only way to move a MapLibre camera, since it ignores untrusted synthetic events. Await a tick
+// after calling it.
+//
 // A third argument is a JS expression body evaluated in the page (with top-level `await`); its return
 // value is printed as JSON alongside any console errors. `--enable-unsafe-swiftshader` is what gives a
 // headless Chrome a WebGL2 context at all; without it MapLibre throws exactly as it does on a blocklisted
@@ -126,6 +130,40 @@ await send('Emulation.setGeolocationOverride', {
 
 await send('Page.navigate', { url })
 await sleep(9000)
+
+// **A real drag, as trusted input.** MapLibre binds to pointer events on its canvas and a synthetic
+// `dispatchEvent` from page script is not trusted the same way — dragging is the one thing a page can
+// ask for and cannot do to itself. `Input.dispatchMouseEvent` is the browser's own, so this is the only
+// place in the repo that can answer "can a rider pan the map".
+await send('Runtime.addBinding', { name: '__drag' })
+ws.addEventListener('message', async (e) => {
+  const m = JSON.parse(e.data)
+  if (m.method !== 'Runtime.bindingCalled' || m.params.name !== '__drag') return
+  const { x, y, dx, dy } = JSON.parse(m.params.payload)
+  await send('Input.dispatchMouseEvent', {
+    type: 'mousePressed',
+    x,
+    y,
+    button: 'left',
+    clickCount: 1,
+    buttons: 1,
+  })
+  for (let i = 1; i <= 6; i++)
+    await send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
+      x: x + (dx * i) / 6,
+      y: y + (dy * i) / 6,
+      button: 'left',
+      buttons: 1,
+    })
+  await send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased',
+    x: x + dx,
+    y: y + dy,
+    button: 'left',
+    buttons: 0,
+  })
+})
 
 const out = await send('Runtime.evaluate', {
   expression: `(async () => { ${script} })()`,
