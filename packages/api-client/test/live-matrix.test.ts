@@ -43,7 +43,6 @@
 //     shared corpus, so both implementations are measured against it.
 
 import type { Eta, LiveState, ServerFrame, WatchTarget } from '@nextbus/core'
-import { parseRouteId } from '@nextbus/core'
 import type { Clock } from '@nextbus/ports'
 import { describe, expect, it } from 'vitest'
 import {
@@ -111,6 +110,7 @@ const clock: Clock = { now: () => Date.parse('2026-07-30T02:00:00.000Z') }
 
 const ROUTE_1 = 'KMB:1:outbound:1'
 const ROUTE_6 = 'KMB:6:outbound:1'
+const ROUTE_NO: Record<string, string> = { [ROUTE_1]: '1', [ROUTE_6]: '6' }
 const STOP_A = 'KMB:A'
 const STOP_B = 'KMB:B'
 
@@ -118,6 +118,8 @@ const STOP_B = 'KMB:B'
 function eta(stopId: string, routeId: string, hhmm: string, observedAtSec = '00'): Eta {
   return {
     routeId,
+    routeNo: ROUTE_NO[routeId] as string,
+    bound: 'outbound',
     stopId,
     operator: 'KMB',
     arrivals: [`2026-07-30T${hhmm}:00+08:00`],
@@ -172,10 +174,9 @@ function summarize(update: LiveEtaUpdate): string {
   const state = update.status.error
     ? `${update.status.state}!${update.status.error.code}`
     : update.status.state
-  const readings = update.etas.map((e) => {
-    const routeNo = parseRouteId(e.routeId)?.routeNo ?? '?'
-    return `${e.stopId}/${routeNo}@${(e.arrivals[0] ?? '-').slice(11, 16)}`
-  })
+  const readings = update.etas.map(
+    (e) => `${e.stopId}/${e.routeNo}@${(e.arrivals[0] ?? '-').slice(11, 16)}`,
+  )
   return `${state} [${readings.join(' ')}]`
 }
 
@@ -627,7 +628,7 @@ describe('properties the matrix table cannot state', () => {
 
   it('re-echoes the accepted set when a target dies mid-stream, on both engines', async () => {
     // The round-1 case above is the easy half. A target that resolved once and *then* stops — a pole
-    // dropped by the daily rebuild, a `P:` id that churned under reclustering — is the half that needed a
+    // dropped by the daily rebuild — is the half that needed a
     // rule, because a `delta` cannot restate membership: only a `snapshot` carries `targets`. Without a
     // re-echo the client keeps an accepted set naming a pole nobody polls, and the rider is shown
     // "no buses due" for a stop we are not watching.

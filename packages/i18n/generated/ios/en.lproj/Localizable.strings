@@ -26,18 +26,27 @@
 "regionNt" = "NT";
 "nearbyTitle" = "Stops near you";
 "noService" = "No scheduled service";
+"nothingDue" = "No arrivals due";
+"noLongerListed" = "This stop or route is no longer listed";
 /* {s} → %1$@ */
 "updatedAgo" = "updated %1$@s ago";
 /* {time} → %1$@ */
 "feedLastUpdated" = "Last updated %1$@";
 "feedOffline" = "You’re offline — showing the last times we had";
 "feedUnreachable" = "Can’t reach NextBus — retrying";
+"feedOperatorsUnreachable" = "Can’t reach the bus companies — retrying";
+"loadingTimes" = "Getting live times";
 "stale" = "stale";
 "retry" = "Retry";
 "locating" = "Finding stops near you…";
+"nearbyNone" = "No stops within 500 m";
+"approximateLocation" = "Using your approximate location";
+"usePreciseLocation" = "Use precise location";
 "lastKnownLocation" = "Last known location";
 "locationDenied" = "Location access is off";
 "locationDeniedHelp" = "Turn on location access in your settings, then try again.";
+"locationOff" = "Location is turned off on this phone";
+"locationOffHelp" = "Turn it on to see the stops around you.";
 "openSettings" = "Open settings";
 "nearbyPrimeTitle" = "Buses near you";
 "nearbyPrimeBody" = "Allow location access to see real-time arrivals at the stops around you.";
@@ -95,6 +104,7 @@
 "operatorGmb" = "GMB";
 "routesLabel" = "routes";
 /* stopCount: plural — see Localizable.stringsdict */
+/* routeCount: plural — see Localizable.stringsdict */
 /* moreRoutes: plural — see Localizable.stringsdict */
 "etasUnavailable" = "Live times unavailable";
 "routePathApproximate" = "Approximate path — stops shown in order";

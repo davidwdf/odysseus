@@ -1,0 +1,448 @@
+// The pieces more than one screen draws.
+package hk.nextbus.app.ui
+
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import hk.nextbus.app.R
+import hk.nextbus.app.Silence
+import hk.nextbus.kernel.EtaLabelParts
+import hk.nextbus.kernel.EtaUrgency
+import hk.nextbus.kernel.FeedNotice
+import hk.nextbus.kernel.FeedNoticeKind
+import hk.nextbus.kernel.OperatorId
+import hk.nextbus.kernel.RemarkView
+import hk.nextbus.kernel.StopCardRow
+import hk.nextbus.kernel.StopCardView
+import hk.nextbus.kernel.StopCodeSplit
+import hk.nextbus.kernel.bearingOctantDeg
+import hk.nextbus.tokens.NextBusTokens.Motion
+import hk.nextbus.tokens.NextBusTokens.Radius
+import kotlinx.serialization.Serializable
+
+val Gutter = 16.dp
+
+@Composable
+fun Glyph(@DrawableRes id: Int, tint: Color, size: Dp = 20.dp, modifier: Modifier = Modifier) =
+    Icon(painterResource(id), contentDescription = null, modifier = modifier.size(size), tint = tint)
+
+@Composable
+fun RouteChip(
+    operator: OperatorId,
+    routeNo: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = typography.labelLarge,
+) {
+    val livery = livery(operator)
+    Text(
+        routeNo,
+        modifier
+            .clip(RoundedCornerShape(Radius.md))
+            .background(livery.fill)
+            .widthIn(min = 48.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        color = livery.text,
+        style = style.copy(fontWeight = FontWeight.Bold),
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+    )
+}
+
+/** What a tapped row already knows, so the route screen's header can start with its chip. */
+@Serializable
+data class RouteTap(val routeId: String, val poleId: String, val operator: OperatorId, val routeNo: String)
+
+/** The tapped row, so its chip and the route screen's are one object. */
+data class ChipKey(val poleId: String?, val routeId: String)
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+val LocalChipTravel = staticCompositionLocalOf<SharedTransitionScope?> { null }
+
+/** Carries a route's chip from the tapped row into the route screen's header, and back. */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun Modifier.travels(key: ChipKey): Modifier {
+    val travel = LocalChipTravel.current ?: return this
+    return with(travel) {
+        sharedBounds(
+            rememberSharedContentState(key),
+            LocalNavAnimatedContentScope.current,
+            boundsTransform = { _, _ -> spring(0.75f, Spring.StiffnessMediumLow) },
+            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
+        )
+    }
+}
+
+@Composable
+fun toneOf(urgency: EtaUrgency): Color = when (urgency) {
+    EtaUrgency.DUE -> palette.positive
+    EtaUrgency.SOON -> palette.warning
+    EtaUrgency.NORMAL -> colorScheme.onSurface
+    EtaUrgency.NONE -> colorScheme.onSurfaceVariant
+}
+
+/** A time as the kernel worded it. */
+@Composable
+fun EtaText(label: EtaLabelParts, color: Color, figure: TextStyle) {
+    when (label) {
+        is EtaLabelParts.Mins -> Row {
+            Text("${label.value}", Modifier.alignByBaseline(), color, style = figure, maxLines = 1)
+            Text(
+                label.unit,
+                Modifier.alignByBaseline().padding(start = 3.dp),
+                colorScheme.onSurfaceVariant,
+                style = typography.bodySmall,
+                maxLines = 1,
+            )
+        }
+        is EtaLabelParts.Due -> Text(label.label, color = color, style = figure, maxLines = 1)
+        is EtaLabelParts.Headway -> HeadwayText(label.text)
+        EtaLabelParts.Departed, EtaLabelParts.None -> NoTime()
+    }
+}
+
+/** The timetable, where there is no reading: small and quiet, so it never passes for a bus seen. */
+@Composable
+fun HeadwayText(text: String) = Text(
+    text,
+    Modifier.widthIn(max = 140.dp),
+    color = palette.subtle,
+    style = typography.bodySmall,
+    textAlign = TextAlign.End,
+)
+
+@Composable
+fun NoTime() {
+    val meaning = stringResource(R.string.nothingDue)
+    Text(
+        "—",
+        Modifier.clearAndSetSemantics { contentDescription = meaning },
+        color = palette.subtle,
+        style = typography.titleMedium,
+    )
+}
+
+/** Stands where a time will be. Still, so a list of them does not flicker. */
+@Composable
+fun TimeOnItsWay(width: Dp = 44.dp) {
+    val meaning = stringResource(R.string.loadingTimes)
+    val height = with(LocalDensity.current) { 16.sp.toDp() }
+    Spacer(
+        Modifier
+            .size(width, height)
+            .clip(RoundedCornerShape(Radius.sm))
+            .background(palette.raised)
+            .semantics { contentDescription = meaning },
+    )
+}
+
+@Composable
+fun Remark(remark: RemarkView) =
+    Text(remark.text, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+
+/** The screen's one sentence about its times, when there is something to say. */
+@Composable
+fun Notice(notice: FeedNotice) {
+    val text = when (notice.kind) {
+        FeedNoticeKind.NONE -> null
+        FeedNoticeKind.LAST_UPDATED -> stringResource(R.string.feedLastUpdated, notice.at)
+        FeedNoticeKind.OFFLINE -> stringResource(R.string.feedOffline)
+        FeedNoticeKind.UNREACHABLE -> stringResource(R.string.feedOperatorsUnreachable)
+    }
+    val last = remember { mutableStateOf("") }
+    if (text != null) last.value = text
+    AnimatedVisibility(
+        text != null,
+        enter = expandVertically(tween(Motion.base)) + fadeIn(tween(Motion.base)),
+        exit = shrinkVertically(tween(Motion.base)) + fadeOut(tween(Motion.base)),
+    ) {
+        QuietLine(last.value, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
+}
+
+/** Room for the last item to clear the navigation bar. */
+@Composable
+fun listPadding() =
+    PaddingValues(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp)
+
+@Composable
+fun QuietLine(text: String, modifier: Modifier = Modifier) = Text(
+    text,
+    modifier.padding(horizontal = Gutter, vertical = 6.dp),
+    color = colorScheme.onSurfaceVariant,
+    style = typography.bodyMedium,
+)
+
+/**
+ * A stop's name, with what stood in brackets after it said more quietly: the code on the pole's flag, or
+ * "outside Zung Fu", which can be all that tells three stops on King's Road apart.
+ */
+@Composable
+fun StopName(name: StopCodeSplit, style: TextStyle, modifier: Modifier = Modifier) {
+    val quiet = SpanStyle(palette.subtle, typography.bodySmall.fontSize, FontWeight.Normal)
+    Text(
+        buildAnnotatedString {
+            append(name.label)
+            name.code?.let { withStyle(quiet) { append("  $it") } }
+        },
+        modifier,
+        style = style,
+    )
+}
+
+/** Marks a saved route. It pops when the rider saves it, and is simply there otherwise. */
+@Composable
+fun SavedStar(saved: Boolean, modifier: Modifier = Modifier) {
+    val size = remember { Animatable(if (saved) 1f else 0f) }
+    LaunchedEffect(saved) {
+        if (saved) size.animateTo(1f, spring(0.4f, Spring.StiffnessMediumLow))
+        else size.animateTo(0f, tween(Motion.fast))
+    }
+    if (!saved && size.value == 0f) return
+    val label = stringResource(R.string.saved)
+    Glyph(
+        R.drawable.ic_star_filled, colorScheme.primary, 16.dp,
+        modifier
+            .graphicsLayer {
+                scaleX = size.value
+                scaleY = size.value
+            }
+            .semantics { contentDescription = label },
+    )
+}
+
+/** One piece of a rounded group: round where the group ends, nearly square where it goes on. */
+@Composable
+fun Modifier.grouped(first: Boolean, last: Boolean): Modifier {
+    val top = if (first) 20.dp else 4.dp
+    val bottom = if (last) 20.dp else 4.dp
+    return padding(horizontal = Gutter, vertical = 1.dp)
+        .clip(RoundedCornerShape(top, top, bottom, bottom))
+        .background(colorScheme.surfaceContainer)
+}
+
+/** One route: chip, destination, time. A piece of a [grouped] list. */
+@Composable
+fun RouteLine(
+    operator: OperatorId,
+    routeNo: String,
+    destination: String?,
+    remark: RemarkView?,
+    chip: ChipKey,
+    onClick: () -> Unit,
+    first: Boolean,
+    last: Boolean,
+    trailing: @Composable () -> Unit = {},
+    time: @Composable () -> Unit,
+) = Row(
+    Modifier
+        .grouped(first, last)
+        .fillMaxWidth()
+        .clickable(role = Role.Button, onClick = onClick)
+        .heightIn(min = 54.dp)
+        .padding(horizontal = 12.dp, vertical = 6.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    RouteChip(operator, routeNo, Modifier.travels(chip))
+    Column(Modifier.weight(1f)) {
+        if (destination != null) {
+            Text(destination, style = typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (remark != null) Remark(remark)
+    }
+    time()
+    trailing()
+}
+
+@Composable
+fun Bearing(deg: Double?) {
+    if (deg == null) Glyph(R.drawable.ic_pin, palette.subtle, 13.dp)
+    else Glyph(R.drawable.ic_heading, palette.subtle, 13.dp, Modifier.rotate(bearingOctantDeg(deg).toFloat()))
+}
+
+/**
+ * A stop and its next buses, on Nearby and Favourites. [silence] says why there are no rows, and
+ * [covered] that the screen has already said it cannot reach anyone.
+ */
+@Composable
+fun StopCard(
+    view: StopCardView,
+    silence: Silence,
+    covered: Boolean,
+    onStop: () -> Unit,
+    onRoute: (StopCardRow) -> Unit,
+) = Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onStop)
+            .semantics(mergeDescendants = true) { heading() }
+            .heightIn(min = 48.dp)
+            .padding(horizontal = Gutter, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            StopName(view.name, typography.titleMedium)
+            if (view.caption.isNotEmpty()) {
+                Row(
+                    Modifier.padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Bearing(view.bearingDeg)
+                    Text(view.caption, color = palette.subtle, style = typography.bodySmall)
+                }
+            }
+        }
+        Glyph(R.drawable.ic_chevron, palette.subtle, modifier = Modifier.padding(start = 8.dp))
+    }
+    val status: (@Composable () -> Unit)? = when {
+        view.incomplete && !covered -> ({ GroupText(stringResource(R.string.etasUnavailable)) })
+        view.rows.isNotEmpty() || silence == Silence.COULD_NOT_ASK -> null
+        silence == Silence.WAITING -> ({
+            TimeOnItsWay(160.dp)
+            TimeOnItsWay()
+        })
+        else -> ({ GroupText(stringResource(R.string.nothingDue)) })
+    }
+    val more = view.remaining > 0
+    view.rows.forEachIndexed { i, row ->
+        RouteLine(
+            row.operator, row.routeNo, row.headline, row.remark, ChipKey(row.stopId, row.routeId), { onRoute(row) },
+            first = i == 0,
+            last = i == view.rows.lastIndex && status == null && !more,
+        ) {
+            val unasked = row.label is EtaLabelParts.None || row.label is EtaLabelParts.Headway
+            if (unasked && silence == Silence.WAITING) TimeOnItsWay()
+            else EtaText(row.label, toneOf(row.urgency), typography.headlineMedium)
+        }
+    }
+    if (status != null) {
+        Row(
+            Modifier
+                .grouped(first = view.rows.isEmpty(), last = !more)
+                .fillMaxWidth()
+                .heightIn(min = 54.dp)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            Arrangement.SpaceBetween,
+            Alignment.CenterVertically,
+        ) { status() }
+    }
+    if (more) {
+        Box(
+            Modifier
+                .grouped(first = view.rows.isEmpty() && status == null, last = true)
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onStop)
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 12.dp),
+            Alignment.CenterStart,
+        ) {
+            Text(
+                pluralStringResource(
+                    if (view.rows.isEmpty()) R.plurals.routeCount else R.plurals.moreRoutes,
+                    view.remaining,
+                    view.remaining,
+                ),
+                color = colorScheme.onSurfaceVariant,
+                style = typography.labelLarge,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GroupText(text: String) =
+    Text(text, color = colorScheme.onSurfaceVariant, style = typography.bodyMedium)
+
+@Composable
+fun Hairline(modifier: Modifier = Modifier) = HorizontalDivider(modifier, 1.dp, colorScheme.outline)
+
+/** A whole-screen message, with what the rider can do about it. */
+@Composable
+fun Message(title: String, body: String? = null, action: @Composable () -> Unit = {}) = Column(
+    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 48.dp),
+    Arrangement.Center,
+    Alignment.CenterHorizontally,
+) {
+    Text(title, style = typography.titleLarge, textAlign = TextAlign.Center)
+    if (body != null) {
+        Text(
+            body,
+            Modifier.padding(top = 8.dp, bottom = 20.dp),
+            color = colorScheme.onSurfaceVariant,
+            style = typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
+    }
+    action()
+}

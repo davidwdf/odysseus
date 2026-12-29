@@ -162,6 +162,18 @@ export const CATALOGUE = {
     'zh-Hant': '暫無班次',
     'zh-Hans': '暂无班次',
   },
+  /** The operator answered and nothing is on its way. The route may still be running. */
+  nothingDue: {
+    en: 'No arrivals due',
+    'zh-Hant': '暫未有到站時間',
+    'zh-Hans': '暂未有到站时间',
+  },
+  /** A saved or shared id that today’s data does not have. */
+  noLongerListed: {
+    en: 'This stop or route is no longer listed',
+    'zh-Hant': '此車站或路線已不再提供',
+    'zh-Hans': '此车站或路线已不再提供',
+  },
   /** Template — replace {s} with seconds. */
   updatedAgo: {
     en: 'updated {s}s ago',
@@ -197,6 +209,18 @@ export const CATALOGUE = {
     'zh-Hant': '無法連線至 NextBus，正在重試',
     'zh-Hans': '无法连线至 NextBus，正在重试',
   },
+  /** `feedUnreachable` for an app that asks the operators itself: there is no NextBus to reach. */
+  feedOperatorsUnreachable: {
+    en: 'Can’t reach the bus companies — retrying',
+    'zh-Hant': '無法連線至巴士公司，正在重試',
+    'zh-Hans': '无法连线至巴士公司，正在重试',
+  },
+  /** What a screen reader hears where a time is still on its way. */
+  loadingTimes: {
+    en: 'Getting live times',
+    'zh-Hant': '正在取得即時班次',
+    'zh-Hans': '正在获取实时班次',
+  },
   stale: {
     en: 'stale',
     'zh-Hant': '資料過時',
@@ -211,6 +235,21 @@ export const CATALOGUE = {
     en: 'Finding stops near you…',
     'zh-Hant': '正在尋找附近車站…',
     'zh-Hans': '正在查找附近车站…',
+  },
+  nearbyNone: {
+    en: 'No stops within 500 m',
+    'zh-Hant': '500 米內沒有車站',
+    'zh-Hans': '500 米内没有车站',
+  },
+  approximateLocation: {
+    en: 'Using your approximate location',
+    'zh-Hant': '正在使用你的大概位置',
+    'zh-Hans': '正在使用你的大致位置',
+  },
+  usePreciseLocation: {
+    en: 'Use precise location',
+    'zh-Hant': '使用準確位置',
+    'zh-Hans': '使用精确位置',
   },
   /** Shown when the list is built from the last known position, not a live fix. */
   lastKnownLocation: {
@@ -227,6 +266,17 @@ export const CATALOGUE = {
     en: 'Turn on location access in your settings, then try again.',
     'zh-Hant': '請在系統設定中開啟定位權限，然後再試一次。',
     'zh-Hans': '请在系统设置中开启定位权限，然后重试。',
+  },
+  /** The phone-wide switch, not this app’s permission. */
+  locationOff: {
+    en: 'Location is turned off on this phone',
+    'zh-Hant': '此手機的定位服務已關閉',
+    'zh-Hans': '此手机的定位服务已关闭',
+  },
+  locationOffHelp: {
+    en: 'Turn it on to see the stops around you.',
+    'zh-Hant': '開啟後即可查看你附近的車站。',
+    'zh-Hans': '开启后即可查看你附近的车站。',
   },
   openSettings: {
     en: 'Open settings',
@@ -600,6 +650,12 @@ export const CATALOGUE = {
     en: '{n, plural, one{# stop} other{# stops}}',
     'zh-Hant': '{n, plural, other{# 個站}}',
     'zh-Hans': '{n, plural, other{# 个站}}',
+  },
+  /** A stop's routes when none of them can be shown with a time. */
+  routeCount: {
+    en: '{n, plural, one {# route} other {# routes}}',
+    'zh-Hant': '{n, plural, other {# 條路線}}',
+    'zh-Hans': '{n, plural, other {# 条路线}}',
   },
   /** Nearby card: tappable row revealing the routes not shown. `StopRow` shows 6 of N, so the
    *  remainder really can be 1 — the `one` branch is a live case, not a formality. */

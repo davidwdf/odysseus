@@ -21,6 +21,8 @@ const ROUTE = 'KMB:1:outbound:1'
 
 const readingAt = (stopId: string, arrival: string): Eta => ({
   routeId: ROUTE,
+  routeNo: '1',
+  bound: 'outbound',
   stopId,
   operator: 'KMB',
   arrivals: [arrival],
@@ -88,6 +90,7 @@ function fakeEdge() {
         seq: 1,
         stop: {
           id: STOP,
+          poleIds: [STOP],
           name: { en: 'A', 'zh-Hant': 'A', 'zh-Hans': 'A' },
           location: { lat: 22.3, lng: 114.1 },
           sources: [{ operator: 'KMB', operatorStopId: 'RAW' }],

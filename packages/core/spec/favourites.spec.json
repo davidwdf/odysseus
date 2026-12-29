@@ -2,19 +2,35 @@
   "module": "favourites",
   "source": "src/favourites.ts",
   "version": 1,
-  "doc": "The five rules a rider's hand-curated list is assembled from, and survives on. A favourite is a route AT a boarding pole (ADR-032) keyed on the *member* pole id rather than the churning `P:` place id (ADR-062), so the screen's job is to turn a rider's hand-curated list of keys into cards: `migrateFavouriteKeys` brings a list written by an older scheme up to date — the one rule in this repo whose failure loses something a rider made by hand, which is why it is versioned rather than merely changed; `favouritePoleIds` says which poles to fetch, a question the screen must answer BEFORE it has any data; and `favouritesView` says what the cards contain, grouped by the place each saved pole resolves to. TWO MORE ARE ABOUT THE BLOB RATHER THAN THE SCREEN: `mergeSavedKeys` and `mergePreferences` reconcile two writers of the one `nextbus.preferences` blob — a second tab, the other app on the same origin, a tab restored from the back/forward cache — against the ancestor they diverged from, which is what lets a removal be told from an addition without a tombstone. Their payloads are plain blobs rather than dataset extracts, because a preferences blob IS the whole of what they see. Every payload below is a **trimmed** real one from the live dataset — real canonical ids, real names in all three locales, real service facts — with only the route rows a case needs and every reading re-timed against a fixed `now` of 2026-08-05T00:30:00+08:00, because a fixture that read a clock would be worthless to a second platform. TWO ROWS RECORD BUGS THIS GROUP CLOSED (WP6-4b) rather than bugs it carries — a saved route with no live reading is a row now, and a line saved at two kerbs is two rows — and each says in its `why` what it used to do. No row here is `knownDefect`.",
+  "doc": "The rules a rider's hand-curated list is assembled from, and survives on. A favourite is a route AT a boarding pole (ADR-032) keyed on the *member* pole id rather than a place's id, which can change when places are regrouped (ADR-062), so the screen's job is to turn a rider's hand-curated list of keys into cards: `migrateFavouriteKeys` brings a list written by an older scheme up to date — the one rule in this repo whose failure loses something a rider made by hand, which is why it is versioned rather than merely changed; `favouritePoleIds` says which poles to fetch, a question the screen must answer BEFORE it has any data; and `favouritesView` says what the cards contain, grouped by the place each saved pole resolves to. TWO MORE ARE ABOUT THE BLOB RATHER THAN THE SCREEN: `mergeSavedKeys` and `mergePreferences` reconcile two writers of the one `nextbus.preferences` blob — a second tab, the other app on the same origin, a tab restored from the back/forward cache — against the ancestor they diverged from, which is what lets a removal be told from an addition without a tombstone. Their payloads are plain blobs rather than dataset extracts, because a preferences blob IS the whole of what they see. Every payload below is a **trimmed** real one from the live dataset — real canonical ids, real names in all three locales, real service facts — with only the route rows a case needs and every reading re-timed against a fixed `now` of 2026-08-05T00:30:00+08:00, because a fixture that read a clock would be worthless to a second platform. TWO ROWS RECORD BUGS THIS GROUP CLOSED (WP6-4b) rather than bugs it carries — a saved route with no live reading is a row now, and a line saved at two kerbs is two rows — and each says in its `why` what it used to do. No row here is `knownDefect`.",
   "groups": {
     "migrateFavouriteKeys": {
-      "doc": "v0 → v1: a favourite saved against a merged `P:` place id becomes one key per member pole, in save order. Every member, never a guess at one — a place-keyed favourite does not say which kerb the rider meant, and the screen intersects the saved keys with the rows a place actually reports, so an over-expanded key can never render while a wrong guess is an invisibly missing favourite.",
+      "doc": "A favourite saved against a merged `P:` place id becomes one key per member pole, in save order. Every member, never a guess at one — a place-keyed favourite does not say which kerb the rider meant, and the screen intersects the saved keys with the rows a place actually reports, so an over-expanded key can never render while a wrong guess is an invisibly missing favourite. Any blob older than the current version (2) takes the step.",
       "cases": [
         {
           "name": "a-place-keyed-favourite-becomes-one-key-per-member",
-          "why": "The migration proper. The place id names three members, so one saved key becomes three — and the route id is carried through unchanged.",
+          "why": "The migration proper. The place id names four poles, so one saved key becomes four — and the route id is carried through unchanged.",
           "args": {
             "saved": [
               "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442|CTB:969:outbound:1"
             ],
             "fromVersion": 0
+          },
+          "expect": [
+            "CTB:001992|CTB:969:outbound:1",
+            "KMB:775642281FBFE336|CTB:969:outbound:1",
+            "KMB:AFB9321F7CD2C2E4|CTB:969:outbound:1",
+            "KMB:DC5B5F4350685442|CTB:969:outbound:1"
+          ]
+        },
+        {
+          "name": "a-v1-blob-takes-the-step-too",
+          "why": "Version 1 already keyed on poles, but it kept what it could not read and the edge still answered to `P:` ids. From version 2 nothing does, so a `P:` key left in a v1 blob is expanded now or never renders again.",
+          "args": {
+            "saved": [
+              "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442|CTB:969:outbound:1"
+            ],
+            "fromVersion": 1
           },
           "expect": [
             "CTB:001992|CTB:969:outbound:1",
@@ -59,13 +75,19 @@
           "expect": ["not-a-key", "CTB:001992|CTB:969:outbound:1"]
         },
         {
+          "name": "a-place-key-with-one-broken-pole-is-kept-verbatim",
+          "why": "The same rule for a `P:` key: expanding the poles that do parse would quietly drop one the rider's place had. It is kept, and it is still there if a later version can read it.",
+          "args": { "saved": ["P:CTB:001992+GARBAGE|CTB:969:outbound:1"], "fromVersion": 1 },
+          "expect": ["P:CTB:001992+GARBAGE|CTB:969:outbound:1"]
+        },
+        {
           "name": "a-blob-already-at-the-current-version-is-untouched",
           "why": "The step must not run twice. It is idempotent anyway, but skipping it is what makes \"run once and stamp the blob\" true rather than \"fix up on every read\", which never finishes and leaves no evidence the scheme ever moved.",
           "args": {
             "saved": [
               "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442|CTB:969:outbound:1"
             ],
-            "fromVersion": 1
+            "fromVersion": 2
           },
           "expect": [
             "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442|CTB:969:outbound:1"
@@ -99,6 +121,56 @@
             "KMB:AFB9321F7CD2C2E4|CTB:969:outbound:1",
             "KMB:DC5B5F4350685442|CTB:969:outbound:1"
           ]
+        }
+      ]
+    },
+    "migrateRecentStops": {
+      "doc": "The same version step for the recently-opened stops. One entry each, never one per pole: a recent is a place the rider opened, and expanding it would list one place several times. Only a `P:` id nobody can read is dropped, because it denotes nothing. Order is the rider's own and is preserved.",
+      "cases": [
+        {
+          "name": "a-place-becomes-its-anchor-pole",
+          "why": "The lowest pole by code point, whatever order the old id wrote them in: that is how the place is named today.",
+          "args": {
+            "saved": ["P:KMB:AFB9321F7CD2C2E4+CTB:001992+KMB:775642281FBFE336"],
+            "fromVersion": 1
+          },
+          "expect": ["CTB:001992"]
+        },
+        {
+          "name": "order-is-kept-and-a-repeat-collapses-onto-the-most-recent",
+          "why": "Two old ids of one place, saved before and after a regrouping, are one entry now. The list is most-recent first, so the first one wins.",
+          "args": {
+            "saved": [
+              "KMB:18492910339E23AA",
+              "P:CTB:001992+KMB:775642281FBFE336",
+              "GMB:20001557",
+              "P:CTB:001992+KMB:AFB9321F7CD2C2E4"
+            ],
+            "fromVersion": 0
+          },
+          "expect": ["KMB:18492910339E23AA", "CTB:001992", "GMB:20001557"]
+        },
+        {
+          "name": "a-place-id-that-denotes-nothing-is-dropped",
+          "why": "A recent regenerates by using the app, so an unreadable one is not worth keeping. Contrast `migrateFavouriteKeys`, which keeps what it cannot read.",
+          "args": { "saved": ["P:", "P:CTB:001992+GARBAGE", "CTB:001992"], "fromVersion": 1 },
+          "expect": ["CTB:001992"]
+        },
+        {
+          "name": "an-id-that-is-not-a-place-is-left-alone",
+          "why": "This migrates one form; it does not validate. The screen already skips an id its index does not have.",
+          "args": { "saved": ["not-an-id"], "fromVersion": 1 },
+          "expect": ["not-an-id"]
+        },
+        {
+          "name": "a-blob-already-at-the-current-version-is-untouched",
+          "args": { "saved": ["P:CTB:001992+KMB:775642281FBFE336"], "fromVersion": 2 },
+          "expect": ["P:CTB:001992+KMB:775642281FBFE336"]
+        },
+        {
+          "name": "a-version-that-is-not-a-number-is-treated-as-the-oldest",
+          "args": { "saved": ["P:CTB:001992+KMB:775642281FBFE336"], "fromVersion": null },
+          "expect": ["CTB:001992"]
         }
       ]
     },
@@ -549,7 +621,13 @@
             "places": [
               {
                 "stop": {
-                  "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                  "id": "CTB:001992",
+                  "poleIds": [
+                    "CTB:001992",
+                    "KMB:775642281FBFE336",
+                    "KMB:AFB9321F7CD2C2E4",
+                    "KMB:DC5B5F4350685442"
+                  ],
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -608,6 +686,8 @@
                     },
                     "eta": {
                       "routeId": "CTB:969:outbound:1",
+                      "routeNo": "969",
+                      "bound": "outbound",
                       "stopId": "CTB:001992",
                       "operator": "CTB",
                       "arrivals": ["2026-08-04T16:39:00Z"],
@@ -649,6 +729,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:E37:outbound:1",
+                      "routeNo": "E37",
+                      "bound": "outbound",
                       "stopId": "KMB:775642281FBFE336",
                       "operator": "KMB",
                       "arrivals": ["2026-08-04T16:33:00Z"],
@@ -662,6 +744,8 @@
                 "members": [
                   {
                     "id": "CTB:001992",
+                    "operator": "CTB",
+                    "operatorStopId": "001992",
                     "name": {
                       "en": "Tin Shui Wai Park, Tin Shui Road",
                       "zh-Hant": "天水圍公園, 天瑞路",
@@ -674,6 +758,8 @@
                   },
                   {
                     "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN511)",
                       "zh-Hant": "天水圍公園 (TN511)",
@@ -686,6 +772,8 @@
                   },
                   {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "operator": "KMB",
+                    "operatorStopId": "AFB9321F7CD2C2E4",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園 (TN510)",
@@ -701,7 +789,13 @@
               },
               {
                 "stop": {
-                  "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                  "id": "CTB:001992",
+                  "poleIds": [
+                    "CTB:001992",
+                    "KMB:775642281FBFE336",
+                    "KMB:AFB9321F7CD2C2E4",
+                    "KMB:DC5B5F4350685442"
+                  ],
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -760,6 +854,8 @@
                     },
                     "eta": {
                       "routeId": "CTB:969:outbound:1",
+                      "routeNo": "969",
+                      "bound": "outbound",
                       "stopId": "CTB:001992",
                       "operator": "CTB",
                       "arrivals": ["2026-08-04T16:39:00Z"],
@@ -801,6 +897,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:E37:outbound:1",
+                      "routeNo": "E37",
+                      "bound": "outbound",
                       "stopId": "KMB:775642281FBFE336",
                       "operator": "KMB",
                       "arrivals": ["2026-08-04T16:33:00Z"],
@@ -814,6 +912,8 @@
                 "members": [
                   {
                     "id": "CTB:001992",
+                    "operator": "CTB",
+                    "operatorStopId": "001992",
                     "name": {
                       "en": "Tin Shui Wai Park, Tin Shui Road",
                       "zh-Hant": "天水圍公園, 天瑞路",
@@ -826,6 +926,8 @@
                   },
                   {
                     "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN511)",
                       "zh-Hant": "天水圍公園 (TN511)",
@@ -838,6 +940,8 @@
                   },
                   {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "operator": "KMB",
+                    "operatorStopId": "AFB9321F7CD2C2E4",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園 (TN510)",
@@ -857,7 +961,7 @@
           },
           "expect": [
             {
-              "stopId": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+              "stopId": "CTB:001992",
               "name": {
                 "label": "Tin Shui Wai Park, Tin Shui Road"
               },
@@ -866,6 +970,7 @@
               "rows": [
                 {
                   "routeId": "KMB:E37:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
                   "operator": "KMB",
                   "routeNo": "E37",
                   "headline": "Airport (Ground Transportation Centre)",
@@ -879,6 +984,7 @@
                 },
                 {
                   "routeId": "CTB:969:outbound:1",
+                  "stopId": "CTB:001992",
                   "operator": "CTB",
                   "routeNo": "969",
                   "headline": "Causeway Bay (Moreton Terrace)",
@@ -904,7 +1010,13 @@
             "places": [
               {
                 "stop": {
-                  "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                  "id": "CTB:001992",
+                  "poleIds": [
+                    "CTB:001992",
+                    "KMB:775642281FBFE336",
+                    "KMB:AFB9321F7CD2C2E4",
+                    "KMB:DC5B5F4350685442"
+                  ],
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -963,6 +1075,8 @@
                     },
                     "eta": {
                       "routeId": "CTB:969:outbound:1",
+                      "routeNo": "969",
+                      "bound": "outbound",
                       "stopId": "CTB:001992",
                       "operator": "CTB",
                       "arrivals": ["2026-08-04T16:39:00Z"],
@@ -1004,6 +1118,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:E37:outbound:1",
+                      "routeNo": "E37",
+                      "bound": "outbound",
                       "stopId": "KMB:775642281FBFE336",
                       "operator": "KMB",
                       "arrivals": ["2026-08-04T16:33:00Z"],
@@ -1017,6 +1133,8 @@
                 "members": [
                   {
                     "id": "CTB:001992",
+                    "operator": "CTB",
+                    "operatorStopId": "001992",
                     "name": {
                       "en": "Tin Shui Wai Park, Tin Shui Road",
                       "zh-Hant": "天水圍公園, 天瑞路",
@@ -1029,6 +1147,8 @@
                   },
                   {
                     "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN511)",
                       "zh-Hant": "天水圍公園 (TN511)",
@@ -1041,6 +1161,8 @@
                   },
                   {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "operator": "KMB",
+                    "operatorStopId": "AFB9321F7CD2C2E4",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園 (TN510)",
@@ -1060,7 +1182,7 @@
           },
           "expect": [
             {
-              "stopId": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+              "stopId": "CTB:001992",
               "name": {
                 "label": "Tin Shui Wai Park, Tin Shui Road"
               },
@@ -1069,6 +1191,7 @@
               "rows": [
                 {
                   "routeId": "KMB:E37:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
                   "operator": "KMB",
                   "routeNo": "E37",
                   "headline": "Airport (Ground Transportation Centre)",
@@ -1095,6 +1218,7 @@
               {
                 "stop": {
                   "id": "CTB:001775",
+                  "poleIds": ["CTB:001775"],
                   "name": {
                     "en": "Argyle Centre, Nathan Road",
                     "zh-Hant": "旺角中心, 彌敦道",
@@ -1144,6 +1268,8 @@
                     },
                     "eta": {
                       "routeId": "CTB:104:inbound:1",
+                      "routeNo": "104",
+                      "bound": "inbound",
                       "stopId": "CTB:001775",
                       "operator": "CTB",
                       "arrivals": ["2026-08-04T16:36:00Z"],
@@ -1163,6 +1289,8 @@
                 "members": [
                   {
                     "id": "CTB:001775",
+                    "operator": "CTB",
+                    "operatorStopId": "001775",
                     "name": {
                       "en": "Argyle Centre, Nathan Road",
                       "zh-Hant": "旺角中心, 彌敦道",
@@ -1189,6 +1317,7 @@
               "rows": [
                 {
                   "routeId": "CTB:104:inbound:1",
+                  "stopId": "CTB:001775",
                   "operator": "CTB",
                   "routeNo": "104",
                   "headline": "Kennedy Town",
@@ -1211,6 +1340,323 @@
           ]
         },
         {
+          "name": "a-saved-minibus-covers-every-route-that-shares-its-row",
+          "why": "The rider saved 52 to Stanley under one route id. A second route runs the same number to the same place from the same pole and is due sooner, so that is the bus the row names. 52 to Aberdeen was not saved and stays off.",
+          "args": {
+            "saved": ["GMB:20012871|GMB:52:outbound:2005220"],
+            "places": [
+              {
+                "stop": {
+                  "id": "GMB:20012871",
+                  "poleIds": ["GMB:20012871"],
+                  "name": {
+                    "en": "Wong Chuk Hang Road",
+                    "zh-Hant": "黃竹坑道",
+                    "zh-Hans": "黃竹坑道"
+                  },
+                  "location": { "lat": 22.24768, "lng": 114.17452 },
+                  "sources": [{ "operator": "GMB", "operatorStopId": "20012871" }]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "GMB:52:outbound:2005220",
+                      "operator": "GMB",
+                      "routeNo": "52",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "operatorRouteId": "2005220",
+                      "origin": {
+                        "en": "ABERDEEN (YUE FAI ROAD)",
+                        "zh-Hant": "香港仔(漁暉道)",
+                        "zh-Hans": "香港仔(漁暉道)"
+                      },
+                      "destination": {
+                        "en": "STANLEY PRISON",
+                        "zh-Hant": "赤柱監獄",
+                        "zh-Hans": "赤柱監獄"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "GMB:52:outbound:2005220",
+                      "routeNo": "52",
+                      "bound": "outbound",
+                      "stopId": "GMB:20012871",
+                      "operator": "GMB",
+                      "arrivals": ["2026-08-04T16:41:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z"
+                    },
+                    "stopId": "GMB:20012871"
+                  },
+                  {
+                    "route": {
+                      "id": "GMB:52:outbound:2005286",
+                      "operator": "GMB",
+                      "routeNo": "52",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "operatorRouteId": "2005286",
+                      "origin": {
+                        "en": "STANLEY PRISON",
+                        "zh-Hant": "赤柱監獄",
+                        "zh-Hans": "赤柱監獄"
+                      },
+                      "destination": {
+                        "en": "ABERDEEN (YUE FAI ROAD)",
+                        "zh-Hant": "香港仔(漁暉道)",
+                        "zh-Hans": "香港仔(漁暉道)"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "GMB:52:outbound:2005286",
+                      "routeNo": "52",
+                      "bound": "outbound",
+                      "stopId": "GMB:20012871",
+                      "operator": "GMB",
+                      "arrivals": ["2026-08-04T16:32:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z"
+                    },
+                    "stopId": "GMB:20012871"
+                  },
+                  {
+                    "route": {
+                      "id": "GMB:52:inbound:2005299",
+                      "operator": "GMB",
+                      "routeNo": "52",
+                      "bound": "inbound",
+                      "serviceType": "1",
+                      "operatorRouteId": "2005299",
+                      "origin": {
+                        "en": "ABERDEEN (YUE FAI ROAD)",
+                        "zh-Hant": "香港仔(漁暉道)",
+                        "zh-Hans": "香港仔(漁暉道)"
+                      },
+                      "destination": {
+                        "en": "STANLEY PRISON",
+                        "zh-Hant": "赤柱監獄",
+                        "zh-Hans": "赤柱監獄"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "GMB:52:inbound:2005299",
+                      "routeNo": "52",
+                      "bound": "inbound",
+                      "stopId": "GMB:20012871",
+                      "operator": "GMB",
+                      "arrivals": ["2026-08-04T16:36:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z"
+                    },
+                    "stopId": "GMB:20012871"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "GMB:20012871",
+                    "operator": "GMB",
+                    "operatorStopId": "20012871",
+                    "name": {
+                      "en": "Wong Chuk Hang Road",
+                      "zh-Hant": "黃竹坑道",
+                      "zh-Hans": "黃竹坑道"
+                    },
+                    "location": { "lat": 22.24768, "lng": 114.17452 }
+                  }
+                ]
+              }
+            ],
+            "locale": "en",
+            "now": "2026-08-05T00:30:00+08:00"
+          },
+          "expect": [
+            {
+              "stopId": "GMB:20012871",
+              "name": { "label": "Wong Chuk Hang Road" },
+              "caption": "",
+              "rows": [
+                {
+                  "routeId": "GMB:52:inbound:2005299",
+                  "stopId": "GMB:20012871",
+                  "operator": "GMB",
+                  "routeNo": "52",
+                  "headline": "Stanley Prison",
+                  "label": {
+                    "kind": "mins",
+                    "value": 6,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              ],
+              "remaining": 0,
+              "incomplete": false
+            }
+          ]
+        },
+        {
+          "name": "two-saved-minibus-routes-on-one-row-are-one-row",
+          "why": "Both routes to Stanley are saved. The rider sees one bus, once.",
+          "args": {
+            "saved": [
+              "GMB:20012871|GMB:52:outbound:2005220",
+              "GMB:20012871|GMB:52:inbound:2005299"
+            ],
+            "places": [
+              {
+                "stop": {
+                  "id": "GMB:20012871",
+                  "poleIds": ["GMB:20012871"],
+                  "name": {
+                    "en": "Wong Chuk Hang Road",
+                    "zh-Hant": "黃竹坑道",
+                    "zh-Hans": "黃竹坑道"
+                  },
+                  "location": { "lat": 22.24768, "lng": 114.17452 },
+                  "sources": [{ "operator": "GMB", "operatorStopId": "20012871" }]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "GMB:52:outbound:2005220",
+                      "operator": "GMB",
+                      "routeNo": "52",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "operatorRouteId": "2005220",
+                      "origin": {
+                        "en": "ABERDEEN (YUE FAI ROAD)",
+                        "zh-Hant": "香港仔(漁暉道)",
+                        "zh-Hans": "香港仔(漁暉道)"
+                      },
+                      "destination": {
+                        "en": "STANLEY PRISON",
+                        "zh-Hant": "赤柱監獄",
+                        "zh-Hans": "赤柱監獄"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "GMB:52:outbound:2005220",
+                      "routeNo": "52",
+                      "bound": "outbound",
+                      "stopId": "GMB:20012871",
+                      "operator": "GMB",
+                      "arrivals": ["2026-08-04T16:41:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z"
+                    },
+                    "stopId": "GMB:20012871"
+                  },
+                  {
+                    "route": {
+                      "id": "GMB:52:outbound:2005286",
+                      "operator": "GMB",
+                      "routeNo": "52",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "operatorRouteId": "2005286",
+                      "origin": {
+                        "en": "STANLEY PRISON",
+                        "zh-Hant": "赤柱監獄",
+                        "zh-Hans": "赤柱監獄"
+                      },
+                      "destination": {
+                        "en": "ABERDEEN (YUE FAI ROAD)",
+                        "zh-Hant": "香港仔(漁暉道)",
+                        "zh-Hans": "香港仔(漁暉道)"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "GMB:52:outbound:2005286",
+                      "routeNo": "52",
+                      "bound": "outbound",
+                      "stopId": "GMB:20012871",
+                      "operator": "GMB",
+                      "arrivals": ["2026-08-04T16:32:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z"
+                    },
+                    "stopId": "GMB:20012871"
+                  },
+                  {
+                    "route": {
+                      "id": "GMB:52:inbound:2005299",
+                      "operator": "GMB",
+                      "routeNo": "52",
+                      "bound": "inbound",
+                      "serviceType": "1",
+                      "operatorRouteId": "2005299",
+                      "origin": {
+                        "en": "ABERDEEN (YUE FAI ROAD)",
+                        "zh-Hant": "香港仔(漁暉道)",
+                        "zh-Hans": "香港仔(漁暉道)"
+                      },
+                      "destination": {
+                        "en": "STANLEY PRISON",
+                        "zh-Hant": "赤柱監獄",
+                        "zh-Hans": "赤柱監獄"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "GMB:52:inbound:2005299",
+                      "routeNo": "52",
+                      "bound": "inbound",
+                      "stopId": "GMB:20012871",
+                      "operator": "GMB",
+                      "arrivals": ["2026-08-04T16:36:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z"
+                    },
+                    "stopId": "GMB:20012871"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "GMB:20012871",
+                    "operator": "GMB",
+                    "operatorStopId": "20012871",
+                    "name": {
+                      "en": "Wong Chuk Hang Road",
+                      "zh-Hant": "黃竹坑道",
+                      "zh-Hans": "黃竹坑道"
+                    },
+                    "location": { "lat": 22.24768, "lng": 114.17452 }
+                  }
+                ]
+              }
+            ],
+            "locale": "en",
+            "now": "2026-08-05T00:30:00+08:00"
+          },
+          "expect": [
+            {
+              "stopId": "GMB:20012871",
+              "name": { "label": "Wong Chuk Hang Road" },
+              "caption": "",
+              "rows": [
+                {
+                  "routeId": "GMB:52:inbound:2005299",
+                  "stopId": "GMB:20012871",
+                  "operator": "GMB",
+                  "routeNo": "52",
+                  "headline": "Stanley Prison",
+                  "label": {
+                    "kind": "mins",
+                    "value": 6,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              ],
+              "remaining": 0,
+              "incomplete": false
+            }
+          ]
+        },
+        {
           "name": "a-place-whose-query-has-not-resolved-is-absent",
           "why": "The screen renders incrementally rather than all at once: a saved pole with no place yet contributes no card, and the cards that have arrived are already correct. This is also the loading state seen from the kernel.",
           "args": {
@@ -1218,7 +1664,13 @@
             "places": [
               {
                 "stop": {
-                  "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                  "id": "CTB:001992",
+                  "poleIds": [
+                    "CTB:001992",
+                    "KMB:775642281FBFE336",
+                    "KMB:AFB9321F7CD2C2E4",
+                    "KMB:DC5B5F4350685442"
+                  ],
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -1277,6 +1729,8 @@
                     },
                     "eta": {
                       "routeId": "CTB:969:outbound:1",
+                      "routeNo": "969",
+                      "bound": "outbound",
                       "stopId": "CTB:001992",
                       "operator": "CTB",
                       "arrivals": ["2026-08-04T16:39:00Z"],
@@ -1318,6 +1772,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:E37:outbound:1",
+                      "routeNo": "E37",
+                      "bound": "outbound",
                       "stopId": "KMB:775642281FBFE336",
                       "operator": "KMB",
                       "arrivals": ["2026-08-04T16:33:00Z"],
@@ -1331,6 +1787,8 @@
                 "members": [
                   {
                     "id": "CTB:001992",
+                    "operator": "CTB",
+                    "operatorStopId": "001992",
                     "name": {
                       "en": "Tin Shui Wai Park, Tin Shui Road",
                       "zh-Hant": "天水圍公園, 天瑞路",
@@ -1343,6 +1801,8 @@
                   },
                   {
                     "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN511)",
                       "zh-Hant": "天水圍公園 (TN511)",
@@ -1355,6 +1815,8 @@
                   },
                   {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "operator": "KMB",
+                    "operatorStopId": "AFB9321F7CD2C2E4",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園 (TN510)",
@@ -1374,7 +1836,7 @@
           },
           "expect": [
             {
-              "stopId": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+              "stopId": "CTB:001992",
               "name": {
                 "label": "Tin Shui Wai Park, Tin Shui Road"
               },
@@ -1383,6 +1845,7 @@
               "rows": [
                 {
                   "routeId": "CTB:969:outbound:1",
+                  "stopId": "CTB:001992",
                   "operator": "CTB",
                   "routeNo": "969",
                   "headline": "Causeway Bay (Moreton Terrace)",
@@ -1408,7 +1871,13 @@
             "places": [
               {
                 "stop": {
-                  "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                  "id": "CTB:001992",
+                  "poleIds": [
+                    "CTB:001992",
+                    "KMB:775642281FBFE336",
+                    "KMB:AFB9321F7CD2C2E4",
+                    "KMB:DC5B5F4350685442"
+                  ],
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -1467,6 +1936,8 @@
                     },
                     "eta": {
                       "routeId": "CTB:969:outbound:1",
+                      "routeNo": "969",
+                      "bound": "outbound",
                       "stopId": "CTB:001992",
                       "operator": "CTB",
                       "arrivals": ["2026-08-04T16:39:00Z"],
@@ -1508,6 +1979,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:E37:outbound:1",
+                      "routeNo": "E37",
+                      "bound": "outbound",
                       "stopId": "KMB:775642281FBFE336",
                       "operator": "KMB",
                       "arrivals": ["2026-08-04T16:33:00Z"],
@@ -1521,6 +1994,8 @@
                 "members": [
                   {
                     "id": "CTB:001992",
+                    "operator": "CTB",
+                    "operatorStopId": "001992",
                     "name": {
                       "en": "Tin Shui Wai Park, Tin Shui Road",
                       "zh-Hant": "天水圍公園, 天瑞路",
@@ -1533,6 +2008,8 @@
                   },
                   {
                     "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN511)",
                       "zh-Hant": "天水圍公園 (TN511)",
@@ -1545,6 +2022,8 @@
                   },
                   {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "operator": "KMB",
+                    "operatorStopId": "AFB9321F7CD2C2E4",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園 (TN510)",
@@ -1564,7 +2043,7 @@
           },
           "expect": [
             {
-              "stopId": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+              "stopId": "CTB:001992",
               "name": {
                 "label": "Tin Shui Wai Park, Tin Shui Road"
               },
@@ -1584,7 +2063,13 @@
             "places": [
               {
                 "stop": {
-                  "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                  "id": "CTB:001992",
+                  "poleIds": [
+                    "CTB:001992",
+                    "KMB:775642281FBFE336",
+                    "KMB:AFB9321F7CD2C2E4",
+                    "KMB:DC5B5F4350685442"
+                  ],
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -1641,6 +2126,8 @@
                 "members": [
                   {
                     "id": "CTB:001992",
+                    "operator": "CTB",
+                    "operatorStopId": "001992",
                     "name": {
                       "en": "Tin Shui Wai Park, Tin Shui Road",
                       "zh-Hant": "天水圍公園, 天瑞路",
@@ -1653,6 +2140,8 @@
                   },
                   {
                     "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN511)",
                       "zh-Hant": "天水圍公園 (TN511)",
@@ -1665,6 +2154,8 @@
                   },
                   {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "operator": "KMB",
+                    "operatorStopId": "AFB9321F7CD2C2E4",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園 (TN510)",
@@ -1684,7 +2175,7 @@
           },
           "expect": [
             {
-              "stopId": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+              "stopId": "CTB:001992",
               "name": {
                 "label": "Tin Shui Wai Park, Tin Shui Road"
               },
@@ -1693,6 +2184,7 @@
               "rows": [
                 {
                   "routeId": "CTB:969C:outbound:1",
+                  "stopId": "CTB:001992",
                   "operator": "CTB",
                   "routeNo": "969C",
                   "headline": "Kornhill Plaza, Kornhill Road",
@@ -1719,7 +2211,13 @@
             "places": [
               {
                 "stop": {
-                  "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                  "id": "CTB:001992",
+                  "poleIds": [
+                    "CTB:001992",
+                    "KMB:775642281FBFE336",
+                    "KMB:AFB9321F7CD2C2E4",
+                    "KMB:DC5B5F4350685442"
+                  ],
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -1778,6 +2276,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:269D:outbound:1",
+                      "routeNo": "269D",
+                      "bound": "outbound",
                       "stopId": "KMB:AFB9321F7CD2C2E4",
                       "operator": "KMB",
                       "arrivals": ["2026-08-04T16:34:00Z"],
@@ -1825,6 +2325,8 @@
                 "members": [
                   {
                     "id": "CTB:001992",
+                    "operator": "CTB",
+                    "operatorStopId": "001992",
                     "name": {
                       "en": "Tin Shui Wai Park, Tin Shui Road",
                       "zh-Hant": "天水圍公園, 天瑞路",
@@ -1837,6 +2339,8 @@
                   },
                   {
                     "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN511)",
                       "zh-Hant": "天水圍公園 (TN511)",
@@ -1849,6 +2353,8 @@
                   },
                   {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "operator": "KMB",
+                    "operatorStopId": "AFB9321F7CD2C2E4",
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園 (TN510)",
@@ -1868,7 +2374,7 @@
           },
           "expect": [
             {
-              "stopId": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+              "stopId": "CTB:001992",
               "name": {
                 "label": "Tin Shui Wai Park, Tin Shui Road"
               },
@@ -1877,6 +2383,7 @@
               "rows": [
                 {
                   "routeId": "KMB:269D:outbound:1",
+                  "stopId": "KMB:AFB9321F7CD2C2E4",
                   "operator": "KMB",
                   "routeNo": "269D",
                   "headline": "Lek Yuen",
@@ -1890,6 +2397,7 @@
                 },
                 {
                   "routeId": "KMB:269D:outbound:3",
+                  "stopId": "KMB:DC5B5F4350685442",
                   "operator": "KMB",
                   "routeNo": "269D",
                   "headline": "Lek Yuen",
@@ -1918,7 +2426,8 @@
             "places": [
               {
                 "stop": {
-                  "id": "P:KMB:775642281FBFE336",
+                  "id": "KMB:775642281FBFE336",
+                  "poleIds": ["KMB:775642281FBFE336"],
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -1943,6 +2452,11 @@
                       "routeNo": "E37",
                       "bound": "outbound",
                       "serviceType": "1",
+                      "origin": {
+                        "en": "Tin Shui Wai Town Centre",
+                        "zh-Hant": "天水圍市中心",
+                        "zh-Hans": "天水圍市中心"
+                      },
                       "destination": {
                         "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
                         "zh-Hant": "機場(地面運輸中心)",
@@ -1951,6 +2465,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:E37:outbound:1",
+                      "routeNo": "E37",
+                      "bound": "outbound",
                       "stopId": "KMB:775642281FBFE336",
                       "operator": "KMB",
                       "arrivals": [],
@@ -1966,6 +2482,11 @@
                       "routeNo": "69M",
                       "bound": "outbound",
                       "serviceType": "1",
+                      "origin": {
+                        "en": "Tin Shui Wai Town Centre",
+                        "zh-Hant": "天水圍市中心",
+                        "zh-Hans": "天水圍市中心"
+                      },
                       "destination": {
                         "en": "KWAI FONG STATION",
                         "zh-Hant": "葵芳站",
@@ -1974,6 +2495,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:69M:outbound:1",
+                      "routeNo": "69M",
+                      "bound": "outbound",
                       "stopId": "KMB:775642281FBFE336",
                       "operator": "KMB",
                       "arrivals": ["2026-08-04T16:35:00Z"],
@@ -1989,6 +2512,11 @@
                       "routeNo": "269B",
                       "bound": "outbound",
                       "serviceType": "1",
+                      "origin": {
+                        "en": "Tin Shui Wai Town Centre",
+                        "zh-Hant": "天水圍市中心",
+                        "zh-Hans": "天水圍市中心"
+                      },
                       "destination": {
                         "en": "HUNG HOM (HUNG LUEN ROAD)",
                         "zh-Hant": "紅磡(紅鸞道)",
@@ -1997,6 +2525,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:269B:outbound:1",
+                      "routeNo": "269B",
+                      "bound": "outbound",
                       "stopId": "KMB:775642281FBFE336",
                       "operator": "KMB",
                       "arrivals": ["2026-08-04T16:42:00Z"],
@@ -2005,7 +2535,8 @@
                     },
                     "stopId": "KMB:775642281FBFE336"
                   }
-                ]
+                ],
+                "members": []
               }
             ],
             "locale": "en",
@@ -2013,7 +2544,7 @@
           },
           "expect": [
             {
-              "stopId": "P:KMB:775642281FBFE336",
+              "stopId": "KMB:775642281FBFE336",
               "name": {
                 "label": "Tin Shui Wai Park, Tin Shui Road"
               },
@@ -2021,6 +2552,7 @@
               "rows": [
                 {
                   "routeId": "KMB:69M:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
                   "operator": "KMB",
                   "routeNo": "69M",
                   "headline": "Kwai Fong Station",
@@ -2034,6 +2566,7 @@
                 },
                 {
                   "routeId": "KMB:269B:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
                   "operator": "KMB",
                   "routeNo": "269B",
                   "headline": "Hung Hom (Hung Luen Road)",
@@ -2047,12 +2580,109 @@
                 },
                 {
                   "routeId": "KMB:E37:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
                   "operator": "KMB",
                   "routeNo": "E37",
                   "headline": "Airport (Ground Transportation Centre)",
                   "label": {
                     "kind": "departed"
                   },
+                  "urgency": "none",
+                  "stale": false
+                }
+              ],
+              "remaining": 0,
+              "incomplete": false
+            }
+          ]
+        },
+        {
+          "name": "a-saved-route-of-single-departures-says-fixed-times",
+          "why": "No reading and no headway, but it does run.",
+          "args": {
+            "saved": ["CTB:001775|CTB:104:inbound:1"],
+            "places": [
+              {
+                "stop": {
+                  "id": "CTB:001775",
+                  "poleIds": ["CTB:001775"],
+                  "name": {
+                    "en": "Argyle Centre, Nathan Road",
+                    "zh-Hant": "旺角中心, 彌敦道",
+                    "zh-Hans": "旺角中心, 彌敦道"
+                  },
+                  "location": {
+                    "lat": 22.31968,
+                    "lng": 114.16937
+                  },
+                  "sources": [
+                    {
+                      "operator": "CTB",
+                      "operatorStopId": "001775"
+                    }
+                  ]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "CTB:104:inbound:1",
+                      "operator": "CTB",
+                      "routeNo": "104",
+                      "bound": "inbound",
+                      "serviceType": "1",
+                      "origin": {
+                        "en": "Sham Shui Po (Pak Tin Estate)",
+                        "zh-Hant": "深水埗(白田邨)",
+                        "zh-Hans": "深水埗(白田邨)"
+                      },
+                      "destination": {
+                        "en": "KENNEDY TOWN",
+                        "zh-Hant": "堅尼地城",
+                        "zh-Hans": "堅尼地城"
+                      },
+                      "service": { "hours": { "start": "07:45", "end": "08:30" } }
+                    },
+                    "eta": null,
+                    "fare": "12.2",
+                    "stopId": "CTB:001775"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "CTB:001775",
+                    "operator": "CTB",
+                    "operatorStopId": "001775",
+                    "name": {
+                      "en": "Argyle Centre, Nathan Road",
+                      "zh-Hant": "旺角中心, 彌敦道",
+                      "zh-Hans": "旺角中心, 彌敦道"
+                    },
+                    "location": {
+                      "lat": 22.31968,
+                      "lng": 114.16937
+                    }
+                  }
+                ]
+              }
+            ],
+            "locale": "en",
+            "now": "2026-08-05T00:30:00+08:00"
+          },
+          "expect": [
+            {
+              "stopId": "CTB:001775",
+              "name": {
+                "label": "Argyle Centre, Nathan Road"
+              },
+              "caption": "",
+              "rows": [
+                {
+                  "routeId": "CTB:104:inbound:1",
+                  "stopId": "CTB:001775",
+                  "operator": "CTB",
+                  "routeNo": "104",
+                  "headline": "Kennedy Town",
+                  "label": { "kind": "headway", "text": "Fixed times" },
                   "urgency": "none",
                   "stale": false
                 }

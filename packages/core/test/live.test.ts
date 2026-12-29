@@ -129,8 +129,6 @@ describe('live#liveTargetsKey', () => {
       [{ stopId: 'KMB:A' }],
       [{ stopId: 'KMB:B' }],
       [{ stopId: 'KMB:A' }, { stopId: 'KMB:B' }],
-      [{ stopId: 'P:KMB:A+KMB:B' }],
-      [{ stopId: 'KMB:A', routeIds: ['KMB:B'] }],
       [{ stopId: 'KMB:A', routeIds: ['KMB:1:outbound:1'] }],
       [{ stopId: 'KMB:A', routeIds: ['KMB:1:outbound:1', 'KMB:6:outbound:1'] }],
     ]

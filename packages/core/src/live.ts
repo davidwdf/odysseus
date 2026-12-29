@@ -35,7 +35,7 @@ import type {
   LIVE_PATH as WireLivePath,
 } from '@nextbus/contract'
 import { dedupeEtas, etaBoardingKey } from './eta'
-import { formatFavoriteRouteKey, memberStopIds, parseRouteId, parseStopOrPlaceId } from './ids'
+import { compareCodePoints, formatFavoriteRouteKey, parseRouteId, parseStopId } from './ids'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
 import type {
   DeltaFrame,
@@ -344,22 +344,6 @@ export interface LiveApplyResult {
 
 // ── Ordering ────────────────────────────────────────────────────────────────────────────────
 
-/**
- * Code-point string order. **Not `localeCompare`** — that is banned in this package because the host's
- * ICU and the device's locale decide its answer, so it cannot be hand-ported or pinned by a fixture
- * (ADR-063 hit this with the search index's `sortKey`).
- *
- * JavaScript's `<` compares UTF-16 code *units*, which differs from code points only above the BMP.
- * Every id this comparator sees is canonical and the grammar's `idchar` is printable ASCII
- * (`packages/core/src/ids.ts`), so the two coincide — and a Swift `<` on `String.UnicodeScalarView` or
- * a Kotlin `compareTo` agrees. That is why these functions sort *parsed* ids and not arbitrary text.
- */
-function compareCodePoints(a: string, b: string): number {
-  if (a < b) return -1
-  if (a > b) return 1
-  return 0
-}
-
 /** The canonical order for anything identified by a route-at-stop pair: stop first, then route. */
 function compareRefs(a: EtaRef, b: EtaRef): number {
   const byStop = compareCodePoints(a.stopId, b.stopId)
@@ -425,6 +409,8 @@ function sameText(a: Eta['destination'], b: Eta['destination']): boolean {
  */
 const COMPARED_FIELDS: { [K in Exclude<keyof Eta, 'observedAt'>]: (a: Eta, b: Eta) => boolean } = {
   routeId: (a, b) => a.routeId === b.routeId,
+  routeNo: (a, b) => a.routeNo === b.routeNo,
+  bound: (a, b) => a.bound === b.bound,
   stopId: (a, b) => a.stopId === b.stopId,
   operator: (a, b) => a.operator === b.operator,
   arrivals: (a, b) => sameStrings(a.arrivals, b.arrivals),
@@ -802,14 +788,14 @@ export function applyLiveFrame(state: LiveSession, frame: ServerFrame): LiveAppl
  * Three rejection rules, and the two the brief did not settle are recorded here rather than discovered
  * later:
  *
- *  · An unparseable `stopId` — the ordinary case, a favourite saved under an older id scheme.
+ *  · An unparseable `stopId` — the ordinary case, a favourite saved under an older id scheme and never
+ *    migrated. A legacy `P:` id is one.
  *  · **An empty `routeIds` array**, because it asks for no routes at all: a subscription that cannot
  *    ever produce a reading, which on screen is indistinguishable from a stop with no buses due.
  *    Absent `routeIds` means *all* routes and is the normal case; `[]` is a caller bug, so it is
  *    rejected loudly rather than silently treated as "all".
  *  · **A target with any unparseable `routeId` is rejected whole**, not narrowed to the ids that did
- *    parse. Dropping one route id quietly changes *which buses the rider is watching* — the same
- *    reasoning that makes one bad member invalidate a whole place id in `parsePlaceId`.
+ *    parse. Dropping one route id quietly changes *which buses the rider is watching*.
  *
  * The accepted set is **canonical**: one entry per `stopId`, sorted, with `routeIds` sorted too. Two
  * targets for the same stop are merged by **union**, never by dropping one — and if either asks for all
@@ -832,7 +818,7 @@ export function acceptTargets(targets: readonly WatchTarget[]): {
   const rejected: WatchTarget[] = []
 
   for (const target of targets) {
-    if (parseStopOrPlaceId(target.stopId) === null) {
+    if (parseStopId(target.stopId) === null) {
       rejected.push(target)
       continue
     }
@@ -890,10 +876,7 @@ export function acceptTargets(targets: readonly WatchTarget[]): {
  * therefore means "nothing here can be watched"**, which is the condition a hook needs before it opens
  * anything at all.
  *
- * `|` is the only separator, because it is the one structural character that appears in **no** stop or
- * route id: `:` is inside both and `+` separates the members of a place id, so either would collide —
- * `{P:KMB:A+KMB:B}` and `{P:KMB:A, routes:[KMB:B]}` are different subscriptions that a `+` would spell
- * identically. Each target contributes its id, then an **arity field** (`*` for all routes, otherwise
+ * `|` is the only separator, because it appears in **no** stop or route id, where `:` is inside both. Each target contributes its id, then an **arity field** (`*` for all routes, otherwise
  * the count), then its route ids; the arity is what keeps each target self-delimiting under one
  * separator, so no two distinct accepted sets can produce one key. Opaque: nothing parses it back.
  *
@@ -1300,6 +1283,8 @@ export function applyLiveEtasToStopDetail(
         byBoardingLine.get(
           etaBoardingKey({
             operator: row.route.operator,
+            routeNo: row.route.routeNo,
+            bound: row.route.bound,
             routeId: row.route.id,
             stopId: row.stopId,
           }),
@@ -1424,11 +1409,10 @@ function soonestArrivalMs(eta: Eta): number {
  * Swift (`sort(by:)` makes no stability guarantee), which is precisely the divergence ADR-060 exists to
  * catch.
  *
- * Readings are matched to a place through `memberStopIds`, because an `Eta.stopId` is always a **pole**
- * while a `NearbyStop.stop.id` may be a merged `P:` place id (ADR-042). Comparing them directly would
- * leave every merged place — which is most of the interesting ones — with an empty card. A pole, note,
- * and not necessarily a *member*: a reading off a pole the build folded onto another (WP5-11) carries
- * its own id, and `memberStopIds` yields every clustered pole precisely so it still lands here.
+ * Readings are matched to a place through `Stop.poleIds`, because an `Eta.stopId` is a **pole** while a
+ * `NearbyStop.stop.id` names only the place's anchor (ADR-042). Comparing the two would show the anchor's
+ * buses and lose every other kerb's. A pole, note, and not necessarily a *member*: a reading off a pole
+ * the build folded onto another (WP5-11) carries its own id, which is why `poleIds` lists aliases too.
  *
  * @spec live#applyLiveEtasToNearby
  */
@@ -1443,15 +1427,13 @@ export function applyLiveEtasToNearby(
     if (pole === undefined) byPole.set(eta.stopId, [eta])
     else pole.push(eta)
   }
-  // Failures are attributed to a card exactly as readings are — through `memberStopIds`, because an
-  // `EtaFailure.stopId` is a **pole** while a `NearbyStop.stop.id` may be a merged `P:` place id
-  // (ADR-042). Comparing them directly would leave every merged place — which is most of the
-  // interesting ones — looking healthy while its kerbs were refusing.
+  // Failures are attributed to a card exactly as readings are, through `poleIds`: matched on the place's
+  // own id, a merged place would look healthy while its other kerbs were refusing.
   const failedByPole = new Map<string, EtaFailure>()
   for (const entry of failed ?? []) failedByPole.set(entry.stopId, entry)
 
   return stops.map((stop) => {
-    const poles = memberStopIds(stop.stop.id)
+    const poles = stop.stop.poleIds
     // Replaced, never spread through — see `applyLiveEtasToStopDetail` for why an absent argument must
     // clear the field rather than preserve the document's own copy.
     const mine = sortFailures(poles.flatMap((poleId) => failedByPole.get(poleId) ?? []))

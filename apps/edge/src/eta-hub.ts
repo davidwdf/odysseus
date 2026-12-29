@@ -78,7 +78,6 @@ import {
   type Eta,
   type EtaFailure,
   LIVE_CADENCE_RAMP_ROUNDS,
-  memberStopIds,
   nextLiveCadenceMs,
   nextRouteRoundMs,
   retainFailedPoles,
@@ -555,13 +554,12 @@ export class EtaHub extends DurableObject<Env> {
 
     // Runs on **every** wake from hibernation, before the event that woke us — so it has to be cheap,
     // and it must not set an alarm (an unconditional `setAlarm` in a constructor pushes the alarm out
-    // for ever and the handler never runs, which is a documented footgun). One idempotent DDL
-    // statement. A throw in here terminates and resets the object, so nothing conditional belongs
+    // for ever and the handler never runs, which is a documented footgun). Idempotent DDL only. A throw in here terminates and resets the object, so nothing conditional belongs
     // either.
     ctx.blockConcurrencyWhile(async () => {
       ctx.storage.sql.exec(
-        // One row per watched target: the id a subscriber named (a pole or a `P:` place), and the last
-        // list `stopEtas` returned for it, JSON-encoded.
+        // One row per watched target: the id a subscriber named (a pole, which
+        // stands for its whole place), and the last list `stopEtas` returned for it, JSON-encoded.
         //
         // **No timestamp column, on purpose.** Nothing here would read it. Each `Eta` already carries
         // `observedAt` (when we fetched it) and `dataTimestamp` (the operator's own clock, which is
@@ -572,6 +570,12 @@ export class EtaHub extends DurableObject<Env> {
         `CREATE TABLE IF NOT EXISTS readings (
            target TEXT PRIMARY KEY,
            etas   TEXT NOT NULL
+         );
+         -- The poles inside a target that refused in the last round, as a JSON array. A target with none
+         -- has no row. subscribe() reads it to tell whose failures survive a re-declaration.
+         CREATE TABLE IF NOT EXISTS failing_poles (
+           target TEXT PRIMARY KEY,
+           poles  TEXT NOT NULL
          )`,
       )
     })
@@ -901,8 +905,8 @@ export class EtaHub extends DurableObject<Env> {
     // about: a `subscribe` answered `snapshot etas=6` with no failures one round after a delta that named
     // three refusing kerbs.
     //
-    // Filtered through `memberStopIds` because a stored entry names a **pole** while a target may be a
-    // merged place (ADR-042) — the question is "did this subscription keep the target this kerb belongs
+    // Filtered through `failingPoles` because a carried entry names a **pole** while a target stands for a
+    // whole place (ADR-042) — the question is "did this subscription keep the target this kerb belongs
     // to", and comparing ids directly would answer it wrongly for every merged place. A target the caller
     // has just dropped takes its kerbs with it.
     //
@@ -910,7 +914,10 @@ export class EtaHub extends DurableObject<Env> {
     // WebSocket with no attachment, so its first snapshot carries no failures whatever the shard knows.
     // The stored readings are equally invisible to that socket, so the two are at least consistent, and
     // the next round tells it everything within one cadence.
-    const keptPoles = new Set(fits.flatMap((target) => memberStopIds(target.stopId)))
+    const failing = this.failingPoles()
+    const keptPoles = new Set(
+      fits.flatMap(({ stopId }) => [stopId, ...(failing.get(stopId) ?? [])]),
+    )
     const carried = (previous?.failed ?? []).filter((entry) => keptPoles.has(entry.stopId))
 
     const stored = this.storedReadings()
@@ -1149,6 +1156,7 @@ export class EtaHub extends DurableObject<Env> {
     }
 
     this.writeReadings(before, after)
+    this.writeFailingPoles(poleFailures)
     this.writeUnchangedRounds(quiet ? this.unchangedRounds() + 1 : 0)
     // **From the results — what this round *heard* — and not from `after`, which is what the screen is
     // still showing.** The two agree today, and the honest reason to write it this way anyway is coupling
@@ -1396,6 +1404,32 @@ export class EtaHub extends DurableObject<Env> {
     }
   }
 
+  /** The poles that refused in the last round, per target. */
+  private failingPoles(): Map<string, readonly string[]> {
+    const rows = this.ctx.storage.sql
+      .exec<{ target: string; poles: string }>('SELECT target, poles FROM failing_poles')
+      .toArray()
+    return new Map(rows.map((row) => [row.target, JSON.parse(row.poles) as string[]]))
+  }
+
+  /** Only the rows that moved, and no `await` between statements — see `writeReadings` for both. */
+  private writeFailingPoles(poleFailures: ReadonlyMap<string, readonly EtaFailure[]>): void {
+    const sql = this.ctx.storage.sql
+    const before = this.failingPoles()
+    for (const [target, failures] of poleFailures) {
+      const poles = JSON.stringify(failures.map((f) => f.stopId))
+      if (JSON.stringify(before.get(target)) === poles) continue
+      sql.exec(
+        'INSERT INTO failing_poles (target, poles) VALUES (?, ?) ON CONFLICT(target) DO UPDATE SET poles = excluded.poles',
+        target,
+        poles,
+      )
+    }
+    for (const target of before.keys()) {
+      if (!poleFailures.has(target)) sql.exec('DELETE FROM failing_poles WHERE target = ?', target)
+    }
+  }
+
   /**
    * Consecutive rounds in which nothing changed — the input `nextLiveCadenceMs` widens the cadence on.
    *
@@ -1576,7 +1610,7 @@ export class EtaHub extends DurableObject<Env> {
    * left to be discovered.
    */
   private forgetReadings(): void {
-    this.ctx.storage.sql.exec('DELETE FROM readings')
+    this.ctx.storage.sql.exec('DELETE FROM readings; DELETE FROM failing_poles')
     this.ctx.storage.kv.delete(UNCHANGED_ROUNDS_KEY)
     // The publish clock goes with them, and it has to: it describes readings that are being dropped. A
     // surviving `publishedAt` would meet the next watch's first round as its own `previousPublishedAt`,

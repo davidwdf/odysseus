@@ -1,0 +1,8 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.apk
+# Emitted by `pnpm dataset:sqlite`; rebuilt, never committed.
+app/src/main/assets/nextbus.db

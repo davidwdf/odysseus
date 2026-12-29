@@ -1,6 +1,8 @@
 import {
   type Bound,
+  compareCodePoints,
   type FreqPattern,
+  formatStopId,
   type GmbRegion,
   type I18nText,
   initialBearingDeg,
@@ -50,8 +52,8 @@ interface RawRoute {
   jt?: string | null
   // GMB only: the globally-unique numeric GMB route_id (as a string). GMB public numbers
   // repeat across regions, so this — not the number — is what makes a GMB route unique and
-  // is the id its live ETA API takes. We fold it into the canonical route id's service-type
-  // slot (ADR-047).
+  // is the id its live ETA API takes. It is the last field of the canonical route id
+  // (ADR-047).
   gtfsId?: string | null
 }
 interface RawStopEntry {
@@ -78,13 +80,18 @@ export interface IndexStop {
 }
 
 export interface IndexRouteRef {
+  /** Canonical route id. **The** identity: number + bound + service type is not unique for GMB. */
+  id: string
   operator: OperatorId
   route: string
   bound: Bound
+  /** Always `"1"` for GMB: two routes with one number are different routes, never variants. */
   serviceType: string
 }
 
 export interface IndexRouteMeta extends IndexRouteRef {
+  /** GMB only: the numeric `route_id` its live API is keyed on, as a string. */
+  operatorRouteId?: string
   origin: I18nText
   destination: I18nText
   /** Sectional adult fares (HK$ strings), index = stop seq-1; the terminus has none. */
@@ -128,13 +135,10 @@ export interface IndexRouteStop {
  * `stopMap` over-clusters and breaks ETA resolution (ADR-021), so we don't use it.
  */
 export interface IndexPlace {
-  /** `P:` + **every clustered upstream pole's** canonical id (sorted) joined by `+` —
-   *  self-describing so the edge can resolve members from the id alone. Deliberately *not*
-   *  `members.map(id)`: a pole folded onto another by `foldDuplicatePoles` stays in the id, so
-   *  the id of an already-published place does not churn when the fold changes, and
-   *  `memberStopIds` (which is how a live reading finds its place) still names every pole the
-   *  edge may stamp onto one. See `foldDuplicatePoles`. */
+  /** The anchor: the lowest member pole id, in code-point order. */
   id: string
+  /** Every pole the place answers for, folded ones included, in code-point order. `id` is the first. */
+  poleIds: string[]
   name: I18nText
   lat: number
   lng: number
@@ -192,7 +196,8 @@ function hhmm(n: number): string {
 }
 
 /** Reduce the GTFS frequency table to a coarse, honest summary: the headway range (minutes)
- *  across all bands, and the daily span (earliest start → latest end). Either may be absent. */
+ *  across all bands, and the daily span (earliest start → latest end). Either may be absent.
+ *  A band that starts and ends together is one departure; its frequency means nothing. */
 function summarizeFreq(freq: RawRoute['freq']): Pick<RouteServiceInfo, 'headway' | 'hours'> {
   if (!freq) return {}
   let minH = Number.POSITIVE_INFINITY
@@ -208,7 +213,7 @@ function summarizeFreq(freq: RawRoute['freq']): Pick<RouteServiceInfo, 'headway'
       const end = Number(val[0])
       const head = Number(val[1])
       if (Number.isFinite(end)) maxEnd = Math.max(maxEnd, end)
-      if (Number.isFinite(head) && head > 0) {
+      if (end !== s && Number.isFinite(head) && head > 0) {
         minH = Math.min(minH, head)
         maxH = Math.max(maxH, head)
       }
@@ -567,7 +572,7 @@ function sameLabelEverywhere(a: IndexStop, b: IndexStop): boolean {
  * **Complete linkage, not single linkage.** A pole joins a group only when it is within
  * `SAME_POLE_MAX_SEPARATION_M` of *every* pole already in it. Chaining would let three poles at
  * 0 m / 2 m / 4 m merge into one 4 m-wide group, and 4 m is two grid steps — a claim the
- * quantisation argument does not support. `members` arrives sorted by id, so the group a pole lands
+ * quantisation argument does not support. `members` arrives in code-point order, so the group a pole lands
  * in, and which pole survives, are both deterministic.
  *
  * **The lowest id survives**, because it is already the head of the sorted member list and does not
@@ -576,7 +581,7 @@ function sameLabelEverywhere(a: IndexStop, b: IndexStop): boolean {
  * sees for no reason.
  *
  * **Nothing is deleted.** A folded pole keeps its stop record, its routes, its slot in every route's
- * stop sequence and its own `placeByStopId` entry; the place id still names it. What changes is only
+ * stop sequence and its own `placeByStopId` entry; the place's `poleIds` still name it. What changes is only
  * how many boarding points the place *shows*. That is the whole safety argument for this rule:
  * favourites key on a member pole id (ADR-062) precisely so clustering changes are survivable, and a
  * fold that removed an id from the dataset would strand every favourite saved at it. Merging what a
@@ -660,8 +665,8 @@ function bearingSpread(ids: string[], meanBearing: Map<string, number>): number 
  *
  * A last step then folds the cluster's poles onto its **boarding points** (`foldDuplicatePoles`),
  * so one physical pole that upstream published under two ids is one member rather than two. That is
- * a *display* collapse, not a deletion: the folded id keeps everything it had and the place id
- * still names it.
+ * a *display* collapse, not a deletion: the folded id keeps everything it had and the place's
+ * `poleIds` still name it.
  */
 function buildPlaces(
   stops: IndexStop[],
@@ -765,15 +770,16 @@ function buildPlaces(
   const placeByStopId = new Map<string, IndexPlace>()
   for (const indices of clusters.values()) {
     if (indices.length < 2) continue
-    // Every clustered upstream pole, sorted — the set the place *id* is minted from.
+    // Every clustered upstream pole. Sorting here is what makes the first one both the lowest member and
+    // the survivor of any fold it is in, so the anchor below is always a boarding point.
     const clustered = indices
       .map((i) => stops[i])
       .filter((s): s is IndexStop => Boolean(s))
-      .sort((x, y) => x.id.localeCompare(y.id))
+      .sort((x, y) => compareCodePoints(x.id, y.id))
     if (clustered.length < 2) continue
     // …and the boarding points it collapses to, which is what the place shows (WP5-11). A place
     // whose two poles are one physical pole becomes a place of one member — still a place, because
-    // demoting it to a lone stop would rename it and drop the second id's resolution.
+    // demoting it to a lone stop would drop the second id's resolution.
     const { boarding: members, aliases } = foldDuplicatePoles(clustered)
     const ids = members.map((m) => m.id)
     const spreadDeg = Math.round(bearingSpread(ids, meanBearing))
@@ -792,7 +798,9 @@ function buildPlaces(
       }
     }
     const place: IndexPlace = {
-      id: `P:${clusteredIds.join('+')}`,
+      // biome-ignore lint/style/noNonNullAssertion: a cluster has at least two poles
+      id: members[0]!.id,
+      poleIds: clusteredIds,
       name: pickName(members),
       // Centroid of the **boarding points** — the anchor is where a rider stands, and a pole
       // published twice should not pull it twice.
@@ -848,7 +856,7 @@ export async function fetchConsolidatedIndex(
   const gmbCanonicalByLive = new Map<string, string>()
 
   const ensureStop = (operator: OperatorId, rawId: string): string | null => {
-    const id = `${operator}:${rawId}`
+    const id = formatStopId(operator, rawId)
     if (stopById.has(id)) return id
     const raw = data.stopList[rawId]
     if (!raw?.location) return null // referenced stop missing coords — skip it
@@ -874,23 +882,23 @@ export async function fetchConsolidatedIndex(
       if (!dir || !seq?.length) continue
       const bound = toBound(dir)
       // GMB public numbers repeat across regions, so the number+bound isn't unique; fold the
-      // globally-unique route_id (`gtfsId`) into the service-type slot to disambiguate, and it
-      // doubles as the live ETA route_id (ADR-047). KMB/CTB keep their real service type.
+      // globally-unique route_id (`gtfsId`) into the id's last field to disambiguate, and it
+      // doubles as the live ETA route_id (ADR-047). KMB/CTB put their real service type there.
       const gmbId = operator === 'GMB' ? (entry.gtfsId ?? undefined) : undefined
       // `String(...)`: the upstream JSON declares `serviceType` as a string but a minority of
       // entries carry a **number**, which then blew up any downstream `.localeCompare` (found
       // while precomputing every route for WP0-1 — the per-request path only ever touched the
       // string-typed majority). Coercing here can't move an id: it was already stringified by
       // `canonicalRouteId`'s template.
-      const serviceType = String(gmbId ?? entry.serviceType)
-      const routeId = canonicalRouteId(operator, entry.route, bound, serviceType)
+      const variant = String(gmbId ?? entry.serviceType)
+      const routeId = canonicalRouteId(operator, entry.route, bound, variant)
+      const serviceType = operator === 'GMB' ? '1' : variant
+      const ref: IndexRouteRef = { id: routeId, operator, route: entry.route, bound, serviceType }
       if (gmbId) gmbCanonicalByLive.set(`${gmbId}:${bound}`, routeId)
 
       routeMeta.set(routeId, {
-        operator,
-        route: entry.route,
-        bound,
-        serviceType,
+        ...ref,
+        ...(gmbId ? { operatorRouteId: gmbId } : {}),
         origin: datasetText(entry.orig ?? {}),
         destination: datasetText(entry.dest ?? {}),
         // GMB fares are flat/non-sectional in EVERY open-data feed (the consolidated dataset,
@@ -911,7 +919,6 @@ export async function fetchConsolidatedIndex(
         region: gmbId ? GMB_REGION_BY_ROUTE_ID[gmbId] : undefined,
       })
 
-      const ref: IndexRouteRef = { operator, route: entry.route, bound, serviceType }
       const ordered: IndexRouteStop[] = []
       seq.forEach((rawId, i) => {
         const stopId = ensureStop(operator, rawId)
@@ -935,17 +942,7 @@ export async function fetchConsolidatedIndex(
         }
         const list = stopToRoutes.get(stopId)
         if (!list) stopToRoutes.set(stopId, [ref])
-        else if (
-          !list.some(
-            (r) =>
-              r.operator === operator &&
-              r.route === ref.route &&
-              r.bound === ref.bound &&
-              r.serviceType === ref.serviceType,
-          )
-        ) {
-          list.push(ref)
-        }
+        else if (!list.some((r) => r.id === routeId)) list.push(ref)
       })
       routeToStops.set(routeId, ordered)
 
@@ -983,7 +980,7 @@ export async function fetchConsolidatedIndex(
         const k = kmbSeq[i]
         const c = ctbSeq[i]
         if (k && c && data.stopList[k]?.location && data.stopList[c]?.location) {
-          jointPairs.add(pairKey(`KMB:${k}`, `CTB:${c}`))
+          jointPairs.add(pairKey(formatStopId('KMB', k), formatStopId('CTB', c)))
         }
       }
     }

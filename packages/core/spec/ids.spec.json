@@ -2,14 +2,14 @@
   "module": "ids",
   "source": "src/ids.ts",
   "version": 1,
-  "doc": "The id grammar's fixture corpus — the language-neutral half of WP1-2. Grammar: packages/contract/src/ids/id-grammar.abnf. Reference implementation: packages/core/src/ids.ts.  WHY A JSON FILE RATHER THAN TESTS IN THE IMPLEMENTATION'S LANGUAGE: the parser is hand-written and a Swift/Kotlin port will be hand-written too, so nothing generates one from the other and nothing can prove they agree by construction. These rows are the mechanism instead — every platform's suite drives the same inputs and expectations, and a grammar change that a port has not picked up shows up as a red suite there rather than as a wrong pixel in production. That is the division ADR-052 decision (2) draws: generated wire shapes get equivalence for free, hand-ported rules get it from a shared corpus.  Adding a row is cheap and is the right reflex; every `expect: null` row below is a shape some call site used to accept silently. `why` explains rows whose expectation is not obvious — the point of the corpus is that the *reason* travels with the case to the next platform.  Consumed by packages/core/test/ids.test.ts, and gated by scripts/check-spec-coverage.mjs like every other corpus in this directory — which is why it lives here rather than beside the ABNF: the rot check only sees packages/core/spec/.",
+  "doc": "The id grammar's fixture corpus — the language-neutral half of WP1-2. Grammar: packages/contract/src/ids/id-grammar.abnf. Reference implementation: packages/core/src/ids.ts.  Ids are opaque: the only callers of a parser are the code that mints ids, the validation of ids arriving from outside, and the migration of ids saved under the old `P:<a>+<b>` place form. Everything else reads a field.  WHY A JSON FILE RATHER THAN TESTS IN THE IMPLEMENTATION'S LANGUAGE: the parser is hand-written and a Swift/Kotlin port will be hand-written too, so nothing generates one from the other and nothing can prove they agree by construction. These rows are the mechanism instead — every platform's suite drives the same inputs and expectations, and a grammar change that a port has not picked up shows up as a red suite there rather than as a wrong pixel in production. That is the division ADR-052 decision (2) draws: generated wire shapes get equivalence for free, hand-ported rules get it from a shared corpus.  Adding a row is cheap and is the right reflex; every `expect: null` row below is a shape some call site used to accept silently. `why` explains rows whose expectation is not obvious — the point of the corpus is that the *reason* travels with the case to the next platform.  Consumed by packages/core/test/ids.test.ts, and gated by scripts/check-spec-coverage.mjs like every other corpus in this directory — which is why it lives here rather than beside the ABNF: the rot check only sees packages/core/spec/.",
   "groups": {
     "parseRouteId": {
       "doc": "Parsing is total: an id that does not match the grammar returns `null`, never a throw and never a plausible-but-wrong result. Ids reach this function from persisted rider state and from URLs, so malformed input is ordinary, not exceptional.",
       "cases": [
         {
           "name": "route-kmb-plain",
-          "why": "The canonical four-field form. `serviceType` is a numeric-LOOKING string and must stay a string: it is an opaque operator label, and any port that decodes it as an integer loses GMB's ids and mints '1' from '01'.",
+          "why": "The canonical four-field form. `variant` is a numeric-LOOKING string and must stay a string: it is an opaque label, and any port that decodes it as an integer mints '1' from '01'.",
           "args": {
             "id": "KMB:6:outbound:1"
           },
@@ -17,7 +17,7 @@
             "operator": "KMB",
             "routeNo": "6",
             "bound": "outbound",
-            "serviceType": "1"
+            "variant": "1"
           }
         },
         {
@@ -29,7 +29,7 @@
             "operator": "KMB",
             "routeNo": "680X",
             "bound": "inbound",
-            "serviceType": "2"
+            "variant": "2"
           }
         },
         {
@@ -41,7 +41,7 @@
             "operator": "CTB",
             "routeNo": "720",
             "bound": "inbound",
-            "serviceType": "1"
+            "variant": "1"
           }
         },
         {
@@ -53,12 +53,12 @@
             "operator": "LWB",
             "routeNo": "E31",
             "bound": "outbound",
-            "serviceType": "1"
+            "variant": "1"
           }
         },
         {
-          "name": "route-gmb-gtfs-id-as-service-type",
-          "why": "GMB route NUMBERS REPEAT across regions (there are several '1A's), so operator+number+bound is not unique for GMB. The globally unique GTFS route_id is folded into the service-type slot, where it doubles as the live-ETA route_id (ADR-047). A port that assumes the last field is small or enumerable breaks GMB.",
+          "name": "route-gmb-operator-route-id-as-variant",
+          "why": "GMB route NUMBERS REPEAT across regions (there are several '1A's), so operator+number+bound is not unique for GMB. The operator's route_id is the last field, which keeps two routes with one number two ids (ADR-047). It is not the route's `serviceType`, which is always '1' for GMB, and nothing should read the route_id from here: it is the `operatorRouteId` field.",
           "args": {
             "id": "GMB:19M:outbound:2003497"
           },
@@ -66,7 +66,7 @@
             "operator": "GMB",
             "routeNo": "19M",
             "bound": "outbound",
-            "serviceType": "2003497"
+            "variant": "2003497"
           }
         },
         {
@@ -78,7 +78,7 @@
             "operator": "GMB",
             "routeNo": "1",
             "bound": "inbound",
-            "serviceType": "2001234"
+            "variant": "2001234"
           }
         },
         {
@@ -91,7 +91,7 @@
             "operator": "MTR",
             "routeNo": "TML",
             "bound": "outbound",
-            "serviceType": "1"
+            "variant": "1"
           }
         },
         {
@@ -118,7 +118,7 @@
           "expect": null
         },
         {
-          "name": "route-reject-empty-service-type",
+          "name": "route-reject-empty-variant",
           "args": {
             "id": "KMB:6:outbound:"
           },
@@ -157,8 +157,6 @@
             "id": "KMB:18492910339E23AA"
           },
           "expect": {
-            "kind": "stop",
-            "id": "KMB:18492910339E23AA",
             "operator": "KMB",
             "rawId": "18492910339E23AA"
           }
@@ -170,8 +168,6 @@
             "id": "CTB:002403"
           },
           "expect": {
-            "kind": "stop",
-            "id": "CTB:002403",
             "operator": "CTB",
             "rawId": "002403"
           }
@@ -182,8 +178,6 @@
             "id": "GMB:20001518"
           },
           "expect": {
-            "kind": "stop",
-            "id": "GMB:20001518",
             "operator": "GMB",
             "rawId": "20001518"
           }
@@ -195,8 +189,6 @@
             "id": "MTR:LAK"
           },
           "expect": {
-            "kind": "stop",
-            "id": "MTR:LAK",
             "operator": "MTR",
             "rawId": "LAK"
           }
@@ -210,8 +202,8 @@
           "expect": null
         },
         {
-          "name": "stop-reject-place-id",
-          "why": "`stop.id.split(':')[0] as OperatorId` on a place id used to yield the operator 'P', which then coloured a map pin from a lookup that missed. No error, no test failure, wrong pixel.",
+          "name": "stop-reject-legacy-place-id",
+          "why": "A place is named by one of its poles now, so the old `P:` form is not a stop id: the edge refuses it, and a stored one is `migrateStopId`'s to rewrite.",
           "args": {
             "id": "P:CTB:002403+KMB:18492910339E23AA"
           },
@@ -233,7 +225,7 @@
         },
         {
           "name": "stop-reject-single-letter-operator",
-          "why": "An operator code is at least two characters precisely so that the reserved one-character place prefix 'P' can never be read as one.",
+          "why": "An operator code is at least two characters precisely so that the one-character prefix 'P' of a legacy place id can never be read as one.",
           "args": {
             "id": "P:12345"
           },
@@ -249,7 +241,7 @@
         },
         {
           "name": "stop-reject-literal-plus-in-raw-id",
-          "why": "Same reasoning for '+', which separates place members. Note this one also survives a URL round trip badly: '+' decodes to a space in a query string, which is why place ids must be percent-encoded in a path.",
+          "why": "Same reasoning for '+', which separates the poles of a legacy place id and so must stay structural for as long as one can be sitting in a rider's storage.",
           "args": {
             "id": "KMB:AB+CD"
           },
@@ -271,245 +263,27 @@
         }
       ]
     },
-    "parsePlaceId": {
-      "doc": "Parsing is total: an id that does not match the grammar returns `null`, never a throw and never a plausible-but-wrong result. Ids reach this function from persisted rider state and from URLs, so malformed input is ordinary, not exceptional.",
-      "cases": [
-        {
-          "name": "place-two-members",
-          "why": "The common merged kerb: a Citybus pole and a KMB pole at one stop (ADR-042).",
-          "args": {
-            "id": "P:CTB:002403+KMB:18492910339E23AA"
-          },
-          "expect": {
-            "kind": "place",
-            "id": "P:CTB:002403+KMB:18492910339E23AA",
-            "members": [
-              {
-                "kind": "stop",
-                "id": "CTB:002403",
-                "operator": "CTB",
-                "rawId": "002403"
-              },
-              {
-                "kind": "stop",
-                "id": "KMB:18492910339E23AA",
-                "operator": "KMB",
-                "rawId": "18492910339E23AA"
-              }
-            ]
-          }
-        },
-        {
-          "name": "place-four-members",
-          "why": "N members, not two — a real kerb holds four poles. Every hand-written parse of this form in the app assumed a pair; a fixed-arity port would silently drop members three and four, and a place minus a member IS A DIFFERENT PLACE.",
-          "args": {
-            "id": "P:CTB:002403+CTB:002404+KMB:18492910339E23AA+KMB:5BB4A5D9AAF9D5C1"
-          },
-          "expect": {
-            "kind": "place",
-            "id": "P:CTB:002403+CTB:002404+KMB:18492910339E23AA+KMB:5BB4A5D9AAF9D5C1",
-            "members": [
-              {
-                "kind": "stop",
-                "id": "CTB:002403",
-                "operator": "CTB",
-                "rawId": "002403"
-              },
-              {
-                "kind": "stop",
-                "id": "CTB:002404",
-                "operator": "CTB",
-                "rawId": "002404"
-              },
-              {
-                "kind": "stop",
-                "id": "KMB:18492910339E23AA",
-                "operator": "KMB",
-                "rawId": "18492910339E23AA"
-              },
-              {
-                "kind": "stop",
-                "id": "KMB:5BB4A5D9AAF9D5C1",
-                "operator": "KMB",
-                "rawId": "5BB4A5D9AAF9D5C1"
-              }
-            ]
-          }
-        },
-        {
-          "name": "place-single-member",
-          "why": "Accepted although the dataset never mints one (clustering requires two members). Rejecting it would be the grammar asserting something about the clustering rules, which are not its business — and a stale id whose siblings were retired upstream is exactly the shape a rider might have saved.",
-          "args": {
-            "id": "P:KMB:18492910339E23AA"
-          },
-          "expect": {
-            "kind": "place",
-            "id": "P:KMB:18492910339E23AA",
-            "members": [
-              {
-                "kind": "stop",
-                "id": "KMB:18492910339E23AA",
-                "operator": "KMB",
-                "rawId": "18492910339E23AA"
-              }
-            ]
-          }
-        },
-        {
-          "name": "place-reject-no-members",
-          "args": {
-            "id": "P:"
-          },
-          "expect": null
-        },
-        {
-          "name": "place-reject-trailing-separator",
-          "why": "`.slice(2).split('+').filter(Boolean)` — the shape this replaced — dropped the empty member and resolved the id as a place of one. Silently answering with a different place is worse than answering with nothing.",
-          "args": {
-            "id": "P:KMB:18492910339E23AA+"
-          },
-          "expect": null
-        },
-        {
-          "name": "place-reject-double-separator",
-          "args": {
-            "id": "P:KMB:18492910339E23AA++CTB:002403"
-          },
-          "expect": null
-        },
-        {
-          "name": "place-reject-member-with-route-shape",
-          "args": {
-            "id": "P:KMB:6:outbound:1"
-          },
-          "expect": null
-        },
-        {
-          "name": "place-reject-nested-place",
-          "why": "Places do not nest; a member is always a pole.",
-          "args": {
-            "id": "P:P:KMB:18492910339E23AA+CTB:002403"
-          },
-          "expect": null
-        },
-        {
-          "name": "place-reject-bare-stop-id",
-          "args": {
-            "id": "KMB:18492910339E23AA"
-          },
-          "expect": null
-        }
-      ]
-    },
-    "parseStopOrPlaceId": {
-      "doc": "Parsing is total: an id that does not match the grammar returns `null`, never a throw and never a plausible-but-wrong result. Ids reach this function from persisted rider state and from URLs, so malformed input is ordinary, not exceptional.",
-      "cases": [
-        {
-          "name": "stop-or-place-pole",
-          "why": "/v1/stop/:id takes either shape, so the discriminated parse is what a screen actually wants.",
-          "args": {
-            "id": "GMB:20001518"
-          },
-          "expect": {
-            "kind": "stop",
-            "id": "GMB:20001518",
-            "operator": "GMB",
-            "rawId": "20001518"
-          }
-        },
-        {
-          "name": "stop-or-place-place",
-          "args": {
-            "id": "P:CTB:002403+KMB:18492910339E23AA"
-          },
-          "expect": {
-            "kind": "place",
-            "id": "P:CTB:002403+KMB:18492910339E23AA",
-            "members": [
-              {
-                "kind": "stop",
-                "id": "CTB:002403",
-                "operator": "CTB",
-                "rawId": "002403"
-              },
-              {
-                "kind": "stop",
-                "id": "KMB:18492910339E23AA",
-                "operator": "KMB",
-                "rawId": "18492910339E23AA"
-              }
-            ]
-          }
-        },
-        {
-          "name": "stop-or-place-reject-garbage",
-          "args": {
-            "id": "P:"
-          },
-          "expect": null
-        }
-      ]
-    },
     "parseFavoriteRouteKey": {
       "doc": "Parsing is total: an id that does not match the grammar returns `null`, never a throw and never a plausible-but-wrong result. Ids reach this function from persisted rider state and from URLs, so malformed input is ordinary, not exceptional.",
       "cases": [
         {
           "name": "favourite-key-pole",
-          "why": "'The 6, from THIS pole' (ADR-032). Note that BOTH halves contain ':' and the key itself contains '|' — the one id form where a naive split is not merely untidy.",
+          "why": "'The 6, from THIS pole' (ADR-032). Note that BOTH halves contain ':' and the key itself contains '|' — the one id form where a naive split is not merely untidy. Both halves come back opaque.",
           "args": {
             "id": "KMB:18492910339E23AA|KMB:6:outbound:1"
           },
           "expect": {
-            "stop": {
-              "kind": "stop",
-              "id": "KMB:18492910339E23AA",
-              "operator": "KMB",
-              "rawId": "18492910339E23AA"
-            },
-            "route": {
-              "operator": "KMB",
-              "routeNo": "6",
-              "bound": "outbound",
-              "serviceType": "1"
-            },
             "stopId": "KMB:18492910339E23AA",
             "routeId": "KMB:6:outbound:1"
           }
         },
         {
-          "name": "favourite-key-legacy-place-side",
-          "why": "The superseded scheme: keys were once written with the place id on the left, and place ids churn whenever clustering does. Recognised rather than rejected because WP2-5's migration has to FIND these to rewrite them — a parser that refused them would leave the migration nothing to work from.",
+          "name": "favourite-key-reject-legacy-place-side",
+          "why": "The superseded scheme, keyed on a merged place. No pole answers to it, so it is not a key any more; `expandLegacyFavoriteKey` is the one function that reads it, once, at migration.",
           "args": {
             "id": "P:CTB:002403+KMB:18492910339E23AA|CTB:720:inbound:1"
           },
-          "expect": {
-            "stop": {
-              "kind": "place",
-              "id": "P:CTB:002403+KMB:18492910339E23AA",
-              "members": [
-                {
-                  "kind": "stop",
-                  "id": "CTB:002403",
-                  "operator": "CTB",
-                  "rawId": "002403"
-                },
-                {
-                  "kind": "stop",
-                  "id": "KMB:18492910339E23AA",
-                  "operator": "KMB",
-                  "rawId": "18492910339E23AA"
-                }
-              ]
-            },
-            "route": {
-              "operator": "CTB",
-              "routeNo": "720",
-              "bound": "inbound",
-              "serviceType": "1"
-            },
-            "stopId": "P:CTB:002403+KMB:18492910339E23AA",
-            "routeId": "CTB:720:inbound:1"
-          }
+          "expect": null
         },
         {
           "name": "favourite-key-reject-two-pipes",
@@ -550,45 +324,151 @@
         }
       ]
     },
-    "memberStopIds": {
-      "doc": "The member poles of a place id, order preserved. A non-place id yields itself.",
+    "migrateStopId": {
+      "doc": "A stop or place id saved under any scheme, rewritten to the id in use now. `P:<a>+<b>` becomes its lowest pole by code point; anything else is returned as it is, because this migrates one form and does not validate. `null` only for a `P:` id that denotes nothing.",
       "cases": [
         {
-          "name": "members-of-four-member-place",
-          "why": "The shape every 'which poles do I fetch/compare?' call site wanted. Order is preserved.",
+          "name": "migrate-two-poles",
+          "why": "The common merged kerb.",
           "args": {
-            "id": "P:CTB:002403+CTB:002404+KMB:18492910339E23AA+KMB:5BB4A5D9AAF9D5C1"
+            "id": "P:CTB:002403+KMB:18492910339E23AA"
           },
-          "expect": ["CTB:002403", "CTB:002404", "KMB:18492910339E23AA", "KMB:5BB4A5D9AAF9D5C1"]
+          "expect": "CTB:002403"
         },
         {
-          "name": "members-of-lone-pole",
-          "why": "A lone pole is a member set of one, so callers need no `startsWith('P:')` branch at all.",
+          "name": "migrate-the-lowest-pole-not-the-first-written",
+          "why": "Old ids were sorted by a locale collation, so the first pole written is not reliably the anchor. Code-point order decides, on every platform.",
+          "args": {
+            "id": "P:KMB:18492910339E23AA+KMB:5BB4A5D9AAF9D5C1+CTB:002404+CTB:002403"
+          },
+          "expect": "CTB:002403"
+        },
+        {
+          "name": "migrate-order-is-code-point-not-locale",
+          "why": "Digits, then upper case, then lower case. A locale-aware comparison puts 'a' before 'B' and names a different pole.",
+          "args": {
+            "id": "P:KMB:aa+KMB:B2"
+          },
+          "expect": "KMB:B2"
+        },
+        {
+          "name": "migrate-single-member",
+          "why": "A stale id whose siblings were retired upstream is exactly the shape a rider might have saved.",
+          "args": {
+            "id": "P:KMB:18492910339E23AA"
+          },
+          "expect": "KMB:18492910339E23AA"
+        },
+        {
+          "name": "migrate-pole-passes-through",
           "args": {
             "id": "KMB:18492910339E23AA"
           },
-          "expect": ["KMB:18492910339E23AA"]
+          "expect": "KMB:18492910339E23AA"
         },
         {
-          "name": "members-of-malformed-place",
-          "why": "A 'P:'-prefixed string we cannot parse denotes no pole; looking it up as a literal key would be looking up a string we know is not an id.",
-          "args": {
-            "id": "P:"
-          },
-          "expect": []
-        },
-        {
-          "name": "members-of-unrecognised-id-passthrough",
-          "why": "Deliberately NOT validated: anything that is not a place id is passed through as one opaque pole id and the lookup decides. This preserves what the call sites did before the parser existed, so a grammar written today cannot invalidate an id a rider saved yesterday that the dataset still resolves.",
+          "name": "migrate-unrecognised-id-passes-through",
+          "why": "Not a `P:` id, so not this function's to judge.",
           "args": {
             "id": "definitely-not-an-id"
           },
-          "expect": ["definitely-not-an-id"]
+          "expect": "definitely-not-an-id"
+        },
+        {
+          "name": "migrate-reject-no-members",
+          "args": {
+            "id": "P:"
+          },
+          "expect": null
+        },
+        {
+          "name": "migrate-reject-trailing-separator",
+          "why": "One unreadable pole invalidates the whole id. Dropping it could name a different place, and answering with a different place is worse than answering with nothing.",
+          "args": {
+            "id": "P:KMB:18492910339E23AA+"
+          },
+          "expect": null
+        },
+        {
+          "name": "migrate-reject-double-separator",
+          "args": {
+            "id": "P:KMB:18492910339E23AA++CTB:002403"
+          },
+          "expect": null
+        },
+        {
+          "name": "migrate-reject-member-with-route-shape",
+          "args": {
+            "id": "P:KMB:6:outbound:1"
+          },
+          "expect": null
+        },
+        {
+          "name": "migrate-reject-nested-place",
+          "why": "Places do not nest; a member is always a pole.",
+          "args": {
+            "id": "P:P:KMB:18492910339E23AA+CTB:002403"
+          },
+          "expect": null
+        }
+      ]
+    },
+    "expandLegacyFavoriteKey": {
+      "doc": "A favourite key saved against a legacy place → one key per pole of that place, in the order written. Every pole, because the key never said which kerb the rider meant and guessing wrong loses the favourite. `null` when the key is not of that form, which includes every current key.",
+      "cases": [
+        {
+          "name": "expand-every-pole-in-the-order-written",
+          "why": "Four poles, not two: a port with a fixed pair drops kerbs three and four.",
+          "args": {
+            "key": "P:CTB:002403+CTB:002404+KMB:18492910339E23AA+KMB:5BB4A5D9AAF9D5C1|CTB:720:inbound:1"
+          },
+          "expect": [
+            "CTB:002403|CTB:720:inbound:1",
+            "CTB:002404|CTB:720:inbound:1",
+            "KMB:18492910339E23AA|CTB:720:inbound:1",
+            "KMB:5BB4A5D9AAF9D5C1|CTB:720:inbound:1"
+          ]
+        },
+        {
+          "name": "expand-single-member",
+          "args": {
+            "key": "P:KMB:18492910339E23AA|CTB:720:inbound:1"
+          },
+          "expect": ["KMB:18492910339E23AA|CTB:720:inbound:1"]
+        },
+        {
+          "name": "expand-a-current-key-is-not-legacy",
+          "args": {
+            "key": "KMB:18492910339E23AA|CTB:720:inbound:1"
+          },
+          "expect": null
+        },
+        {
+          "name": "expand-reject-one-broken-pole",
+          "why": "The caller keeps a key it gets `null` for, so nothing is lost by refusing to half-read one.",
+          "args": {
+            "key": "P:KMB:18492910339E23AA+GARBAGE|CTB:720:inbound:1"
+          },
+          "expect": null
+        },
+        {
+          "name": "expand-reject-broken-route",
+          "args": {
+            "key": "P:KMB:18492910339E23AA|CTB:720"
+          },
+          "expect": null
+        },
+        {
+          "name": "expand-reject-no-pipe",
+          "args": {
+            "key": "P:KMB:18492910339E23AA"
+          },
+          "expect": null
         }
       ]
     },
     "formatStopId": {
-      "doc": "Formatting is the inverse of parsing and must round-trip. `formatPlaceId` deliberately does not sort its members — see the note on the function.",
+      "doc": "Formatting is the inverse of parsing and must round-trip.",
       "cases": [
         {
           "name": "format-stop-id",
@@ -601,7 +481,7 @@
       ]
     },
     "formatRouteId": {
-      "doc": "Formatting is the inverse of parsing and must round-trip. `formatPlaceId` deliberately does not sort its members — see the note on the function.",
+      "doc": "Formatting is the inverse of parsing and must round-trip. `variant` is the service type, except for GMB, where it is the operator's route_id: passing `Route.serviceType` there would give two different routes one id.",
       "cases": [
         {
           "name": "format-route-id",
@@ -609,7 +489,7 @@
             "operator": "KMB",
             "routeNo": "6",
             "bound": "outbound",
-            "serviceType": "1"
+            "variant": "1"
           },
           "expect": "KMB:6:outbound:1"
         },
@@ -619,39 +499,14 @@
             "operator": "GMB",
             "routeNo": "19M",
             "bound": "outbound",
-            "serviceType": "2003497"
+            "variant": "2003497"
           },
           "expect": "GMB:19M:outbound:2003497"
         }
       ]
     },
-    "formatPlaceId": {
-      "doc": "Formatting is the inverse of parsing and must round-trip. `formatPlaceId` deliberately does not sort its members — see the note on the function.",
-      "cases": [
-        {
-          "name": "format-place-id-four-members",
-          "args": {
-            "memberIds": [
-              "CTB:002403",
-              "CTB:002404",
-              "KMB:18492910339E23AA",
-              "KMB:5BB4A5D9AAF9D5C1"
-            ]
-          },
-          "expect": "P:CTB:002403+CTB:002404+KMB:18492910339E23AA+KMB:5BB4A5D9AAF9D5C1"
-        },
-        {
-          "name": "format-place-id-preserves-given-order",
-          "why": "The formatter does NOT sort. The dataset builder sorts members by localeCompare before minting, and that ordering is baked into every published dataset and every saved favourite — re-sorting here with a different comparator would mint a different string for the same place and orphan them. Changing the collation is a migration (WP2-5), not a formatting choice.",
-          "args": {
-            "memberIds": ["KMB:18492910339E23AA", "CTB:002403"]
-          },
-          "expect": "P:KMB:18492910339E23AA+CTB:002403"
-        }
-      ]
-    },
     "formatFavoriteRouteKey": {
-      "doc": "Formatting is the inverse of parsing and must round-trip. `formatPlaceId` deliberately does not sort its members — see the note on the function.",
+      "doc": "Formatting is the inverse of parsing and must round-trip.",
       "cases": [
         {
           "name": "format-favourite-key",

@@ -1,11 +1,12 @@
 import {
-  parseRouteId,
+  compareCodePoints,
+  type OperatorId,
   type RouteLite,
   routeSortKey,
   type SearchIndex,
   type StopLite,
 } from '@nextbus/core'
-import { canonicalRouteId, type StaticIndex } from '@nextbus/data-normalize'
+import type { IndexRouteMeta, IndexStop, StaticIndex } from '@nextbus/data-normalize'
 
 // Build the compact on-device search index (ADR-037). Routes are collapsed to one record per
 // (operator, number, direction) — riders search by number, not service-type variant — and stops
@@ -21,6 +22,10 @@ function preferServiceType(a: string, b: string): string {
   if (a === '1') return a
   if (b === '1') return b
   return a.localeCompare(b, 'en', { numeric: true }) <= 0 ? a : b
+}
+
+function operatorsAt(poles: readonly IndexStop[]): OperatorId[] {
+  return [...new Set(poles.map((pole) => pole.operator))].sort(compareCodePoints)
 }
 
 /**
@@ -56,9 +61,8 @@ export async function buildSearchIndex(index: StaticIndex): Promise<SearchIndex>
   // Search. The tag's job is to tell a rider which `1` they are looking at; it is not a licence to
   // show them fewer routes. (No collapse key spans two regions in the live dataset — checked over
   // all 1,154 GMB route-directions — so the `region` a representative carries is the whole group's.)
-  const byNumber = new Map<string, RouteLite>()
+  const byNumber = new Map<string, IndexRouteMeta>()
   for (const meta of index.routeMeta.values()) {
-    const id = canonicalRouteId(meta.operator, meta.route, meta.bound, meta.serviceType)
     const key =
       meta.operator === 'GMB'
         ? `${meta.operator}:${meta.route}:${meta.bound}:${meta.origin.en}:${meta.destination.en}`
@@ -68,17 +72,18 @@ export async function buildSearchIndex(index: StaticIndex): Promise<SearchIndex>
       if (meta.operator === 'GMB') {
         // Prefer the fuller routing (most stops); tie → lower id. Deterministic.
         const curN = index.routeToStops.get(existing.id)?.length ?? 0
-        const newN = index.routeToStops.get(id)?.length ?? 0
-        if (newN < curN || (newN === curN && id >= existing.id)) continue
+        const newN = index.routeToStops.get(meta.id)?.length ?? 0
+        if (newN < curN || (newN === curN && meta.id >= existing.id)) continue
       } else {
-        // Keep the representative service type; the id encodes it. Default to "1" when the id
-        // cannot be read, which is what `preferServiceType` treats as the representative anyway.
-        const existingSt = parseRouteId(existing.id)?.serviceType ?? '1'
-        if (preferServiceType(meta.serviceType, existingSt) === existingSt) continue
+        const kept = preferServiceType(meta.serviceType, existing.serviceType)
+        if (kept === existing.serviceType) continue
       }
     }
-    byNumber.set(key, {
-      id,
+    byNumber.set(key, meta)
+  }
+  const routes = [...byNumber.values()].map(
+    (meta): RouteLite => ({
+      id: meta.id,
       operator: meta.operator,
       routeNo: meta.route,
       bound: meta.bound,
@@ -91,21 +96,20 @@ export async function buildSearchIndex(index: StaticIndex): Promise<SearchIndex>
       // call it makes — the one thing three platforms could not be relied on to agree about
       // (ADR-063). `routeSortKey` is the definition; the client can still derive it.
       sortKey: routeSortKey(meta.route),
-    })
-  }
-  const routes = [...byNumber.values()]
+    }),
+  )
 
-  // Stops: each same-kerb place once (by its self-describing P: id), plus every
-  // stop that isn't part of a place. Both id shapes resolve in /v1/stop/:id.
+  // Stops: each same-kerb place once, plus every stop that isn't part of a place.
   const stops: StopLite[] = index.places.map((p) => ({
     id: p.id,
     name: p.name,
+    operators: operatorsAt(p.members),
     lat: p.lat,
     lng: p.lng,
   }))
   for (const s of index.stops) {
     if (index.placeByStopId.has(s.id)) continue
-    stops.push({ id: s.id, name: s.name, lat: s.lat, lng: s.lng })
+    stops.push({ id: s.id, name: s.name, operators: [s.operator], lat: s.lat, lng: s.lng })
   }
 
   // The version is a **content hash of what we are about to ship**, not a pair of collection

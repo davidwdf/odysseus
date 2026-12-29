@@ -3,7 +3,6 @@ import corpus from '../spec/route-detail.spec.json'
 import { formatFavoriteRouteKey } from '../src/ids'
 import { CLIENT_POLICY_DEFAULTS } from '../src/policy'
 import {
-  isOriginStop,
   type RouteDetailView,
   type RouteEnds,
   type RouteFactSheetKind,
@@ -34,17 +33,6 @@ import { at, specCases } from './corpus'
 // language's absent value at the boundary (see test/corpus.ts) — here that is an absent `?stop=`
 // parameter, an absent ETA block and an absent route payload, all three of which are ordinary
 // states of the route screen rather than errors.
-
-describe('route-detail#isOriginStop', () => {
-  for (const c of specCases<{ routeStopId: string; origin: string | null }, boolean>(
-    corpus,
-    'isOriginStop',
-  )) {
-    it(c.name, () => {
-      expect(isOriginStop(c.args.routeStopId, c.args.origin ?? undefined)).toBe(c.expect)
-    })
-  }
-})
 
 /** The rows of `upcoming`, whose cap is now a served policy value and so an optional argument. */
 type UpcomingArgs = { arrivals: string[] | null; nowIso: string; maxArrivals?: number }

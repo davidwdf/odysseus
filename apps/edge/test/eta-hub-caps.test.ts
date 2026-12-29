@@ -58,6 +58,7 @@ function capPlaceDoc(rawId: string): PlaceDoc {
   const name = { en: `Cap ${rawId}`, 'zh-Hant': `上限 ${rawId}`, 'zh-Hans': `上限 ${rawId}` }
   return {
     id,
+    poleIds: [id],
     name,
     lat: 22.3193,
     lng: 114.1694,
@@ -83,6 +84,7 @@ function ctbHeavyPlaceDoc(): PlaceDoc {
   const name = { en: 'Wan Chai-ish', 'zh-Hant': '灣仔一帶', 'zh-Hans': '湾仔一带' }
   return {
     id: CTB_HEAVY_ID,
+    poleIds: [CTB_HEAVY_ID],
     name,
     lat: 22.2783,
     lng: 114.1747,

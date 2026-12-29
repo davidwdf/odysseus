@@ -46,9 +46,8 @@ export const liveShardName = (shard: number): string => `live-${shard}`
  * The comma-separated `?targets=` list, as `WatchTarget`s.
  *
  * **Percent-encoding is the caller's job and the failure is silent, so it is stated twice** — here and
- * in the channel's own parameter description. `URLSearchParams` decodes `+` as a space, and a canonical
- * place id is `P:<member>+<member>`, so a hand-written `?targets=P:KMB:A+KMB:B` arrives as
- * `P:KMB:A KMB:B` and is rejected as malformed. `encodeURIComponent` is what the client transport uses
+ * in the channel's own parameter description. The grammar allows `&` and `%` inside an operator's stop id,
+ * and either would arrive as something else. `encodeURIComponent` is what the client transport uses
  * (`createSocketTransport.connectUrl`) and what `/v1/stop/{id}`'s parameter description already
  * demands for the same reason.
  *

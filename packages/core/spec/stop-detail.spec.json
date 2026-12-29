@@ -15,6 +15,8 @@
             "members": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -27,6 +29,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -39,6 +43,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -62,6 +68,8 @@
             "members": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -74,6 +82,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -86,6 +96,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -109,6 +121,8 @@
             "members": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -121,6 +135,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -133,6 +149,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -156,6 +174,8 @@
             "members": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -168,6 +188,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -180,6 +202,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -203,6 +227,8 @@
             "members": [
               {
                 "id": "CTB:001991",
+                "operator": "CTB",
+                "operatorStopId": "001991",
                 "name": {
                   "en": "Tin Shui Estate, Tin Shui Road",
                   "zh-Hant": "天瑞邨, 天瑞路",
@@ -215,6 +241,8 @@
               },
               {
                 "id": "KMB:080EF1BEA737A5D3",
+                "operator": "KMB",
+                "operatorStopId": "080EF1BEA737A5D3",
                 "name": {
                   "en": "TIN SHUI ESTATE (TN508)",
                   "zh-Hant": "天瑞邨 (TN508)",
@@ -227,6 +255,8 @@
               },
               {
                 "id": "KMB:BD53690B9DA1C956",
+                "operator": "KMB",
+                "operatorStopId": "BD53690B9DA1C956",
                 "name": {
                   "en": "TIN SHUI ESTATE (TN507)",
                   "zh-Hant": "天瑞邨 (TN507)",
@@ -239,6 +269,8 @@
               },
               {
                 "id": "KMB:C052B4D46E1F48EA",
+                "operator": "KMB",
+                "operatorStopId": "C052B4D46E1F48EA",
                 "name": {
                   "en": "TIN SHUI ESTATE (TN507)",
                   "zh-Hant": "天瑞邨 (TN507)",
@@ -251,6 +283,8 @@
               },
               {
                 "id": "KMB:F24C06FAF6EE076F",
+                "operator": "KMB",
+                "operatorStopId": "F24C06FAF6EE076F",
                 "name": {
                   "en": "TIN SHUI ESTATE (TN509)",
                   "zh-Hant": "天瑞邨 (TN509)",
@@ -273,6 +307,8 @@
             "members": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -285,6 +321,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -297,6 +335,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -324,7 +364,7 @@
       ]
     },
     "dedupeRoutes": {
-      "doc": "One row per rider line, in first-appearance order, keeping the entry that carries a live reading. The key is `operator|routeNo|bound` plus the pole the row boards at — deliberately not the service type (riders do not choose one); see the two knownDefect rows for what the pole costs. That pole is the row's **boarding point** when `args.members` is given and its raw `stopId` when it is not: where upstream published one physical pole under two ids the build folds them onto one member (WP5-11), and passing the member list is what collapses the two into one row. Replacing a keyed entry keeps the position its first variant held, so the list does not reshuffle when a reading arrives on a later variant. `expect` states the surviving entries as route id + the pole they depart from, because both halves matter: the pole files the row under a heading, and — since it is also the key `SaveStar` persists — the surviving row must come back with the id upstream gave it and never with the one it is displayed under.",
+      "doc": "One row per rider line, in first-appearance order, keeping the entry whose bus comes soonest, and the first where none has a reading. The key is `eta#etaLineKey` plus the pole the row boards at: number and direction for a bus, number and DESTINATION for a green minibus. That pole is the row's **boarding point** when `args.members` is given and its raw `stopId` when it is not: where upstream published one physical pole under two ids the build folds them onto one member (WP5-11), and passing the member list is what collapses the two into one row. Replacing a keyed entry keeps the position its first variant held, so the list does not reshuffle when a reading arrives on a later variant. `routeIds` names every route the row stands for, first seen first, so a star saved under any of them still shows. `expect` states the surviving entries as route id + the pole they depart from + `routeIds`, because both halves matter: the pole files the row under a heading, and — since it is also the key `SaveStar` persists — the surviving row must come back with the id upstream gave it and never with the one it is displayed under.",
       "cases": [
         {
           "name": "three-citybus-service-types-at-one-pole-are-one-row",
@@ -399,7 +439,8 @@
           "expect": [
             {
               "routeId": "CTB:969:outbound:1",
-              "stopId": "CTB:001992"
+              "stopId": "CTB:001992",
+              "routeIds": ["CTB:969:outbound:1", "CTB:969:outbound:2", "CTB:969:outbound:3"]
             }
           ]
         },
@@ -449,6 +490,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:969:outbound:2",
+                  "routeNo": "969",
+                  "bound": "outbound",
                   "stopId": "CTB:001992",
                   "operator": "CTB",
                   "arrivals": ["2026-07-27T12:04:00+08:00"],
@@ -483,14 +526,14 @@
           "expect": [
             {
               "routeId": "CTB:969:outbound:2",
-              "stopId": "CTB:001992"
+              "stopId": "CTB:001992",
+              "routeIds": ["CTB:969:outbound:1", "CTB:969:outbound:2", "CTB:969:outbound:3"]
             }
           ]
         },
         {
-          "name": "the-first-live-variant-wins-even-when-a-later-one-is-sooner",
-          "knownDefect": true,
-          "why": "WRONG, PINNED SO EVERY PLATFORM IS WRONG IDENTICALLY. KMB runs 269D from Tin Shui Wai Park as service types 1 and 4 off the same pole. Here type 1 is 18 minutes away and type 4 is 3 minutes away — same number, same direction, same destination (LEK YUEN), so to a rider they are one bus — and the rule keeps type 1 because it appeared first. The screen therefore says 18 min while the next 269D is 3 min away. The edge's `dedupeEtas` collapses on the identical key and keeps the SOONER arrival, so Nearby and Place detail can disagree about the same route at the same kerb, which is how this surfaces. Once fixed, `expect` becomes the `KMB:269D:outbound:4` entry and the tie-break reads: prefer a live reading, then the sooner first arrival, then first appearance.",
+          "name": "the-sooner-variant-wins",
+          "why": "KMB runs 269D from Tin Shui Wai Park as service types 1 and 4 off one pole, here 18 and 3 minutes away. They are one bus to a rider, so the row says 3.",
           "args": {
             "routes": [
               {
@@ -513,6 +556,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:269D:outbound:1",
+                  "routeNo": "269D",
+                  "bound": "outbound",
                   "stopId": "KMB:AFB9321F7CD2C2E4",
                   "operator": "KMB",
                   "arrivals": ["2026-07-27T12:18:00+08:00"],
@@ -541,6 +586,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:269D:outbound:4",
+                  "routeNo": "269D",
+                  "bound": "outbound",
                   "stopId": "KMB:AFB9321F7CD2C2E4",
                   "operator": "KMB",
                   "arrivals": ["2026-07-27T12:03:00+08:00"],
@@ -553,8 +600,159 @@
           },
           "expect": [
             {
+              "routeId": "KMB:269D:outbound:4",
+              "stopId": "KMB:AFB9321F7CD2C2E4",
+              "routeIds": ["KMB:269D:outbound:1", "KMB:269D:outbound:4"]
+            }
+          ]
+        },
+        {
+          "name": "a-reading-with-no-arrivals-is-not-sooner",
+          "why": "The second variant answered and has nothing left to run. An empty list is not an early bus.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269D:outbound:1",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "stopId": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "arrivals": ["2026-07-27T12:18:00+08:00"],
+                  "dataTimestamp": "2026-07-27T11:59:30+08:00",
+                  "observedAt": "2026-07-27T11:59:45+08:00"
+                },
+                "stopId": "KMB:AFB9321F7CD2C2E4"
+              },
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:4",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "4",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269D:outbound:4",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "stopId": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "arrivals": [],
+                  "dataTimestamp": "2026-07-27T11:59:30+08:00",
+                  "observedAt": "2026-07-27T11:59:45+08:00"
+                },
+                "stopId": "KMB:AFB9321F7CD2C2E4"
+              }
+            ]
+          },
+          "expect": [
+            {
               "routeId": "KMB:269D:outbound:1",
-              "stopId": "KMB:AFB9321F7CD2C2E4"
+              "stopId": "KMB:AFB9321F7CD2C2E4",
+              "routeIds": ["KMB:269D:outbound:1", "KMB:269D:outbound:4"]
+            }
+          ]
+        },
+        {
+          "name": "a-reading-with-no-arrivals-yields-to-one-with-a-bus",
+          "why": "The same pair the other way round.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269D:outbound:1",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "stopId": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "arrivals": [],
+                  "dataTimestamp": "2026-07-27T11:59:30+08:00",
+                  "observedAt": "2026-07-27T11:59:45+08:00"
+                },
+                "stopId": "KMB:AFB9321F7CD2C2E4"
+              },
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:4",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "4",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269D:outbound:4",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "stopId": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "arrivals": ["2026-07-27T12:03:00+08:00"],
+                  "dataTimestamp": "2026-07-27T11:59:30+08:00",
+                  "observedAt": "2026-07-27T11:59:45+08:00"
+                },
+                "stopId": "KMB:AFB9321F7CD2C2E4"
+              }
+            ]
+          },
+          "expect": [
+            {
+              "routeId": "KMB:269D:outbound:4",
+              "stopId": "KMB:AFB9321F7CD2C2E4",
+              "routeIds": ["KMB:269D:outbound:1", "KMB:269D:outbound:4"]
             }
           ]
         },
@@ -610,11 +808,13 @@
           "expect": [
             {
               "routeId": "CTB:104:inbound:1",
-              "stopId": "CTB:001003"
+              "stopId": "CTB:001003",
+              "routeIds": ["CTB:104:inbound:1"]
             },
             {
               "routeId": "KMB:104:inbound:1",
-              "stopId": "KMB:3015AF669161ADBF"
+              "stopId": "KMB:3015AF669161ADBF",
+              "routeIds": ["KMB:104:inbound:1"]
             }
           ]
         },
@@ -670,11 +870,13 @@
           "expect": [
             {
               "routeId": "CTB:26:inbound:1",
-              "stopId": "CTB:001025"
+              "stopId": "CTB:001025",
+              "routeIds": ["CTB:26:inbound:1"]
             },
             {
               "routeId": "CTB:26:outbound:1",
-              "stopId": "CTB:001025"
+              "stopId": "CTB:001025",
+              "routeIds": ["CTB:26:outbound:1"]
             }
           ]
         },
@@ -745,6 +947,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:269D:outbound:3",
+                  "routeNo": "269D",
+                  "bound": "outbound",
                   "stopId": "KMB:DC5B5F4350685442",
                   "operator": "KMB",
                   "arrivals": ["2026-07-27T12:07:00+08:00"],
@@ -758,17 +962,19 @@
           "expect": [
             {
               "routeId": "KMB:269D:outbound:1",
-              "stopId": "KMB:AFB9321F7CD2C2E4"
+              "stopId": "KMB:AFB9321F7CD2C2E4",
+              "routeIds": ["KMB:269D:outbound:1", "KMB:269D:outbound:4"]
             },
             {
               "routeId": "KMB:269D:outbound:3",
-              "stopId": "KMB:DC5B5F4350685442"
+              "stopId": "KMB:DC5B5F4350685442",
+              "routeIds": ["KMB:269D:outbound:3"]
             }
           ]
         },
         {
-          "name": "one-minibus-number-at-two-poles-loses-a-destination",
-          "why": "Two different green-minibus services both numbered 20 leave Tai On Street: `GMB:20:outbound:2002320` from pole GMB:20000270 for Chai Wan (Fung Yip Street), and `GMB:20:outbound:2002319` from pole GMB:20009406 for Chai Wan Industrial City. They share operator, number and direction, and both are circular so both are 'outbound' on every leg — direction cannot separate them either. FIXED in Wave 5 by putting the member pole in the key: one row per line PER POLE. Before the fix the two fused, the second destination was never shown, and where route 20 was a pole's only route the pole's whole group vanished from the list while its dot stayed on the map (21 poles emptied in the 2026-07-27 build; 44 rider lines span more than one pole and 26 of those have differing destinations, GMB most of all). The live merge then made it worse: /v1/etas/:id collapses readings across the whole place, so only one pole's row could be filled and the survivor — chosen by which row had a reading — moved between kerbs as buses departed (measured 2026-07-31: GMB 68K, both poles publishing 11 s apart). The old comment claimed the fusion was safe because 'route_code is unique within a region': true of the code, not of the number on the front of the bus. Residual, deliberately not fixed here: the edge still dedupes across poles, so at most one of a line's poles carries a reading and the other reads 'no reading right now' even when a bus is due there — that needs the canonical model to carry a reading per boarding point, which is a wire change with its own owner. A port that keyed on operator|routeNo|bound alone passes every other row here and fails this one.",
+          "name": "one-minibus-number-at-two-poles-is-a-row-at-each",
+          "why": "Two services numbered 20 leave Tai On Street, from different poles, for Chai Wan (Fung Yip Street) and Chai Wan Industrial City. Each pole keeps its own row.",
           "args": {
             "routes": [
               {
@@ -777,7 +983,8 @@
                   "operator": "GMB",
                   "routeNo": "20",
                   "bound": "outbound",
-                  "serviceType": "2002320",
+                  "serviceType": "1",
+                  "operatorRouteId": "2002320",
                   "origin": {
                     "en": "Sai Wan Ho (Grand Promenade) Public Transport Terminus",
                     "zh-Hant": "西灣河(嘉亨灣)公共交通總站",
@@ -798,7 +1005,8 @@
                   "operator": "GMB",
                   "routeNo": "20",
                   "bound": "outbound",
-                  "serviceType": "2002319",
+                  "serviceType": "1",
+                  "operatorRouteId": "2002319",
                   "origin": {
                     "en": "Sai Wan Ho (Grand Promenade) Public Transport Terminus",
                     "zh-Hant": "西灣河(嘉亨灣)公共交通總站",
@@ -818,11 +1026,247 @@
           "expect": [
             {
               "routeId": "GMB:20:outbound:2002320",
-              "stopId": "GMB:20000270"
+              "stopId": "GMB:20000270",
+              "routeIds": ["GMB:20:outbound:2002320"]
             },
             {
               "routeId": "GMB:20:outbound:2002319",
-              "stopId": "GMB:20009406"
+              "stopId": "GMB:20009406",
+              "routeIds": ["GMB:20:outbound:2002319"]
+            }
+          ]
+        },
+        {
+          "name": "one-minibus-number-to-two-destinations-is-two-rows",
+          "why": "52 to Stanley and 52 to Aberdeen leave one pole, both 'outbound', going opposite ways. Keyed on number and direction, Stanley hid Aberdeen.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "GMB:52:outbound:2005220",
+                  "operator": "GMB",
+                  "routeNo": "52",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "operatorRouteId": "2005220",
+                  "origin": {
+                    "en": "ABERDEEN (YUE FAI ROAD)",
+                    "zh-Hant": "香港仔(漁暉道)",
+                    "zh-Hans": "香港仔(漁暉道)"
+                  },
+                  "destination": {
+                    "en": "STANLEY PRISON",
+                    "zh-Hant": "赤柱監獄",
+                    "zh-Hans": "赤柱監獄"
+                  }
+                },
+                "eta": {
+                  "routeId": "GMB:52:outbound:2005220",
+                  "routeNo": "52",
+                  "bound": "outbound",
+                  "stopId": "GMB:20012871",
+                  "operator": "GMB",
+                  "arrivals": ["2026-07-27T12:11:00+08:00"],
+                  "dataTimestamp": "2026-07-27T11:59:30+08:00",
+                  "observedAt": "2026-07-27T03:59:45.000Z"
+                },
+                "stopId": "GMB:20012871"
+              },
+              {
+                "route": {
+                  "id": "GMB:52:outbound:2005286",
+                  "operator": "GMB",
+                  "routeNo": "52",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "operatorRouteId": "2005286",
+                  "origin": {
+                    "en": "STANLEY PRISON",
+                    "zh-Hant": "赤柱監獄",
+                    "zh-Hans": "赤柱監獄"
+                  },
+                  "destination": {
+                    "en": "ABERDEEN (YUE FAI ROAD)",
+                    "zh-Hant": "香港仔(漁暉道)",
+                    "zh-Hans": "香港仔(漁暉道)"
+                  }
+                },
+                "eta": {
+                  "routeId": "GMB:52:outbound:2005286",
+                  "routeNo": "52",
+                  "bound": "outbound",
+                  "stopId": "GMB:20012871",
+                  "operator": "GMB",
+                  "arrivals": ["2026-07-27T12:04:00+08:00"],
+                  "dataTimestamp": "2026-07-27T11:59:30+08:00",
+                  "observedAt": "2026-07-27T03:59:45.000Z"
+                },
+                "stopId": "GMB:20012871"
+              }
+            ]
+          },
+          "expect": [
+            {
+              "routeId": "GMB:52:outbound:2005220",
+              "stopId": "GMB:20012871",
+              "routeIds": ["GMB:52:outbound:2005220"]
+            },
+            {
+              "routeId": "GMB:52:outbound:2005286",
+              "stopId": "GMB:20012871",
+              "routeIds": ["GMB:52:outbound:2005286"]
+            }
+          ]
+        },
+        {
+          "name": "three-minibus-destinations-with-no-times-are-still-three-rows",
+          "why": "56A at Admiralty. A row is a fact about the timetable, so it does not wait for a reading.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "GMB:56A:outbound:2001130",
+                  "operator": "GMB",
+                  "routeNo": "56A",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "operatorRouteId": "2001130",
+                  "origin": {
+                    "en": "Mid-Levels (Robinson Road)",
+                    "zh-Hant": "半山(羅便臣道)",
+                    "zh-Hans": "半山(羅便臣道)"
+                  },
+                  "destination": {
+                    "en": "Tin Hau Station",
+                    "zh-Hant": "天后站",
+                    "zh-Hans": "天后站"
+                  }
+                },
+                "eta": null,
+                "stopId": "GMB:20000020"
+              },
+              {
+                "route": {
+                  "id": "GMB:56A:outbound:2001131",
+                  "operator": "GMB",
+                  "routeNo": "56A",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "operatorRouteId": "2001131",
+                  "origin": {
+                    "en": "Mid-Levels (Robinson Road)",
+                    "zh-Hant": "半山(羅便臣道)",
+                    "zh-Hans": "半山(羅便臣道)"
+                  },
+                  "destination": {
+                    "en": "Causeway Bay Pennington Street",
+                    "zh-Hant": "邊寧頓街",
+                    "zh-Hans": "邊寧頓街"
+                  }
+                },
+                "eta": null,
+                "stopId": "GMB:20000020"
+              },
+              {
+                "route": {
+                  "id": "GMB:56A:outbound:2001133",
+                  "operator": "GMB",
+                  "routeNo": "56A",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "operatorRouteId": "2001133",
+                  "origin": {
+                    "en": "Mid-Levels (Robinson Road)",
+                    "zh-Hant": "半山(羅便臣道)",
+                    "zh-Hans": "半山(羅便臣道)"
+                  },
+                  "destination": { "en": "Wan Chai", "zh-Hant": "灣仔", "zh-Hans": "灣仔" }
+                },
+                "eta": null,
+                "stopId": "GMB:20000020"
+              }
+            ]
+          },
+          "expect": [
+            {
+              "routeId": "GMB:56A:outbound:2001130",
+              "stopId": "GMB:20000020",
+              "routeIds": ["GMB:56A:outbound:2001130"]
+            },
+            {
+              "routeId": "GMB:56A:outbound:2001131",
+              "stopId": "GMB:20000020",
+              "routeIds": ["GMB:56A:outbound:2001131"]
+            },
+            {
+              "routeId": "GMB:56A:outbound:2001133",
+              "stopId": "GMB:20000020",
+              "routeIds": ["GMB:56A:outbound:2001133"]
+            }
+          ]
+        },
+        {
+          "name": "minibus-routes-to-one-destination-share-a-row-and-the-sooner-time",
+          "why": "101M reaches Hang Hau as one route's inbound and another's outbound, and the feed spells the terminus two ways in English. One row, showing the bus that comes first and opening the route it runs on. The times are not added together: the operator often publishes one bus under both routes, so a joined list would count it twice.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "GMB:101M:inbound:2003240",
+                  "operator": "GMB",
+                  "routeNo": "101M",
+                  "bound": "inbound",
+                  "serviceType": "1",
+                  "operatorRouteId": "2003240",
+                  "origin": { "en": "Sai Kung", "zh-Hant": "西貢", "zh-Hans": "西貢" },
+                  "destination": {
+                    "en": "Hang Hau Station",
+                    "zh-Hant": "坑口站",
+                    "zh-Hans": "坑口站"
+                  }
+                },
+                "eta": {
+                  "routeId": "GMB:101M:inbound:2003240",
+                  "routeNo": "101M",
+                  "bound": "inbound",
+                  "stopId": "GMB:20003563",
+                  "operator": "GMB",
+                  "arrivals": ["2026-07-27T12:11:00+08:00"],
+                  "dataTimestamp": "2026-07-27T11:59:30+08:00",
+                  "observedAt": "2026-07-27T03:59:45.000Z"
+                },
+                "stopId": "GMB:20003563"
+              },
+              {
+                "route": {
+                  "id": "GMB:101M:outbound:2003242",
+                  "operator": "GMB",
+                  "routeNo": "101M",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "operatorRouteId": "2003242",
+                  "origin": { "en": "Sai Kung", "zh-Hant": "西貢", "zh-Hans": "西貢" },
+                  "destination": { "en": "Hang Hau", "zh-Hant": "坑口站", "zh-Hans": "坑口站" }
+                },
+                "eta": {
+                  "routeId": "GMB:101M:outbound:2003242",
+                  "routeNo": "101M",
+                  "bound": "outbound",
+                  "stopId": "GMB:20003563",
+                  "operator": "GMB",
+                  "arrivals": ["2026-07-27T12:04:00+08:00"],
+                  "dataTimestamp": "2026-07-27T11:59:30+08:00",
+                  "observedAt": "2026-07-27T03:59:45.000Z"
+                },
+                "stopId": "GMB:20003563"
+              }
+            ]
+          },
+          "expect": [
+            {
+              "routeId": "GMB:101M:outbound:2003242",
+              "stopId": "GMB:20003563",
+              "routeIds": ["GMB:101M:inbound:2003240", "GMB:101M:outbound:2003242"]
             }
           ]
         },
@@ -906,6 +1350,8 @@
             "members": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -918,6 +1364,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -930,6 +1378,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -946,7 +1396,8 @@
           "expect": [
             {
               "routeId": "KMB:269D:outbound:1",
-              "stopId": "KMB:AFB9321F7CD2C2E4"
+              "stopId": "KMB:AFB9321F7CD2C2E4",
+              "routeIds": ["KMB:269D:outbound:1", "KMB:269D:outbound:3", "KMB:269D:outbound:4"]
             }
           ]
         },
@@ -996,6 +1447,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:269D:outbound:3",
+                  "routeNo": "269D",
+                  "bound": "outbound",
                   "stopId": "KMB:DC5B5F4350685442",
                   "operator": "KMB",
                   "arrivals": ["2026-07-31T12:04:00+08:00"],
@@ -1029,6 +1482,8 @@
             "members": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -1041,6 +1496,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -1053,6 +1510,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1069,7 +1528,8 @@
           "expect": [
             {
               "routeId": "KMB:269D:outbound:3",
-              "stopId": "KMB:DC5B5F4350685442"
+              "stopId": "KMB:DC5B5F4350685442",
+              "routeIds": ["KMB:269D:outbound:1", "KMB:269D:outbound:3", "KMB:269D:outbound:4"]
             }
           ]
         },
@@ -1146,18 +1606,20 @@
           "expect": [
             {
               "routeId": "KMB:269D:outbound:1",
-              "stopId": "KMB:AFB9321F7CD2C2E4"
+              "stopId": "KMB:AFB9321F7CD2C2E4",
+              "routeIds": ["KMB:269D:outbound:1", "KMB:269D:outbound:4"]
             },
             {
               "routeId": "KMB:269D:outbound:3",
-              "stopId": "KMB:DC5B5F4350685442"
+              "stopId": "KMB:DC5B5F4350685442",
+              "routeIds": ["KMB:269D:outbound:3"]
             }
           ]
         }
       ]
     },
     "operatorsOf": {
-      "doc": "The distinct operators serving a place, each once, in the order the route list first mentions them. First-seen, not sorted: the caller passes the deduped route list, so the operator that leads the label is the one that leads the list under it. A merged `P:` id has no operator of its own, which is why this is derived from the routes rather than parsed from the id.",
+      "doc": "The distinct operators serving a place, each once, in the order the route list first mentions them. First-seen, not sorted: the caller passes the deduped route list, so the operator that leads the label is the one that leads the list under it. A place's id names one pole of several, which is why this is derived from the routes.",
       "cases": [
         {
           "name": "a-mixed-place-in-first-seen-order",
@@ -1356,7 +1818,7 @@
         },
         {
           "name": "a-single-operator-minibus-place",
-          "why": "Tai On Street is three green-minibus poles and nothing else. One operator, listed once — the lone-operator place is the common shape, and the label still has to be built from the routes rather than from the id (a `P:` id has no single operator).",
+          "why": "Tai On Street is three green-minibus poles and nothing else. One operator, listed once — the lone-operator place is the common shape, and the label is still built from the routes.",
           "args": {
             "routes": [
               {
@@ -1365,7 +1827,8 @@
                   "operator": "GMB",
                   "routeNo": "20",
                   "bound": "outbound",
-                  "serviceType": "2002320",
+                  "serviceType": "1",
+                  "operatorRouteId": "2002320",
                   "origin": {
                     "en": "Sai Wan Ho (Grand Promenade) Public Transport Terminus",
                     "zh-Hant": "西灣河(嘉亨灣)公共交通總站",
@@ -1386,7 +1849,8 @@
                   "operator": "GMB",
                   "routeNo": "65X",
                   "bound": "inbound",
-                  "serviceType": "2008092",
+                  "serviceType": "1",
+                  "operatorRouteId": "2008092",
                   "origin": {
                     "en": "North Point Ferry Pier Public Transport Interchange",
                     "zh-Hant": "北角渡輪碼頭公共運輸交匯處",
@@ -1420,11 +1884,13 @@
       "cases": [
         {
           "name": "no-fix-yet-keeps-the-place-in-server-order",
-          "why": "The state every place screen opens in: nothing measured, no pole named. The order is the dataset's own, which ADR-042 makes the sorted member-id list inside the `P:` id — arbitrary but identical on every render, so the list is not already rearranging itself while the map loads.",
+          "why": "The state every place screen opens in: nothing measured, no pole named. The order is the dataset's own, which is the members sorted by id — arbitrary but identical on every render, so the list is not already rearranging itself while the map loads.",
           "args": {
             "poles": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -1437,6 +1903,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -1449,6 +1917,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1461,6 +1931,8 @@
               },
               {
                 "id": "KMB:DC5B5F4350685442",
+                "operator": "KMB",
+                "operatorStopId": "DC5B5F4350685442",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1489,6 +1961,8 @@
             "poles": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -1501,6 +1975,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -1513,6 +1989,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1525,6 +2003,8 @@
               },
               {
                 "id": "KMB:DC5B5F4350685442",
+                "operator": "KMB",
+                "operatorStopId": "DC5B5F4350685442",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1558,6 +2038,8 @@
             "poles": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -1570,6 +2052,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -1582,6 +2066,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1594,6 +2080,8 @@
               },
               {
                 "id": "KMB:DC5B5F4350685442",
+                "operator": "KMB",
+                "operatorStopId": "DC5B5F4350685442",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1627,6 +2115,8 @@
             "poles": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -1639,6 +2129,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -1651,6 +2143,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1663,6 +2157,8 @@
               },
               {
                 "id": "KMB:DC5B5F4350685442",
+                "operator": "KMB",
+                "operatorStopId": "DC5B5F4350685442",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1696,6 +2192,8 @@
             "poles": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -1708,6 +2206,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -1720,6 +2220,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1732,6 +2234,8 @@
               },
               {
                 "id": "KMB:DC5B5F4350685442",
+                "operator": "KMB",
+                "operatorStopId": "DC5B5F4350685442",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1760,6 +2264,8 @@
             "poles": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -1772,6 +2278,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -1784,6 +2292,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1796,6 +2306,8 @@
               },
               {
                 "id": "KMB:DC5B5F4350685442",
+                "operator": "KMB",
+                "operatorStopId": "DC5B5F4350685442",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1829,6 +2341,8 @@
             "poles": [
               {
                 "id": "CTB:001992",
+                "operator": "CTB",
+                "operatorStopId": "001992",
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -1841,6 +2355,8 @@
               },
               {
                 "id": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "operatorStopId": "775642281FBFE336",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN511)",
                   "zh-Hant": "天水圍公園 (TN511)",
@@ -1853,6 +2369,8 @@
               },
               {
                 "id": "KMB:AFB9321F7CD2C2E4",
+                "operator": "KMB",
+                "operatorStopId": "AFB9321F7CD2C2E4",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1865,6 +2383,8 @@
               },
               {
                 "id": "KMB:DC5B5F4350685442",
+                "operator": "KMB",
+                "operatorStopId": "DC5B5F4350685442",
                 "name": {
                   "en": "TIN SHUI WAI PARK (TN510)",
                   "zh-Hant": "天水圍公園 (TN510)",
@@ -1895,6 +2415,8 @@
             "poles": [
               {
                 "id": "CTB:001025",
+                "operator": "CTB",
+                "operatorStopId": "001025",
                 "name": {
                   "en": "Statue Square, Chater Road",
                   "zh-Hant": "皇后像廣場, 遮打道",
@@ -2307,20 +2829,7 @@
               }
             ]
           },
-          "expect": [
-            [
-              "GMB:20000173",
-              {
-                "crowded": true
-              }
-            ],
-            [
-              "GMB:20014537",
-              {
-                "crowded": true
-              }
-            ]
-          ]
+          "expect": [["GMB:20000173", { "crowded": true }], ["GMB:20014537", { "crowded": true }]]
         },
         {
           "name": "rumsey-street-two-poles-4-7-m-apart-say-so-plainly",
@@ -2534,6 +3043,7 @@
             "detail": {
               "stop": {
                 "id": "CTB:001992",
+                "poleIds": ["CTB:001992"],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -2550,7 +3060,22 @@
                   }
                 ]
               },
-              "members": [],
+              "members": [
+                {
+                  "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.45453,
+                    "lng": 114.00295
+                  }
+                }
+              ],
               "routes": [
                 {
                   "route": {
@@ -2570,6 +3095,7 @@
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 },
                 {
@@ -2592,6 +3118,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-27T12:04:00+08:00"],
@@ -2618,6 +3146,7 @@
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 }
               ]
@@ -2636,6 +3165,7 @@
             "rows": [
               {
                 "routeId": "CTB:969:outbound:2",
+                "routeIds": ["CTB:969:outbound:1", "CTB:969:outbound:2", "CTB:969:outbound:3"],
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
@@ -2669,7 +3199,13 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                "id": "CTB:001992",
+                "poleIds": [
+                  "CTB:001992",
+                  "KMB:775642281FBFE336",
+                  "KMB:AFB9321F7CD2C2E4",
+                  "KMB:DC5B5F4350685442"
+                ],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TN510)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -2685,6 +3221,8 @@
               "members": [
                 {
                   "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -2697,6 +3235,8 @@
                 },
                 {
                   "id": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "operatorStopId": "775642281FBFE336",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN511)",
                     "zh-Hant": "天水圍公園 (TN511)",
@@ -2709,6 +3249,8 @@
                 },
                 {
                   "id": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "operatorStopId": "AFB9321F7CD2C2E4",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -2721,6 +3263,8 @@
                 },
                 {
                   "id": "KMB:DC5B5F4350685442",
+                  "operator": "KMB",
+                  "operatorStopId": "DC5B5F4350685442",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -2751,6 +3295,7 @@
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 },
                 {
@@ -2771,6 +3316,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -2791,6 +3337,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -2813,6 +3360,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-27T12:04:00+08:00"],
@@ -2847,6 +3396,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:104:inbound:1",
+                    "routeIds": ["CTB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "CTB",
                     "routeNo": "104",
@@ -2857,6 +3407,7 @@
                   },
                   {
                     "routeId": "KMB:104:inbound:1",
+                    "routeIds": ["KMB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "KMB",
                     "routeNo": "104",
@@ -2875,6 +3426,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:2",
+                    "routeIds": ["CTB:969:outbound:2"],
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -2898,6 +3450,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:1",
+                    "routeIds": ["CTB:969:outbound:1"],
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -2948,7 +3501,13 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                "id": "CTB:001992",
+                "poleIds": [
+                  "CTB:001992",
+                  "KMB:775642281FBFE336",
+                  "KMB:AFB9321F7CD2C2E4",
+                  "KMB:DC5B5F4350685442"
+                ],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TN510)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -2964,6 +3523,8 @@
               "members": [
                 {
                   "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -2976,6 +3537,8 @@
                 },
                 {
                   "id": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "operatorStopId": "775642281FBFE336",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN511)",
                     "zh-Hant": "天水圍公園 (TN511)",
@@ -2988,6 +3551,8 @@
                 },
                 {
                   "id": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "operatorStopId": "AFB9321F7CD2C2E4",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -3000,6 +3565,8 @@
                 },
                 {
                   "id": "KMB:DC5B5F4350685442",
+                  "operator": "KMB",
+                  "operatorStopId": "DC5B5F4350685442",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -3030,6 +3597,7 @@
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 },
                 {
@@ -3050,6 +3618,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -3070,6 +3639,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -3092,6 +3662,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-27T12:04:00+08:00"],
@@ -3121,6 +3693,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:1",
+                    "routeIds": ["CTB:969:outbound:1"],
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -3138,6 +3711,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:104:inbound:1",
+                    "routeIds": ["CTB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "CTB",
                     "routeNo": "104",
@@ -3148,6 +3722,7 @@
                   },
                   {
                     "routeId": "KMB:104:inbound:1",
+                    "routeIds": ["KMB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "KMB",
                     "routeNo": "104",
@@ -3165,6 +3740,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:2",
+                    "routeIds": ["CTB:969:outbound:2"],
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -3220,7 +3796,13 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                "id": "CTB:001992",
+                "poleIds": [
+                  "CTB:001992",
+                  "KMB:775642281FBFE336",
+                  "KMB:AFB9321F7CD2C2E4",
+                  "KMB:DC5B5F4350685442"
+                ],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TN510)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -3236,6 +3818,8 @@
               "members": [
                 {
                   "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -3248,6 +3832,8 @@
                 },
                 {
                   "id": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "operatorStopId": "775642281FBFE336",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN511)",
                     "zh-Hant": "天水圍公園 (TN511)",
@@ -3260,6 +3846,8 @@
                 },
                 {
                   "id": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "operatorStopId": "AFB9321F7CD2C2E4",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -3272,6 +3860,8 @@
                 },
                 {
                   "id": "KMB:DC5B5F4350685442",
+                  "operator": "KMB",
+                  "operatorStopId": "DC5B5F4350685442",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -3302,6 +3892,7 @@
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 },
                 {
@@ -3322,6 +3913,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -3342,6 +3934,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -3364,6 +3957,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-27T12:04:00+08:00"],
@@ -3398,6 +3993,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:104:inbound:1",
+                    "routeIds": ["CTB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "CTB",
                     "routeNo": "104",
@@ -3408,6 +4004,7 @@
                   },
                   {
                     "routeId": "KMB:104:inbound:1",
+                    "routeIds": ["KMB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "KMB",
                     "routeNo": "104",
@@ -3426,6 +4023,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:2",
+                    "routeIds": ["CTB:969:outbound:2"],
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -3449,6 +4047,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:1",
+                    "routeIds": ["CTB:969:outbound:1"],
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -3500,6 +4099,7 @@
             "detail": {
               "stop": {
                 "id": "CTB:001992",
+                "poleIds": ["CTB:001992"],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -3516,7 +4116,22 @@
                   }
                 ]
               },
-              "members": [],
+              "members": [
+                {
+                  "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.45453,
+                    "lng": 114.00295
+                  }
+                }
+              ],
               "routes": [
                 {
                   "route": {
@@ -3542,6 +4157,7 @@
                       }
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 }
               ]
@@ -3560,6 +4176,7 @@
             "rows": [
               {
                 "routeId": "CTB:969:outbound:2",
+                "routeIds": ["CTB:969:outbound:2"],
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
@@ -3584,12 +4201,118 @@
           }
         },
         {
+          "name": "a-route-of-single-departures-says-fixed-times",
+          "why": "It has hours but no headway. A dash would hide that it runs at all.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "CTB:001992",
+                "poleIds": ["CTB:001992"],
+                "name": {
+                  "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
+                  "zh-Hant": "天水圍公園, 天瑞路",
+                  "zh-Hans": "天水圍公園, 天瑞路"
+                },
+                "location": {
+                  "lat": 22.45453,
+                  "lng": 114.00295
+                },
+                "sources": [
+                  {
+                    "operator": "CTB",
+                    "operatorStopId": "001992"
+                  }
+                ]
+              },
+              "members": [
+                {
+                  "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.45453,
+                    "lng": 114.00295
+                  }
+                }
+              ],
+              "routes": [
+                {
+                  "route": {
+                    "id": "CTB:969:outbound:2",
+                    "operator": "CTB",
+                    "routeNo": "969",
+                    "bound": "outbound",
+                    "serviceType": "2",
+                    "origin": {
+                      "en": "Tin Shui Wai Town Centre",
+                      "zh-Hant": "天水圍市中心",
+                      "zh-Hans": "天水圍市中心"
+                    },
+                    "destination": {
+                      "en": "Causeway Bay (Moreton Terrace)",
+                      "zh-Hant": "銅鑼灣 (摩頓台)",
+                      "zh-Hans": "銅鑼灣 (摩頓台)"
+                    },
+                    "service": { "hours": { "start": "07:45", "end": "08:30" } }
+                  },
+                  "eta": null,
+                  "stopId": "CTB:001992"
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-07-29T11:50:30+08:00"
+          },
+          "expect": {
+            "name": {
+              "label": "Tin Shui Wai Park, Tin Shui Road",
+              "code": "TS311"
+            },
+            "summary": "Served by Citybus  ·  1 routes",
+            "grouped": false,
+            "groups": [],
+            "rows": [
+              {
+                "routeId": "CTB:969:outbound:2",
+                "routeIds": ["CTB:969:outbound:2"],
+                "stopId": "CTB:001992",
+                "operator": "CTB",
+                "routeNo": "969",
+                "destination": "Causeway Bay",
+                "readout": { "kind": "headway", "text": "Fixed times" }
+              }
+            ],
+            "pins": [
+              {
+                "ids": ["CTB:001992"],
+                "location": {
+                  "lat": 22.45453,
+                  "lng": 114.00295
+                },
+                "operator": "CTB"
+              }
+            ],
+            "incomplete": false
+          }
+        },
+        {
           "name": "a-refusing-kerb-marks-the-place-incomplete",
           "why": "ADR-077 at place level: `failed` means the rows may be short, and an empty list is not a claim that nothing is due. Presence, not length — a rider cannot act on the difference between one refusing kerb and four.",
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                "id": "CTB:001992",
+                "poleIds": [
+                  "CTB:001992",
+                  "KMB:775642281FBFE336",
+                  "KMB:AFB9321F7CD2C2E4",
+                  "KMB:DC5B5F4350685442"
+                ],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TN510)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -3605,6 +4328,8 @@
               "members": [
                 {
                   "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -3617,6 +4342,8 @@
                 },
                 {
                   "id": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "operatorStopId": "775642281FBFE336",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN511)",
                     "zh-Hant": "天水圍公園 (TN511)",
@@ -3629,6 +4356,8 @@
                 },
                 {
                   "id": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "operatorStopId": "AFB9321F7CD2C2E4",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -3641,6 +4370,8 @@
                 },
                 {
                   "id": "KMB:DC5B5F4350685442",
+                  "operator": "KMB",
+                  "operatorStopId": "DC5B5F4350685442",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -3671,6 +4402,7 @@
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 },
                 {
@@ -3691,6 +4423,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -3711,6 +4444,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -3733,6 +4467,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-27T12:04:00+08:00"],
@@ -3745,8 +4481,11 @@
               "failed": [
                 {
                   "stopId": "CTB:001992",
-                  "reason": "upstream",
-                  "retryable": true
+                  "error": {
+                    "code": "upstream_unavailable",
+                    "message": "board did not answer",
+                    "retryable": true
+                  }
                 }
               ]
             },
@@ -3774,6 +4513,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:104:inbound:1",
+                    "routeIds": ["CTB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "CTB",
                     "routeNo": "104",
@@ -3784,6 +4524,7 @@
                   },
                   {
                     "routeId": "KMB:104:inbound:1",
+                    "routeIds": ["KMB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "KMB",
                     "routeNo": "104",
@@ -3802,6 +4543,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:2",
+                    "routeIds": ["CTB:969:outbound:2"],
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -3825,6 +4567,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:1",
+                    "routeIds": ["CTB:969:outbound:1"],
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -3875,7 +4618,13 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001992+KMB:775642281FBFE336+KMB:AFB9321F7CD2C2E4+KMB:DC5B5F4350685442",
+                "id": "CTB:001992",
+                "poleIds": [
+                  "CTB:001992",
+                  "KMB:775642281FBFE336",
+                  "KMB:AFB9321F7CD2C2E4",
+                  "KMB:DC5B5F4350685442"
+                ],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TN510)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -3891,6 +4640,8 @@
               "members": [
                 {
                   "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
                   "name": {
                     "en": "Tin Shui Wai Park, Tin Shui Road",
                     "zh-Hant": "天水圍公園, 天瑞路",
@@ -3903,6 +4654,8 @@
                 },
                 {
                   "id": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "operatorStopId": "775642281FBFE336",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN511)",
                     "zh-Hant": "天水圍公園 (TN511)",
@@ -3915,6 +4668,8 @@
                 },
                 {
                   "id": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "operatorStopId": "AFB9321F7CD2C2E4",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -3927,6 +4682,8 @@
                 },
                 {
                   "id": "KMB:DC5B5F4350685442",
+                  "operator": "KMB",
+                  "operatorStopId": "DC5B5F4350685442",
                   "name": {
                     "en": "TIN SHUI WAI PARK (TN510)",
                     "zh-Hant": "天水圍公園 (TN510)",
@@ -3957,6 +4714,7 @@
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 },
                 {
@@ -3977,6 +4735,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -3997,6 +4756,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:775642281FBFE336"
                 },
                 {
@@ -4019,6 +4779,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-27T12:04:00+08:00"],
@@ -4054,6 +4816,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:2",
+                    "routeIds": ["CTB:969:outbound:2"],
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -4077,6 +4840,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:104:inbound:1",
+                    "routeIds": ["CTB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "CTB",
                     "routeNo": "104",
@@ -4087,6 +4851,7 @@
                   },
                   {
                     "routeId": "KMB:104:inbound:1",
+                    "routeIds": ["KMB:104:inbound:1"],
                     "stopId": "KMB:775642281FBFE336",
                     "operator": "KMB",
                     "routeNo": "104",
@@ -4105,6 +4870,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:969:outbound:1",
+                    "routeIds": ["CTB:969:outbound:1"],
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
@@ -4155,7 +4921,13 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001031+KMB:CDA6257743B1D479+KMB:E499DA804188827F+KMB:EFFD42714E298795",
+                "id": "CTB:001031",
+                "poleIds": [
+                  "CTB:001031",
+                  "KMB:CDA6257743B1D479",
+                  "KMB:E499DA804188827F",
+                  "KMB:EFFD42714E298795"
+                ],
                 "name": {
                   "en": "City Hall, Connaught Road Central",
                   "zh-Hant": "City Hall, Connaught Road Central",
@@ -4170,6 +4942,8 @@
               "members": [
                 {
                   "id": "CTB:001031",
+                  "operator": "CTB",
+                  "operatorStopId": "001031",
                   "name": {
                     "en": "City Hall, Connaught Road Central",
                     "zh-Hant": "City Hall, Connaught Road Central",
@@ -4182,6 +4956,8 @@
                 },
                 {
                   "id": "KMB:CDA6257743B1D479",
+                  "operator": "KMB",
+                  "operatorStopId": "CDA6257743B1D479",
                   "name": {
                     "en": "City Hall",
                     "zh-Hant": "City Hall",
@@ -4194,6 +4970,8 @@
                 },
                 {
                   "id": "KMB:E499DA804188827F",
+                  "operator": "KMB",
+                  "operatorStopId": "E499DA804188827F",
                   "name": {
                     "en": "City Hall",
                     "zh-Hant": "City Hall",
@@ -4206,6 +4984,8 @@
                 },
                 {
                   "id": "KMB:EFFD42714E298795",
+                  "operator": "KMB",
+                  "operatorStopId": "EFFD42714E298795",
                   "name": {
                     "en": "City Hall",
                     "zh-Hant": "City Hall",
@@ -4236,6 +5016,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:CDA6257743B1D479"
                 },
                 {
@@ -4256,6 +5037,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:E499DA804188827F"
                 }
               ]
@@ -4277,6 +5059,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:104:inbound:1",
+                    "routeIds": ["CTB:104:inbound:1"],
                     "stopId": "KMB:CDA6257743B1D479",
                     "operator": "CTB",
                     "routeNo": "104",
@@ -4294,6 +5077,7 @@
                 "rows": [
                   {
                     "routeId": "KMB:104:inbound:1",
+                    "routeIds": ["KMB:104:inbound:1"],
                     "stopId": "KMB:E499DA804188827F",
                     "operator": "KMB",
                     "routeNo": "104",
@@ -4353,7 +5137,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:002236+GMB:20004547+GMB:20014891",
+                "id": "CTB:002236",
+                "poleIds": ["CTB:002236", "GMB:20004547", "GMB:20014891"],
                 "name": {
                   "en": "Queen Mary Hospital, Pok Fu Lam Road",
                   "zh-Hant": "Queen Mary Hospital, Pok Fu Lam Road",
@@ -4368,6 +5153,8 @@
               "members": [
                 {
                   "id": "CTB:002236",
+                  "operator": "CTB",
+                  "operatorStopId": "002236",
                   "name": {
                     "en": "Queen Mary Hospital, Pok Fu Lam Road",
                     "zh-Hant": "Queen Mary Hospital, Pok Fu Lam Road",
@@ -4380,6 +5167,8 @@
                 },
                 {
                   "id": "GMB:20004547",
+                  "operator": "GMB",
+                  "operatorStopId": "20004547",
                   "name": {
                     "en": "Queen Mary Hospital, Pok Fu Lam Road",
                     "zh-Hant": "Queen Mary Hospital, Pok Fu Lam Road",
@@ -4392,6 +5181,8 @@
                 },
                 {
                   "id": "GMB:20014891",
+                  "operator": "GMB",
+                  "operatorStopId": "20014891",
                   "name": {
                     "en": "POK FU LAM ROAD, near Queen Mary Hospital Wing H",
                     "zh-Hant": "POK FU LAM ROAD, near Queen Mary Hospital Wing H",
@@ -4422,6 +5213,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "GMB:20004547"
                 },
                 {
@@ -4442,6 +5234,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "GMB:20014891"
                 }
               ]
@@ -4464,6 +5257,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:104:inbound:1",
+                    "routeIds": ["CTB:104:inbound:1"],
                     "stopId": "GMB:20004547",
                     "operator": "CTB",
                     "routeNo": "104",
@@ -4482,6 +5276,7 @@
                 "rows": [
                   {
                     "routeId": "KMB:104:inbound:1",
+                    "routeIds": ["KMB:104:inbound:1"],
                     "stopId": "GMB:20014891",
                     "operator": "KMB",
                     "routeNo": "104",
@@ -4532,7 +5327,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001037+KMB:A8CD8C1198907526+KMB:F0B6112380784741",
+                "id": "CTB:001037",
+                "poleIds": ["CTB:001037", "KMB:A8CD8C1198907526", "KMB:F0B6112380784741"],
                 "name": {
                   "en": "Rumsey Street, Connaught Road Central",
                   "zh-Hant": "Rumsey Street, Connaught Road Central",
@@ -4547,6 +5343,8 @@
               "members": [
                 {
                   "id": "CTB:001037",
+                  "operator": "CTB",
+                  "operatorStopId": "001037",
                   "name": {
                     "en": "Rumsey Street, Connaught Road Central",
                     "zh-Hant": "Rumsey Street, Connaught Road Central",
@@ -4559,6 +5357,8 @@
                 },
                 {
                   "id": "KMB:A8CD8C1198907526",
+                  "operator": "KMB",
+                  "operatorStopId": "A8CD8C1198907526",
                   "name": {
                     "en": "Rumsey Street",
                     "zh-Hant": "Rumsey Street",
@@ -4571,6 +5371,8 @@
                 },
                 {
                   "id": "KMB:F0B6112380784741",
+                  "operator": "KMB",
+                  "operatorStopId": "F0B6112380784741",
                   "name": {
                     "en": "Rumsey Street",
                     "zh-Hant": "Rumsey Street",
@@ -4601,6 +5403,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:A8CD8C1198907526"
                 },
                 {
@@ -4621,6 +5424,7 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
+                  "eta": null,
                   "stopId": "KMB:F0B6112380784741"
                 }
               ]
@@ -4642,6 +5446,7 @@
                 "rows": [
                   {
                     "routeId": "CTB:104:inbound:1",
+                    "routeIds": ["CTB:104:inbound:1"],
                     "stopId": "KMB:A8CD8C1198907526",
                     "operator": "CTB",
                     "routeNo": "104",
@@ -4659,6 +5464,7 @@
                 "rows": [
                   {
                     "routeId": "KMB:104:inbound:1",
+                    "routeIds": ["KMB:104:inbound:1"],
                     "stopId": "KMB:F0B6112380784741",
                     "operator": "KMB",
                     "routeNo": "104",
@@ -4710,6 +5516,7 @@
             "detail": {
               "stop": {
                 "id": "CTB:001992",
+                "poleIds": ["CTB:001992"],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -4726,7 +5533,22 @@
                   }
                 ]
               },
-              "members": [],
+              "members": [
+                {
+                  "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.45453,
+                    "lng": 114.00295
+                  }
+                }
+              ],
               "routes": [
                 {
                   "route": {
@@ -4748,6 +5570,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-29T11:55:30+08:00"],
@@ -4780,6 +5604,7 @@
             "rows": [
               {
                 "routeId": "CTB:969:outbound:2",
+                "routeIds": ["CTB:969:outbound:2"],
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
@@ -4816,6 +5641,7 @@
             "detail": {
               "stop": {
                 "id": "CTB:001992",
+                "poleIds": ["CTB:001992"],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -4832,7 +5658,22 @@
                   }
                 ]
               },
-              "members": [],
+              "members": [
+                {
+                  "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.45453,
+                    "lng": 114.00295
+                  }
+                }
+              ],
               "routes": [
                 {
                   "route": {
@@ -4854,6 +5695,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-27T12:04:00+08:00"],
@@ -4883,6 +5726,7 @@
             "rows": [
               {
                 "routeId": "CTB:969:outbound:2",
+                "routeIds": ["CTB:969:outbound:2"],
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
@@ -4915,12 +5759,13 @@
           }
         },
         {
-          "name": "a-pole-id-we-cannot-read-labels-as-nothing-at-all",
-          "why": "The heading falls back to the empty string, not to the first path segment: `id.split(\":\")[0]` handed a merged `P:` id the \"operator\" P, whose name lookup silently missed. ADR-052 treats `operator` as an open vocabulary, so an id from a future operator will reach a screen before its name does.",
+          "name": "an-operator-this-build-has-never-heard-of-still-heads-its-poles",
+          "why": "ADR-052 treats `operator` as an open vocabulary, so a pole from a future operator reaches a screen before its name does. The heading prints whatever the caller's `labels.operator` makes of the code, the pin is labelled with the operator's own stop id, and neither is read out of the pole's id.",
           "args": {
             "detail": {
               "stop": {
-                "id": "P:X+Y",
+                "id": "MTR:LAK",
+                "poleIds": ["MTR:LAK", "MTR:TUC"],
                 "name": {
                   "en": "Somewhere",
                   "zh-Hant": "Somewhere",
@@ -4934,7 +5779,9 @@
               },
               "members": [
                 {
-                  "id": "not-an-id",
+                  "id": "MTR:LAK",
+                  "operator": "MTR",
+                  "operatorStopId": "LAK",
                   "name": {
                     "en": "One",
                     "zh-Hant": "One",
@@ -4946,7 +5793,9 @@
                   }
                 },
                 {
-                  "id": "also-not",
+                  "id": "MTR:TUC",
+                  "operator": "MTR",
+                  "operatorStopId": "TUC",
                   "name": {
                     "en": "Two",
                     "zh-Hant": "Two",
@@ -4977,7 +5826,8 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
-                  "stopId": "not-an-id"
+                  "eta": null,
+                  "stopId": "MTR:LAK"
                 },
                 {
                   "route": {
@@ -4997,7 +5847,8 @@
                       "zh-Hans": "堅尼地城"
                     }
                   },
-                  "stopId": "also-not"
+                  "eta": null,
+                  "stopId": "MTR:TUC"
                 }
               ]
             },
@@ -5012,13 +5863,14 @@
             "grouped": true,
             "groups": [
               {
-                "poleId": "not-an-id",
-                "heading": " · Southwest side",
+                "poleId": "MTR:LAK",
+                "heading": "MTR · Southwest side",
                 "crowded": false,
                 "rows": [
                   {
                     "routeId": "CTB:104:inbound:1",
-                    "stopId": "not-an-id",
+                    "routeIds": ["CTB:104:inbound:1"],
+                    "stopId": "MTR:LAK",
                     "operator": "CTB",
                     "routeNo": "104",
                     "destination": "Kennedy Town",
@@ -5029,13 +5881,14 @@
                 ]
               },
               {
-                "poleId": "also-not",
-                "heading": " · Northeast side",
+                "poleId": "MTR:TUC",
+                "heading": "MTR · Northeast side",
                 "crowded": false,
                 "rows": [
                   {
                     "routeId": "KMB:104:inbound:1",
-                    "stopId": "also-not",
+                    "routeIds": ["KMB:104:inbound:1"],
+                    "stopId": "MTR:TUC",
                     "operator": "KMB",
                     "routeNo": "104",
                     "destination": "Kennedy Town",
@@ -5049,18 +5902,22 @@
             "rows": [],
             "pins": [
               {
-                "ids": ["not-an-id"],
+                "ids": ["MTR:LAK"],
                 "location": {
                   "lat": 22.3,
                   "lng": 114.1
-                }
+                },
+                "operator": "MTR",
+                "label": "LAK"
               },
               {
-                "ids": ["also-not"],
+                "ids": ["MTR:TUC"],
                 "location": {
                   "lat": 22.301,
                   "lng": 114.101
-                }
+                },
+                "operator": "MTR",
+                "label": "TUC"
               }
             ],
             "incomplete": false
@@ -5068,11 +5925,12 @@
         },
         {
           "name": "a-place-with-nothing-at-all-still-has-a-name-and-a-count",
-          "why": "Every optional path at once: no members, no routes, no fix. The summary is the count alone — no direction, no \"served by\" (there is no operator to name), no distance — and `rows` is empty without `grouped` being true. A screen that assumed at least one route would draw nothing here.",
+          "why": "Every optional path at once: no members, no routes, no fix. The summary is the count alone — no direction, no \"served by\" (there is no operator to name), no distance — and `rows` is empty without `grouped` being true. A screen that assumed at least one route would draw nothing here. With no member to ask, the pin is neutral: its operator is not read out of the id.",
           "args": {
             "detail": {
               "stop": {
                 "id": "CTB:001992",
+                "poleIds": ["CTB:001992"],
                 "name": {
                   "en": "Somewhere Quiet",
                   "zh-Hant": "Somewhere Quiet",
@@ -5084,7 +5942,8 @@
                 },
                 "sources": []
               },
-              "routes": []
+              "routes": [],
+              "members": []
             },
             "locale": "en",
             "now": "2026-07-29T11:50:30+08:00"
@@ -5097,16 +5956,7 @@
             "grouped": false,
             "groups": [],
             "rows": [],
-            "pins": [
-              {
-                "ids": ["CTB:001992"],
-                "location": {
-                  "lat": 22.3,
-                  "lng": 114.1
-                },
-                "operator": "CTB"
-              }
-            ],
+            "pins": [{ "ids": ["CTB:001992"], "location": { "lat": 22.3, "lng": 114.1 } }],
             "incomplete": false
           }
         },
@@ -5117,6 +5967,7 @@
             "detail": {
               "stop": {
                 "id": "CTB:001992",
+                "poleIds": ["CTB:001992"],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -5133,7 +5984,22 @@
                   }
                 ]
               },
-              "members": [],
+              "members": [
+                {
+                  "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.45453,
+                    "lng": 114.00295
+                  }
+                }
+              ],
               "routes": [
                 {
                   "route": {
@@ -5153,6 +6019,7 @@
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 },
                 {
@@ -5175,6 +6042,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-27T12:04:00+08:00"],
@@ -5201,6 +6070,7 @@
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     }
                   },
+                  "eta": null,
                   "stopId": "CTB:001992"
                 }
               ]
@@ -5223,6 +6093,7 @@
             "rows": [
               {
                 "routeId": "CTB:969:outbound:2",
+                "routeIds": ["CTB:969:outbound:1", "CTB:969:outbound:2", "CTB:969:outbound:3"],
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
@@ -5257,6 +6128,7 @@
             "detail": {
               "stop": {
                 "id": "CTB:001992",
+                "poleIds": ["CTB:001992"],
                 "name": {
                   "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
                   "zh-Hant": "天水圍公園, 天瑞路",
@@ -5273,7 +6145,22 @@
                   }
                 ]
               },
-              "members": [],
+              "members": [
+                {
+                  "id": "CTB:001992",
+                  "operator": "CTB",
+                  "operatorStopId": "001992",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road (TS311)",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.45453,
+                    "lng": 114.00295
+                  }
+                }
+              ],
               "routes": [
                 {
                   "route": {
@@ -5295,6 +6182,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:969:outbound:2",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-07-29T03:50:50Z"],
@@ -5319,6 +6208,7 @@
             "rows": [
               {
                 "routeId": "CTB:969:outbound:2",
+                "routeIds": ["CTB:969:outbound:2"],
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
@@ -5483,7 +6373,7 @@
         },
         {
           "name": "two-operators-at-one-coordinate-leave-the-pin-neutral",
-          "why": "A pin where a KMB and a Citybus pole share a point has no single brand colour, and picking the first pole's would state something the data does not — the same call `parseStopId` makes for a merged `P:` id.",
+          "why": "A pin where a KMB and a Citybus pole share a point has no single brand colour, and picking the first pole's would state something the data does not.",
           "args": {
             "points": [
               {

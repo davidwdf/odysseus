@@ -35,8 +35,8 @@ import { dataSource as appDataSource } from '../adapters/datasource'
  *    ADR-058's persister dehydrates. A key of its own would freeze the persisted copy at its last HTTP
  *    fetch and a cold start would read something that was never written.
  *  · **The merge is `applyLiveEtasToNearby`,** which attributes a reading to a card through
- *    `memberStopIds` — an `Eta.stopId` is a *pole* while a card's id may be a merged `P:` place
- *    (ADR-042), so comparing them directly leaves every interesting place with an empty card.
+ *    `Stop.poleIds` — an `Eta.stopId` can be any pole of the place while a card's id is only its anchor,
+ *    so comparing them directly drops every other kerb's readings.
  *  · **The subscription's identity is a string, not the array,** which is the one thing here that is not
  *    a copy of the Place screen. See below.
  *
@@ -67,7 +67,7 @@ import { dataSource as appDataSource } from '../adapters/datasource'
  * absent argument still clears the field, which is what keeps a recovered kerb's marker from outliving
  * the recovery. A round whose failure set moved is **news even when no reading did**, which is why this
  * listener now fires on rounds it used to sleep through. And the marker is **per card**, attributed
- * through `memberStopIds`, so an outage at one kerb of one place does not mark the whole screen.
+ * through `Stop.poleIds`, so an outage at one kerb of one place does not mark the whole screen.
  *
  * @param at the fix the list was fetched for — already snapped to a 25 m cell by the shared controller,
  * which is what makes the query key stable enough to cache (ADR-058). `null` before a fix arrives.

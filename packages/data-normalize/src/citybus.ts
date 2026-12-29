@@ -64,6 +64,8 @@ function groupCtb(stopId: string, generated: string, rows: CtbRow[]): Eta[] {
     const bound = toBound(first.dir)
     etas.push({
       routeId: canonicalRouteId('CTB', first.route, bound, '1'),
+      routeNo: first.route,
+      bound,
       stopId,
       operator: 'CTB',
       arrivals: cleanArrivals(bucket.map((r) => r.eta)),

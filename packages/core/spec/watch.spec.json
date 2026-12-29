@@ -180,6 +180,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -376,7 +378,11 @@
               "failed": [
                 {
                   "stopId": "KMB:HK58-S-1250-0",
-                  "reason": "upstream"
+                  "error": {
+                    "code": "upstream_unavailable",
+                    "message": "board did not answer",
+                    "retryable": true
+                  }
                 }
               ]
             },
@@ -503,6 +509,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -640,6 +648,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -783,6 +793,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": ["2026-09-20T09:11:00+08:00"],
@@ -879,6 +891,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": ["2026-09-20T09:04:00+08:00"],
@@ -975,6 +989,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": ["2026-09-20T09:03:00+08:00"],
@@ -1068,6 +1084,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": ["2026-09-20T09:00:20+08:00"],
@@ -1159,6 +1177,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -1300,6 +1320,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -1440,6 +1462,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -1581,6 +1605,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -1718,6 +1744,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -1855,6 +1883,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [

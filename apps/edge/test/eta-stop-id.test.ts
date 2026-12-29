@@ -1,6 +1,6 @@
 import { createExecutionContext, env, waitOnExecutionContext } from 'cloudflare:test'
 import type { EtaReport, NearbyStop, StopDetail } from '@nextbus/core'
-import { applyLiveEtasToStopDetail, memberStopIds } from '@nextbus/core'
+import { applyLiveEtasToStopDetail } from '@nextbus/core'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { resetEtaCache } from '../src/eta-cache'
 import worker from '../src/index'
@@ -91,10 +91,10 @@ describe('Eta.stopId', () => {
     const withEtas = stops.filter((s) => s.etas.length > 0)
     expect(withEtas.length).toBeGreaterThan(0)
     for (const stop of withEtas) {
-      // `memberStopIds` is how `applyLiveEtasToNearby` maps a reading to a place (ADR-042): a place id is
-      // `P:<a>+<b>` and its readings must carry `<a>`/`<b>`, never the operator's own spelling.
-      const members = new Set(memberStopIds(stop.stop.id))
-      for (const eta of stop.etas) expect(members.has(eta.stopId)).toBe(true)
+      // `poleIds` is how `applyLiveEtasToNearby` maps a reading to a place, so a reading must carry one of
+      // them, never the operator's own spelling.
+      const poleIds = new Set(stop.stop.poleIds)
+      for (const eta of stop.etas) expect(poleIds.has(eta.stopId)).toBe(true)
     }
   })
 

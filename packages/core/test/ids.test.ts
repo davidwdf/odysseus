@@ -1,21 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import corpus from '../spec/ids.spec.json'
 import {
+  compareCodePoints,
+  expandLegacyFavoriteKey,
   type FavoriteRouteKeyParts,
   formatFavoriteRouteKey,
-  formatPlaceId,
   formatRouteId,
   formatStopId,
-  memberStopIds,
-  type PlaceIdParts,
+  migrateStopId,
   parseFavoriteRouteKey,
-  parsePlaceId,
   parseRouteId,
   parseStopId,
-  parseStopOrPlaceId,
   type RouteIdParts,
   type StopIdParts,
-  type StopOrPlaceIdParts,
 } from '../src/ids'
 import type { Bound, OperatorId } from '../src/types'
 import { specCases } from './corpus'
@@ -45,22 +42,6 @@ describe('ids#parseStopId', () => {
   }
 })
 
-describe('ids#parsePlaceId', () => {
-  for (const c of cases<{ id: string }, PlaceIdParts | null>('parsePlaceId')) {
-    it(c.name, () => {
-      expect(parsePlaceId(c.args.id)).toEqual(c.expect)
-    })
-  }
-})
-
-describe('ids#parseStopOrPlaceId', () => {
-  for (const c of cases<{ id: string }, StopOrPlaceIdParts | null>('parseStopOrPlaceId')) {
-    it(c.name, () => {
-      expect(parseStopOrPlaceId(c.args.id)).toEqual(c.expect)
-    })
-  }
-})
-
 describe('ids#parseRouteId', () => {
   for (const c of cases<{ id: string }, RouteIdParts | null>('parseRouteId')) {
     it(c.name, () => {
@@ -77,12 +58,27 @@ describe('ids#parseFavoriteRouteKey', () => {
   }
 })
 
-describe('ids#memberStopIds', () => {
-  for (const c of cases<{ id: string }, string[]>('memberStopIds')) {
+describe('ids#migrateStopId', () => {
+  for (const c of cases<{ id: string }, string | null>('migrateStopId')) {
     it(c.name, () => {
-      expect(memberStopIds(c.args.id)).toEqual(c.expect)
+      expect(migrateStopId(c.args.id)).toBe(c.expect)
     })
   }
+})
+
+describe('ids#expandLegacyFavoriteKey', () => {
+  for (const c of cases<{ key: string }, string[] | null>('expandLegacyFavoriteKey')) {
+    it(c.name, () => {
+      expect(expandLegacyFavoriteKey(c.args.key)).toEqual(c.expect)
+    })
+  }
+})
+
+describe('ids: code-point order', () => {
+  it('is digits, upper case, lower case, and equal only to itself', () => {
+    expect(['b', 'B', 'a', '2', '10'].sort(compareCodePoints)).toEqual(['10', '2', 'B', 'a', 'b'])
+    expect(compareCodePoints('KMB:A', 'KMB:A')).toBe(0)
+  })
 })
 
 describe('ids#formatStopId', () => {
@@ -95,21 +91,13 @@ describe('ids#formatStopId', () => {
 
 describe('ids#formatRouteId', () => {
   for (const c of cases<
-    { operator: OperatorId; routeNo: string; bound: Bound; serviceType: string },
+    { operator: OperatorId; routeNo: string; bound: Bound; variant: string },
     string
   >('formatRouteId')) {
     it(c.name, () => {
-      expect(formatRouteId(c.args.operator, c.args.routeNo, c.args.bound, c.args.serviceType)).toBe(
+      expect(formatRouteId(c.args.operator, c.args.routeNo, c.args.bound, c.args.variant)).toBe(
         c.expect,
       )
-    })
-  }
-})
-
-describe('ids#formatPlaceId', () => {
-  for (const c of cases<{ memberIds: string[] }, string>('formatPlaceId')) {
-    it(c.name, () => {
-      expect(formatPlaceId(c.args.memberIds)).toBe(c.expect)
     })
   }
 })
@@ -137,17 +125,33 @@ describe('ids: round-trip properties', () => {
   it('every parseable route id re-formats to itself', () => {
     for (const c of cases<{ id: string }, RouteIdParts | null>('parseRouteId')) {
       if (!c.expect) continue
-      const { operator, routeNo, bound, serviceType } = c.expect
-      expect(formatRouteId(operator, routeNo, bound, serviceType)).toBe(c.args.id)
+      const { operator, routeNo, bound, variant } = c.expect
+      expect(formatRouteId(operator, routeNo, bound, variant)).toBe(c.args.id)
     }
   })
 
-  it('every parseable place id re-formats to itself', () => {
-    for (const c of cases<{ id: string }, PlaceIdParts | null>('parsePlaceId')) {
+  it('every parseable favourite key re-formats to itself', () => {
+    for (const c of cases<{ id: string }, FavoriteRouteKeyParts | null>('parseFavoriteRouteKey')) {
       if (!c.expect) continue
-      // `members` are parsed `StopIdParts`, not raw strings — each carries its verbatim `id`
-      // precisely so a caller can pass it straight back without re-formatting.
-      expect(formatPlaceId(c.expect.members.map((m) => m.id))).toBe(c.args.id)
+      expect(formatFavoriteRouteKey(c.expect.stopId, c.expect.routeId)).toBe(c.args.id)
+    }
+  })
+})
+
+describe('ids: migration properties', () => {
+  it('lands on an id of today’s form, and a second run changes nothing', () => {
+    for (const c of cases<{ id: string }, string | null>('migrateStopId')) {
+      const once = migrateStopId(c.args.id)
+      if (once === null) continue
+      expect(migrateStopId(once), c.name).toBe(once)
+      if (once !== c.args.id) expect(parseStopId(once), c.name).not.toBeNull()
+    }
+  })
+
+  it('expands to keys that are all readable', () => {
+    for (const c of cases<{ key: string }, string[] | null>('expandLegacyFavoriteKey')) {
+      for (const key of expandLegacyFavoriteKey(c.args.key) ?? [])
+        expect(parseFavoriteRouteKey(key), `${c.name}: ${key}`).not.toBeNull()
     }
   })
 })

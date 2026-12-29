@@ -74,6 +74,8 @@ function rowsToEta(bucket: KmbRow[], stopId: string, generated: string, observed
   const bound = toBound(first.dir)
   return {
     routeId: canonicalRouteId(operator, first.route, bound, String(first.service_type)),
+    routeNo: first.route,
+    bound,
     stopId,
     operator,
     arrivals: cleanArrivals(bucket.map((r) => r.eta)),

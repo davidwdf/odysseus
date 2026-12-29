@@ -19,6 +19,8 @@ const batchWith = (arrival: string): EtaBatch => ({
       etas: [
         {
           routeId: ROUTE,
+          routeNo: '1',
+          bound: 'outbound',
           stopId: STOP,
           operator: 'KMB',
           arrivals: [arrival],

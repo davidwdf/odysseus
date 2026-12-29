@@ -155,32 +155,20 @@ describe('a full endpoint sweep against a seeded build', () => {
     expect(detail.routes.length).toBeGreaterThan(0)
     expect(detail.members.length).toBeGreaterThan(0)
 
-    // A bare member pole id must resolve through the alias to its whole place (ADR-042).
-    const memberId = detail.members[0]?.id as string
-    const viaMember = (await (
-      await get(`/v1/stop/${encodeURIComponent(memberId)}`)
-    ).json()) as StopDetail
-    expect(viaMember.stop.id).toBe(placeId)
+    // Every pole of the place, not only its anchor, must resolve to the whole place: a saved favourite
+    // names a pole, and regrouping can move the anchor under it.
+    expect(detail.stop.poleIds.length).toBeGreaterThan(1)
+    expect(detail.stop.poleIds).toContain(placeId)
+    for (const poleId of detail.stop.poleIds) {
+      const viaPole = (await (
+        await get(`/v1/stop/${encodeURIComponent(poleId)}`)
+      ).json()) as StopDetail
+      expect(viaPole.stop.id, poleId).toBe(placeId)
+    }
 
-    // A **stale** place id — one member short of the current cluster, as a favourite saved before
-    // a reclustering would be — must still land on the current place rather than 404.
-    const stalePlaceId = `P:${detail.members
-      .slice(0, -1)
-      .map((m) => m.id)
-      .join('+')}`
-    expect(stalePlaceId).not.toBe(placeId)
-    const viaStale = (await (
-      await get(`/v1/stop/${encodeURIComponent(stalePlaceId)}`)
-    ).json()) as StopDetail
-    expect(viaStale.stop.id).toBe(placeId)
-
-    // …and one whose **first** member is gone entirely (a pole retired upstream). Resolving only
-    // through the head of the id would 404 a favourite that is still perfectly findable.
-    const headDead = `P:KMB:RETIRED+${detail.members.map((m) => m.id).join('+')}`
-    const viaTail = (await (
-      await get(`/v1/stop/${encodeURIComponent(headDead)}`)
-    ).json()) as StopDetail
-    expect(viaTail.stop.id).toBe(placeId)
+    // The old composite spelling is migrated on the device, and is not an id here.
+    const legacy = `P:${detail.stop.poleIds.join('+')}`
+    expect((await get(`/v1/stop/${encodeURIComponent(legacy)}`)).status).toBe(400)
 
     expect((await get(`/v1/etas/${encodeURIComponent(placeId)}`)).status).toBe(200)
 

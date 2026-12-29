@@ -171,9 +171,8 @@ export class EdgeClient implements DataSource {
   getEtasBatch(ids: readonly string[]): Promise<EtaBatch> {
     // **The parameter repeats; it is not a delimited list**, because `,` is a legal `idchar` and a query
     // string decodes `%2C` before anything could split on it — see the `ids` parameter in
-    // `packages/contract/src/wire/responses.ts`. `encodeURIComponent` per id is therefore load-bearing
-    // twice over: it escapes the `+` in a place id, which would otherwise arrive as a space and be
-    // rejected, and it escapes a `&` or an `=` that the grammar permits inside a raw operator id.
+    // `packages/contract/src/wire/responses.ts`. `encodeURIComponent` per id is therefore load-bearing:
+    // it escapes a `&` or an `=` that the grammar permits inside a raw operator id.
     const q = ids.map((id) => `ids=${encodeURIComponent(id)}`).join('&')
     return this.getJson<EtaBatch>(`/v1/etas?${q}`)
   }

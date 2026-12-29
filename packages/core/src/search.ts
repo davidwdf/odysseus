@@ -30,8 +30,7 @@ import type { GmbRegion, Locale, OperatorId } from './types'
 export type RouteLite = z.infer<typeof RouteLiteSchema>
 
 /**
- * One searchable stop or same-kerb place. `id` is a canonical stop id
- * (`KMB:…`/`CTB:…`) or a merged place id (`P:…`) — both resolve in `/v1/stop/:id`.
+ * One searchable stop or same-kerb place. `id` resolves in `/v1/stop/:id`; `operators` is who runs it.
  * Same-kerb pairs are pre-merged on the edge so they appear once.
  */
 export type StopLite = z.infer<typeof StopLiteSchema>
@@ -84,14 +83,16 @@ export function routeMatchesFilter(r: RouteLite, f: RouteFilter): boolean {
   return true
 }
 
-/** Operator code prefix of a stop/place id (`KMB:123` → `KMB`, `P:KMB:1+CTB:2` →
- *  the operators present). Used to apply the operator filter to stop results.
+/** Whether a stop is run by any of the chosen operators. No chosen operators means no filter.
  *
  * @spec search#stopMatchesOperators
  */
-export function stopMatchesOperators(stopId: string, operators: OperatorId[]): boolean {
+export function stopMatchesOperators(
+  stop: Pick<StopLite, 'operators'>,
+  operators: readonly OperatorId[],
+): boolean {
   if (!operators.length) return true
-  return operators.some((op) => stopId.includes(`${op}:`) || stopId.startsWith(`${op}:`))
+  return operators.some((op) => stop.operators.includes(op))
 }
 
 // ── Smart keypad: range scans over a sorted array of route numbers ──────────
@@ -327,7 +328,7 @@ export function searchStops(
   if (q === '') return []
   const scored: Array<{ s: StopLite; rank: number }> = []
   for (const s of stops) {
-    if (!stopMatchesOperators(s.id, operators)) continue
+    if (!stopMatchesOperators(s, operators)) continue
     // Match against the active locale first, then the others, so a Chinese rider
     // and an English rider both find the stop regardless of UI language.
     const candidates = [s.name[locale], s.name.en, s.name['zh-Hant'], s.name['zh-Hans']]

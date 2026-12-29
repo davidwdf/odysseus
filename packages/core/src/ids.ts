@@ -1,12 +1,9 @@
-// The id grammar — one parser and one formatter for every id string in the system.
+// The id grammar: the only module that builds or takes apart an id string.
 //
-// Every id in NextBus HK is a delimited string, and until this module existed each of the twelve
-// places that needed a field out of one wrote its own `split(':')`. That is cheap to write and
-// expensive to be wrong about, in a specific way: a `split` never fails. `stop.id.split(':')[0]`
-// on a merged place id happily returns `"P"`, gets cast to `OperatorId`, and paints a pin in the
-// fallback colour — no error, no test failure, just a wrong pixel nobody can trace back. So the
-// point of this module is not tidiness; it is that a malformed id becomes **`null` at one place**
-// instead of a plausible-looking wrong answer everywhere.
+// **Ids are opaque.** Every fact that used to be read out of one is a field on the wire
+// (`Eta.routeNo`, `Stop.poleIds`, …), so the callers left are the code that mints ids, the validation
+// of ids that arrive from outside, and the migration of keys saved under the old `P:` scheme.
+// `scripts/check-no-adhoc-id-parsing.mjs` enforces that list.
 //
 // Where the pieces live, and why they are not all in one package:
 //   · The grammar itself is `packages/contract/src/ids/id-grammar.abnf` — ABNF, because the
@@ -16,8 +13,8 @@
 //     grammar file, and certainly not this file) is the mechanism that proves the two agree.
 //     That is exactly ADR-052 decision (2)'s division: generated shapes get equivalence by
 //     construction, hand-ported *rules* get it from a shared fixture corpus.
-//   · The parser is here, in `core`, and not in `contract`, because `packages/core/src/eta.ts`
-//     parses a route id — and `core` may not acquire a runtime dependency on `contract` (that is
+//   · The parser is here, in `core`, and not in `contract`, because `packages/core/src/live.ts`
+//     validates the ids it is asked to watch — and `core` may not acquire a runtime dependency on `contract` (that is
 //     gated by `scripts/check-type-only-contract.mjs`). `core` is the portable kernel; pure
 //     string logic with no dependencies is precisely what belongs in it.
 //
@@ -37,12 +34,11 @@ import type { Bound, OperatorId } from './types'
 
 /** Field separator inside a stop id (`KMB:123`) and a route id (`KMB:6:outbound:1`). */
 const FIELD_SEP = ':'
-/** Member separator inside a place id (`P:<a>+<b>`). */
+/** Member separator inside a **legacy** place id (`P:<a>+<b>`). Still structural, so old ids stay readable. */
 const MEMBER_SEP = '+'
 /** The two halves of a favourite key (`<stopId>|<routeId>`). */
 const FAVORITE_SEP = '|'
-/** Reserved prefix marking a merged same-kerb place. `P` is one character, and an operator code
- *  is at least two, so a place id can never be mistaken for a stop id (see `OPERATOR_RE`). */
+/** Prefix of a legacy place id. One character, so it can never be an operator code (`OPERATOR_RE`). */
 const PLACE_PREFIX = `P${FIELD_SEP}`
 
 /**
@@ -99,25 +95,11 @@ function isBound(value: string): value is Bound {
 
 /** A single physical pole, e.g. `KMB:18492910339E23AA`. */
 export interface StopIdParts {
-  kind: 'stop'
-  /** The id verbatim, so a caller can pass it straight on without re-formatting. */
-  id: string
   /** See `OPERATOR_RE`: typed as the union, but tolerant of an operator we do not know yet. */
   operator: OperatorId
   /** The operator's own stop id — what the live ETA endpoints take. */
   rawId: string
 }
-
-/** A merged same-kerb place, e.g. `P:CTB:002403+KMB:18492910339E23AA`. N members, not two. */
-export interface PlaceIdParts {
-  kind: 'place'
-  id: string
-  /** Member poles **in the order the id lists them** — significant; see `formatPlaceId`. */
-  members: StopIdParts[]
-}
-
-/** Either shape that `/v1/stop/:id` accepts. */
-export type StopOrPlaceIdParts = StopIdParts | PlaceIdParts
 
 /** A route direction, e.g. `KMB:6:outbound:1`. */
 export interface RouteIdParts {
@@ -125,34 +107,36 @@ export interface RouteIdParts {
   routeNo: string
   bound: Bound
   /**
-   * KMB/CTB: the operator's service type (`"1"`, `"2"` — numeric-looking, but a string; it is an
-   * opaque label and arithmetic on it would be meaningless). GMB: the globally unique GTFS
-   * `route_id`, folded into this slot because GMB numbers repeat across regions (ADR-047).
+   * The id's last field: what keeps two routes with one number apart. KMB/CTB: the service type. GMB:
+   * the operator's `route_id`, which is **not** `Route.serviceType` (always `"1"` there).
    */
-  serviceType: string
+  variant: string
 }
 
 /** A favourited route-at-stop pair (ADR-032), e.g. `KMB:18492910339E23AA|KMB:6:outbound:1`. */
 export interface FavoriteRouteKeyParts {
-  /**
-   * The saved side. `kind: 'place'` means a key written under the **old** scheme: place ids are
-   * derived from their members and churn whenever clustering does, which is why `SaveStar` now
-   * saves the member pole. WP2-5's migration needs to *recognise* those, so this parses them
-   * rather than rejecting them — and the discriminant is how it tells them apart.
-   */
-  stop: StopOrPlaceIdParts
-  route: RouteIdParts
-  /** The stop half verbatim — what a `Set.has()` lookup against persisted state needs. */
+  /** The pole the rider saved. */
   stopId: string
-  /** The route half verbatim. */
   routeId: string
+}
+
+// ── Order ───────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Code-point order: the one order ids are sorted in, on every platform. Never `localeCompare`, whose
+ * answer belongs to the host's ICU. JavaScript's `<` compares UTF-16 units, which is the same thing for
+ * ids because the grammar is ASCII.
+ */
+export function compareCodePoints(a: string, b: string): number {
+  if (a < b) return -1
+  if (a > b) return 1
+  return 0
 }
 
 // ── Parsers ─────────────────────────────────────────────────────────────────────────────────
 
 /**
- * A canonical stop (pole) id: `<operator>:<rawId>`. `null` if it is anything else — including a
- * place id, which has more fields and a one-character prefix that cannot be an operator code.
+ * A canonical pole id: `<operator>:<rawId>`. `null` if it is anything else, a legacy place id included.
  *
  * The **exactly two fields** rule is what makes stop ids and route ids tell each other apart by
  * shape alone, so `parseStopId('KMB:6:outbound:1')` is `null` rather than a stop at KMB pole `6`.
@@ -168,43 +152,46 @@ export function parseStopId(id: string): StopIdParts | null {
   // case that cannot happen.
   const [operator, rawId] = fields as [string, string]
   if (!OPERATOR_RE.test(operator) || !ID_CHAR_RE.test(rawId)) return null
-  return { kind: 'stop', id, operator: operator as OperatorId, rawId }
+  return { operator: operator as OperatorId, rawId }
 }
 
-/**
- * A merged place id: `P:` then one or more member stop ids joined by `+`.
- *
- * **One bad member invalidates the whole id.** The code this replaced did
- * `.slice(2).split('+').filter(Boolean)`, which quietly dropped empty members — and a place id
- * with a member dropped denotes a *different place*, so tolerating it means resolving a rider's
- * saved id to somewhere they did not save. A place of one is accepted although the dataset never
- * mints one (`buildPlaces` requires two): it is unambiguous, and a grammar that rejected it would
- * be making a claim about the clustering rules, which are not this module's business.
- *
- * @spec ids#parsePlaceId
- */
-export function parsePlaceId(id: string): PlaceIdParts | null {
+/** `P:a+b` → its poles, in the order written, or `null`. One bad pole invalidates the whole id. */
+function legacyPlacePoles(id: string): string[] | null {
   if (!id.startsWith(PLACE_PREFIX)) return null
-  const body = id.slice(PLACE_PREFIX.length)
-  if (body === '') return null
-  const members: StopIdParts[] = []
-  for (const part of body.split(MEMBER_SEP)) {
-    const member = parseStopId(part)
-    if (!member) return null
-    members.push(member)
-  }
-  return { kind: 'place', id, members }
-}
-
-/** Either id shape `/v1/stop/:id` accepts, discriminated by `kind`.  *
- * @spec ids#parseStopOrPlaceId
- */
-export function parseStopOrPlaceId(id: string): StopOrPlaceIdParts | null {
-  return parsePlaceId(id) ?? parseStopId(id)
+  const poles = id.slice(PLACE_PREFIX.length).split(MEMBER_SEP)
+  return poles.every((pole) => parseStopId(pole) !== null) ? poles : null
 }
 
 /**
- * A canonical route id: `<operator>:<routeNo>:<bound>:<serviceType>`, e.g. `KMB:6:outbound:1` or
+ * A stop or place id saved under any scheme → the id to use now, or `null` when it denotes nothing.
+ *
+ * A legacy `P:<a>+<b>` becomes its lowest pole by code point, which is how a place is named today. If
+ * places have been regrouped since, that pole still resolves to whichever place holds it. Anything that
+ * is not a `P:` id is returned as it is, readable or not: this migrates, it does not validate.
+ *
+ * @spec ids#migrateStopId
+ */
+export function migrateStopId(id: string): string | null {
+  if (!id.startsWith(PLACE_PREFIX)) return id
+  return legacyPlacePoles(id)?.sort(compareCodePoints)[0] ?? null
+}
+
+/**
+ * A favourite key saved against a legacy place id → one key per pole of that place, or `null` when the
+ * key is not of that form. See `migrateFavouriteKeys` for why every pole and not a guess at one.
+ *
+ * @spec ids#expandLegacyFavoriteKey
+ */
+export function expandLegacyFavoriteKey(key: string): string[] | null {
+  const halves = splitFavoriteKey(key)
+  if (halves === null) return null
+  const poles = legacyPlacePoles(halves.stopId)
+  if (poles === null || parseRouteId(halves.routeId) === null) return null
+  return poles.map((pole) => formatFavoriteRouteKey(pole, halves.routeId))
+}
+
+/**
+ * A canonical route id: `<operator>:<routeNo>:<bound>:<variant>`, e.g. `KMB:6:outbound:1` or
  * GMB's `GMB:19M:outbound:2003497`. Exactly four fields, and `bound` must be one of the two real
  * directions — a route id whose direction we cannot read is not usable for anything we do with it.
  *
@@ -214,11 +201,11 @@ export function parseRouteId(id: string): RouteIdParts | null {
   const fields = id.split(FIELD_SEP)
   if (fields.length !== 4) return null
   // See parseStopId: the length check makes the assertion sound and removes four dead branches.
-  const [operator, routeNo, bound, serviceType] = fields as [string, string, string, string]
+  const [operator, routeNo, bound, variant] = fields as [string, string, string, string]
   if (!OPERATOR_RE.test(operator)) return null
-  if (!ID_CHAR_RE.test(routeNo) || !ID_CHAR_RE.test(serviceType)) return null
+  if (!ID_CHAR_RE.test(routeNo) || !ID_CHAR_RE.test(variant)) return null
   if (!isBound(bound)) return null
-  return { operator: operator as OperatorId, routeNo, bound, serviceType }
+  return { operator: operator as OperatorId, routeNo, bound, variant }
 }
 
 /**
@@ -238,45 +225,24 @@ export function parseRouteId(id: string): RouteIdParts | null {
  * two pipes means corruption, and the honest answer is `null`. (The same reasoning rules out
  * "split on the first `|`", which is what `favoriteRouteKey`'s doc comment used to suggest.)
  *
+ * Both halves come back opaque. A key saved against a legacy `P:` place is `null` here: it is
+ * `expandLegacyFavoriteKey`'s to read, once, at migration.
+ *
  * @spec ids#parseFavoriteRouteKey
  */
 export function parseFavoriteRouteKey(key: string): FavoriteRouteKeyParts | null {
+  const halves = splitFavoriteKey(key)
+  if (halves === null) return null
+  if (parseStopId(halves.stopId) === null || parseRouteId(halves.routeId) === null) return null
+  return halves
+}
+
+function splitFavoriteKey(key: string): FavoriteRouteKeyParts | null {
   const halves = key.split(FAVORITE_SEP)
   if (halves.length !== 2) return null
   // See parseStopId.
   const [stopId, routeId] = halves as [string, string]
-  const stop = parseStopOrPlaceId(stopId)
-  const route = parseRouteId(routeId)
-  if (!stop || !route) return null
-  return { stop, route, stopId, routeId }
-}
-
-/**
- * The pole ids an id denotes: a place id's poles, or the id itself for a lone pole.
- * The shape every "which poles do I fetch/compare?" call site actually wanted.
- *
- * **Every pole the place clusters, which is not the same as its `members`.** A `P:` id is minted from
- * the full clustered set, and where the build folded one physical pole published under two ids onto a
- * single member (WP5-11) the folded id is still in the place id — deliberately, because that id still
- * carries route rows, still stamps its own readings and is still a favourite key a rider may hold.
- * So this answers "does this place answer for that pole?", which is what its two callers ask:
- * `applyLiveEtasToNearby` matching a reading to a card, and `isOriginStop` matching a route's stop to
- * the place it was opened from. Narrowing it to `members` would silently drop both for 80 poles.
- *
- * The two edge cases are deliberate, and they preserve what the call sites did before:
- *   · A `P:`-prefixed string we cannot parse yields `[]` — it denotes no pole at all, and looking
- *     it up as a literal key would be looking up a string we know is not a pole id.
- *   · Anything else is passed through as one opaque id, *without* being validated. The lookup that
- *     follows decides whether it exists. Rejecting it here would let a grammar written today
- *     invalidate an id a rider saved yesterday that the dataset still resolves.
- *
- * @spec ids#memberStopIds
- */
-export function memberStopIds(id: string): string[] {
-  const place = parsePlaceId(id)
-  if (place) return place.members.map((m) => m.id)
-  if (id.startsWith(PLACE_PREFIX)) return []
-  return [id]
+  return { stopId, routeId }
 }
 
 // ── Formatters ──────────────────────────────────────────────────────────────────────────────
@@ -292,37 +258,25 @@ export function formatStopId(operator: OperatorId, rawId: string): string {
   return `${operator}${FIELD_SEP}${rawId}`
 }
 
-/** `KMB`, `6`, `outbound`, `1` → `KMB:6:outbound:1`. Was `canonicalRouteId` in
- *  `@nextbus/data-normalize`, which now re-exports this so there is one template, not two.  *
+/**
+ * `KMB`, `6`, `outbound`, `1` → `KMB:6:outbound:1`.
+ *
+ * `variant` is the service type, except for GMB, whose numbers repeat across regions (ADR-047): there it
+ * is the operator's `route_id`, and passing `Route.serviceType` would give two routes one id.
+ *
  * @spec ids#formatRouteId
  */
 export function formatRouteId(
   operator: OperatorId,
   routeNo: string,
   bound: Bound,
-  serviceType: string,
+  variant: string,
 ): string {
-  return `${operator}${FIELD_SEP}${routeNo}${FIELD_SEP}${bound}${FIELD_SEP}${serviceType}`
+  return `${operator}${FIELD_SEP}${routeNo}${FIELD_SEP}${bound}${FIELD_SEP}${variant}`
 }
 
-/**
- * Member ids → `P:<a>+<b>[+…]`.
- *
- * Member order is **taken as given, not sorted here.** The dataset builder sorts members by
- * `id.localeCompare(id)` before minting a place id, and that ordering is baked into every
- * already-published dataset and every id a rider has saved; re-sorting with a different
- * comparator here (a portable code-point sort, say) would mint a *different string* for the same
- * place and silently orphan those favourites. Changing the collation is therefore a migration,
- * not a formatting choice — noted for WP2-5, which already owns the id-scheme migration.
- *
- * @spec ids#formatPlaceId
- */
-export function formatPlaceId(memberIds: readonly string[]): string {
-  return `${PLACE_PREFIX}${memberIds.join(MEMBER_SEP)}`
-}
-
-/** A route-at-stop favourite key (ADR-032). `stopId` should be the **member pole** id, never the
- *  churning `P:` place id — see `FavoriteRouteKeyParts.stop`.
+/** A route-at-stop favourite key (ADR-032). `stopId` is the pole the rider saved, folded or not, and is
+ *  never re-based onto the place it belongs to.
  *
  *  Also the identity of a live ETA reading: `packages/core/src/live.ts` keys readings with this, and
  *  `EtaRef` is the same tuple on the wire. One grammar for the pair, not two — see

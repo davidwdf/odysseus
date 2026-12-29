@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { EtaFailureSchema } from './errors'
 import { EtaSchema } from './eta'
-import { I18nTextSchema, LatLngSchema } from './primitives'
+import { I18nTextSchema, LatLngSchema, OperatorIdSchema } from './primitives'
 import { RouteRefSchema, RouteSchema, RouteSummarySchema } from './route'
 import { StopSchema } from './stop'
 
@@ -92,6 +92,8 @@ export const StopDetailSchema = z
     members: z.array(
       z.object({
         id: z.string(),
+        operator: OperatorIdSchema,
+        operatorStopId: z.string().describe("The operator's own id for this pole."),
         name: I18nTextSchema,
         location: LatLngSchema,
         aliasIds: z
@@ -123,12 +125,12 @@ export const NearbyStopSchema = z
     etas: z
       .array(EtaSchema)
       .describe(
-        'Soonest arrivals first, one per route+direction **at each boarding pole** — so a line boarding at two poles of this place appears twice, distinguished by `stopId` (WP5-9). A compact card with no per-pole heading should collapse them to one row per route+direction before capping and counting; `stopCardView` in @nextbus/core is that rule. May be fewer readings than routeCount: routes with no live reading right now are not listed.',
+        'Soonest arrivals first, one per route+direction **at each boarding pole**, and one per route for a green minibus, whose number does not name a route — so a line boarding at two poles of this place appears twice, distinguished by `stopId` (WP5-9). A compact card with no per-pole heading should collapse them to one row per rider line before capping and counting; `stopCardView` in @nextbus/core is that rule. May be fewer readings than routeCount: routes with no live reading right now are not listed.',
       ),
     routeCount: z
       .number()
       .describe(
-        'True number of distinct rider LINES — operator + route number + direction — serving the place, from the static index (no live call), counted once however many poles a line boards at. Lets a compact card say "soonest few of N · +N more" honestly, never a silent filter. Subtract rows counted in the same unit: subtracting per-pole readings from it understates what is hidden.',
+        'True number of distinct rider LINES — operator + route number + direction, or number + destination for a green minibus — serving the place, from the static index (no live call), counted once however many poles a line boards at. Lets a compact card say "soonest few of N · +N more" honestly, never a silent filter. Subtract rows counted in the same unit: subtracting per-pole readings from it understates what is hidden.',
       ),
     failed: z
       .array(EtaFailureSchema)

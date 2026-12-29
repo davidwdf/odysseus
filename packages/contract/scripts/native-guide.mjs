@@ -164,8 +164,8 @@ function artefactsBlock(f) {
     ]),
     row([
       '`packages/contract/native/android/CorpusConformanceTest.kt`',
-      '**Template — never compiled, never run**',
-      'Ditto, for `src/test/kotlin`.',
+      '**Superseded** by the working suite in `apps/android/kernel/src/test`',
+      'Read the working suite instead.',
     ]),
     row([
       '`packages/ui/generated/NextBusTokens.swift`',
@@ -174,8 +174,8 @@ function artefactsBlock(f) {
     ]),
     row([
       '`packages/ui/generated/NextBusTokens.kt`',
-      `${f.tokenCount} design tokens — **never compiled**`,
-      'Ditto.',
+      `${f.tokenCount} design tokens — compiled by \`apps/android\``,
+      'In use.',
     ]),
     row([
       '`packages/i18n/generated/ios/`',

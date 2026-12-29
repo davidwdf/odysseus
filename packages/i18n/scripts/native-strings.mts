@@ -30,6 +30,9 @@ import type { Locale } from '@nextbus/core'
 import { argumentNames, CATALOGUE, type MessageKey, pluralArgument } from '../src/index'
 
 const EMIT = '`pnpm --filter @nextbus/i18n strings:emit`'
+// XML forbids `--` inside a comment, and aapt2 enforces it: spelling the pnpm flag out there made every
+// generated Android file fail to build the first time one was compiled.
+const EMIT_XML = '`strings:emit` in packages/i18n'
 const LOCALES = ['en', 'zh-Hant', 'zh-Hans'] as const
 
 /** iOS `.lproj` and Android resource-qualifier directory names for each locale. */
@@ -137,7 +140,7 @@ function iosStringsdict(locale: Locale): string {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
-    `<!-- Generated from packages/i18n/src/catalogue.ts — do not edit. Re-run ${EMIT}. Locale: ${locale}. -->`,
+    `<!-- Generated from packages/i18n/src/catalogue.ts — do not edit. Re-run ${EMIT_XML}. Locale: ${locale}. -->`,
     '<plist version="1.0">',
     '<dict>',
   ]
@@ -177,7 +180,7 @@ const androidEscape = (s: string) =>
 function androidStrings(locale: Locale): string {
   const lines = [
     '<?xml version="1.0" encoding="utf-8"?>',
-    `<!-- Generated from packages/i18n/src/catalogue.ts — do not edit. Re-run ${EMIT}. Locale: ${locale}.`,
+    `<!-- Generated from packages/i18n/src/catalogue.ts — do not edit. Re-run ${EMIT_XML}. Locale: ${locale}.`,
     '     Simple arguments are %s — pass them as strings, even a count. Only a <plurals> quantity is',
     '     numeric (%1$d), because ICU `{n}` carries no type and this subset adds none. -->',
     '<resources>',

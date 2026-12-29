@@ -67,7 +67,7 @@ const REQUIRED_ROWS = [
   'search#stopMatchesOperators:four-member-place-any-member-operator',
   'search#searchStops:four-member-place-appears-once',
   'geo#formatWalkRange:four-member-place-spans-two-walk-times',
-  // An id containing a literal `|`. The favourites key is `${memberStopId}|${routeId}` and the
+  // An id containing a literal `|`. The favourites key is `${stopId}|${routeId}` and the
   // member id itself contains `:`, so nothing but convention keeps a pipe out of a field.
   'eta#dedupeEtas:literal-pipe-in-route-id-collides',
   // One rider line boarding at TWO poles of one place, with two service-type variants at one of them

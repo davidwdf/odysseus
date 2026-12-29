@@ -5,6 +5,7 @@ import {
   type Locale,
   mergePreferences,
   migrateFavouriteKeys,
+  migrateRecentStops,
 } from '@nextbus/core'
 import type { Appearance } from '@nextbus/ui'
 import { create } from 'zustand'
@@ -59,10 +60,21 @@ interface Preferences {
   setAppearance: (appearance: Appearance) => void
   setLocaleOverride: (locale: Locale | null) => void
   toggleFavoriteRoute: (stopId: string, routeId: string) => void
+  /** The same for a stop row, which can stand for several routes. */
+  toggleFavoriteLine: (stopId: string, routeIds: readonly string[]) => void
   pushRecentRoute: (routeId: string) => void
   pushRecentStop: (stopId: string) => void
   clearRecentRoutes: () => void
   clearRecentStops: () => void
+}
+
+/** Whether a stop row is saved: any route it stands for will do. */
+export function isLineSaved(
+  saved: readonly string[],
+  stopId: string,
+  routeIds: readonly string[],
+): boolean {
+  return routeIds.some((id) => saved.includes(formatFavoriteRouteKey(stopId, id)))
 }
 
 /** Exactly what `partialize` writes, and therefore exactly what `migrate` is handed back. */
@@ -75,7 +87,7 @@ type PersistedPreferences = Pick<
 export const PREFERENCES_VERSION = FAVOURITE_KEY_VERSION
 
 /**
- * The `persist` migration: read the blob's favourite list, hand it to the shared rule, put it back.
+ * The `persist` migration: read the blob's saved ids, hand them to the shared rules, put them back.
  *
  * The twin of `apps/mobile/lib/preferences.ts`'s, and duplicated for the reason ADR-069 decision 7 gives:
  * the *rule* is shared and the *wiring* is not. What would be dangerous is a second implementation of the
@@ -84,10 +96,16 @@ export const PREFERENCES_VERSION = FAVOURITE_KEY_VERSION
 export function migratePreferences(persisted: unknown, version: number): PersistedPreferences {
   const state = persisted as PersistedPreferences | null
   if (!state || !Array.isArray(state.favoriteRoutes)) return state as PersistedPreferences
-  const migrated = migrateFavouriteKeys(state.favoriteRoutes, version)
+  const favoriteRoutes = migrateFavouriteKeys(state.favoriteRoutes, version)
   // The same reference means the rule had nothing to do — see the RN twin's note on why identity matters.
-  if (migrated === state.favoriteRoutes) return state
-  return { ...state, favoriteRoutes: migrated as string[] }
+  if (favoriteRoutes === state.favoriteRoutes) return state
+  return {
+    ...state,
+    favoriteRoutes: favoriteRoutes as string[],
+    ...(Array.isArray(state.recentStops)
+      ? { recentStops: migrateRecentStops(state.recentStops, version) }
+      : {}),
+  }
 }
 
 // ── Two tabs, one blob (WP6-8a) ────────────────────────────────────────────────────────────────
@@ -305,6 +323,15 @@ export const usePreferences = create<Preferences>()(
             favoriteRoutes: s.favoriteRoutes.includes(key)
               ? s.favoriteRoutes.filter((k) => k !== key)
               : [...s.favoriteRoutes, key],
+          }
+        }),
+      toggleFavoriteLine: (stopId, routeIds) =>
+        set((s) => {
+          const keys = routeIds.map((id) => formatFavoriteRouteKey(stopId, id))
+          return {
+            favoriteRoutes: isLineSaved(s.favoriteRoutes, stopId, routeIds)
+              ? s.favoriteRoutes.filter((k) => !keys.includes(k))
+              : [...s.favoriteRoutes, ...keys.slice(0, 1)],
           }
         }),
       // `bumpRecent` is the kernel's, corpus-pinned: most-recent first, de-duplicated, capped. Two stores

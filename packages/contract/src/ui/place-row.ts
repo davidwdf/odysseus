@@ -155,7 +155,7 @@ export const PLACE_ROW_SPEC: ComponentSpec = {
     {
       target: 'destination',
       goes: 'route-detail-at-this-kerb',
-      note: 'The row carries its own **raw** boarding pole (`stopId`), which is what `?stop=` must be: a favourite and an "arrivals here" view are keyed on the same thing (ADR-062). Never the place id.',
+      note: 'The row carries its own **raw** boarding pole (`stopId`), which is what `?stop=` must be: a favourite and an "arrivals here" view are keyed on the same thing (ADR-062). Not the id of the place, which names its anchor pole.',
     },
   ],
 

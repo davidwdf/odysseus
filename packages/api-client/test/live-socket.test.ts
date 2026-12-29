@@ -95,6 +95,8 @@ const snapshotFrame: ServerFrame = {
   etas: [
     {
       routeId: ROUTE_1,
+      routeNo: '1',
+      bound: 'outbound',
       stopId: STOP_A,
       operator: 'KMB',
       arrivals: ['2026-07-30T10:02:00+08:00'],

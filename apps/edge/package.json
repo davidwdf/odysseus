@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "dataset:build": "node --import tsx scripts/build-dataset.mts",
-    "dataset:publish": "node --import tsx scripts/publish-dataset.mts"
+    "dataset:publish": "node --import tsx scripts/publish-dataset.mts",
+    "dataset:sqlite": "node --import tsx scripts/build-sqlite.mts"
   },
   "dependencies": {
     "@nextbus/contract": "workspace:*",

@@ -27,7 +27,9 @@ export const FreqBandSchema = z
   .object({
     start: z.string().describe('Local 24h "HH:mm". May exceed 24 — "25:35" means 01:35 next day.'),
     end: z.string().describe('Local 24h "HH:mm". May exceed 24 — "25:35" means 01:35 next day.'),
-    headwayMin: z.number(),
+    headwayMin: z
+      .number()
+      .describe('Means nothing when `start` equals `end`: that band is a single departure.'),
   })
   .meta({ id: 'FreqBand' })
 
@@ -84,7 +86,7 @@ const routeServiceFields = {
     .object({ min: z.number(), max: z.number() })
     .optional()
     .describe(
-      'Typical headway from the GTFS frequency bands, minutes. Coarse range — no fake precision.',
+      'Typical headway from the GTFS frequency bands, minutes. Coarse range — no fake precision. Absent, with `hours` present, when the route only makes single timetabled departures.',
     ),
   hours: z
     .object({ start: z.string(), end: z.string() })
@@ -140,14 +142,22 @@ export const RouteServiceInfoSchema = z
 const routeFields = {
   id: z
     .string()
-    .describe('Canonical route id, e.g. "KMB:6:outbound:1". GMB is "GMB:{no}:{bound}:{gtfsId}".'),
+    .describe(
+      'Canonical route id, e.g. "KMB:6:outbound:1". Opaque: every fact in it is a field here.',
+    ),
   operator: OperatorIdSchema,
   routeNo: z.string().describe('Public route number shown on the bus, e.g. "6", "720", "N691".'),
   bound: BoundSchema,
   serviceType: z
     .string()
     .describe(
-      'Operator service-type discriminator (KMB has variants per route). A string — some upstream entries are numeric and are coerced.',
+      'Operator service-type discriminator (KMB has variants per route). A string — some upstream entries are numeric and are coerced. Always "1" for GMB, which has no variants: two GMB routes sharing a number are different routes, told apart by `id` and `operatorRouteId`.',
+    ),
+  operatorRouteId: z
+    .string()
+    .optional()
+    .describe(
+      "The operator's own route identifier, where it has one that is not the route number. GMB only today: the numeric `route_id` its live API takes and answers with, as a string.",
     ),
   origin: I18nTextSchema,
   destination: I18nTextSchema,

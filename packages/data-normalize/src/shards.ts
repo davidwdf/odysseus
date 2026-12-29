@@ -1,6 +1,7 @@
 import {
+  compareCodePoints,
+  etaLineKey,
   type I18nText,
-  memberStopIds,
   type OperatorId,
   type Route,
   type RouteSummary,
@@ -8,7 +9,6 @@ import {
 import type { IndexPlace, IndexStop, StaticIndex } from './dataset'
 import { routeFareAtSeq } from './dataset'
 import { haversineM } from './kmb-static'
-import { canonicalRouteId } from './normalize'
 
 /**
  * Precomputed dataset shards (WP0-1 / ADR-055).
@@ -66,6 +66,8 @@ export interface MemberDoc {
    * Same operator as this member by construction: `sameLabelEverywhere` requires it.
    */
   aliasIds?: string[]
+  /** `aliasIds` entry → its raw operator stop id, since each alias has an upstream board of its own. */
+  aliasStopIds?: Record<string, string>
 }
 
 /**
@@ -97,10 +99,12 @@ export interface PlaceRouteDoc {
  * Everything `/v1/stop/:id` and `/v1/etas/:id` need, in **one** read.
  *
  * A standalone stop is a place of one, so there is a single document shape and a single code
- * path — the caller never has to know whether an id is a `P:` place or a bare pole.
+ * path — the caller never has to know whether an id is a place's or a bare pole's.
  */
 export interface PlaceDoc {
   id: string
+  /** Every pole the place answers for, folded ones included, in code-point order. */
+  poleIds: string[]
   name: I18nText
   lat: number
   lng: number
@@ -255,7 +259,12 @@ function toMember(s: IndexStop, aliases: readonly IndexStop[]): MemberDoc {
     name: s.name,
     lat: s.lat,
     lng: s.lng,
-    ...(aliases.length > 0 ? { aliasIds: aliases.map((a) => a.id) } : {}),
+    ...(aliases.length > 0
+      ? {
+          aliasIds: aliases.map((a) => a.id),
+          aliasStopIds: Object.fromEntries(aliases.map((a) => [a.id, a.stopId])),
+        }
+      : {}),
   }
 }
 
@@ -292,6 +301,7 @@ function routeOf(index: StaticIndex, routeId: string): Route | null {
     routeNo: meta.route,
     bound: meta.bound,
     serviceType: meta.serviceType,
+    ...(meta.operatorRouteId ? { operatorRouteId: meta.operatorRouteId } : {}),
     origin: meta.origin ?? EMPTY_TEXT,
     destination: meta.destination ?? EMPTY_TEXT,
     ...(service && Object.keys(service).length > 0 ? { service } : {}),
@@ -311,9 +321,7 @@ function gmbLiveFor(
   const wanted = new Set<string>()
   for (const m of poles) {
     if (m.operator !== 'GMB') continue
-    for (const r of index.stopToRoutes.get(m.id) ?? []) {
-      wanted.add(canonicalRouteId(r.operator, r.route, r.bound, r.serviceType))
-    }
+    for (const r of index.stopToRoutes.get(m.id) ?? []) wanted.add(r.id)
   }
   if (wanted.size === 0) return undefined
   const out: Record<string, string> = {}
@@ -323,40 +331,36 @@ function gmbLiveFor(
   return Object.keys(out).length > 0 ? out : undefined
 }
 
-/** Distinct rider lines (operator + number + direction) across a set of poles. */
+/** Distinct rider lines across a set of poles, in the unit a card counts its rows in. */
 function routeCountOf(index: StaticIndex, poles: readonly IndexStop[]): number {
   const lines = new Set<string>()
   for (const m of poles) {
     for (const r of index.stopToRoutes.get(m.id) ?? [])
-      lines.add(`${r.operator}|${r.route}|${r.bound}`)
+      lines.add(
+        etaLineKey({
+          operator: r.operator,
+          routeNo: r.route,
+          bound: r.bound,
+          routeId: r.id,
+          destination: index.routeMeta.get(r.id)?.destination,
+        }),
+      )
   }
   return lines.size
 }
 
 /**
- * The place a canonical id denotes: an explicit `P:` place, a member's place, or a lone stop.
- *
- * A `P:` id is self-describing (`P:<memberId>+<memberId>+…`), so it resolves through its members
- * rather than a scan of `index.places` — which matters because the dev fallback calls this per
- * request. It tries **every** member, so a *stale* place id still lands on the current place even
- * when the pole named first has since been retired upstream; only an id with no surviving member
- * at all resolves to nothing. `memberStopIds` (the id grammar, `@nextbus/core/ids`) yields the
- * members of a place id and a lone pole as a set of one, so there is no prefix test here.
+ * The place a pole belongs to today, or the pole alone when it is not merged. A place's own id is a
+ * pole id, so there is one case: a saved id lands on the current grouping whatever it was saved under.
  */
 function placeFor(index: StaticIndex, id: string): { place?: IndexPlace; members: IndexStop[] } {
-  const seedIds = memberStopIds(id)
-  for (const seedId of seedIds) {
-    const stop = index.stopById.get(seedId)
-    if (!stop) continue
-    // Promote a bare pole to its *current* place, so tapping a stop on a route lands on the whole
-    // place rather than a lone pole (ADR-042). Member ids are stable; the place id is derived.
-    const place = index.placeByStopId.get(stop.id)
-    return place ? { place, members: place.members } : { members: [stop] }
-  }
-  return { members: [] }
+  const place = index.placeByStopId.get(id)
+  if (place) return { place, members: place.members }
+  const stop = index.stopById.get(id)
+  return { members: stop ? [stop] : [] }
 }
 
-/** Build the `PlaceDoc` for a place id, a member pole id, or a standalone stop id. */
+/** Build the `PlaceDoc` for any pole id: a place's own, one of its poles, or a standalone stop. */
 export function placeDocFor(index: StaticIndex, id: string): PlaceDoc | null {
   const { place, members: raw } = placeFor(index, id)
   if (raw.length === 0) return null
@@ -372,11 +376,10 @@ export function placeDocFor(index: StaticIndex, id: string): PlaceDoc | null {
   const routes: PlaceRouteDoc[] = []
   for (const pole of poles) {
     for (const ref of index.stopToRoutes.get(pole.id) ?? []) {
-      const routeId = canonicalRouteId(ref.operator, ref.route, ref.bound, ref.serviceType)
-      const route = routeOf(index, routeId)
+      const route = routeOf(index, ref.id)
       if (!route) continue
-      const meta = index.routeMeta.get(routeId)
-      const seq = seqOf(index, routeId, pole.id)
+      const meta = index.routeMeta.get(ref.id)
+      const seq = seqOf(index, ref.id, pole.id)
       const fare = meta && seq ? routeFareAtSeq(meta, seq) : undefined
       routes.push({ stopId: pole.id, route: toRouteSummary(route), ...(fare ? { fare } : {}) })
     }
@@ -385,6 +388,7 @@ export function placeDocFor(index: StaticIndex, id: string): PlaceDoc | null {
   const gmbLive = gmbLiveFor(index, poles)
   return {
     id: place ? place.id : anchor.id,
+    poleIds: place ? place.poleIds : [anchor.id],
     name: place ? place.name : anchor.name,
     lat: anchor.lat,
     lng: anchor.lng,
@@ -434,9 +438,7 @@ export function routeDocFor(index: StaticIndex, id: string): RouteDoc | null {
   // **A green minibus is matched on its `gtfsId`, not on its number** (ADR-177), and that is a bug
   // fix rather than a refinement: operator + number + opposite bound is **not unique for GMB**,
   // because a `route_code` only identifies a route within its region. The loop below used to match
-  // every candidate that shared a number and then tie-break with `preferServiceType` — which for GMB
-  // is comparing two *route ids*, since ADR-047 folds `route_id` into the service-type slot. So it
-  // returned the numerically lowest one: **335 of 1,154 GMB route-directions flipped to a different
+  // every candidate that shared a number and returned the numerically lowest `route_id`: **335 of 1,154 GMB route-directions flipped to a different
   // route**, some of them into another region. Reported by the owner as *"the swap button moved me
   // from NT to Hong Kong Island"*, which is exactly what it did.
   //
@@ -457,8 +459,7 @@ export function routeDocFor(index: StaticIndex, id: string): RouteDoc | null {
     // `route_id`, so the id must be *present* as well as equal. Every GMB route-direction in the live
     // dataset carries one (checked over all 1,154); this is what happens the day one does not.
     if (meta.operator === 'GMB' && (meta.gtfsId === undefined || m.gtfsId !== meta.gtfsId)) continue
-    const rid = canonicalRouteId(m.operator, m.route, m.bound, m.serviceType)
-    if (!index.routeToStops.get(rid)?.length) continue
+    if (!index.routeToStops.get(m.id)?.length) continue
     if (!best || preferServiceType(m.serviceType, best.serviceType) === m.serviceType) best = m
   }
 
@@ -469,7 +470,7 @@ export function routeDocFor(index: StaticIndex, id: string): RouteDoc | null {
     ...(best
       ? {
           reverse: {
-            id: canonicalRouteId(best.operator, best.route, best.bound, best.serviceType),
+            id: best.id,
             origin: best.origin,
             destination: best.destination,
           },
@@ -515,8 +516,8 @@ export function allGeoCells(index: StaticIndex): Map<string, GeoEntry[]> {
     push(geoEntryFor(undefined, stop))
   }
   // Deterministic order so the same dataset always hashes to the same build.
-  for (const bucket of cells.values()) bucket.sort((a, b) => a.id.localeCompare(b.id))
-  return new Map([...cells].sort((a, b) => a[0].localeCompare(b[0])))
+  for (const bucket of cells.values()) bucket.sort((a, b) => compareCodePoints(a.id, b.id))
+  return new Map([...cells].sort((a, b) => compareCodePoints(a[0], b[0])))
 }
 
 /**
@@ -531,7 +532,7 @@ export function allGeoCells(index: StaticIndex): Map<string, GeoEntry[]> {
 export function allAliases(index: StaticIndex): Map<string, string> {
   const aliases = new Map<string, string>()
   for (const [stopId, place] of index.placeByStopId) aliases.set(stopId, place.id)
-  return new Map([...aliases].sort((a, b) => a[0].localeCompare(b[0])))
+  return new Map([...aliases].sort((a, b) => compareCodePoints(a[0], b[0])))
 }
 
 /** Every id that gets its own `PlaceDoc`: one per place, plus every unmerged stop. */
@@ -577,6 +578,6 @@ export function nearbyFromCells(
     }
     if (nearest <= radiusM) hits.push({ entry, distanceM: Math.round(nearest) })
   }
-  hits.sort((a, b) => a.distanceM - b.distanceM || a.entry.id.localeCompare(b.entry.id))
+  hits.sort((a, b) => a.distanceM - b.distanceM || compareCodePoints(a.entry.id, b.entry.id))
   return hits.slice(0, limit)
 }

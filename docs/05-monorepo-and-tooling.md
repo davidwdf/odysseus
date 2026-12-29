@@ -95,16 +95,9 @@ order: `boundaries:check` → `boundaries:selftest` → `check:no-derivation:sel
 `check:no-derivation` → `check:no-adhoc-id-parsing` → `check:vm-no-styling:selftest` →
 `check:vm-no-styling` → `check:no-raw-colours` → `check:view-transport-free:selftest` →
 `check:view-transport-free` → `check:one-endpoint:selftest` → `check:one-endpoint` →
-`check:adr-index:selftest` → `check:adr-index` → `check:docs-freshness:selftest`. Several packages' own
+`check:adr-index:selftest` → `check:adr-index`. Several packages' own
 `test` scripts *are* gates too (above), and `packages/core`'s runs `check-spec-coverage.mjs` twice —
 `--selftest` first, then live.
-
-**One gate in that chain runs only its selftest, and that is not an omission.**
-`check:docs-freshness` (ADR-078) needs a *commit range*, and there is no canonical one locally — on `main`
-`origin/main..HEAD` is empty, and an empty range is a failure by design. So the chain runs the selftest
-(whose last control applies the real rule to the last 20 commits of the current branch, and which **fails
-on a shallow clone** rather than quietly examining one), while the live range runs in `ci.yml` with the
-range computed from the event. Check a branch by hand with `pnpm check:docs-freshness`.
 
 **Every `scripts/check-*.mjs` shares one shape, and a new one should copy it.** A `POLICED` list of
 directories, a `PATTERNS` list of `{ id, re, hint }`, an `ALLOWLIST` whose entries name the **one rule**
@@ -151,23 +144,16 @@ such declarations (`apps/{web,mobile}/turbo.json`, `packages/contract/turbo.json
 happened rather than after, which is the first time round that way. Verify it the cheap way: run the task
 twice (cache hit), touch the artefact, run again — it must be a cache **miss**.
 
-One gate departs from the shape on purpose. `precommit-docs-check.mjs` (ADR-078) polices **commits**
-rather than files, so it has no `POLICED` list, no `PATTERNS` and — deliberately — **no `ALLOWLIST`**: its
-escape hatch is `[docs-ok]` in a commit message, which is per commit, permanent, and visible in `git log`
-without a second file to rot. It keeps the two properties that matter: controls that must produce no
-findings (four of its eight rule scenarios), and a hard failure when it examined nothing.
-
 | Script | Polices | Bans |
 |---|---|---|
 | `scripts/boundaries/check.mjs` | every layer's `dirs` in `layers.json` | cross-layer imports (via dependency-cruiser + biome), plus each layer's `deniedGlobals` / `bannedSyntax` |
 | `check-view-transport-free.mjs` | `apps/mobile/{app,components,lib,providers}/`, `apps/web/src/` — **test files included** | `new WebSocket`, `WebSocket(`, `wss?://`, `fetch(`, `/v1/` |
 | `check-one-endpoint-declaration.mjs` | `apps/`, `packages/` — test files excluded | the literal `localhost:8787`; an env read of `*_API_URL` on a line that does not reach `DEFAULT_API_URL` |
 | `check-no-raw-colours.mjs` | `apps/mobile/{app,components,lib,providers}/`, `apps/web/src/`, `packages/ui/src/` | hex literals, `rgb(`/`hsl(` with digits |
-| `check-no-adhoc-id-parsing.mjs` | the whole repo | `.split(':')`, `.split('+')`, `.split('\|')`, `.startsWith('P:')` |
+| `check-no-adhoc-id-parsing.mjs` | the whole repo | splitting an id by hand, and calling an id parser outside minting, input validation and the favourites migration |
 | `check-spec-coverage.mjs` | `packages/core/{src,spec}` | a `@spec` tag with no corpus group and a corpus group with no tag, **both directions**, plus `REQUIRED_ROWS` |
 | `scripts/check-no-derivation.mjs` | `apps/web/src/{components,screens,shell}/` **plus** `apps/mobile`'s Place screen, its `MiniMap` and its five leaf projections — `adapters/`, `hooks/`, `lib/` and `providers/` are exempt, and so are the RN surfaces WP4-0 has not reached (route, search, workbench, favourites) and its chrome (`CollapsingHeader`, `StopHeader`, `GlassView`) | a renderer computing anything the kernel should. Carries a per-site `ALLOWLIST` since WP6-3b, because the RN screen has real geometry — *geometry is presentation, a list is a decision* |
 | `check-adr-index.mjs` | `docs/08-decision-log.md`, plus **every tracked file** for its citations | a stale or missing generated index; a `Status` outside the three-word vocabulary (`Accepted` / `Amended by ADR-NNN` / `Superseded by ADR-NNN`); a duplicate ADR number; a supersede/amend claim written on **one side only**; an `ADR-NNN` citation or an `#adr-NNN--slug` anchor that resolves to nothing. Run `pnpm check:adr-index:write` to regenerate the index — it is an emit-and-gate artefact like `openapi.json` and the component specs |
-| `precommit-docs-check.mjs` | **commits, not files** — the index in hook mode, each commit in `--range` mode | a commit changing `apps`/`packages`/`scripts` or any `.ts`/`.js` file with no `docs/`, `*.md` or `README` change and no `[docs-ok]` |
 
 **Two layer facts that decide where a test can live.** `layers.json` gives `server` the dirs
 `["apps/edge"]` — **including `apps/edge/test/`** — and `use: [contract, kernel, ports, adapters]`, so an
@@ -237,10 +223,8 @@ don't work around it per package.
   manual `workflow_dispatch` always runs, and a preflight step names whatever is missing rather than
   letting it surface as a wrangler error mid-publish. Full inventory: `docs/10`.
 - **`ci.yml` (the one that gates every PR):** `pnpm typecheck` · `pnpm lint` · `pnpm test` ·
-  **docs freshness per commit** (`precommit-docs-check.mjs --range`, ADR-078) · `wrangler deploy
-  --dry-run` · `git diff --exit-code`, all on a **clean checkout** with `fetch-depth: 0` — which is
-  required rather than convenient, because the docs step needs `<base sha>..HEAD` to resolve and its
-  selftest's live control refuses a shallow clone. It is deliberately *not* `turbo run … ` over only the
+  `wrangler deploy --dry-run` · `git diff --exit-code`, all on a **clean checkout**, plus an `android` job running
+  the Kotlin suites and a debug build. It is deliberately *not* `turbo run … ` over only the
   affected packages: `origin/main` was merged red once because turbo replayed a cached pass from another
   worktree (ADR-070), which is the whole reason this file runs the root scripts on a fresh clone.
 - **Web/PWA deploy (still to build):** `pnpm --filter @nextbus/mobile build:web` → deploy `dist/` to

@@ -126,15 +126,14 @@ describe('the id list', () => {
 
   it('keeps a place and one of its own member poles as two entries', async () => {
     // Two ids that resolve to **one place** through the dataset's alias table are two questions with
-    // one answer, and the caller asked both — a Nearby card is keyed on a place id and a favourite on a
-    // pole (ADR-062), so a client indexing by the id it sent would lose a target if these merged.
+    // one answer, and the caller asked both — a Nearby card is keyed on its anchor and a favourite on any
+    // pole of the place (ADR-062), so a client indexing by the id it sent would lose a target if these merged.
     const stops = (await (
       await get(`/v1/nearby?lat=${ORIGIN.lat}&lng=${ORIGIN.lng}&radius=500&case=member-nearby`)
     ).json()) as NearbyStop[]
     const place = stops[0]
-    const poleId = place?.stop.sources[0]
-    expect(place && poleId).toBeTruthy()
-    const memberId = `${(poleId as { operator: string }).operator}:${(poleId as { operatorStopId: string }).operatorStopId}`
+    const memberId = place?.stop.poleIds.find((id) => id !== place.stop.id) as string
+    expect(memberId).toBeTruthy()
 
     const res = await get(batchPath([place?.stop.id as string, memberId], 'member'))
     expect(res.status).toBe(200)

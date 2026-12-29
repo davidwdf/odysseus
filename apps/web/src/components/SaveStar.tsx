@@ -1,7 +1,6 @@
-import { formatFavoriteRouteKey } from '@nextbus/core'
 import { t } from '@nextbus/i18n'
 import { Star } from 'lucide-react'
-import { usePreferences } from '../lib/preferences'
+import { isLineSaved, usePreferences } from '../lib/preferences'
 import { useLocale } from '../providers/LocaleProvider'
 
 /**
@@ -19,8 +18,8 @@ import { useLocale } from '../providers/LocaleProvider'
  *
  * ## The key is the member pole, never the place
  *
- * `formatFavoriteRouteKey(stopId, routeId)` over the **member** pole id (ADR-032/042), because a `P:` place
- * id churns whenever the clustering is re-tuned and would orphan a saved favourite. That rule is the
+ * `formatFavoriteRouteKey(stopId, routeId)` over the **member** pole id (ADR-032/042), because which
+ * poles make a place changes whenever the clustering is re-tuned, and a saved favourite must outlive that. That rule is the
  * kernel's and is corpus-pinned; this file only reads it.
  *
  * ## `hideWhenEmpty`, and why it is not laziness
@@ -32,23 +31,23 @@ import { useLocale } from '../providers/LocaleProvider'
  */
 export function SaveStar({
   stopId,
-  routeId,
+  routeIds,
   size = 22,
   hideWhenEmpty = false,
   className,
 }: {
-  /** The member pole id the route departs from, e.g. `KMB:ST141` — never a `P:` place id. */
+  /** The member pole id the route departs from, e.g. `KMB:ST141` — never the place's anchor in its stead. */
   stopId: string
-  routeId: string
+  /** Every route the row stands for. Saved if any is; un-starring removes whichever are. */
+  routeIds: readonly string[]
   size?: number
   /** Render nothing until the route is saved (the row's favourite indicator). */
   hideWhenEmpty?: boolean
   className?: string
 }) {
   const locale = useLocale()
-  const key = formatFavoriteRouteKey(stopId, routeId)
-  const saved = usePreferences((s) => s.favoriteRoutes.includes(key))
-  const toggle = usePreferences((s) => s.toggleFavoriteRoute)
+  const saved = usePreferences((s) => isLineSaved(s.favoriteRoutes, stopId, routeIds))
+  const toggle = usePreferences((s) => s.toggleFavoriteLine)
 
   if (hideWhenEmpty && !saved) return null
 
@@ -62,7 +61,7 @@ export function SaveStar({
       // hole ADR-093 found in the bus token. It carries no text node either, deliberately: a projection
       // compares text, and a word here would appear in every Place-row projection on one renderer only.
       aria-label={t(locale, saved ? 'saved' : 'save')}
-      onClick={() => toggle(stopId, routeId)}
+      onClick={() => toggle(stopId, routeIds)}
       className={`flex h-11 w-11 shrink-0 items-center justify-center border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${className ?? ''}`}
     >
       <Star

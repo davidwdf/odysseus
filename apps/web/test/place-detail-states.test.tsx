@@ -235,7 +235,7 @@ async function mountSettled(): Promise<RenderedTree> {
   )
 }
 
-const FETCH_FAILURE = 'unknown stop: P:CTB:001992'
+const FETCH_FAILURE = 'unknown stop: CTB:001992'
 
 /** jsdom's `navigator.onLine` is a prototype getter, so the state a screen reads is set by redefining it. */
 function setOnline(online: boolean): void {
@@ -477,6 +477,32 @@ describe('the saved-state star — the other half of WP6-8’s blocker', () => {
     })
     expect(usePreferences.getState().favoriteRoutes).toEqual([])
     expect(stars(), 'the star outlived the favourite').toHaveLength(0)
+  })
+
+  it('stars a row saved under another of its routes, and unsaves that one', async () => {
+    // The Citybus 969 row stands for several variants. Saved under one it is not showing, it is still saved.
+    const twice = (c: CorpusCase) => {
+      const view = viewFor(c)
+      return [...view.rows, ...view.groups.flatMap((g) => g.rows)].find(
+        (r) => r.routeIds.length > 1,
+      )
+    }
+    const c = CASES.find(twice)
+    const row = c && twice(c)
+    const other = row?.routeIds.find((id) => id !== row.routeId)
+    if (!c || !row || !other) throw new Error('no fixture row stands for two routes')
+    now = Date.parse(c.args.now)
+    locationState = { status: 'undetermined' }
+    const detail = fromCorpus<StopDetail>(c.args.detail)
+    placeId = detail.stop.id
+    stop = () => Promise.resolve(detail)
+    usePreferences.setState({ favoriteRoutes: [formatFavoriteRouteKey(row.stopId, other)] })
+    await mountSettled()
+    expect(stars()).toHaveLength(1)
+    act(() => {
+      stars()[0]?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(usePreferences.getState().favoriteRoutes).toEqual([])
   })
 
   it('keeps the star a sibling of the row, never nested inside it', async () => {

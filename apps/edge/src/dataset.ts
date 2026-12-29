@@ -1,4 +1,4 @@
-import { memberStopIds, type SearchIndex } from '@nextbus/core'
+import type { SearchIndex } from '@nextbus/core'
 import {
   allGeoCells,
   type BuildManifest,
@@ -153,34 +153,11 @@ function kvSource(env: Env, manifest: BuildManifest): DatasetSource {
     async place(id) {
       const direct = await kv.get<PlaceDoc>(datasetKeys.place(hash, id), { type: 'json', ...opts })
       if (direct) return direct
-      // Miss. Two reasons that happens, and both resolve through the alias table:
-      //  - `id` is a bare member pole (the common case — a route's stop list gives pole ids);
-      //  - `id` is a **stale place id**. `P:` ids are `P:<memberId>+<memberId>+…`, so they change
-      //    whenever clustering does, and riders have them persisted in favourites.
-      // Try **every** member, not just the first: a retired pole at the head of a saved id must not
-      // take the whole favourite down with it. (The id scheme itself is WP2-5's to fix properly;
-      // this keeps already-saved favourites resolving in the meantime.) `memberStopIds` is the id
-      // grammar's answer to "which poles?" — members for a place id, itself for a lone pole.
-      const seeds = memberStopIds(id)
-      for (const seed of seeds) {
-        const placeId = await kv.get(datasetKeys.alias(hash, seed), { type: 'text', ...opts })
-        if (placeId) {
-          const doc = await kv.get<PlaceDoc>(datasetKeys.place(hash, placeId), {
-            type: 'json',
-            ...opts,
-          })
-          if (doc) return doc
-          continue
-        }
-        // A member that is no longer merged is a place of one, keyed by its own id.
-        if (seed === id) continue
-        const solo = await kv.get<PlaceDoc>(datasetKeys.place(hash, seed), {
-          type: 'json',
-          ...opts,
-        })
-        if (solo) return solo
-      }
-      return null
+      // Not a place's own id, so ask which place this pole belongs to today. That is also what keeps an
+      // id saved before a regrouping resolving.
+      const placeId = await kv.get(datasetKeys.alias(hash, id), { type: 'text', ...opts })
+      if (!placeId) return null
+      return kv.get<PlaceDoc>(datasetKeys.place(hash, placeId), { type: 'json', ...opts })
     },
     async route(id) {
       return kv.get<RouteDoc>(datasetKeys.route(hash, id), { type: 'json', ...opts })

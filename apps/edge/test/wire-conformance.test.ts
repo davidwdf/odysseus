@@ -382,12 +382,11 @@ const ERROR_CASES: ErrorCase[] = [
     path: '/v1/stop/not-an-id',
   },
   {
-    // ADR-059's other half: a place id with an empty member denotes a *different* place, so it is
-    // rejected rather than resolved — and rejection has to be permanent, not retryable.
-    name: 'a place id with a missing member',
+    // Rejected rather than resolved: the device migrates a saved one, and nothing else should hold one.
+    name: 'a place id in the retired composite form',
     code: 'bad_request',
     endpoint: 'getStop',
-    path: `/v1/stop/${encodeURIComponent('P:KMB:POLE00+')}`,
+    path: `/v1/stop/${encodeURIComponent('P:KMB:POLE00+KMB:POLE01')}`,
   },
   {
     name: 'a path segment that is not valid percent-encoding',

@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "NextBus HK — wire API",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "description": "Hong Kong bus arrival times, normalized across KMB/LWB, Citybus and Green Minibus.\n\nConventions that are easy to get wrong, and are stated per-field in the schemas:\n\n- **Timestamps** are ISO-8601 with a `+08:00` offset.\n- **`\"HH:mm\"` may exceed 24** — `\"25:35\"` means 01:35 the next day.\n- **Fares are decimal strings.** Compare numerically, display verbatim, never parse to a float.\n- **Objects are open.** Additional properties are permitted by design, so a client generated\n  from an older revision of this document keeps decoding after a field is added. Do not\n  configure your generator to reject unknown keys.\n- **A route is served at two service fidelities, and they are two schemas.** `/v1/route/{id}`\n  returns `Route` (`service`: `RouteServiceInfo`, with `patterns`); stop responses return\n  `RouteSummary` (`service`: `RouteServiceSummary`, which has no `patterns` property at all).\n  Decode each against its own type and the absence of a frequency table is never ambiguous.\n- **Enums marked `x-unknown-tolerant`** will gain members without a major version bump.\n  Generate a fallback case (`case unknown(String)`); do not throw on an unrecognized value.\n- **ETAs are approximations.** Do not run a per-second countdown; refresh the value only when\n  a new reading arrives, and judge staleness from `dataTimestamp` — the operator's clock.\n  `observedAt` is when *we* fetched it, which tells a replayed reading from a fresh one but must\n  not be used as the age: a cache replay would then look live. It is also the one timestamp here\n  that is `Z`-suffixed UTC rather than `+08:00`, because our layer stamps it.\n- **`RouteLite.sortKey` is the order to display, not a hint.** Sort by it verbatim and every\n  platform agrees; the ordering it encodes is `localeCompare(numeric: true)`, which has no\n  faithful Swift or Kotlin equivalent, so the server computes it rather than asking three\n  languages to reinvent it (ADR-063). It is optional only so an older client still decodes.\n- **`Eta.remarkKind` is absent when there is no remark** — not `\"info\"`. Treat the missing key\n  as \"nothing to classify\"; a default of `info` invents an honesty cue the operator did not give.\n- **`GET /v1/policy` is advice, not a dependency.** It serves counts, cadences and the ADR-008\n  honesty thresholds, `max-age=300`, and **every field is optional**. Compile in your own\n  defaults, overlay whatever the document supplies, and never block first paint on the fetch:\n  a client that cannot reach it must still be a working client.\n- **Every failure returns `ErrorResponse`.** Branch on `code`, and let `retryable` decide\n  whether a background client (Widget, complication) retries or prunes the request. The\n  status code always agrees with `code`. `error` duplicates `message` and is deprecated.\n- **This document does not specify domain rules.** Shapes are generated and therefore agree by\n  construction; rules — deduping arrivals, when a bus is \"due\", bearing labels, fare estimates —\n  are hand-ported per platform and are pinned by a language-neutral fixture corpus instead\n  (ADR-060). Generating models from this file is half a port. Read\n  `packages/contract/README.md` for the other half."
   },
   "paths": {
@@ -182,7 +182,7 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "Canonical stop id (e.g. \"KMB:1234\") or merged place id (\"P:<a>+<b>\"). A member pole id is promoted to its place. **Percent-encode it** — place ids contain \"+\", which decodes to a space.",
+            "description": "Canonical stop id, e.g. \"KMB:1234\". Any pole of a place, folded aliases included, resolves to that place. Percent-encode it.",
             "schema": {
               "type": "string"
             }
@@ -507,7 +507,7 @@
             "name": "ids",
             "in": "query",
             "required": false,
-            "description": "Canonical stop or place ids, **repeated** (`?ids=a&ids=b`), each percent-encoded. Repeated and not comma-separated, and that is a grammar constraint rather than a preference: `,` is a legal `idchar` (`ids/id-grammar.abnf`) and a query string decodes `%2C` before any delimiter could be split on, so a comma list cannot be parsed back unambiguously — the parameter repetition is the only separator not drawn from the id alphabet. A `+` in a place id must be `%2B` or it arrives as a space and the id is rejected. At most 12 ids (`ETAS_BATCH_MAX_IDS`); more is a 400. Duplicates collapse to one entry. **Required unless `route` is given** — the two are mutually exclusive, which an OpenAPI parameter table cannot state formally and this sentence states instead.",
+            "description": "Canonical stop or place ids, **repeated** (`?ids=a&ids=b`), each percent-encoded. Repeated and not comma-separated, and that is a grammar constraint rather than a preference: `,` is a legal `idchar` (`ids/id-grammar.abnf`) and a query string decodes `%2C` before any delimiter could be split on, so a comma list cannot be parsed back unambiguously — the parameter repetition is the only separator not drawn from the id alphabet. At most 12 ids (`ETAS_BATCH_MAX_IDS`); more is a 400. Duplicates collapse to one entry. **Required unless `route` is given** — the two are mutually exclusive, which an OpenAPI parameter table cannot state formally and this sentence states instead.",
             "schema": {
               "type": "array",
               "items": {
@@ -918,11 +918,19 @@
         "type": "object",
         "properties": {
           "routeId": {
-            "type": "string"
+            "type": "string",
+            "description": "Canonical route id. Opaque."
+          },
+          "routeNo": {
+            "type": "string",
+            "description": "Public route number, e.g. \"6\", \"19M\"."
+          },
+          "bound": {
+            "$ref": "#/components/schemas/Bound"
           },
           "stopId": {
             "type": "string",
-            "description": "Canonical id of the POLE whose board this reading came off — never a place id, and never the boarding point a folded pole is displayed under (WP5-11). Together with `routeId` it is the pair `formatFavoriteRouteKey` encodes and a `delta` uses to say gone; with the route number and direction it is the identity of an arrival, so one line boarding at two poles of a place publishes one reading per pole (WP5-9)."
+            "description": "Canonical id of the POLE whose board this reading came off — never the anchor of the place it belongs to unless that is the same pole, and never the boarding point a folded pole is displayed under (WP5-11). Together with `routeId` it is the pair `formatFavoriteRouteKey` encodes and a `delta` uses to say gone; with the route number and direction it is the identity of an arrival, so one line boarding at two poles of a place publishes one reading per pole (WP5-9)."
           },
           "operator": {
             "$ref": "#/components/schemas/OperatorId"
@@ -961,6 +969,8 @@
         },
         "required": [
           "routeId",
+          "routeNo",
+          "bound",
           "stopId",
           "operator",
           "arrivals",
@@ -993,7 +1003,8 @@
             "description": "Local 24h \"HH:mm\". May exceed 24 — \"25:35\" means 01:35 next day."
           },
           "headwayMin": {
-            "type": "number"
+            "type": "number",
+            "description": "Means nothing when `start` equals `end`: that band is a single departure."
           }
         },
         "required": [
@@ -1055,7 +1066,7 @@
             "type": "number"
           },
           "headway": {
-            "description": "Typical headway from the GTFS frequency bands, minutes. Coarse range — no fake precision.",
+            "description": "Typical headway from the GTFS frequency bands, minutes. Coarse range — no fake precision. Absent, with `hours` present, when the route only makes single timetabled departures.",
             "type": "object",
             "properties": {
               "min": {
@@ -1106,7 +1117,7 @@
             "type": "number"
           },
           "headway": {
-            "description": "Typical headway from the GTFS frequency bands, minutes. Coarse range — no fake precision.",
+            "description": "Typical headway from the GTFS frequency bands, minutes. Coarse range — no fake precision. Absent, with `hours` present, when the route only makes single timetabled departures.",
             "type": "object",
             "properties": {
               "min": {
@@ -1153,7 +1164,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Canonical route id, e.g. \"KMB:6:outbound:1\". GMB is \"GMB:{no}:{bound}:{gtfsId}\"."
+            "description": "Canonical route id, e.g. \"KMB:6:outbound:1\". Opaque: every fact in it is a field here."
           },
           "operator": {
             "$ref": "#/components/schemas/OperatorId"
@@ -1167,7 +1178,11 @@
           },
           "serviceType": {
             "type": "string",
-            "description": "Operator service-type discriminator (KMB has variants per route). A string — some upstream entries are numeric and are coerced."
+            "description": "Operator service-type discriminator (KMB has variants per route). A string — some upstream entries are numeric and are coerced. Always \"1\" for GMB, which has no variants: two GMB routes sharing a number are different routes, told apart by `id` and `operatorRouteId`."
+          },
+          "operatorRouteId": {
+            "description": "The operator's own route identifier, where it has one that is not the route number. GMB only today: the numeric `route_id` its live API takes and answers with, as a string.",
+            "type": "string"
           },
           "origin": {
             "$ref": "#/components/schemas/I18nText"
@@ -1196,7 +1211,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Canonical route id, e.g. \"KMB:6:outbound:1\". GMB is \"GMB:{no}:{bound}:{gtfsId}\"."
+            "description": "Canonical route id, e.g. \"KMB:6:outbound:1\". Opaque: every fact in it is a field here."
           },
           "operator": {
             "$ref": "#/components/schemas/OperatorId"
@@ -1210,7 +1225,11 @@
           },
           "serviceType": {
             "type": "string",
-            "description": "Operator service-type discriminator (KMB has variants per route). A string — some upstream entries are numeric and are coerced."
+            "description": "Operator service-type discriminator (KMB has variants per route). A string — some upstream entries are numeric and are coerced. Always \"1\" for GMB, which has no variants: two GMB routes sharing a number are different routes, told apart by `id` and `operatorRouteId`."
+          },
+          "operatorRouteId": {
+            "description": "The operator's own route identifier, where it has one that is not the route number. GMB only today: the numeric `route_id` its live API takes and answers with, as a string.",
+            "type": "string"
           },
           "origin": {
             "$ref": "#/components/schemas/I18nText"
@@ -1280,7 +1299,15 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "Opaque. A merged place is named by its anchor pole: the lowest member pole id in code-point order. Never read a fact out of it."
+          },
+          "poleIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every canonical pole id this stop answers for, folded aliases included, in code-point order. `Eta.stopId` and `EtaFailure.stopId` are always pole ids, so this is how a reading is matched to a place. One entry for a lone pole, and for each stop of a route."
           },
           "name": {
             "$ref": "#/components/schemas/I18nText"
@@ -1312,6 +1339,7 @@
         },
         "required": [
           "id",
+          "poleIds",
           "name",
           "location",
           "sources"
@@ -1459,6 +1487,13 @@
                 "id": {
                   "type": "string"
                 },
+                "operator": {
+                  "$ref": "#/components/schemas/OperatorId"
+                },
+                "operatorStopId": {
+                  "type": "string",
+                  "description": "The operator's own id for this pole."
+                },
                 "name": {
                   "$ref": "#/components/schemas/I18nText"
                 },
@@ -1475,6 +1510,8 @@
               },
               "required": [
                 "id",
+                "operator",
+                "operatorStopId",
                 "name",
                 "location"
               ]
@@ -1510,11 +1547,11 @@
             "items": {
               "$ref": "#/components/schemas/Eta"
             },
-            "description": "Soonest arrivals first, one per route+direction **at each boarding pole** — so a line boarding at two poles of this place appears twice, distinguished by `stopId` (WP5-9). A compact card with no per-pole heading should collapse them to one row per route+direction before capping and counting; `stopCardView` in @nextbus/core is that rule. May be fewer readings than routeCount: routes with no live reading right now are not listed."
+            "description": "Soonest arrivals first, one per route+direction **at each boarding pole**, and one per route for a green minibus, whose number does not name a route — so a line boarding at two poles of this place appears twice, distinguished by `stopId` (WP5-9). A compact card with no per-pole heading should collapse them to one row per rider line before capping and counting; `stopCardView` in @nextbus/core is that rule. May be fewer readings than routeCount: routes with no live reading right now are not listed."
           },
           "routeCount": {
             "type": "number",
-            "description": "True number of distinct rider LINES — operator + route number + direction — serving the place, from the static index (no live call), counted once however many poles a line boards at. Lets a compact card say \"soonest few of N · +N more\" honestly, never a silent filter. Subtract rows counted in the same unit: subtracting per-pole readings from it understates what is hidden."
+            "description": "True number of distinct rider LINES — operator + route number + direction, or number + destination for a green minibus — serving the place, from the static index (no live call), counted once however many poles a line boards at. Lets a compact card say \"soonest few of N · +N more\" honestly, never a silent filter. Subtract rows counted in the same unit: subtracting per-pole readings from it understates what is hidden."
           },
           "failed": {
             "description": "Boarding points of THIS place whose upstream board did not answer, ordered by `stopId`; **absent when every board answered** (ADR-077). Without it `etas: []` means two different things — this stop has no buses, or nobody would tell us — and a card renders identically for both. `stopCardView` in @nextbus/core turns it into the one thing a compact card can honestly say, since a card has no per-kerb heading to attach it to. A reading missing for a pole named here has NOT departed.",
@@ -1670,6 +1707,13 @@
           "name": {
             "$ref": "#/components/schemas/I18nText"
           },
+          "operators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperatorId"
+            },
+            "description": "Every operator with a pole here, each once, in code-point order."
+          },
           "lat": {
             "type": "number"
           },
@@ -1680,6 +1724,7 @@
         "required": [
           "id",
           "name",
+          "operators",
           "lat",
           "lng"
         ]

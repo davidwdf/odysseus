@@ -78,7 +78,7 @@ export function PlaceRow({
           it changes no projection — which is why the spec can go on calling it idiom. */}
       <SaveStar
         stopId={row.stopId}
-        routeId={row.routeId}
+        routeIds={row.routeIds}
         size={20}
         hideWhenEmpty
         className="mr-1"

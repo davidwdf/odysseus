@@ -1,5 +1,8 @@
 # Consuming NextBus HK from iOS or Android
 
+**Android is done and lives in this repo at [`apps/android`](../../apps/android)** ([its design](../../docs/12-android.md)).
+Read what follows for iOS, and use the Kotlin kernel and its test harness as the worked example.
+
 This document is for someone starting a **native repo tomorrow**. It is not an inventory of this
 monorepo; it is the list of artefacts you consume, the rules you cannot infer from them, and — just as
 important — the things nobody here has verified on your behalf.
@@ -24,23 +27,23 @@ One framing to start with, because it decides how you spend your first week:
 <!-- BEGIN GENERATED: artefacts -->
 | Artefact | What it is today | What you do with it |
 | --- | --- | --- |
-| `packages/contract/openapi.json` | OpenAPI 3.1, v2.0.0 — **9 paths, 40 component schemas** | Generate your models. This is the only artefact you *must* consume. |
+| `packages/contract/openapi.json` | OpenAPI 3.1, v3.0.0 — **9 paths, 40 component schemas** | Generate your models. This is the only artefact you *must* consume. |
 | `packages/contract/asyncapi.json` | AsyncAPI 3.0.0 for the `/v1/live` socket — **6 frames, 51 component schemas** | Read it. **Do not plan to generate from it** — there is no AsyncAPI→Swift generator at all, and the Kotlin one cannot serialise. See §7. |
 | `packages/contract/src/ids/id-grammar.abnf` | ABNF (RFC 5234) for every id that crosses the wire | Hand-write a parser against it. The `ids` corpus below is what proves your parser agrees with ours. |
-| `packages/core/spec/` | **19 corpora, 140 groups, 1168 cases, 3 `knownDefect` rows** | Drive your XCTest/JUnit suite from these bytes. This is the domain-rule half of the port. |
+| `packages/core/spec/` | **19 corpora, 139 groups, 1189 cases, 2 `knownDefect` rows** | Drive your XCTest/JUnit suite from these bytes. This is the domain-rule half of the port. |
 | `packages/contract/ui/` | **12 component spec(s)** — AboutData, Faq, Favourites, Nearby, PlaceDetail, PlaceRow, RouteDetail, Search, Settings, StopRow, WatchCard, WatchPill; each declares its slots and their order, all five states with what each must *not* look like, its interaction targets and its a11y role (4 state(s) marked `knownDefect`) | The **view** half of the port, and the newest thing here — read §7 before you rely on it. Two renderers drive these today; yours would be the third and the first independent one. |
 | `packages/contract/native/ios/CorpusConformanceTests.swift` | **Template — never compiled, never run** | Copy into your test target on day one and make it build. See §6. |
-| `packages/contract/native/android/CorpusConformanceTest.kt` | **Template — never compiled, never run** | Ditto, for `src/test/kotlin`. |
+| `packages/contract/native/android/CorpusConformanceTest.kt` | **Superseded** by the working suite in `apps/android/kernel/src/test` | Read the working suite instead. |
 | `packages/ui/generated/NextBusTokens.swift` | 134 design tokens — **never compiled** | Compile it. A compile error here is a bug in the emitter, not something to patch in place. |
-| `packages/ui/generated/NextBusTokens.kt` | 134 design tokens — **never compiled** | Ditto. |
-| `packages/i18n/generated/ios/` | 3 locales × 161 strings + 4 plural messages | `.lproj` bundles — drop in as-is; do not retype a string. |
+| `packages/ui/generated/NextBusTokens.kt` | 134 design tokens — compiled by `apps/android` | In use. |
+| `packages/i18n/generated/ios/` | 3 locales × 170 strings + 5 plural messages | `.lproj` bundles — drop in as-is; do not retype a string. |
 | `packages/i18n/generated/android/` | 3 resource folders | `values*/strings.xml` — drop in as-is. |
 <!-- END GENERATED: artefacts -->
 
 Three notes on that table, all of which are about trust:
 
-- **"Never compiled" is literal.** There is no Swift or Kotlin toolchain in this repository and no gate
-  that could compile one. The design-token files and the two conformance templates are generated or
+- **"Never compiled" is literal.** There is no Swift toolchain in this repository and no gate that
+  could compile one. The Swift token file and conformance template are generated or
   hand-written output that has been reviewed and never built. Getting them to compile is your job, and
   a compile error in a *generated* file (the tokens) is a bug in its emitter — report it rather than
   patching the output, which is regenerated and would lose your fix.
@@ -197,24 +200,28 @@ Consume it like this, and the order matters:
 What is deliberately *not* in it: colours, sizes, animation durations. The server owns the threshold; you
 own the tone it renders in. A gate in this repo fails if anyone tries to send a colour in a policy.
 
-## 5. Ids are a grammar, not a `split(":")`
+## 5. Ids are opaque
 
-Every id that crosses the wire is a delimited string — `KMB:6:outbound:1`, `KMB:1234`, `P:<a>+<b>` — and
-the grammar is written down once, as ABNF, at `packages/contract/src/ids/id-grammar.abnf`. It is ABNF
-rather than TypeScript precisely so you can consume it.
+`KMB:1234` and `KMB:6:outbound:1` look like records. Treat them as strings you compare and hand back:
+every fact in them is also a field (`Eta.routeNo`, `Eta.bound`, `Stop.poleIds`, `StopLite.operators`,
+`Route.operatorRouteId`). A place has no id form of its own; its id is its lowest pole id by code point,
+and any of its poles resolves to it. The one split a client makes is a favourite key, `poleId|routeId`,
+into its two halves.
 
-Four things that file will not shout at you but that matter:
+The grammar is for whoever **mints** or **validates** an id. It is written down once, as ABNF, at
+`packages/contract/src/ids/id-grammar.abnf`:
 
 - **The delimiters are validated absolutely; field contents are barely validated at all.** Operators mint
   the values, so a grammar that enumerated what we have seen would reject the first thing we have not,
   and the failure mode of over-strictness is a rider's saved favourite going 404 because of a rule we
   wrote after they saved it.
-- **`serviceType` is an opaque `String`.** Decoding it as an integer loses GMB's ids and turns `"01"` into
-  `"1"`.
+- **A route id's last field is not always a service type.** For GMB it is the operator's `route_id`, which
+  is what keeps two routes with one number apart. `Route.serviceType` is `"1"` for both of them, so never
+  compare GMB routes by it.
 - **Parsing is total.** A malformed id returns the absent value — never a throw, never a plausible-but-wrong
   result. Ids arrive from persisted favourites and from URLs, so malformed input is ordinary, not
   exceptional.
-- **Percent-encode ids in paths.** Place ids contain `+`, which decodes to a space.
+- **Percent-encode ids in paths.**
 
 The reference implementation is `packages/core/src/ids.ts` and the corpus that pins it is
 `packages/core/spec/ids.spec.json` — **not** in this package, despite what ADR-059's title says. The
@@ -226,26 +233,26 @@ one rot check covers them all.
 <!-- BEGIN GENERATED: corpus -->
 | Corpus | Reference implementation | Groups | Cases | `knownDefect` |
 | --- | --- | --: | --: | --: |
-| `eta.spec.json` | `packages/core/src/eta.ts` | 26 | 187 | — |
-| `favourites.spec.json` | `packages/core/src/favourites.ts` | 5 | 35 | — |
+| `eta.spec.json` | `packages/core/src/eta.ts` | 27 | 198 | — |
+| `favourites.spec.json` | `packages/core/src/favourites.ts` | 6 | 46 | — |
 | `geo-snap.spec.json` | `packages/core/src/geo-snap.ts` | 1 | 12 | — |
 | `geo.spec.json` | `packages/core/src/geo.ts` | 10 | 87 | — |
-| `ids.spec.json` | `packages/core/src/ids.ts` | 10 | 56 | — |
+| `ids.spec.json` | `packages/core/src/ids.ts` | 8 | 55 | — |
 | `live.spec.json` | `packages/core/src/live.ts` | 18 | 208 | — |
 | `location-mark.spec.json` | `packages/core/src/location-mark.ts` | 2 | 17 | — |
 | `mercator.spec.json` | `packages/core/src/mercator.ts` | 10 | 63 | 1 |
 | `policy.spec.json` | `packages/core/src/policy.ts` | 1 | 7 | — |
-| `route-detail.spec.json` | `packages/core/src/route-detail.ts` | 10 | 104 | 1 |
+| `route-detail.spec.json` | `packages/core/src/route-detail.ts` | 9 | 98 | 1 |
 | `route-markers.spec.json` | `packages/core/src/route-markers.ts` | 1 | 14 | — |
 | `route-path.spec.json` | `packages/core/src/route-path.ts` | 6 | 34 | — |
 | `route-position.spec.json` | `packages/core/src/route-position.ts` | 1 | 14 | — |
-| `search.spec.json` | `packages/core/src/search.ts` | 16 | 135 | — |
+| `search.spec.json` | `packages/core/src/search.ts` | 16 | 134 | — |
 | `settings.spec.json` | `packages/core/src/settings.ts` | 3 | 12 | — |
-| `stop-card.spec.json` | `packages/core/src/stop-card.ts` | 4 | 34 | — |
-| `stop-detail.spec.json` | `packages/core/src/stop-detail.ts` | 8 | 70 | 1 |
+| `stop-card.spec.json` | `packages/core/src/stop-card.ts` | 4 | 35 | — |
+| `stop-detail.spec.json` | `packages/core/src/stop-detail.ts` | 8 | 76 | — |
 | `stop-name.spec.json` | `packages/core/src/stop-name.ts` | 6 | 58 | — |
 | `watch.spec.json` | `packages/core/src/watch.ts` | 2 | 21 | — |
-| **total** |  | **140** | **1168** | **3** |
+| **total** |  | **139** | **1189** | **2** |
 <!-- END GENERATED: corpus -->
 
 Each file is `{module, source, version, doc, groups}`; each group is `{doc, cases[]}`; each case is
@@ -284,8 +291,7 @@ These six rules are not stylistic. Each is a way a port produces a **green suite
 `packages/contract/native/ios/CorpusConformanceTests.swift` and
 `packages/contract/native/android/CorpusConformanceTest.kt` encode all six rules, plus resource loading,
 plus a worked example of an exact-match rule and of an `Approx` one, plus the unknown-enum decode test
-from §3. **Both carry a banner saying they have never been compiled and never been run, because they
-have not.** Copy them in on day one and make them build — that is a smaller job on day one than on day
+from §3. **Neither has been compiled.** For Kotlin, use `apps/android/kernel/src/test` instead. Copy them in on day one and make them build — that is a smaller job on day one than on day
 ninety, and it is the only real mitigation for the corpus going stale relative to your port.
 
 Each template also contains a `coveredGroups` set and a test that fails while any corpus group is
@@ -301,11 +307,10 @@ prevent, reintroduced by the act of copying. Check the freshness of your copy in
 
 Read this section twice; it is the honest half of the document.
 
-- **No Swift or Kotlin here has ever been compiled.** Not the design tokens, not the two conformance
+- **No Swift here has ever been compiled.** Not the design tokens, not the two conformance
   templates. There is no toolchain in this repo and no gate that could add one.
-- **No native client exists.** Nothing in this document has been exercised end to end by a real app. It
-  is a considered specification, not a tested integration, and the first port should expect to find
-  mistakes in it — and to send them back.
+- **Only Android has used this.** Its port passed every corpus row it needs, after finding broken inputs in
+  a few of them. Expect the Swift artefacts to have mistakes of their own, and send them back.
 - **`ui/*.spec.json` is the newest artefact here and the least proven.** It is emitted, schema-validated
   and drift-gated like the other two, and both of this repo's renderers pass it unmodified — but they are
   a DOM renderer and `react-native-web`, which is to say two web renderers. Nothing has yet asked whether

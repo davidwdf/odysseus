@@ -190,9 +190,9 @@ export function Nearby() {
                 view={card}
                 locale={locale}
                 onPress={() => navigate(`/stop/${encodeURIComponent(card.stopId)}`)}
-                onRoutePress={(routeId) =>
+                onRoutePress={(row) =>
                   navigate(
-                    `/route/${encodeURIComponent(routeId)}?stop=${encodeURIComponent(card.stopId)}`,
+                    `/route/${encodeURIComponent(row.routeId)}?stop=${encodeURIComponent(row.stopId)}`,
                   )
                 }
               />

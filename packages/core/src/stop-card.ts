@@ -36,7 +36,6 @@
 
 import { type EtaReadout, etaLineKey, etaReadout, type RemarkView, remarkView } from './eta'
 import { formatBearing, formatDistance, formatWalk } from './geo'
-import { parseRouteId } from './ids'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
 import { splitStopCode, titleCaseName } from './stop-name'
 import type { Eta, EtaFailure, I18nText, Locale, NearbyStop, OperatorId } from './types'
@@ -63,9 +62,11 @@ export interface StopCardName {
  *  the same function — they had been two hand-written copies. */
 export interface StopCardRow extends EtaReadout {
   routeId: string
+  /** The pole this reading belongs to: with `routeId`, what opens the route anchored at the right stop.
+   *  The card's own `stopId` names the place and may be a pole this route never calls at. */
+  stopId: string
   operator: OperatorId
-  /** The number on the chip — the whole id when it cannot be parsed, so an unreadable id still shows
-   *  the rider something rather than an empty chip. */
+  /** The number on the chip. */
   routeNo: string
   /** "→ Causeway Bay". The destination when the feed gave one, else the remark standing in for it.
    *  Absent when the feed supplied neither. */
@@ -167,7 +168,7 @@ export interface StopCardOptions {
  *
  * That collapse is also what keeps the "+N more" count true, and it is the part that would have gone
  * quietly wrong: `routeCount` is the number of distinct rider *lines* serving the place (the dataset
- * counts `operator|route|bound` across every pole), so subtracting rows counted per *pole* from it
+ * counts `etaLineKey` across every pole), so subtracting rows counted per *pole* from it
  * understates what is hidden — 5 lines, 4 rows of which two are one line at two kerbs, and the card
  * says "+1 more" while two whole lines are missing. One unit on both sides of the subtraction, or the
  * affordance lies.
@@ -281,8 +282,9 @@ function stopCardRow(
   const headline = destination === undefined ? remark?.text : titleCaseName(destination)
   return {
     routeId: eta.routeId,
+    stopId: eta.stopId,
     operator: eta.operator,
-    routeNo: parseRouteId(eta.routeId)?.routeNo ?? eta.routeId,
+    routeNo: eta.routeNo,
     headline,
     // Its own line only when it is not already the headline — otherwise the same words print twice.
     remark: destination === undefined ? undefined : remark,

@@ -26,8 +26,13 @@ import { ERROR_CODES, WIRE_ENDPOINTS } from './wire/responses'
  * stops being free the day the Worker is deployed, which is the argument for taking the change now
  * rather than later. §5's `oasdiff` gate still does not exist (recorded in ADR-052 and again here);
  * what stands in for it is this constant, the ADR, and `wire-conformance.test.ts`.
+ *
+ * **3.0.0 — ids are opaque.** The `P:<a>+<b>` place id is gone (a place is named by its lowest pole
+ * id), and `Stop.poleIds`, `Eta.routeNo`, `Eta.bound`, `StopLite.operators` and
+ * `StopDetail.members[].operator`/`operatorStopId` are new **required** fields. The deprecation window
+ * is empty for 2.0.0's reason: nothing has been deployed.
  */
-export const CONTRACT_VERSION = '2.0.0'
+export const CONTRACT_VERSION = '3.0.0'
 
 /**
  * The documented failure statuses, derived from `ERROR_CODES` so the OpenAPI document cannot list

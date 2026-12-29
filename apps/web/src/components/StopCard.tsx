@@ -17,7 +17,7 @@ import { StopName } from './StopName'
 // fails the build on the shapes that would signal it.
 
 /** One route's row: chip, "→ destination", and the next-ETA badge. */
-function RouteRow({ row, onPress }: { row: StopCardRow; onPress?: (routeId: string) => void }) {
+function RouteRow({ row, onPress }: { row: StopCardRow; onPress?: (row: StopCardRow) => void }) {
   const content = (
     <div className="flex flex-1 items-center gap-2.5">
       <RouteChip operator={row.operator} routeNo={row.routeNo} />
@@ -44,7 +44,7 @@ function RouteRow({ row, onPress }: { row: StopCardRow; onPress?: (routeId: stri
   return onPress ? (
     <button
       type="button"
-      onClick={() => onPress(row.routeId)}
+      onClick={() => onPress(row)}
       className="flex w-full items-center justify-between gap-3 border-0 bg-transparent py-1.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus active:opacity-50"
     >
       {inner}
@@ -70,7 +70,7 @@ export function StopCard({
    *  plural rule and the wording (ADR-054). */
   locale: Locale
   onPress?: () => void
-  onRoutePress?: (routeId: string) => void
+  onRoutePress?: (row: StopCardRow) => void
 }) {
   const heading = (
     <div className="flex items-start justify-between gap-3">
@@ -117,7 +117,7 @@ export function StopCard({
       )}
       <div className="mt-2">
         {view.rows.map((row) => (
-          <RouteRow key={row.routeId} row={row} onPress={onRoutePress} />
+          <RouteRow key={`${row.stopId} ${row.routeId}`} row={row} onPress={onRoutePress} />
         ))}
         {/* **A boarding point that would not answer** (ADR-077). Rendered *below* the rows, because the
             readings that did arrive are true and this is a statement about the ones that are missing —

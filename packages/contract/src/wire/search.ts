@@ -29,9 +29,8 @@ export const RouteLiteSchema = z
   .meta({ id: 'RouteLite' })
 
 /**
- * One searchable stop or same-kerb place. `id` is a canonical stop id (`KMB:…`/`CTB:…`) or a merged
- * place id (`P:…`) — both resolve in `/v1/stop/:id`. Same-kerb groups are pre-merged on the edge so
- * they appear once.
+ * One searchable stop or same-kerb place; `id` resolves in `/v1/stop/:id`. Same-kerb groups are
+ * pre-merged on the edge so they appear once.
  *
  * Note the coordinates are **flat `lat`/`lng` here**, where `Stop` nests them under `location`.
  * Faithful to what ships today; harmless, but do not assume one shape across the wire (ADR-052).
@@ -40,6 +39,9 @@ export const StopLiteSchema = z
   .object({
     id: z.string(),
     name: I18nTextSchema,
+    operators: z
+      .array(OperatorIdSchema)
+      .describe('Every operator with a pole here, each once, in code-point order.'),
     lat: z.number(),
     lng: z.number(),
   })

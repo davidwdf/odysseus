@@ -862,7 +862,7 @@ describe('targets it will not or cannot watch', () => {
    * it yields `upstream_unavailable` — *retryable*, which is the opposite of what these two cases are
    * about. Removing the alias makes `ds.place()` return `null` and `requirePlace` throw `notFound`, which
    * is `retryable: false`: the id parses, it simply no longer denotes anything. That is not a contrived
-   * state — `P:` ids change whenever clustering does, and the daily rebuild can drop a pole.
+   * state — the daily rebuild can drop a pole.
    */
   async function withUnresolvable<T>(pole: string, body: () => Promise<T>): Promise<T> {
     const kv = env.DATASET as KVNamespace

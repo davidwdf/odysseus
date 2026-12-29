@@ -1,7 +1,7 @@
 // Live arrival readings. See the three rules at the top of `primitives.ts`.
 
 import { z } from 'zod'
-import { I18nTextSchema, OperatorIdSchema } from './primitives'
+import { BoundSchema, I18nTextSchema, OperatorIdSchema } from './primitives'
 
 /**
  * A coarse class for an operator ETA remark, for honest presentation (ADR-008/036).
@@ -36,11 +36,13 @@ export const RemarkKindSchema = z
  */
 export const EtaSchema = z
   .object({
-    routeId: z.string(),
+    routeId: z.string().describe('Canonical route id. Opaque.'),
+    routeNo: z.string().describe('Public route number, e.g. "6", "19M".'),
+    bound: BoundSchema,
     stopId: z
       .string()
       .describe(
-        'Canonical id of the POLE whose board this reading came off — never a place id, and never the boarding point a folded pole is displayed under (WP5-11). Together with `routeId` it is the pair `formatFavoriteRouteKey` encodes and a `delta` uses to say gone; with the route number and direction it is the identity of an arrival, so one line boarding at two poles of a place publishes one reading per pole (WP5-9).',
+        'Canonical id of the POLE whose board this reading came off — never the anchor of the place it belongs to unless that is the same pole, and never the boarding point a folded pole is displayed under (WP5-11). Together with `routeId` it is the pair `formatFavoriteRouteKey` encodes and a `delta` uses to say gone; with the route number and direction it is the identity of an arrival, so one line boarding at two poles of a place publishes one reading per pole (WP5-9).',
       ),
     operator: OperatorIdSchema,
     arrivals: z

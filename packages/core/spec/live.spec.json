@@ -13,6 +13,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -27,6 +29,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -48,6 +52,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -62,6 +68,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -83,6 +91,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -97,6 +107,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:56:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -118,6 +130,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -132,6 +146,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": [
@@ -157,6 +173,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -171,6 +189,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T11:06:22+08:00", "2026-07-30T10:55:31+08:00"],
@@ -192,6 +212,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -206,6 +228,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -227,6 +251,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -241,6 +267,85 @@
             },
             "b": {
               "routeId": "KMB:49X:outbound:1",
+              "routeNo": "49X",
+              "bound": "outbound",
+              "stopId": "KMB:548DAB3A4F71EB68",
+              "operator": "KMB",
+              "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
+              "dataTimestamp": "2026-07-30T10:50:19+08:00",
+              "observedAt": "2026-07-30T02:50:29.601Z",
+              "destination": {
+                "en": "SHATIN STATION",
+                "zh-Hant": "沙田站",
+                "zh-Hans": "沙田站"
+              },
+              "fare": "7.1"
+            }
+          },
+          "expect": false
+        },
+        {
+          "name": "the-route-number-changed",
+          "why": "`routeNo` and `bound` are what a rider reads, so a corrected one is news even under the same route id.",
+          "args": {
+            "a": {
+              "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
+              "stopId": "KMB:548DAB3A4F71EB68",
+              "operator": "KMB",
+              "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
+              "dataTimestamp": "2026-07-30T10:50:19+08:00",
+              "observedAt": "2026-07-30T02:50:29.601Z",
+              "destination": {
+                "en": "SHATIN STATION",
+                "zh-Hant": "沙田站",
+                "zh-Hans": "沙田站"
+              },
+              "fare": "7.1"
+            },
+            "b": {
+              "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86A",
+              "bound": "outbound",
+              "stopId": "KMB:548DAB3A4F71EB68",
+              "operator": "KMB",
+              "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
+              "dataTimestamp": "2026-07-30T10:50:19+08:00",
+              "observedAt": "2026-07-30T02:50:29.601Z",
+              "destination": {
+                "en": "SHATIN STATION",
+                "zh-Hant": "沙田站",
+                "zh-Hans": "沙田站"
+              },
+              "fare": "7.1"
+            }
+          },
+          "expect": false
+        },
+        {
+          "name": "the-direction-changed",
+          "args": {
+            "a": {
+              "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
+              "stopId": "KMB:548DAB3A4F71EB68",
+              "operator": "KMB",
+              "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
+              "dataTimestamp": "2026-07-30T10:50:19+08:00",
+              "observedAt": "2026-07-30T02:50:29.601Z",
+              "destination": {
+                "en": "SHATIN STATION",
+                "zh-Hant": "沙田站",
+                "zh-Hans": "沙田站"
+              },
+              "fare": "7.1"
+            },
+            "b": {
+              "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "inbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -262,6 +367,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -276,6 +383,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "CTB:001965",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -297,6 +406,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -311,6 +422,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "LWB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -332,6 +445,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -345,6 +460,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -366,6 +483,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -380,6 +499,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -401,6 +522,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -410,6 +533,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -431,6 +556,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -445,6 +572,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -466,6 +595,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -475,6 +606,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -496,6 +629,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -510,6 +645,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -536,6 +673,8 @@
           "args": {
             "a": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -555,6 +694,8 @@
             },
             "b": {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -601,6 +742,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -615,6 +758,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -632,6 +777,8 @@
             "changed": [
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -645,6 +792,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -668,6 +817,8 @@
             "prev": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -682,6 +833,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -697,6 +850,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -711,6 +866,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -736,6 +893,8 @@
             "prev": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -750,6 +909,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -765,6 +926,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -779,6 +942,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -796,6 +961,8 @@
             "changed": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -819,6 +986,8 @@
             "prev": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -833,6 +1002,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -848,6 +1019,8 @@
             "next": [
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -878,6 +1051,8 @@
             "prev": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -894,6 +1069,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -908,6 +1085,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -925,6 +1104,8 @@
             "changed": [
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -948,6 +1129,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -962,6 +1145,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -975,6 +1160,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -992,6 +1179,8 @@
             "changed": [
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -1005,6 +1194,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1018,6 +1209,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1041,6 +1234,8 @@
             "prev": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1055,6 +1250,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -1068,6 +1265,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1108,6 +1307,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1122,6 +1323,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -1140,6 +1343,8 @@
             "changed": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -1164,6 +1369,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1178,6 +1385,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1196,6 +1405,8 @@
             "changed": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1210,6 +1421,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1238,6 +1451,8 @@
             "prev": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -1246,6 +1461,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1256,6 +1473,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1268,6 +1487,8 @@
           "expect": [
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1283,6 +1504,8 @@
             "prev": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -1291,6 +1514,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1301,6 +1526,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1313,6 +1540,8 @@
           "expect": [
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1328,6 +1557,8 @@
             "prev": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -1336,6 +1567,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1349,6 +1582,8 @@
           "expect": [
             {
               "routeId": "KMB:49X:outbound:1",
+              "routeNo": "49X",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1357,6 +1592,8 @@
             },
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -1372,6 +1609,8 @@
             "prev": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -1380,6 +1619,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1390,6 +1631,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1402,6 +1645,8 @@
           "expect": [
             {
               "routeId": "KMB:49X:outbound:1",
+              "routeNo": "49X",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1410,6 +1655,8 @@
             },
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1425,6 +1672,8 @@
             "prev": [
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1435,6 +1684,8 @@
             "next": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1447,6 +1698,8 @@
           "expect": [
             {
               "routeId": "KMB:49X:outbound:1",
+              "routeNo": "49X",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1455,6 +1708,8 @@
             },
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1480,6 +1735,8 @@
             "prev": [
               {
                 "routeId": "GMB:68K:outbound:2002355",
+                "routeNo": "68K",
+                "bound": "outbound",
                 "stopId": "GMB:20001114",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T10:54:00+08:00"],
@@ -1490,6 +1747,8 @@
             "next": [
               {
                 "routeId": "GMB:68K:outbound:2002355",
+                "routeNo": "68K",
+                "bound": "outbound",
                 "stopId": "GMB:20001114",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T10:54:00+08:00"],
@@ -1502,6 +1761,8 @@
           "expect": [
             {
               "routeId": "GMB:68K:outbound:2002355",
+              "routeNo": "68K",
+              "bound": "outbound",
               "stopId": "GMB:20001114",
               "operator": "GMB",
               "arrivals": ["2026-07-30T10:54:00+08:00"],
@@ -1511,13 +1772,25 @@
           ]
         },
         {
-          "name": "a-place-id-in-the-failed-list-matches-no-reading",
-          "why": "BOUNDARY. `failedStopIds` names *poles*, because a pole is what an upstream board call is for. A caller that passed a merged `P:` place id gets no retention rather than a parse error or a wildcard match — the safe direction, and one an implementation that tried to be clever about place membership would get wrong. `Eta.stopId` is never a place id (the schema says so), so equality is the whole rule.",
+          "name": "a-failed-anchor-pole-retains-only-its-own-readings",
+          "why": "BOUNDARY. `failedStopIds` names *poles*, because a pole is what an upstream board call is for. A merged place is named by its anchor pole, so this id could be read as either; it is always the pole, and the sibling kerb that answered with nothing keeps nothing. Equality is the whole rule: an implementation that tried to be clever about place membership would hold a departed bus on screen.",
           "args": {
             "prev": [
               {
                 "routeId": "GMB:68K:outbound:2002355",
+                "routeNo": "68K",
+                "bound": "outbound",
                 "stopId": "GMB:20001114",
+                "operator": "GMB",
+                "arrivals": ["2026-07-30T10:54:00+08:00"],
+                "dataTimestamp": "2026-07-30T10:50:19+08:00",
+                "observedAt": "2026-07-30T02:50:29.601Z"
+              },
+              {
+                "routeId": "GMB:68K:outbound:2002355",
+                "routeNo": "68K",
+                "bound": "outbound",
+                "stopId": "GMB:20009421",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T10:54:00+08:00"],
                 "dataTimestamp": "2026-07-30T10:50:19+08:00",
@@ -1525,9 +1798,20 @@
               }
             ],
             "next": [],
-            "failedStopIds": ["P:GMB:20001114+GMB:20009421"]
+            "failedStopIds": ["GMB:20001114"]
           },
-          "expect": []
+          "expect": [
+            {
+              "routeId": "GMB:68K:outbound:2002355",
+              "routeNo": "68K",
+              "bound": "outbound",
+              "stopId": "GMB:20001114",
+              "operator": "GMB",
+              "arrivals": ["2026-07-30T10:54:00+08:00"],
+              "dataTimestamp": "2026-07-30T10:50:19+08:00",
+              "observedAt": "2026-07-30T02:50:29.601Z"
+            }
+          ]
         },
         {
           "name": "one-line-at-two-poles-one-kerb-fails",
@@ -1536,6 +1820,8 @@
             "prev": [
               {
                 "routeId": "GMB:68K:outbound:2002355",
+                "routeNo": "68K",
+                "bound": "outbound",
                 "stopId": "GMB:20009421",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T10:59:00+08:00"],
@@ -1544,6 +1830,8 @@
               },
               {
                 "routeId": "GMB:68S:outbound:2002401",
+                "routeNo": "68S",
+                "bound": "outbound",
                 "stopId": "GMB:20009421",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T11:07:00+08:00"],
@@ -1552,6 +1840,8 @@
               },
               {
                 "routeId": "GMB:68K:outbound:2002355",
+                "routeNo": "68K",
+                "bound": "outbound",
                 "stopId": "GMB:20001114",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T10:54:00+08:00"],
@@ -1562,6 +1852,8 @@
             "next": [
               {
                 "routeId": "GMB:68K:outbound:2002355",
+                "routeNo": "68K",
+                "bound": "outbound",
                 "stopId": "GMB:20001114",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T10:54:00+08:00"],
@@ -1574,6 +1866,8 @@
           "expect": [
             {
               "routeId": "GMB:68K:outbound:2002355",
+              "routeNo": "68K",
+              "bound": "outbound",
               "stopId": "GMB:20001114",
               "operator": "GMB",
               "arrivals": ["2026-07-30T10:54:00+08:00"],
@@ -1582,6 +1876,8 @@
             },
             {
               "routeId": "GMB:68K:outbound:2002355",
+              "routeNo": "68K",
+              "bound": "outbound",
               "stopId": "GMB:20009421",
               "operator": "GMB",
               "arrivals": ["2026-07-30T10:59:00+08:00"],
@@ -1590,6 +1886,8 @@
             },
             {
               "routeId": "GMB:68S:outbound:2002401",
+              "routeNo": "68S",
+              "bound": "outbound",
               "stopId": "GMB:20009421",
               "operator": "GMB",
               "arrivals": ["2026-07-30T11:07:00+08:00"],
@@ -1605,6 +1903,8 @@
             "prev": [
               {
                 "routeId": "GMB:68S:outbound:2002401",
+                "routeNo": "68S",
+                "bound": "outbound",
                 "stopId": "GMB:20009421",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T11:07:00+08:00"],
@@ -1613,6 +1913,8 @@
               },
               {
                 "routeId": "GMB:68K:outbound:2002355",
+                "routeNo": "68K",
+                "bound": "outbound",
                 "stopId": "GMB:20009421",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T10:59:00+08:00"],
@@ -1623,6 +1925,8 @@
             "next": [
               {
                 "routeId": "GMB:68K:outbound:2002355",
+                "routeNo": "68K",
+                "bound": "outbound",
                 "stopId": "GMB:20001114",
                 "operator": "GMB",
                 "arrivals": ["2026-07-30T10:54:00+08:00"],
@@ -1631,6 +1935,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1643,6 +1949,8 @@
           "expect": [
             {
               "routeId": "GMB:68K:outbound:2002355",
+              "routeNo": "68K",
+              "bound": "outbound",
               "stopId": "GMB:20001114",
               "operator": "GMB",
               "arrivals": ["2026-07-30T10:54:00+08:00"],
@@ -1651,6 +1959,8 @@
             },
             {
               "routeId": "GMB:68K:outbound:2002355",
+              "routeNo": "68K",
+              "bound": "outbound",
               "stopId": "GMB:20009421",
               "operator": "GMB",
               "arrivals": ["2026-07-30T10:59:00+08:00"],
@@ -1659,6 +1969,8 @@
             },
             {
               "routeId": "GMB:68S:outbound:2002401",
+              "routeNo": "68S",
+              "bound": "outbound",
               "stopId": "GMB:20009421",
               "operator": "GMB",
               "arrivals": ["2026-07-30T11:07:00+08:00"],
@@ -1667,6 +1979,8 @@
             },
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:58:02+08:00"],
@@ -1705,6 +2019,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1726,6 +2042,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1762,6 +2080,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1776,6 +2096,8 @@
                 },
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1810,6 +2132,8 @@
               "etas": [
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1830,6 +2154,8 @@
               "etas": [
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1881,6 +2207,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1895,6 +2223,8 @@
                 },
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -1908,6 +2238,8 @@
                 },
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1928,6 +2260,8 @@
               "etas": [
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -1941,6 +2275,8 @@
                 },
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -1954,6 +2290,8 @@
                 },
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -1990,6 +2328,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2025,6 +2365,8 @@
               "etas": [
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2045,6 +2387,8 @@
               "etas": [
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2105,6 +2449,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2126,6 +2472,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2167,6 +2515,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2181,6 +2531,8 @@
                 },
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -2218,6 +2570,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2239,6 +2593,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2275,6 +2631,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2289,6 +2647,8 @@
                 },
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2318,6 +2678,8 @@
               "changed": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -2340,6 +2702,8 @@
               "etas": [
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2353,6 +2717,8 @@
                 },
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -2389,6 +2755,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2403,6 +2771,8 @@
                 },
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2444,6 +2814,8 @@
               "etas": [
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2479,6 +2851,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2493,6 +2867,8 @@
                 },
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2506,6 +2882,8 @@
                 },
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -2538,6 +2916,8 @@
               "changed": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -2565,6 +2945,8 @@
               "etas": [
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2578,6 +2960,8 @@
                 },
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -2617,6 +3001,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2647,6 +3033,8 @@
               "changed": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -2669,6 +3057,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:57:31+08:00"],
@@ -2716,6 +3106,8 @@
               "changed": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2738,6 +3130,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2770,6 +3164,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2800,6 +3196,8 @@
               "changed": [
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2821,6 +3219,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2857,6 +3257,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2887,6 +3289,8 @@
               "changed": [
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -2908,6 +3312,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2944,6 +3350,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -2986,6 +3394,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3022,6 +3432,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3057,6 +3469,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3093,6 +3507,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3133,6 +3549,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3174,6 +3592,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3214,6 +3634,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3250,6 +3672,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3290,6 +3714,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3331,6 +3757,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3364,6 +3792,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3400,6 +3830,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3434,6 +3866,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -3486,8 +3920,8 @@
           }
         },
         {
-          "name": "a-merged-place-is-a-valid-target",
-          "why": "Most interesting stops in the dataset are merged places (ADR-042) and a place id is what a rider's screen holds, so rejecting one would make the feature useless where it matters most. `parseStopOrPlaceId` accepts both shapes; nothing here special-cases the prefix.",
+          "name": "a-legacy-place-id-is-rejected",
+          "why": "`P:<a>+<b>` was how a merged place was once named. Stored ones are migrated when they are read (`ids#migrateStopId`), so one arriving here is a caller that skipped that step; it is reported back like any other id nobody can answer for.",
           "args": {
             "targets": [
               {
@@ -3496,12 +3930,12 @@
             ]
           },
           "expect": {
-            "accepted": [
+            "accepted": [],
+            "rejected": [
               {
                 "stopId": "P:CTB:001965+KMB:548DAB3A4F71EB68"
               }
-            ],
-            "rejected": []
+            ]
           }
         },
         {
@@ -3547,25 +3981,6 @@
             "rejected": [
               {
                 "stopId": "not-an-id"
-              }
-            ]
-          }
-        },
-        {
-          "name": "a-place-id-with-one-broken-member-is-rejected-whole",
-          "why": "A place id with a member dropped denotes a DIFFERENT place, so tolerating the malformed one would subscribe the rider to somewhere they did not ask for. Same rule as `parsePlaceId`'s, reached through it rather than restated.",
-          "args": {
-            "targets": [
-              {
-                "stopId": "P:KMB:1234+GARBAGE"
-              }
-            ]
-          },
-          "expect": {
-            "accepted": [],
-            "rejected": [
-              {
-                "stopId": "P:KMB:1234+GARBAGE"
               }
             ]
           }
@@ -3713,7 +4128,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68"
               },
               {
-                "stopId": "P:CTB:001965+KMB:548DAB3A4F71EB68"
+                "stopId": "GMB:20001557"
               },
               {
                 "stopId": "CTB:001965"
@@ -3726,10 +4141,10 @@
                 "stopId": "CTB:001965"
               },
               {
-                "stopId": "KMB:548DAB3A4F71EB68"
+                "stopId": "GMB:20001557"
               },
               {
-                "stopId": "P:CTB:001965+KMB:548DAB3A4F71EB68"
+                "stopId": "KMB:548DAB3A4F71EB68"
               }
             ],
             "rejected": []
@@ -4195,7 +4610,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68"
               },
               {
-                "stopId": "P:CTB:001965+KMB:548DAB3A4F71EB68"
+                "stopId": "KMB:775642281FBFE336"
               }
             ],
             "shardCount": null
@@ -4295,19 +4710,6 @@
             "shardCount": 2.5
           },
           "expect": 4
-        },
-        {
-          "name": "a-place-id-hashes-as-the-string-it-is",
-          "why": "A merged place id is a long string with `+` and `:` in it and is hashed verbatim, member ids and all. It is NOT decomposed into its poles: the id is what the rider saved and what the connect URL carries, so it is what must decide the shard.",
-          "args": {
-            "targets": [
-              {
-                "stopId": "P:CTB:001965+KMB:548DAB3A4F71EB68"
-              }
-            ],
-            "shardCount": null
-          },
-          "expect": 5
         },
         {
           "name": "a-wider-shard-count-spreads-the-same-id",
@@ -4426,7 +4828,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -4474,6 +4877,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -4486,6 +4891,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -4501,6 +4908,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -4518,7 +4927,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -4561,6 +4971,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -4579,6 +4991,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -4591,6 +5005,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -4610,7 +5026,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -4653,6 +5070,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:86K:outbound:1",
+                    "routeNo": "86K",
+                    "bound": "outbound",
                     "stopId": "KMB:548DAB3A4F71EB68",
                     "operator": "KMB",
                     "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -4687,6 +5106,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:49X:outbound:1",
+                    "routeNo": "49X",
+                    "bound": "outbound",
                     "stopId": "KMB:548DAB3A4F71EB68",
                     "operator": "KMB",
                     "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -4704,6 +5125,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -4716,6 +5139,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -4731,6 +5156,8 @@
             "etas": [
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -4747,7 +5174,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -4811,6 +5239,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -4828,6 +5258,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -4840,6 +5272,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -4859,7 +5293,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -4908,6 +5343,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -4920,6 +5357,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -4935,6 +5374,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -4952,7 +5393,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -4995,6 +5437,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -5014,6 +5458,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5026,6 +5472,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5045,7 +5493,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5114,6 +5563,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5126,6 +5577,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5141,6 +5594,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -5155,6 +5610,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -5172,7 +5629,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -5215,6 +5673,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -5249,6 +5709,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -5267,6 +5729,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5279,6 +5743,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5294,11 +5760,12 @@
         },
         {
           "name": "a-row-whose-variant-upstream-did-not-publish-takes-its-own-poles-line-reading",
-          "why": "A row names ONE service-type variant; a board publishes whichever variant is running, and the two disagree in the wild — 2 of 2124 readings across 156 real places on 2026-07-31 named a variant no row at their own pole lists. Here the row at KMB:548DAB3A4F71EB68 is 86K service type 1 and the only reading at that pole is service type 2: same operator, same number, same direction, same kerb, so the rider's answer is that time and not silence. Matching on the exact pair alone dropped a real arrival — at Hiram's Highway, opposite Marina Cove, upstream published GMB:1A:outbound:2002355 at GMB:20009421 while the static data lists that variant at GMB:20001114, and the row at the kerb the bus was coming to said nothing. The fallback index is built by `dedupeEtas` and keyed by `etaBoardingKey`, so it is the same normalisation and the same key the wire uses, never a second rule.",
+          "why": "A row names ONE service-type variant; a board publishes whichever variant is running, and the two disagree in the wild — 2 of 2124 readings across 156 real places on 2026-07-31 named a variant no row at their own pole lists. Here the row at KMB:548DAB3A4F71EB68 is 86K service type 1 and the only reading at that pole is service type 2: same operator, same number, same direction, same kerb, so the rider's answer is that time and not silence. Matching on the exact pair alone dropped a real arrival. The fallback index is built by `dedupeEtas` and keyed by `etaBoardingKey`, so it is the same normalisation and the same key the wire uses, never a second rule.",
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5346,6 +5813,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5358,6 +5827,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5373,6 +5844,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:2",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -5390,7 +5863,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -5433,6 +5907,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:86K:outbound:2",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -5451,6 +5927,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5463,6 +5941,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5477,12 +5957,207 @@
           }
         },
         {
+          "name": "a-minibus-never-borrows-another-routes-reading",
+          "why": "52 to Stanley and 52 to Aberdeen share a pole, a number and a direction. Only Aberdeen has a bus, so Stanley has none: a bus's variants can stand in for each other and two minibus routes cannot.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "GMB:20012871",
+                "poleIds": ["GMB:20012871"],
+                "name": {
+                  "en": "Wong Chuk Hang Road",
+                  "zh-Hant": "黃竹坑道",
+                  "zh-Hans": "黃竹坑道"
+                },
+                "location": {
+                  "lat": 22.24768,
+                  "lng": 114.17452
+                },
+                "sources": [
+                  {
+                    "operator": "GMB",
+                    "operatorStopId": "20012871"
+                  }
+                ]
+              },
+              "routes": [
+                {
+                  "route": {
+                    "id": "GMB:52:outbound:2005220",
+                    "operator": "GMB",
+                    "routeNo": "52",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "operatorRouteId": "2005220",
+                    "origin": {
+                      "en": "ABERDEEN (YUE FAI ROAD)",
+                      "zh-Hant": "香港仔(漁暉道)",
+                      "zh-Hans": "香港仔(漁暉道)"
+                    },
+                    "destination": {
+                      "en": "STANLEY PRISON",
+                      "zh-Hant": "赤柱監獄",
+                      "zh-Hans": "赤柱監獄"
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "GMB:20012871"
+                },
+                {
+                  "route": {
+                    "id": "GMB:52:outbound:2005286",
+                    "operator": "GMB",
+                    "routeNo": "52",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "operatorRouteId": "2005286",
+                    "origin": {
+                      "en": "STANLEY PRISON",
+                      "zh-Hant": "赤柱監獄",
+                      "zh-Hans": "赤柱監獄"
+                    },
+                    "destination": {
+                      "en": "ABERDEEN (YUE FAI ROAD)",
+                      "zh-Hant": "香港仔(漁暉道)",
+                      "zh-Hans": "香港仔(漁暉道)"
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "GMB:20012871"
+                }
+              ],
+              "members": [
+                {
+                  "id": "GMB:20012871",
+                  "operator": "GMB",
+                  "operatorStopId": "20012871",
+                  "name": {
+                    "en": "Wong Chuk Hang Road",
+                    "zh-Hant": "黃竹坑道",
+                    "zh-Hans": "黃竹坑道"
+                  },
+                  "location": {
+                    "lat": 22.24768,
+                    "lng": 114.17452
+                  }
+                }
+              ]
+            },
+            "etas": [
+              {
+                "routeId": "GMB:52:outbound:2005286",
+                "routeNo": "52",
+                "bound": "outbound",
+                "stopId": "GMB:20012871",
+                "operator": "GMB",
+                "arrivals": ["2026-08-04T16:32:00Z"],
+                "dataTimestamp": "2026-08-04T16:29:40Z",
+                "observedAt": "2026-08-04T16:29:55Z"
+              }
+            ],
+            "failed": null
+          },
+          "expect": {
+            "stop": {
+              "id": "GMB:20012871",
+              "poleIds": ["GMB:20012871"],
+              "name": {
+                "en": "Wong Chuk Hang Road",
+                "zh-Hant": "黃竹坑道",
+                "zh-Hans": "黃竹坑道"
+              },
+              "location": {
+                "lat": 22.24768,
+                "lng": 114.17452
+              },
+              "sources": [
+                {
+                  "operator": "GMB",
+                  "operatorStopId": "20012871"
+                }
+              ]
+            },
+            "routes": [
+              {
+                "route": {
+                  "id": "GMB:52:outbound:2005220",
+                  "operator": "GMB",
+                  "routeNo": "52",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "operatorRouteId": "2005220",
+                  "origin": {
+                    "en": "ABERDEEN (YUE FAI ROAD)",
+                    "zh-Hant": "香港仔(漁暉道)",
+                    "zh-Hans": "香港仔(漁暉道)"
+                  },
+                  "destination": {
+                    "en": "STANLEY PRISON",
+                    "zh-Hant": "赤柱監獄",
+                    "zh-Hans": "赤柱監獄"
+                  }
+                },
+                "eta": null,
+                "stopId": "GMB:20012871"
+              },
+              {
+                "route": {
+                  "id": "GMB:52:outbound:2005286",
+                  "operator": "GMB",
+                  "routeNo": "52",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "operatorRouteId": "2005286",
+                  "origin": {
+                    "en": "STANLEY PRISON",
+                    "zh-Hant": "赤柱監獄",
+                    "zh-Hans": "赤柱監獄"
+                  },
+                  "destination": {
+                    "en": "ABERDEEN (YUE FAI ROAD)",
+                    "zh-Hant": "香港仔(漁暉道)",
+                    "zh-Hans": "香港仔(漁暉道)"
+                  }
+                },
+                "eta": {
+                  "routeId": "GMB:52:outbound:2005286",
+                  "routeNo": "52",
+                  "bound": "outbound",
+                  "stopId": "GMB:20012871",
+                  "operator": "GMB",
+                  "arrivals": ["2026-08-04T16:32:00Z"],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z"
+                },
+                "stopId": "GMB:20012871"
+              }
+            ],
+            "members": [
+              {
+                "id": "GMB:20012871",
+                "operator": "GMB",
+                "operatorStopId": "20012871",
+                "name": {
+                  "en": "Wong Chuk Hang Road",
+                  "zh-Hant": "黃竹坑道",
+                  "zh-Hans": "黃竹坑道"
+                },
+                "location": {
+                  "lat": 22.24768,
+                  "lng": 114.17452
+                }
+              }
+            ]
+          }
+        },
+        {
           "name": "the-line-fallback-never-crosses-a-pole",
           "why": "The guard that makes the fallback safe, and the reason it is keyed on the boarding point rather than on the line. The only reading is 86K at the OTHER kerb, so the row here stays null: a rider is never shown a bus at a kerb it is not coming to, and `row.eta.stopId === row.stopId` holds for every filled row (asserted over real Worker responses in apps/edge/test/eta-stop-id.test.ts). Widen this to the line alone and both poles of every shared line show one bus twice, which is the defect WP5-9 was closing rather than one to reintroduce a layer up.",
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5530,6 +6205,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5542,6 +6219,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5557,6 +6236,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:2",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "CTB:001965",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -5574,7 +6255,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -5622,6 +6304,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5634,6 +6318,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5653,7 +6339,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5701,6 +6388,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5713,6 +6402,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5728,6 +6419,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -5742,6 +6435,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -5758,7 +6453,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -5801,6 +6497,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -5819,6 +6517,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5831,6 +6531,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5850,7 +6552,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -5893,6 +6596,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:86K:outbound:1",
+                    "routeNo": "86K",
+                    "bound": "outbound",
                     "stopId": "KMB:548DAB3A4F71EB68",
                     "operator": "KMB",
                     "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -5927,6 +6632,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:49X:outbound:1",
+                    "routeNo": "49X",
+                    "bound": "outbound",
                     "stopId": "KMB:548DAB3A4F71EB68",
                     "operator": "KMB",
                     "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -5944,6 +6651,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5956,6 +6665,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -5973,7 +6684,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -6042,6 +6754,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6054,6 +6768,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6073,7 +6789,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6142,6 +6859,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -6154,6 +6873,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -6169,6 +6890,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -6183,6 +6906,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -6199,7 +6924,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -6242,6 +6968,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -6275,6 +7003,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -6293,6 +7023,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6305,6 +7037,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6324,7 +7058,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6372,6 +7107,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -6384,6 +7121,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -6409,6 +7148,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -6426,7 +7167,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -6469,6 +7211,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -6487,6 +7231,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6499,6 +7245,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6518,7 +7266,8 @@
           "args": {
             "detail": {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6566,6 +7315,8 @@
               "members": [
                 {
                   "id": "CTB:001965",
+                  "operator": "CTB",
+                  "operatorStopId": "001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -6578,6 +7329,8 @@
                 },
                 {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "operator": "KMB",
+                  "operatorStopId": "548DAB3A4F71EB68",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -6603,6 +7356,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -6629,7 +7384,8 @@
           },
           "expect": {
             "stop": {
-              "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+              "id": "CTB:001965",
+              "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
               "name": {
                 "en": "Belair Garden, Tai Chung Kiu Road",
                 "zh-Hant": "富豪花園, 大涌橋路",
@@ -6672,6 +7428,8 @@
                 },
                 "eta": {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -6690,6 +7448,8 @@
             "members": [
               {
                 "id": "CTB:001965",
+                "operator": "CTB",
+                "operatorStopId": "001965",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6702,6 +7462,8 @@
               },
               {
                 "id": "KMB:548DAB3A4F71EB68",
+                "operator": "KMB",
+                "operatorStopId": "548DAB3A4F71EB68",
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6728,16 +7490,17 @@
       ]
     },
     "applyLiveEtasToNearby": {
-      "doc": "Merge live readings into the `NearbyStop[]` the Nearby list holds. **This is the one list in the module that is NOT in `(stopId, routeId)` order, and the exception is load-bearing**: `stopCardView` caps a card by taking the first `maxRows` readings, so this order decides WHICH buses a rider sees, and `/v1/nearby` serves them soonest-first. A canonical id order here would silently turn \"the next three buses\" into \"three routes whose ids sort first\" — a change no test would catch and every rider would. So: soonest first, readings with no arrival last, and a total tiebreak on `(stopId, routeId)` because a comparator returning 0 would leave the result to the platform's sort stability (guaranteed in TypeScript, unspecified in Swift). Readings are matched to a place through its member poles, since an `Eta.stopId` is always a pole while a `NearbyStop.stop.id` may be a merged `P:` id.",
+      "doc": "Merge live readings into the `NearbyStop[]` the Nearby list holds. **This is the one list in the module that is NOT in `(stopId, routeId)` order, and the exception is load-bearing**: `stopCardView` caps a card by taking the first `maxRows` readings, so this order decides WHICH buses a rider sees, and `/v1/nearby` serves them soonest-first. A canonical id order here would silently turn \"the next three buses\" into \"three routes whose ids sort first\" — a change no test would catch and every rider would. So: soonest first, readings with no arrival last, and a total tiebreak on `(stopId, routeId)` because a comparator returning 0 would leave the result to the platform's sort stability (guaranteed in TypeScript, unspecified in Swift). Readings are matched to a place through `Stop.poleIds`, since an `Eta.stopId` is a pole while a `NearbyStop.stop.id` names only the place's anchor pole.",
       "cases": [
         {
           "name": "readings-reach-a-merged-place-through-its-member-poles",
-          "why": "THE matching row. The place id is `P:CTB:001965+KMB:548…` and the readings are stamped with the poles. A port comparing `stop.id` with `eta.stopId` directly leaves every merged place — which is most of the interesting ones — with an empty card, and the list still renders.",
+          "why": "THE matching row. The place is named by its anchor, `CTB:001965`, and it answers for every pole in `poleIds`. A port comparing `stop.id` with `eta.stopId` directly shows the anchor's buses and silently loses every other kerb's — a card that looks right and is short.",
           "args": {
             "stops": [
               {
                 "stop": {
-                  "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                  "id": "CTB:001965",
+                  "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -6767,6 +7530,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -6781,6 +7546,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -6798,7 +7565,8 @@
           "expect": [
             {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6824,6 +7592,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -6838,6 +7608,8 @@
                 },
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -6862,6 +7634,7 @@
               {
                 "stop": {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "poleIds": ["KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -6886,6 +7659,8 @@
             "etas": [
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T11:20:00+08:00"],
@@ -6899,6 +7674,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -6918,6 +7695,7 @@
             {
               "stop": {
                 "id": "KMB:548DAB3A4F71EB68",
+                "poleIds": ["KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -6938,6 +7716,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -6952,6 +7732,8 @@
                 },
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T11:20:00+08:00"],
@@ -6976,6 +7758,7 @@
               {
                 "stop": {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "poleIds": ["KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7000,6 +7783,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -7014,6 +7799,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T11:20:00+08:00"],
@@ -7032,6 +7819,7 @@
             {
               "stop": {
                 "id": "KMB:548DAB3A4F71EB68",
+                "poleIds": ["KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7052,6 +7840,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -7066,6 +7856,8 @@
                 },
                 {
                   "routeId": "KMB:49X:outbound:1",
+                  "routeNo": "49X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T11:20:00+08:00"],
@@ -7090,6 +7882,7 @@
               {
                 "stop": {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "poleIds": ["KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7114,6 +7907,8 @@
             "etas": [
               {
                 "routeId": "KMB:80X:outbound:1",
+                "routeNo": "80X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": [],
@@ -7128,6 +7923,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -7147,6 +7944,7 @@
             {
               "stop": {
                 "id": "KMB:548DAB3A4F71EB68",
+                "poleIds": ["KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7167,6 +7965,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -7181,6 +7981,8 @@
                 },
                 {
                   "routeId": "KMB:80X:outbound:1",
+                  "routeNo": "80X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": [],
@@ -7206,6 +8008,7 @@
               {
                 "stop": {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "poleIds": ["KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7230,6 +8033,8 @@
             "etas": [
               {
                 "routeId": "KMB:81C:outbound:1",
+                "routeNo": "81C",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["not a timestamp"],
@@ -7238,6 +8043,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -7257,6 +8064,7 @@
             {
               "stop": {
                 "id": "KMB:548DAB3A4F71EB68",
+                "poleIds": ["KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7277,6 +8085,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -7291,6 +8101,8 @@
                 },
                 {
                   "routeId": "KMB:81C:outbound:1",
+                  "routeNo": "81C",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["not a timestamp"],
@@ -7310,6 +8122,7 @@
               {
                 "stop": {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "poleIds": ["KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7334,6 +8147,8 @@
             "etas": [
               {
                 "routeId": "KMB:299X:outbound:1",
+                "routeNo": "299X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -7342,6 +8157,8 @@
               },
               {
                 "routeId": "KMB:182:outbound:1",
+                "routeNo": "182",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -7355,6 +8172,7 @@
             {
               "stop": {
                 "id": "KMB:548DAB3A4F71EB68",
+                "poleIds": ["KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7375,6 +8193,8 @@
               "etas": [
                 {
                   "routeId": "KMB:182:outbound:1",
+                  "routeNo": "182",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -7383,6 +8203,8 @@
                 },
                 {
                   "routeId": "KMB:299X:outbound:1",
+                  "routeNo": "299X",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -7401,7 +8223,8 @@
             "stops": [
               {
                 "stop": {
-                  "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                  "id": "CTB:001965",
+                  "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7427,6 +8250,8 @@
                 "etas": [
                   {
                     "routeId": "KMB:86K:outbound:1",
+                    "routeNo": "86K",
+                    "bound": "outbound",
                     "stopId": "KMB:548DAB3A4F71EB68",
                     "operator": "KMB",
                     "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -7446,6 +8271,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -7464,7 +8291,8 @@
           "expect": [
             {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7490,6 +8318,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:51:00+08:00"],
@@ -7514,7 +8344,8 @@
             "stops": [
               {
                 "stop": {
-                  "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                  "id": "CTB:001965",
+                  "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7540,6 +8371,8 @@
                 "etas": [
                   {
                     "routeId": "KMB:86K:outbound:1",
+                    "routeNo": "86K",
+                    "bound": "outbound",
                     "stopId": "KMB:548DAB3A4F71EB68",
                     "operator": "KMB",
                     "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -7562,7 +8395,8 @@
           "expect": [
             {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7592,12 +8426,13 @@
         },
         {
           "name": "a-lone-pole-matches-its-own-id",
-          "why": "`memberStopIds` passes a non-place id straight through, so a lone stop needs no special case here. Pinned because a port that only handled the `P:` shape would leave every unmerged stop blank.",
+          "why": "A lone stop's `poleIds` holds its own id, so it needs no special case here.",
           "args": {
             "stops": [
               {
                 "stop": {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "poleIds": ["KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7622,6 +8457,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -7641,6 +8478,7 @@
             {
               "stop": {
                 "id": "KMB:548DAB3A4F71EB68",
+                "poleIds": ["KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7661,6 +8499,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -7686,6 +8526,7 @@
               {
                 "stop": {
                   "id": "KMB:548DAB3A4F71EB68",
+                  "poleIds": ["KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7709,6 +8550,7 @@
               {
                 "stop": {
                   "id": "CTB:001965",
+                  "poleIds": ["CTB:001965"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7733,6 +8575,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -7747,6 +8591,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -7765,6 +8611,7 @@
             {
               "stop": {
                 "id": "KMB:548DAB3A4F71EB68",
+                "poleIds": ["KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7785,6 +8632,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -7803,6 +8652,7 @@
             {
               "stop": {
                 "id": "CTB:001965",
+                "poleIds": ["CTB:001965"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7823,6 +8673,8 @@
               "etas": [
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -7841,12 +8693,13 @@
         },
         {
           "name": "a-failure-is-attributed-to-the-card-whose-pole-it-names",
-          "why": "A `NearbyStop.stop.id` may be a merged `P:` place id while an `EtaFailure.stopId` is always a pole, so attribution goes through `memberStopIds` exactly as readings do. Comparing the two directly would leave every merged place — which is most of the interesting ones — looking healthy while its kerbs refused, and a list of cards is precisely where that is invisible.",
+          "why": "An `EtaFailure.stopId` is a pole, so attribution goes through `poleIds` exactly as readings do. Matched on the place's own id, a merged place would look healthy while its other kerbs refused, and a list of cards is precisely where that is invisible.",
           "args": {
             "stops": [
               {
                 "stop": {
-                  "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                  "id": "CTB:001965",
+                  "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -7876,6 +8729,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -7890,6 +8745,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -7916,7 +8773,8 @@
           "expect": [
             {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -7942,6 +8800,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -7956,6 +8816,8 @@
                 },
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -7989,7 +8851,8 @@
             "stops": [
               {
                 "stop": {
-                  "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                  "id": "CTB:001965",
+                  "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -8019,6 +8882,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -8033,6 +8898,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -8059,7 +8926,8 @@
           "expect": [
             {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -8085,6 +8953,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -8099,6 +8969,8 @@
                 },
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -8122,7 +8994,8 @@
             "stops": [
               {
                 "stop": {
-                  "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                  "id": "CTB:001965",
+                  "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -8162,6 +9035,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -8176,6 +9051,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -8193,7 +9070,8 @@
           "expect": [
             {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -8219,6 +9097,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -8233,6 +9113,8 @@
                 },
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -8256,7 +9138,8 @@
             "stops": [
               {
                 "stop": {
-                  "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                  "id": "CTB:001965",
+                  "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
@@ -8286,6 +9169,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -8300,6 +9185,8 @@
               },
               {
                 "routeId": "CTB:170:inbound:1",
+                "routeNo": "170",
+                "bound": "inbound",
                 "stopId": "CTB:001965",
                 "operator": "CTB",
                 "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -8334,7 +9221,8 @@
           "expect": [
             {
               "stop": {
-                "id": "P:CTB:001965+KMB:548DAB3A4F71EB68",
+                "id": "CTB:001965",
+                "poleIds": ["CTB:001965", "KMB:548DAB3A4F71EB68"],
                 "name": {
                   "en": "Belair Garden, Tai Chung Kiu Road",
                   "zh-Hant": "富豪花園, 大涌橋路",
@@ -8360,6 +9248,8 @@
               "etas": [
                 {
                   "routeId": "KMB:86K:outbound:1",
+                  "routeNo": "86K",
+                  "bound": "outbound",
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "arrivals": ["2026-07-30T10:55:31+08:00", "2026-07-30T11:06:22+08:00"],
@@ -8374,6 +9264,8 @@
                 },
                 {
                   "routeId": "CTB:170:inbound:1",
+                  "routeNo": "170",
+                  "bound": "inbound",
                   "stopId": "CTB:001965",
                   "operator": "CTB",
                   "arrivals": ["2026-07-30T10:58:00+08:00"],
@@ -8440,6 +9332,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -8462,6 +9355,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -8484,6 +9378,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -8506,6 +9401,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -8530,6 +9426,8 @@
             "etas": [
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:001028",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -8538,6 +9436,8 @@
               },
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:002261",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:41:00+08:00"],
@@ -8570,6 +9470,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -8588,6 +9489,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:001028",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -8599,6 +9502,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -8621,6 +9525,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -8639,6 +9544,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:002261",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:41:00+08:00"],
@@ -8650,6 +9557,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -8698,6 +9606,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -8716,6 +9625,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:91:outbound:1",
+                    "routeNo": "91",
+                    "bound": "outbound",
                     "stopId": "CTB:001028",
                     "operator": "CTB",
                     "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -8727,6 +9638,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -8749,6 +9661,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -8767,6 +9680,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:91:outbound:1",
+                    "routeNo": "91",
+                    "bound": "outbound",
                     "stopId": "CTB:002261",
                     "operator": "CTB",
                     "arrivals": ["2026-08-10T22:41:00+08:00"],
@@ -8778,6 +9693,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -8801,6 +9717,8 @@
             "etas": [
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:002261",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:41:00+08:00"],
@@ -8833,6 +9751,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -8855,6 +9774,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -8877,6 +9797,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -8895,6 +9816,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:002261",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:41:00+08:00"],
@@ -8906,6 +9829,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -8954,6 +9878,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -8976,6 +9901,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -8998,6 +9924,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -9020,6 +9947,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -9044,6 +9972,8 @@
             "etas": [
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:001028",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -9076,6 +10006,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -9094,6 +10025,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:001028",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -9105,6 +10038,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -9127,6 +10061,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -9149,6 +10084,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -9197,6 +10133,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -9219,6 +10156,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -9241,6 +10179,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -9263,6 +10202,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -9310,6 +10250,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -9332,6 +10273,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -9354,6 +10296,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -9376,6 +10319,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -9425,6 +10369,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -9447,6 +10392,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -9469,6 +10415,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -9491,6 +10438,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -9515,6 +10463,8 @@
             "etas": [
               {
                 "routeId": "CTB:5B:outbound:1",
+                "routeNo": "5B",
+                "bound": "outbound",
                 "stopId": "CTB:001028",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -9547,6 +10497,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -9569,6 +10520,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -9591,6 +10543,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -9613,6 +10566,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -9662,6 +10616,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -9684,6 +10639,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -9706,6 +10662,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -9728,6 +10685,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -9752,6 +10710,8 @@
             "etas": [
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:001406",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:58:00+08:00"],
@@ -9784,6 +10744,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -9806,6 +10767,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -9828,6 +10790,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -9850,6 +10813,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -9868,6 +10832,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:001406",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:58:00+08:00"],
@@ -9905,6 +10871,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -9927,6 +10894,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -9949,6 +10917,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -9971,6 +10940,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -9995,6 +10965,8 @@
             "etas": [
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:001028",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -10044,6 +11016,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -10062,6 +11035,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:001028",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -10073,6 +11048,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -10095,6 +11071,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -10117,6 +11094,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -10183,6 +11161,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -10201,6 +11180,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:91:outbound:1",
+                    "routeNo": "91",
+                    "bound": "outbound",
                     "stopId": "CTB:001028",
                     "operator": "CTB",
                     "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -10212,6 +11193,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -10234,6 +11216,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -10256,6 +11239,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -10289,6 +11273,8 @@
             "etas": [
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:001028",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -10321,6 +11307,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -10339,6 +11326,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:001028",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -10350,6 +11339,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -10372,6 +11362,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -10394,6 +11385,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -10442,6 +11434,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -10464,6 +11457,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -10486,6 +11480,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -10508,6 +11503,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -10531,6 +11527,8 @@
             "etas": [
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:001028",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -10563,6 +11561,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -10581,6 +11580,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:001028",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -10592,6 +11593,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -10614,6 +11616,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -10636,6 +11639,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -10684,6 +11688,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -10706,6 +11711,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -10728,6 +11734,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -10750,6 +11757,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -10774,6 +11782,8 @@
             "etas": [
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:001028",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -10782,6 +11792,8 @@
               },
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:002261",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:41:00+08:00"],
@@ -10814,6 +11826,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -10832,6 +11845,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:001028",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -10843,6 +11858,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -10865,6 +11881,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -10883,6 +11900,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:002261",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:41:00+08:00"],
@@ -10894,6 +11913,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -10942,6 +11962,7 @@
                   "seq": 0,
                   "stop": {
                     "id": "CTB:001028",
+                    "poleIds": ["CTB:001028"],
                     "name": {
                       "en": "Choi Hung Estate",
                       "zh-Hant": "彩虹邨",
@@ -10964,6 +11985,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "CTB:002166",
+                    "poleIds": ["CTB:002166"],
                     "name": {
                       "en": "Ngau Chi Wan",
                       "zh-Hant": "牛池灣",
@@ -10986,6 +12008,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "CTB:002261",
+                    "poleIds": ["CTB:002261"],
                     "name": {
                       "en": "Clear Water Bay Road",
                       "zh-Hant": "清水灣道",
@@ -11008,6 +12031,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "CTB:001406",
+                    "poleIds": ["CTB:001406"],
                     "name": {
                       "en": "Ha Yeung Village",
                       "zh-Hant": "下洋村",
@@ -11032,6 +12056,8 @@
             "etas": [
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:001028",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -11040,6 +12066,8 @@
               },
               {
                 "routeId": "CTB:91:outbound:1",
+                "routeNo": "91",
+                "bound": "outbound",
                 "stopId": "CTB:001028",
                 "operator": "CTB",
                 "arrivals": ["2026-08-10T22:52:00+08:00"],
@@ -11072,6 +12100,7 @@
                 "seq": 0,
                 "stop": {
                   "id": "CTB:001028",
+                  "poleIds": ["CTB:001028"],
                   "name": {
                     "en": "Choi Hung Estate",
                     "zh-Hant": "彩虹邨",
@@ -11090,6 +12119,8 @@
                 },
                 "eta": {
                   "routeId": "CTB:91:outbound:1",
+                  "routeNo": "91",
+                  "bound": "outbound",
                   "stopId": "CTB:001028",
                   "operator": "CTB",
                   "arrivals": ["2026-08-10T22:35:00+08:00"],
@@ -11101,6 +12132,7 @@
                 "seq": 1,
                 "stop": {
                   "id": "CTB:002166",
+                  "poleIds": ["CTB:002166"],
                   "name": {
                     "en": "Ngau Chi Wan",
                     "zh-Hant": "牛池灣",
@@ -11123,6 +12155,7 @@
                 "seq": 2,
                 "stop": {
                   "id": "CTB:002261",
+                  "poleIds": ["CTB:002261"],
                   "name": {
                     "en": "Clear Water Bay Road",
                     "zh-Hant": "清水灣道",
@@ -11145,6 +12178,7 @@
                 "seq": 3,
                 "stop": {
                   "id": "CTB:001406",
+                  "poleIds": ["CTB:001406"],
                   "name": {
                     "en": "Ha Yeung Village",
                     "zh-Hant": "下洋村",
@@ -11178,6 +12212,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -11186,6 +12222,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -11198,6 +12236,8 @@
           "expect": [
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -11206,6 +12246,8 @@
             },
             {
               "routeId": "KMB:49X:outbound:1",
+              "routeNo": "49X",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -11221,6 +12263,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -11229,6 +12273,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -11241,6 +12287,8 @@
           "expect": [
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -11249,6 +12297,8 @@
             },
             {
               "routeId": "KMB:49X:outbound:1",
+              "routeNo": "49X",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -11264,6 +12314,8 @@
             "etas": [
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -11272,6 +12324,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -11284,6 +12338,8 @@
           "expect": [
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -11299,6 +12355,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -11307,6 +12365,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -11315,6 +12375,8 @@
               },
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:9F0D1B0B21D0C0A6",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:57:10+08:00"],
@@ -11327,6 +12389,8 @@
           "expect": [
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -11335,6 +12399,8 @@
             },
             {
               "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
               "stopId": "KMB:9F0D1B0B21D0C0A6",
               "operator": "KMB",
               "arrivals": ["2026-07-30T10:57:10+08:00"],
@@ -11350,6 +12416,8 @@
             "etas": [
               {
                 "routeId": "KMB:86K:outbound:1",
+                "routeNo": "86K",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:55:31+08:00"],
@@ -11358,6 +12426,8 @@
               },
               {
                 "routeId": "KMB:49X:outbound:1",
+                "routeNo": "49X",
+                "bound": "outbound",
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "arrivals": ["2026-07-30T10:56:52+08:00"],
@@ -11430,7 +12500,7 @@
         },
         {
           "name": "a-narrowed-target-carries-its-arity-and-its-routes",
-          "why": "The count is what keeps each target self-delimiting under one separator. Without it `{P:KMB:A+KMB:B}` and `{P:KMB:A, routes:[KMB:B]}` — two different subscriptions — would spell the same key, because `+` separates the members of a place id and `:` is inside every id. That collision is a failure to resubscribe, which is silent.",
+          "why": "The count is what keeps each target self-delimiting under one separator: without it, where one target's routes end and the next target begins would have to be read out of the shape of the ids. Two subscriptions sharing one key is a failure to resubscribe, which is silent.",
           "args": {
             "targets": [
               {
@@ -11440,18 +12510,6 @@
             ]
           },
           "expect": "KMB:A|2|KMB:1:outbound:1|KMB:6:outbound:1"
-        },
-        {
-          "name": "a-place-id-with-a-plus-is-not-mistaken-for-a-route-list",
-          "why": "The collision the arity field prevents, from the other side: a merged place id contains `+`, and this key must be different from the narrowed single-pole target above. Both rows are needed — either alone passes an implementation that used `+` as its route separator.",
-          "args": {
-            "targets": [
-              {
-                "stopId": "P:KMB:A+KMB:B"
-              }
-            ]
-          },
-          "expect": "P:KMB:A+KMB:B|*"
         }
       ]
     },
@@ -11843,9 +12901,9 @@
           "expect": null
         },
         {
-          "name": "a-place-id-is-not-a-route-id",
+          "name": "a-legacy-place-id-is-not-a-route-id",
           "args": {
-            "routeId": "P:22.31+114.16"
+            "routeId": "P:CTB:001965+KMB:548DAB3A4F71EB68"
           },
           "expect": null
         },
