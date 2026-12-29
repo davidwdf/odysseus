@@ -17,7 +17,8 @@ order, or jump to what you need:
 | 08 | [Decision Log](./08-decision-log.md) | Every key decision with rationale (ADR-style) |
 | 09 | [Theme & Design System](./09-theme.md) | Tokens, palettes, type scale, livery-theme layering |
 | 10 | [Scaffold & Running It](./10-scaffold-and-running.md) | The actual monorepo skeleton + how to install/run/deploy |
-| 11 | [Status & Where to Continue](./11-status.md) | **Living handoff** — what's done, what's next (read to resume) |
+| 11 | [Status](./11-status.md) | One page: where things stand and what is next. History is in [`archive/`](./archive/11-status-to-2026-09.md) |
+| 12 | [Android](./12-android.md) | The Kotlin app: modules, on-device database, id model, live times |
 
 ### Research & proposals (2026-06-09)
 - [`research/`](./research/README.md) — deep dive into **all HK bus open data** (by provider + availability matrix), our feature inventory & gaps, competitive analysis, and data-display ideas.
@@ -25,15 +26,8 @@ order, or jump to what you need:
 
 ## The 60-second summary
 
-- **One spec, three renderers** ([ADR-075](./08-decision-log.md#adr-075--three-renderers-one-executable-spec-and-drift-defined-on-the-spec-rather-than-the-pixels),
-  2026-08-03 — supersedes the earlier *"one codebase, three targets"*). An installable **PWA ships
-  first**; iOS and Android are **hand-written** (Swift / Kotlin), idiomatic for their platform, and all
-  three renderers are measured against the same executable spec — the wire contract, the corpus, the
-  generated tokens and strings, and the component specs. Web is moving from Expo/`react-native-web` to
-  **plain React**; the plan is [`proposals/04`](./proposals/04-platform-idiomatic-renderers.md), and it has
-  started — **WP6-0 gave `apps/web` its shell** (router, offline, locale, appearance) with one ported screen
-  ([ADR-082](./08-decision-log.md#adr-082--the-web-shell-before-the-web-screens-a-router-over-a-declared-destination-set-and-one-pwa-policy-for-two-apps)).
-  **No component spec exists yet**; WP6-1 writes the first, and the Expo PWA is still what ships.
+- **One spec, native renderers.** `apps/web` is a plain-React PWA and `apps/android` is Kotlin + Compose, both
+  tested against the same corpus, tokens and strings. iOS (Swift) comes later.
 - **Open data, no API keys.** Every HK bus operator publishes free real-time arrival APIs.
   We normalize them into one canonical model.
 - **Cloudflare edge stack.** Compute runs close to Hong Kong and to the upstream APIs, which

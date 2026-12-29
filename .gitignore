@@ -21,6 +21,7 @@ android/
 # gate pass on this machine while a clean checkout had nothing to compare against — a green gate over
 # missing files. Re-included explicitly, and as directories: git does not descend into a directory
 # excluded by an `ios/`-style pattern, so a `**` negation alone would never reach them.
+!apps/android/
 !packages/i18n/generated/ios/
 !packages/i18n/generated/android/
 # Same trap, same fix: `packages/contract/native/{ios,android}` holds the XCTest and JUnit conformance

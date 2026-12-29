@@ -21,7 +21,26 @@ the `DataSource` interface and the UI do not change.
       wave were the same mistake — *a minibus route number treated as an identity*. The canonical id has
       been right since ADR-047; the thing to audit is every consumer that reaches past it for `route`.
       Known-clean: the search index's collapse key (keyed on termini, ADR-047) and the live-ETA resolution
-      (`gmbCanonicalByLive`, keyed on `gtfsId`). Not yet audited: `stop-route.ts`, favourites keys.
+      (`gmbCanonicalByLive`, keyed on `gtfsId`), and since 2026-12-29 the stop rows, cards and favourites.
+- [x] **A minibus route could be hidden behind another with the same number.** Fixed 2026-12-29 on web and Android
+      (`eta#etaLineKey`, `stop-detail#dedupeRoutes`): a minibus row is its number and destination, and two routes
+      to one destination share a row showing the sooner bus. At 40 poles the operator spells one terminus two ways in
+      Chinese and one way in English, so an English reader sees two alike rows.
+- [ ] **The minibus API blocks an address that asks too fast.** About 700 requests in a few minutes earned a 403 for
+      this Mac on 2026-12-29. The exact limit is unpublished. A phone asks far less, but every web rider shares the
+      Worker's few addresses: find the limit before deploying the web app.
+- [ ] **Citybus loops change direction halfway in the feed.** A stop board on the far half of about 30 loop
+      variants shows times under the wrong direction's row, or none. Fix in the edge and Android together.
+- [ ] **A reading's remark is its first row's**, so a Citybus time can read "KMB Cycle", and a minibus list that
+      starts live hides a later "Scheduled".
+- [ ] **`etaReadout` reads only the first arrival**, so a bus that has just left hides the ones behind it. Android
+      filters departed arrivals first; the web probably shows the fault. Fix in the kernel, then drop the filter.
+- [ ] **`inferBusMarkers` cannot tell "unknown" from "no bus".** Android leaves failed stops out before calling it.
+      Give the rule a third value, and export the token placement that `BusRail.kt` repeats.
+- [ ] **The web says "No scheduled service" when nothing is due.** Android says "No arrivals due".
+- [ ] **Stop detail:** several kerbs can share the heading "KMB", and night routes show a frequency by day.
+- [ ] **Android:** offline with no earlier times still says "showing the last times we had"; listen through
+      TalkBack; check the LWB chip's contrast; the bundled dataset only updates with the app.
 - [ ] **Light Rail (LRT) & MTR heavy rail** — different domain (rail), but the canonical model can host it.
 - [ ] **Ferries** (Star Ferry / franchised ferries) — if scope expands beyond buses.
 
@@ -79,8 +98,7 @@ the `DataSource` interface and the UI do not change.
       (1) `pickName` scores by string length, and GMB's road-first names are longer — the merged Belair place comes
       out named *"Tai Chung Kiu Road, outside Belair Gardens"* instead of *"Belair Garden"*. Prefer the
       **landmark-led** name, not the longest.
-      (2) Absorbing GMB poles mints new `P:` ids, which silently orphans saved favourites — this must land **after**
-      or **with** the WP2-5 favourite-id migration, not before.
+      (2) Absorbing GMB poles no longer endangers saved favourites: ids are pole ids since ADR-179.
       **Not fixable here, and worth knowing before anyone tries:** `GMB:20001553` is a *single* id for two
       physically separate boarding points at opposite ends of the Belair kerb (65A/65S/67A/67K at one, 803/804 at
       the other). Verified against the GMB government API directly — `route-stop/2009119/1` and
@@ -1310,8 +1328,6 @@ written down.
 - [ ] Upstash Redis (only if we need true Redis semantics beyond KV + Durable Objects).
 - [ ] Analytics (privacy-respecting) for most-watched stops → smarter pre-warming of caches.
 - [ ] Self-hosted MapLibre tiles (if tile-provider cost/limits become an issue).
-- [ ] Git-native pre-commit hook (shared `.githooks/`) mirroring the docs-freshness check for
-      non-Claude contributors. See [Decision Log ADR-013](./08-decision-log.md).
 
 ## Design / brand
 - [x] **App icon — DONE.** Clean road-sign / transit-pictogram: a **side-profile double-decker**,

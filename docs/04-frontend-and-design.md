@@ -147,7 +147,7 @@ A smart, real concern — and the reason it pushes you toward PWA is exactly the
   always reports a next departure — drawn faithfully that is a token permanently parked on the first
   node, which reads as a bus you could catch. The route rail only shows it once it is within
   **120 s** of leaving (`ORIGIN_BUS_DEPARTS_WITHIN_SEC` / `visibleBusMarkers` in
-  `@nextbus/core/route-detail`, alongside `upcoming`, `isOriginStop` and the circular-route
+  `@nextbus/core/route-detail`, alongside `upcoming` and the circular-route
   header naming). The threshold is a judgement about honest presentation, not a property of the
   feed, so it is named, pinned by `spec/route-detail.spec.json`, and hand-ported with the rest of
   the kernel rather than re-invented per platform.
@@ -328,7 +328,7 @@ keeps the rendering and the hooks.
   point*, so a line boarding at two ids of one physical pole is one row — the display half of the fold.
   The surviving row comes back with its own raw id untouched.
 - **`operatorsOf`** — the "served by" line, first-seen order, derived from the routes because a
-  merged `P:` id has no operator of its own.
+  merged place has no single operator of its own.
 - **`orderPoles`** — pole groups (and their map dots) in three tiers: the pole the rider arrived
   from (`?pole=` — they have already named their kerb, so it outranks a nearer one they cannot board
   at), then nearest, then the server's own member order, which is arbitrary but *stable*, so the

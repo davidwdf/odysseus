@@ -45,6 +45,8 @@ not have to scrape anything.**
   pass the remark through and `classifyRemark` tags it so the UI styles it honestly (ADR-008). Whole route-stops can be
   `enabled:false` (we skip them).
 - **Gotcha:** the host **403s an empty `User-Agent`** (the Workers-runtime default). The adapter sends one. See ADR-047.
+- **Gotcha:** it also **403s an address that asks too fast** (about 700 requests in a few minutes, 2026-12-29). It
+  cleared within two minutes. Do not sample it in bulk.
 - Spec: `https://data.etagmb.gov.hk/static/GMB_ETA_API_Specification.pdf`
 
 ### Why the hosts & versions differ (KMB `v1` vs Citybus `v2`, and the `rt.` subdomain)
@@ -70,6 +72,9 @@ are **not comparable** to each other and don't mean "older vs newer tech":
 - **GTFS** + "Routes and Fares of Public Transport" on data.gov.hk give a standardized,
   cross-operator static model (routes, stops, sequences, fares). We use this as the **backbone**
   of our canonical static dataset, then map its IDs to each operator's realtime API IDs.
+- **Citybus batch stop board:** `https://rt.data.gov.hk/v1/transport/batch/stop-eta/CTB/{stop}?lang=en|zh-hant|zh-hans`
+  answers every route at a stop in one call, one language per call. Used by Android (ADR-180); the Worker still
+  asks per route.
 - Useful open-source prior art: [`hkbus/hk-bus-crawling`](https://github.com/hkbus/hk-bus-crawling)
   already consolidates KMB/CTB route/stop/fare data aligned to the data.gov.hk ETA APIs. Great
   reference for the normalization mapping (licence-permitting; verify before reuse).
@@ -138,8 +143,8 @@ appear **once**, listing both operators' routes. `buildPlaces` (`data-normalize/
    `怡和大廈, 干諾道中`), so we match the **landmark head** (before the first `,`/`(`) in en **or** zh, not
    the full string. Greedy nearest-first; conservative by design (under-merge over over-merge).
 
-A merged place reuses the canonical `Stop` (its `sources[]` carries both operator ids); the place id is
-self-describing (`P:<memberId>+<memberId>`) so the edge resolves members from the id alone. Future: looser
+A merged place reuses the canonical `Stop` (its `sources[]` carries both operator ids); the place's id
+is its lowest member pole id, and any pole id resolves to the place holding it (ADR-179). Future: looser
 token-overlap matching and a manual override table for tricky cases.
 
 This runs **offline in the daily dataset build**, not at request time, so it never costs the user

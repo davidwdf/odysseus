@@ -121,7 +121,8 @@ export function workboxConfig({ distDir, apiOrigin }) {
         urlPattern: api('index'),
         handler: 'StaleWhileRevalidate',
         options: {
-          cacheName: 'nextbus-search-index',
+          // Renamed when a stop gained `operators`: an index cached before that would break stop filtering.
+          cacheName: 'nextbus-search-index-v2',
           cacheableResponse: cacheable,
           expiration: { maxEntries: 2, maxAgeSeconds: 7 * 24 * 60 * 60 },
         },

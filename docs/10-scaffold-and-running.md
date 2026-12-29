@@ -104,10 +104,8 @@ curl "http://localhost:8787/v1/nearby?lat=22.3193&lng=114.1694&radius=500"
 curl "http://localhost:8787/v1/stop/KMB%3A<stopId>"            # → StopDetail (routes + next ETA)
 curl "http://localhost:8787/v1/route/KMB%3A6%3Aoutbound%3A1"   # → RouteDetail (ordered stops)
 curl "http://localhost:8787/v1/etas/KMB%3A<stopId>"            # → { etas, failed? } — what getEtas calls
-# …and the batch (WP5-7): the parameter REPEATS, and each id is percent-encoded. A place id contains
-# `+`, which a query string decodes as a space — so `%2B` or the id is rejected. `,` would be ambiguous:
-# it is a legal `idchar`, and `%2C` is decoded before any delimiter could be split on.
-curl "http://localhost:8787/v1/etas?ids=KMB%3A<stopId>&ids=P%3AKMB%3A<a>%2BCTB%3A<b>"   # → { reports: […] }
+# …and the batch: the parameter REPEATS, and each id is percent-encoded.
+curl "http://localhost:8787/v1/etas?ids=KMB%3A<stopId>&ids=CTB%3A<stopId>"   # → { reports: […] }
 
 # /v1/index → SearchIndex (compact routes + stops for on-device search and the keypad)
 curl -s "http://localhost:8787/v1/index" | head -c 200
@@ -118,8 +116,7 @@ curl -sI "http://localhost:8787/v1/tiles/label/tc/16/53550/28598.png"   # {lang}
 
 # /v1/live?targets=… → the live-ETA socket (ADR-056). curl can only see the refusals, which is who
 # the taxonomy envelope is for: a browser can read neither the status nor the body of a failed
-# WebSocket handshake. Targets must be **percent-encoded** — `+` decodes to a space, and a place id
-# is `P:<member>+<member>`.
+# WebSocket handshake. Targets must be **percent-encoded**.
 curl -i "http://localhost:8787/v1/live"                                  # 400: needs Upgrade: websocket
 curl -i -H "Upgrade: websocket" "http://localhost:8787/v1/live"          # 400: needs ?targets=
 curl -i -H "Upgrade: websocket" "http://localhost:8787/v1/live?targets=KMB%3A<stopId>"   # 101

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Gate for WP1-2: ids are read through the grammar in `packages/core/src/ids.ts`, never taken apart
-// inline.
+// Gate: an id is opaque. Every fact inside one is also a field on the wire, so nothing reads it back out —
+// not with an inline split (WP1-2), and not through the parser either. Three places may still take an id
+// apart: `packages/core/src/ids.ts`, which mints them; the edge and the live protocol, which ask only
+// *whether* a string from outside is an id; and the migration of ids saved under the old scheme.
 //
 // WHY A MECHANICAL CHECK, WHEN THE SITES ARE ALREADY FIXED
 // Because the fix does not stay fixed on its own. `id.split(':')[0]` is three seconds of typing, it
-// reads as obviously correct, and it *is* correct until the id is a merged place id — at which point
-// it returns `"P"`, gets cast to `OperatorId`, and paints a pin in the fallback colour. Nothing
-// throws, no test fails, and the only symptom is a wrong pixel nobody can trace back to a cause. A
+// reads as obviously correct, and it *is* correct until the scheme changes: a place id used to begin
+// `"P"`, which got cast to `OperatorId` and painted a pin in the fallback colour. Nothing
+// threw, no test failed, and the only symptom was a wrong pixel nobody could trace back to a cause. A
 // review habit does not catch that reliably; twelve sites accumulated while everyone was reviewing
 // carefully. So the property is enforced instead of hoped for.
 //
@@ -19,6 +21,8 @@
 // by two lines between being written and being worked on, because someone added a comment above one
 // of them. A gate whose allowlist goes stale every time an unrelated line is inserted teaches people
 // to regenerate it without reading it, which is worse than having no gate.
+//
+// Run `node scripts/check-no-adhoc-id-parsing.mjs --selftest` to watch each rule fail on purpose.
 
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -29,11 +33,11 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 /**
  * The shapes of ad-hoc id parsing that have actually appeared in this repository. Each is a way of
- * reading a *structural delimiter* of the id grammar — `:` between fields, `+` between place
- * members, `|` between the halves of a favourite key — without going through the parser.
+ * reading a *structural delimiter* of the id grammar — `:` between fields, `+` between a legacy place
+ * id's members, `|` between the halves of a favourite key — without going through the parser.
  *
  * Not covered, and worth knowing about rather than assuming away: id *introspection* that never
- * splits, e.g. `stopId.includes(`${op}:`)` in `packages/core/src/search.ts`. It is a genuine
+ * splits, e.g. `stopId.includes(`${op}:`)`. It is a genuine
  * instance of the same problem (a raw stop id of `CTB99999` under KMB would false-match Citybus),
  * but a pattern general enough to catch it flags plenty of innocent string work, and a gate with a
  * high false-positive rate gets bypassed. Recorded in the WP1-2 report instead of half-caught here.
@@ -42,12 +46,12 @@ const PATTERNS = [
   {
     id: 'split-colon',
     re: /\.split\((['"]):\1\)/,
-    hint: 'use parseStopId / parseRouteId from @nextbus/core',
+    hint: 'read the field the wire carries (operator, routeNo, bound, operatorRouteId, …)',
   },
   {
     id: 'split-plus',
     re: /\.split\((['"])\+\1\)/,
-    hint: 'use parsePlaceId / memberStopIds from @nextbus/core',
+    hint: 'read `Stop.poleIds`',
   },
   {
     id: 'split-pipe',
@@ -57,9 +61,37 @@ const PATTERNS = [
   {
     id: 'place-prefix-test',
     re: /\.startsWith\((['"])P:\1\)/,
-    hint: 'use memberStopIds / parseStopOrPlaceId from @nextbus/core',
+    hint: 'no current id has this form; a saved one goes through migrateFavouriteKeys / migrateRecentStops',
   },
 ]
+
+/** Functions that take an id apart, and the files that may name them. */
+const VALIDATOR_FILES = new Set([
+  'apps/edge/src/index.ts',
+  'apps/edge/src/stop-route.ts',
+  'packages/core/src/live.ts',
+])
+const MIGRATION_FILES = new Set(['packages/core/src/favourites.ts'])
+/** The suites of the parser and of the migration, which have to call what they test. */
+const PARSER_TESTS = new Set([
+  'packages/core/test/ids.test.ts',
+  'packages/core/test/favourites.test.ts',
+])
+
+const PARSER = {
+  id: 'parser-call',
+  re: /\b(parseRouteId|parseStopId)\b/,
+  hint:
+    'read the field the wire carries. Only a check that input from outside *is* an id may parse one, ' +
+    'as `parseStopId(id) === null`, in the files VALIDATOR_FILES names',
+}
+const LEGACY = {
+  id: 'legacy-migration',
+  re: /\b(migrateStopId|expandLegacyFavoriteKey)\b/,
+  hint: 'call migrateFavouriteKeys / migrateRecentStops, which own the version gate',
+}
+/** A validity test and nothing else: the parsed parts are never bound, so no fact can be read. */
+const NULL_TEST = /\b(?:parseRouteId|parseStopId)\([^()]*\) === null/g
 
 /**
  * Files that are allowed to contain the grammar, because they *are* the grammar. Not exceptions:
@@ -82,7 +114,7 @@ const GRAMMAR_FILES = new Set([
  * Recorded exceptions. **Empty on purpose.** To add one:
  *
  *   { file: 'apps/foo/bar.ts', snippet: "const x = id.split(':')", why: 'one line: why it cannot
- *     use the parser yet, and what removes it' }
+ *     use the field yet, and what removes it' }
  *
  * `snippet` is matched against the offending line with whitespace collapsed, so re-indenting or
  * moving the line does not invalidate it, but editing the code does — which is when the exception
@@ -124,27 +156,129 @@ function sourceFiles() {
   return [...new Set(out.split('\0').filter(Boolean))]
 }
 
+/** The import statement's names, minus any that is renamed: an alias would hide the calls. */
+const withoutImports = (src) =>
+  src.replace(/^import\b[^;]*?\bfrom\s*(['"]).*?\1/gms, (statement) =>
+    / as /.test(statement) ? statement : statement.replace(/[^\n]/g, ''),
+  )
+
+/** Every finding in one file. Pure, so `--selftest` drives the same code as the live run. */
+function scan(file, src) {
+  if (GRAMMAR_FILES.has(file)) return []
+  const found = []
+  const eachLine = (text, visit) =>
+    text.split('\n').forEach((line, i) => {
+      // Whole-line comments are prose, and prose about the grammar is what we *want* people writing.
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) return
+      const pattern = visit(line)
+      if (pattern) found.push({ file, line: i + 1, code: normalize(line), pattern })
+    })
+
+  eachLine(src, (line) => PATTERNS.find((p) => p.re.test(line)))
+  if (PARSER_TESTS.has(file)) return found
+
+  const validator = VALIDATOR_FILES.has(file)
+  eachLine(validator ? withoutImports(src) : src, (line) =>
+    PARSER.re.test(validator ? line.replace(NULL_TEST, '') : line) ? PARSER : undefined,
+  )
+  if (!MIGRATION_FILES.has(file))
+    eachLine(src, (line) => (LEGACY.re.test(line) ? LEGACY : undefined))
+  return found
+}
+
+// ── --selftest ─────────────────────────────────────────────────────────────────────────────────
+
+const VIEW = 'apps/web/src/screens/Nearby.tsx'
+const EDGE = 'apps/edge/src/stop-route.ts'
+const KERNEL = 'packages/core/src/live.ts'
+
+const SCENARIOS = [
+  ['a clean file (control)', VIEW, 'const no = eta.routeNo', []],
+  ['prose about the parser (control)', VIEW, '// parseRouteId(id) used to be here', []],
+  ['an inline split', VIEW, "const op = id.split(':')[0]", ['split-colon']],
+  ['a legacy place split', VIEW, "id.split('+')", ['split-plus']],
+  ['a favourite split', VIEW, "key.split('|')", ['split-pipe']],
+  ['a legacy place test', VIEW, "if (id.startsWith('P:')) x()", ['place-prefix-test']],
+  [
+    'a view importing the parser',
+    VIEW,
+    "import { parseStopId } from '@nextbus/core'",
+    ['parser-call'],
+  ],
+  [
+    'a view parsing, even as a null test',
+    VIEW,
+    'if (parseStopId(id) === null) x()',
+    ['parser-call'],
+  ],
+  ['a test parsing', 'apps/edge/test/x.test.ts', 'parseRouteId(id)?.routeNo', ['parser-call']],
+  [
+    'the edge validating input (control)',
+    EDGE,
+    "import {\n  parseStopId,\n} from '@nextbus/core'\nif (parseStopId(id) === null) throw e",
+    [],
+  ],
+  ['the edge reading a fact', EDGE, 'const op = parseStopId(id)?.operator', ['parser-call']],
+  [
+    'a fact read beside a null test',
+    EDGE,
+    'if (parseStopId(a) === null || parseStopId(b).operator) x()',
+    ['parser-call'],
+  ],
+  ['binding the parts', KERNEL, 'const parts = parseRouteId(id)', ['parser-call']],
+  [
+    'an alias that would hide the calls',
+    EDGE,
+    "import { parseRouteId as p } from '@nextbus/core'",
+    ['parser-call'],
+  ],
+  ['the migration (control)', 'packages/core/src/favourites.ts', 'migrateStopId(id)', []],
+  ['the migration called elsewhere', VIEW, 'migrateStopId(id)', ['legacy-migration']],
+]
+
+function selftest() {
+  console.log('check-no-adhoc-id-parsing --selftest: watching the gate fail on purpose')
+  let failed = 0
+  for (const [name, file, src, want] of SCENARIOS) {
+    const got = scan(file, src).map((f) => f.pattern.id)
+    const ok = got.join() === want.join()
+    if (!ok) failed += 1
+    console.log(`  ${ok ? '✓' : '✗'} ${name} → ${got.join(', ') || '(no findings)'}`)
+  }
+  if (failed > 0) {
+    console.error(`\n✗ ${failed} selftest scenario(s) did not behave as documented.`)
+    process.exit(1)
+  }
+  console.log(`  ✓ all ${SCENARIOS.length} scenarios behaved as documented.`)
+}
+
+if (process.argv.includes('--selftest')) {
+  selftest()
+  process.exit(0)
+}
+
 const files = sourceFiles()
 const findings = []
+const scanned = new Set()
 for (const file of files) {
   const posix = file.split(sep).join('/')
-  if (GRAMMAR_FILES.has(posix)) continue
   let src
   try {
     src = readFileSync(join(repoRoot, file), 'utf8')
   } catch {
     continue // listed but absent (a deleted-but-unstaged file) — nothing to check
   }
-  if (!src.includes('.split(') && !src.includes('.startsWith(')) continue
-  src.split('\n').forEach((line, i) => {
-    // Whole-line comments are prose, and prose about the grammar is what we *want* people writing.
-    if (/^\s*(\/\/|\*|\/\*)/.test(line)) return
-    for (const pattern of PATTERNS) {
-      if (pattern.re.test(line)) {
-        findings.push({ file: posix, line: i + 1, code: normalize(line), pattern })
-      }
-    }
-  })
+  scanned.add(posix)
+  findings.push(...scan(posix, src))
+}
+
+// An exemption for a file that is gone protects nothing and would cover whatever took its name.
+const missing = [...VALIDATOR_FILES, ...MIGRATION_FILES, ...PARSER_TESTS, ...GRAMMAR_FILES].filter(
+  (file) => !scanned.has(file),
+)
+if (missing.length > 0) {
+  console.error(`✗ exempted file(s) that do not exist: ${missing.join(', ')}`)
+  process.exit(1)
 }
 
 const allowed = ALLOWLIST.map((entry) => ({ ...entry, snippet: normalize(entry.snippet), hits: 0 }))
@@ -157,10 +291,10 @@ for (const finding of findings) {
 const stale = allowed.filter((a) => a.hits === 0)
 
 if (unexpected.length > 0 || stale.length > 0) {
-  console.error('✗ ad-hoc id parsing (WP1-2)\n')
+  console.error('✗ an id is being read (ids are opaque)\n')
   if (unexpected.length > 0) {
     console.error(
-      `  ${unexpected.length} unallowed site(s). Ids are parsed once, in packages/core/src/ids.ts:\n`,
+      `  ${unexpected.length} unallowed site(s). Every fact inside an id is also a field:\n`,
     )
     for (const f of unexpected) {
       console.error(`  · ${f.file}:${f.line}  [${f.pattern.id}]`)
@@ -168,7 +302,7 @@ if (unexpected.length > 0 || stale.length > 0) {
       console.error(`      → ${f.pattern.hint}`)
     }
     console.error(
-      '\n  If a site genuinely cannot use the parser yet, add it to ALLOWLIST in this script with a\n' +
+      '\n  If a site genuinely cannot use the field yet, add it to ALLOWLIST in this script with a\n' +
         '  reason. The allowlist is currently empty and the goal is that it stays that way.',
     )
   }
@@ -187,6 +321,6 @@ if (unexpected.length > 0 || stale.length > 0) {
 const remaining =
   ALLOWLIST.length === 0 ? 'allowlist is empty' : `${ALLOWLIST.length} allowed exception(s) left`
 console.log(
-  `✓ no ad-hoc id parsing — ${PATTERNS.length} patterns over ${files.length} source files, ` +
+  `✓ no ad-hoc id parsing — ${PATTERNS.length + 2} patterns over ${files.length} source files, ` +
     `${remaining} (${relative(repoRoot, fileURLToPath(import.meta.url))}).`,
 )

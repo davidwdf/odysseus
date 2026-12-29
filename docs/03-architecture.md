@@ -238,7 +238,7 @@ than one coordinate grid step (2 m) apart** — leaving one member per *boarding
 across 75 places). Two consequences worth knowing:
 
 - **Nothing is deleted.** The folded id keeps its stop record, its route rows, its slot in every
-  route's stop sequence, its `alias:` entry and its place in the `P:` id. Favourites key on a member
+  route's stop sequence, its `alias:` entry and its place in `Stop.poleIds`. Favourites key on a member
   pole id (ADR-062) exactly so clustering changes are survivable, so a fold that removed an id would
   strand every favourite saved at it. The member carries the folded ids in `aliasIds`, and
   `boardingPoleId` (`@nextbus/core`) is the map back — applied at *render* time, where it is only a
@@ -258,8 +258,8 @@ work. Above 2 m the pairs stay as two members — see WP5-11's row in
 [`docs/proposals/03`](./proposals/03-clean-separation-and-phase2-plan.md) for what remains.
 
 **One arrival = one rider line at one boarding pole (WP5-9).** A place is N poles and a route row is
-per pole, so a reading is too: `dedupeEtas` keys on `operator|routeNo|bound|stopId`
-(`etaBoardingKey`), and a line boarding at two poles of a place publishes **two** readings on
+per pole, so a reading is too: `dedupeEtas` keys on `operator|routeNo|bound|stopId` for a bus and on route id
+and pole for a green minibus, whose number does not name a route (`etaBoardingKey`), and a line boarding at two poles of a place publishes **two** readings on
 `/v1/etas/:id`, on `/v1/nearby` and in the `EtaHub` frames. Service-type variants at *one* pole still
 collapse to the soonest — Citybus 969 is listed three times at one kerb — which is what the rule is
 for. Keyed across the place it published one, so the sibling pole's row read "no reading right now"
