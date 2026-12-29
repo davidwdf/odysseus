@@ -1,0 +1,4 @@
+<resources>
+    <!-- The kernel locale that goes with whichever strings Android picked. -->
+    <string name="localeTag" translatable="false">en</string>
+</resources>

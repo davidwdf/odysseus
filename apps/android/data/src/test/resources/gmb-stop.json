@@ -1,0 +1,110 @@
+{
+  "type": "ETA-Stop",
+  "version": "1.0",
+  "generated_timestamp": "2026-12-29T15:33:05.128+08:00",
+  "data": [
+    {
+      "route_id": 2001276,
+      "route_seq": 1,
+      "stop_seq": 1,
+      "enabled": true,
+      "eta": [
+        {
+          "eta_seq": 1,
+          "diff": 3,
+          "timestamp": "2026-12-29T15:36:00.000+08:00",
+          "remarks_tc": "未開出",
+          "remarks_sc": "未开出",
+          "remarks_en": "Scheduled"
+        },
+        {
+          "eta_seq": 2,
+          "diff": 15,
+          "timestamp": "2026-12-29T15:48:00.000+08:00",
+          "remarks_tc": "未開出",
+          "remarks_sc": "未开出",
+          "remarks_en": "Scheduled"
+        },
+        {
+          "eta_seq": 3,
+          "diff": 27,
+          "timestamp": "2026-12-29T16:00:00.000+08:00",
+          "remarks_tc": "未開出",
+          "remarks_sc": "未开出",
+          "remarks_en": "Scheduled"
+        }
+      ]
+    },
+    {
+      "route_id": 2001276,
+      "route_seq": 1,
+      "stop_seq": 17,
+      "enabled": true,
+      "eta": [
+        {
+          "eta_seq": 1,
+          "diff": 4,
+          "timestamp": "2026-12-29T15:36:36.062+08:00",
+          "remarks_tc": null,
+          "remarks_sc": null,
+          "remarks_en": null
+        },
+        {
+          "eta_seq": 2,
+          "diff": 25,
+          "timestamp": "2026-12-29T15:58:26.755+08:00",
+          "remarks_tc": "未開出",
+          "remarks_sc": "未开出",
+          "remarks_en": "Scheduled"
+        },
+        {
+          "eta_seq": 3,
+          "diff": 37,
+          "timestamp": "2026-12-29T16:10:26.755+08:00",
+          "remarks_tc": "未開出",
+          "remarks_sc": "未开出",
+          "remarks_en": "Scheduled"
+        }
+      ]
+    },
+    {
+      "route_id": 2004078,
+      "route_seq": 1,
+      "stop_seq": 5,
+      "enabled": true,
+      "eta": [
+        {
+          "eta_seq": 1,
+          "diff": 2,
+          "timestamp": "2026-12-29T15:35:04.641+08:00",
+          "remarks_tc": null,
+          "remarks_sc": null,
+          "remarks_en": null
+        },
+        {
+          "eta_seq": 2,
+          "diff": 12,
+          "timestamp": "2026-12-29T15:45:15.409+08:00",
+          "remarks_tc": "未開出",
+          "remarks_sc": "未开出",
+          "remarks_en": "Scheduled"
+        },
+        {
+          "eta_seq": 3,
+          "diff": 20,
+          "timestamp": "2026-12-29T15:53:15.409+08:00",
+          "remarks_tc": "未開出",
+          "remarks_sc": "未开出",
+          "remarks_en": "Scheduled"
+        }
+      ]
+    },
+    {
+      "route_id": 2001277,
+      "route_seq": 1,
+      "stop_seq": 1,
+      "enabled": true,
+      "eta": []
+    }
+  ]
+}
