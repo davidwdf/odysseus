@@ -44,9 +44,8 @@ const poleId = (label: string): string => `KMB:POLE-${label}`
 const placeId = (label: string): string => {
   const poles = LIVE_ROUNDS_TOPOLOGY.places[label as keyof typeof LIVE_ROUNDS_TOPOLOGY.places]
   if (!poles) throw new Error(`the fixture names a place "${label}" the topology does not declare`)
-  // A one-pole place is addressed by its pole; a multi-pole place by the merged `P:` id (ADR-042),
-  // exactly as a real client addresses one — which is what makes `memberStopIds` matter downstream.
-  return poles.length === 1 ? poleId(poles[0] as string) : `P:${poles.map(poleId).join('+')}`
+  // A place is addressed by its lowest pole, and the topology lists them in id order.
+  return poleId(poles[0] as string)
 }
 const routeId = (label: string): string => `KMB:${label}:outbound:1`
 const at = (offset: string): string => new Date(NOW_MS + Number(offset) * 60_000).toISOString()
@@ -86,6 +85,8 @@ function reportFor(scenario: LiveRoundsScenario, round: number, place: string): 
     for (const line of answer) {
       etas.push({
         routeId: routeId(line.route),
+        routeNo: line.route,
+        bound: 'outbound',
         stopId: poleId(pole),
         operator: 'KMB',
         arrivals: line.at.map(at),
@@ -120,14 +121,14 @@ const minutesFromNow = (iso: string): string =>
  * than making two engines agree with each other. Same argument `live-socket.test.ts` gives for keeping
  * its own copy of `manualTimers`.
  */
-function settled(update: LiveEtaUpdate, labelOf: (id: string) => string): string {
+function settled(update: LiveEtaUpdate, { labelOf, placeOf }: Labels): string {
   const state = update.status.error
     ? `${update.status.state}!${update.status.error.code}`
     : update.status.state
   const etas = update.etas.map(
     (e) => `${labelOf(e.stopId)}/${labelOf(e.routeId)}@${e.arrivals.map(minutesFromNow).join(',')}`,
   )
-  const watching = update.targets.map((t) => labelOf(t.stopId))
+  const watching = update.targets.map((t) => placeOf(t.stopId))
   // The `failed` column is WP5-14's (ADR-081) and it is the reason the grammar moved: until the frames
   // carried the failure set, this line could show a retained reading but not *why* it was retained, so a
   // row could not distinguish "the kerb is refusing and we are keeping its last bus" from "the kerb is
@@ -136,11 +137,19 @@ function settled(update: LiveEtaUpdate, labelOf: (id: string) => string): string
   return `${state} etas=[${etas.join(' ')}] watching=[${watching.join(' ')}] failed=[${failed.join(' ')}]`
 }
 
+interface Labels {
+  /** Pole or route id → its label. */
+  labelOf: (id: string) => string
+  /** Target id → its place label. Separate because `C` and `C1` are one id: a place's is its anchor's. */
+  placeOf: (id: string) => string
+}
+
 /** Concrete id → the fixture's label, for every id a row can produce. Built once per scenario. */
-function labeller(scenario: LiveRoundsScenario): (id: string) => string {
+function labeller(scenario: LiveRoundsScenario): Labels {
   const map = new Map<string, string>()
+  const places = new Map<string, string>()
   for (const place of scenario.targets) {
-    map.set(placeId(place), place)
+    places.set(placeId(place), place)
     for (const pole of polesOf(place)) map.set(poleId(pole), pole)
   }
   for (const round of scenario.rounds) {
@@ -149,7 +158,7 @@ function labeller(scenario: LiveRoundsScenario): (id: string) => string {
       for (const line of answer) map.set(routeId(line.route), line.route)
     }
   }
-  return (id) => map.get(id) ?? id
+  return { labelOf: (id) => map.get(id) ?? id, placeOf: (id) => places.get(id) ?? id }
 }
 
 /** Timers a test drives by hand — see `live-matrix.test.ts` for why not `vi.useFakeTimers()`. */
@@ -191,7 +200,7 @@ async function throughPolling(
   scenario: LiveRoundsScenario,
 ): Promise<{ lines: string[]; batchCalls: string[][] }> {
   const { timers, tick } = manualTimers()
-  const labelOf = labeller(scenario)
+  const labels = labeller(scenario)
   let round = 0
   /** The id set of every `/v1/etas?ids=…` request this run made, in order. */
   const batchCalls: string[][] = []
@@ -234,7 +243,7 @@ async function throughPolling(
     }
     const emitted = updates.splice(0)
     const last = emitted.at(-1)
-    lines.push(last === undefined ? 'silent' : settled(last, labelOf))
+    lines.push(last === undefined ? 'silent' : settled(last, labels))
   }
   controller.stop()
   return { lines, batchCalls }

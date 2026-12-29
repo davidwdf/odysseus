@@ -195,10 +195,15 @@ async function mountPayloadFresh(detail: RouteDetailPayload, nowIso: string): Pr
 }
 
 /** A reading on a pole, far enough out that it is never "due" and never expires mid-case. */
-function readingFor(routeId: string, stopId: string) {
+function readingFor(
+  route: Pick<RouteDetailPayload['route'], 'id' | 'routeNo' | 'bound'>,
+  stopId: string,
+) {
   const at = new Date(Date.parse(NOW) + 11 * 60_000).toISOString()
   return {
-    routeId,
+    routeId: route.id,
+    routeNo: route.routeNo,
+    bound: route.bound,
     stopId,
     operator: 'CTB' as const,
     arrivals: [at],
@@ -315,7 +320,7 @@ describe('the sheet asks for one stop’s board, and only when there is nothing 
         stops: detail.stops.map((stop, i) =>
           i === 0
             ? { ...stop, eta: null }
-            : { ...stop, eta: readingFor(detail.route.id, stop.stop.id) },
+            : { ...stop, eta: readingFor(detail.route, stop.stop.id) },
         ),
       },
       NOW,

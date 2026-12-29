@@ -20,12 +20,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLiveNearby } from '../src/hooks/useLiveNearby'
 
 const HERE = { lat: 22.3193, lng: 114.1694 }
-const PLACE_A = 'P:KMB:AA+CTB:AB'
+const PLACE_A = 'CTB:AB'
 const POLE_A = 'KMB:AA'
 const PLACE_B = 'KMB:BB'
 
 const reading = (stopId: string): Eta => ({
   routeId: 'KMB:1:outbound:1',
+  routeNo: '1',
+  bound: 'outbound',
   stopId,
   operator: 'KMB',
   arrivals: ['2026-07-30T10:04:00+08:00'],
@@ -37,6 +39,7 @@ const CARDS: NearbyStop[] = [
   {
     stop: {
       id: PLACE_A,
+      poleIds: [PLACE_A, POLE_A],
       name: { en: 'Belair Gardens', 'zh-Hant': '海燕花園', 'zh-Hans': '海燕花园' },
       location: HERE,
       sources: [
@@ -51,6 +54,7 @@ const CARDS: NearbyStop[] = [
   {
     stop: {
       id: PLACE_B,
+      poleIds: [PLACE_B],
       name: { en: 'Tai Chung Kiu Road', 'zh-Hant': '大涌橋路', 'zh-Hans': '大涌桥路' },
       location: { lat: 22.32, lng: 114.17 },
       sources: [{ operator: 'KMB', operatorStopId: 'BB' }],
@@ -184,8 +188,8 @@ describe('apps/web Nearby holds one subscription', () => {
     const fake = recordingSource()
     const host = await mount(fake.source)
     expect(lines(host)).toEqual([`${PLACE_A}|42|9|`, `${PLACE_B}|130|3|`])
-    // Stamped with a **pole** of the merged place, which is the only spelling the wire uses. Compared
-    // directly against the card's `P:` id it would match nothing — the defect `memberStopIds` prevents.
+    // Stamped with the pole that is **not** the place's anchor: compared directly against the card's id it
+    // would match nothing, which is the defect `Stop.poleIds` prevents.
     await fake.deliver([reading(POLE_A)])
     expect(lines(host)).toEqual([`${PLACE_A}|42|9|${POLE_A}`, `${PLACE_B}|130|3|`])
   })

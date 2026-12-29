@@ -33,6 +33,8 @@ const ROUTE_1 = 'KMB:1:outbound:1'
 function eta(stopId: string, hhmm: string): Eta {
   return {
     routeId: ROUTE_1,
+    routeNo: '1',
+    bound: 'outbound',
     stopId,
     operator: 'KMB',
     arrivals: [`2026-07-30T${hhmm}:00+08:00`],
@@ -107,7 +109,7 @@ describe('EdgeClient.watch() on the poll emulator', () => {
     // `apps/edge/src/nearby.ts` — the number of cards Nearby renders — and the per-target fan-out this
     // replaced would make this number 6 and then 12. The screen fetches `/v1/nearby` once per window, so
     // anything above 1 here is a request-count regression a rider pays for a feature they cannot see.
-    const ids = ['KMB:1', 'KMB:2', 'KMB:3', 'CTB:4', 'GMB:5', 'P:KMB:6+CTB:7']
+    const ids = ['KMB:1', 'KMB:2', 'KMB:3', 'CTB:4', 'GMB:5', 'KMB:6=7&8']
     const { urls, fetchImpl } = stubFetch(new Map(ids.map((id) => [id, [eta(id, '10:02')]])))
     const client = new EdgeClient({
       baseUrl: 'http://localhost:8787',
@@ -120,10 +122,10 @@ describe('EdgeClient.watch() on the poll emulator', () => {
     )
     await vi.advanceTimersByTimeAsync(0)
     expect(urls.length).toBe(1)
-    // Every id in one request, and the `+` of the place id escaped — unescaped it would arrive as a
-    // space, which is not an `idchar`, and the entry would come back `bad_request`.
+    // Every id in one request, and an operator's own reserved characters escaped — unescaped, a
+    // `&` would end the parameter early.
     expect(idsOf(urls[0] as string).sort()).toEqual([...ids].sort())
-    expect(urls[0]).toContain(encodeURIComponent('P:KMB:6+CTB:7'))
+    expect(urls[0]).toContain(encodeURIComponent('KMB:6=7&8'))
 
     await vi.advanceTimersByTimeAsync(CLIENT_POLICY_DEFAULTS.refreshAfterMs)
     expect(urls.length).toBe(2)

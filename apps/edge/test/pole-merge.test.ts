@@ -12,7 +12,6 @@ import {
   type Eta,
   type EtaReport,
   LIVE_SHARD_COUNT,
-  memberStopIds,
   type ServerFrame,
   type StopDetail,
 } from '@nextbus/core'
@@ -350,11 +349,10 @@ describe('the build folds one physical pole published twice', () => {
     expect(estate?.aliases).toBeUndefined()
   })
 
-  it('still names the folded pole in the place id, so no published id churns', () => {
-    // The place id is minted from every clustered pole, not from the members: a rider's deep link
-    // and the query cache are keyed on it, and `memberStopIds` — how a live reading finds its place
-    // — reads the poles out of it.
-    expect(parkPlace().id).toBe(`P:${PARK_A.id}+${PARK_B.id}+${PARK_C.id}`)
+  it('is anchored on its lowest member, and lists the folded pole beside the members', () => {
+    // `poleIds` is how a live reading finds its place, and readings are stamped with the raw pole.
+    expect(parkPlace().id).toBe(PARK_A.id)
+    expect(parkPlace().poleIds).toEqual([PARK_A.id, PARK_B.id, PARK_C.id])
   })
 
   it('resolves the folded pole id to the place, and keeps its routes', () => {
@@ -496,9 +494,8 @@ describe('the live merge matches the rows it is merged into', () => {
       merged.routes.find((r) => r.route.id === 'KMB:N269:outbound:1')?.eta?.arrivals.length,
     ).toBeGreaterThan(0)
     // And the place still recognises its own readings: `applyLiveEtasToNearby` maps a reading to a
-    // card through `memberStopIds`, which reads the poles out of the `P:` id — so the folded pole has
-    // to be in that id, which is why the id is minted from every clustered pole and not from members.
-    const poles = new Set(memberStopIds(parkPlace().id))
+    // card through `poleIds`, which is why that list carries the folded pole too.
+    const poles = new Set(detail.stop.poleIds)
     for (const eta of etas) expect(poles.has(eta.stopId), eta.stopId).toBe(true)
   })
 

@@ -576,101 +576,188 @@
       ]
     },
     "etaLineKey": {
-      "doc": "The rider-facing line an arrival belongs to, as a string two producers can compare: operator + route number + direction, with the service type deliberately absent because a rider does not choose one. An id the grammar cannot parse keys on the whole id, so one odd reading never collapses with another. The literal format is pinned, not just the equivalence classes, because it is a KEY: `dedupeEtas` builds its own key on top of it and the edge indexes a destination table by it, so two spellings of one line would silently drop a destination. Same reason `ids#formatFavoriteRouteKey` is pinned.",
+      "doc": "The rider-facing line an arrival belongs to: what a list shows as ONE row. Operator + route number + direction, except for a green minibus, where it is operator + number + DESTINATION: two minibus routes can share a number and a direction at one pole and go opposite ways, and two can differ in direction or route and still be one bus to a rider. The destination is compared in Traditional Chinese, the operator's own language; its English spells one terminus two ways. A minibus reading with no destination falls back to its route id, so it is never hidden. The literal format is pinned because it is a key.",
       "cases": [
         {
-          "name": "the-service-type-is-not-part-of-the-line",
-          "why": "KMB and Citybus split one line into timetable variants (Citybus 969 is listed three times at one pole). The variant is in the route id and must not be in the line.",
+          "name": "a-line-is-operator-number-and-direction",
+          "why": "No service type: a rider does not choose a timetable variant.",
           "args": {
             "operator": "KMB",
-            "routeId": "KMB:269D:outbound:4"
+            "routeNo": "269D",
+            "bound": "outbound",
+            "routeId": "KMB:269D:outbound:1"
           },
           "expect": "KMB|269D|outbound"
         },
         {
-          "name": "the-direction-is",
-          "why": "Inbound and outbound are different journeys, so they are different lines.",
+          "name": "the-other-direction-is-another-line",
           "args": {
             "operator": "KMB",
-            "routeId": "KMB:269D:inbound:4"
+            "routeNo": "269D",
+            "bound": "inbound",
+            "routeId": "KMB:269D:inbound:1"
           },
           "expect": "KMB|269D|inbound"
         },
         {
-          "name": "the-operator-is",
-          "why": "Route 10 exists for both KMB and Citybus, and a merged place can serve both at one kerb.",
+          "name": "another-operator-is-another-line",
           "args": {
             "operator": "CTB",
+            "routeNo": "10",
+            "bound": "outbound",
             "routeId": "CTB:10:outbound:1"
           },
           "expect": "CTB|10|outbound"
         },
         {
-          "name": "a-gmb-number-that-repeats-across-regions-still-keys-on-the-number",
-          "why": "GMB numbers repeat, so the government's own route code is what makes the id unique (ADR-047) — and it is a service-type field, so it drops out here. Two GMB services sharing a number are one LINE and are told apart by their pole, which is `dedupeEtas`' job, not this one.",
+          "name": "a-minibus-line-is-its-number-and-destination",
+          "why": "52 to Stanley and 52 to Aberdeen are both 'outbound' at one Hong Kong Island pole and go opposite ways.",
           "args": {
             "operator": "GMB",
-            "routeId": "GMB:20:outbound:2002319"
+            "routeNo": "52",
+            "bound": "outbound",
+            "routeId": "GMB:52:outbound:2005220",
+            "destination": { "en": "STANLEY PRISON", "zh-Hant": "赤柱監獄", "zh-Hans": "赤柱監獄" }
           },
-          "expect": "GMB|20|outbound"
+          "expect": "GMB|52|赤柱監獄"
         },
         {
-          "name": "an-unparseable-id-keys-on-the-whole-id",
-          "why": "The least-bad answer when the data is already odd: an unreadable id dedupes only against its own twin rather than collapsing every malformed reading from one operator into a single row. `split(':')` with '' defaults did the latter and dropped the rest.",
+          "name": "the-same-minibus-number-to-another-destination-is-another-line",
+          "why": "The route the row above used to hide.",
           "args": {
-            "operator": "KMB",
-            "routeId": "KMB:garbage"
+            "operator": "GMB",
+            "routeNo": "52",
+            "bound": "outbound",
+            "routeId": "GMB:52:outbound:2005286",
+            "destination": {
+              "en": "ABERDEEN (YUE FAI ROAD)",
+              "zh-Hant": "香港仔(漁暉道)",
+              "zh-Hans": "香港仔(漁暉道)"
+            }
           },
-          "expect": "KMB|KMB:garbage"
+          "expect": "GMB|52|香港仔(漁暉道)"
         },
         {
-          "name": "a-literal-pipe-in-the-route-id-keys-on-the-whole-id",
-          "why": "NAMED BOUNDARY ROW. Nothing escapes a '|' inside a field, so 'KMB:1|2:outbound:1' would have collided with 'KMB:1:2|outbound:1' when the key was built by splitting on ':'. `parseRouteId` rejects both, and an unparseable id keys on the whole id, so they stay two lines. See `dedupeEtas:literal-pipe-in-route-id-collides` for the arrival that disappeared.",
+          "name": "a-minibus-direction-does-not-split-one-destination",
+          "why": "101M reaches Hang Hau as one route's inbound and another's outbound. Compare the next case.",
+          "args": {
+            "operator": "GMB",
+            "routeNo": "101M",
+            "bound": "inbound",
+            "routeId": "GMB:101M:inbound:2003240",
+            "destination": { "en": "Hang Hau Station", "zh-Hant": "坑口站", "zh-Hans": "坑口站" }
+          },
+          "expect": "GMB|101M|坑口站"
+        },
+        {
+          "name": "nor-does-the-english-spelling",
+          "why": "The feed calls one terminus 'Hang Hau Station' and 'Hang Hau'.",
+          "args": {
+            "operator": "GMB",
+            "routeNo": "101M",
+            "bound": "outbound",
+            "routeId": "GMB:101M:outbound:2003242",
+            "destination": { "en": "Hang Hau", "zh-Hant": "坑口站", "zh-Hans": "坑口站" }
+          },
+          "expect": "GMB|101M|坑口站"
+        },
+        {
+          "name": "a-minibus-with-no-destination-keeps-its-own-route",
+          "why": "Nothing says it is the same bus as another, so nothing may hide it.",
+          "args": {
+            "operator": "GMB",
+            "routeNo": "52",
+            "bound": "outbound",
+            "routeId": "GMB:52:outbound:2005220"
+          },
+          "expect": "GMB|52|GMB:52:outbound:2005220"
+        },
+        {
+          "name": "a-blank-destination-is-no-destination",
+          "why": "Upstream does send empty text.",
+          "args": {
+            "operator": "GMB",
+            "routeNo": "52",
+            "bound": "outbound",
+            "routeId": "GMB:52:outbound:2005220",
+            "destination": { "en": "Stanley", "zh-Hant": "", "zh-Hans": "" }
+          },
+          "expect": "GMB|52|GMB:52:outbound:2005220"
+        },
+        {
+          "name": "a-bus-destination-is-never-in-the-key",
+          "why": "A bus's variants can end at different stops and are still one line.",
           "args": {
             "operator": "KMB",
-            "routeId": "KMB:1|2:outbound:1"
+            "routeNo": "269D",
+            "bound": "outbound",
+            "routeId": "KMB:269D:outbound:4",
+            "destination": { "en": "LEK YUEN", "zh-Hant": "瀝源", "zh-Hans": "瀝源" }
           },
-          "expect": "KMB|KMB:1|2:outbound:1"
+          "expect": "KMB|269D|outbound"
         }
       ]
     },
     "etaBoardingKey": {
-      "doc": "The identity of an arrival — a rider line at one boarding point, `<line>|<pole>` — which since WP5-9 is the same unit as a route row's. `dedupeEtas` collapses on it and `applyLiveEtasToStopDetail` falls back to it when a row's exact service-type variant is not the one upstream published, so the literal format is pinned: a fallback keyed differently from the normalisation would attach a reading to a row the wire never gave it to. Same reason `ids#formatFavoriteRouteKey` is pinned.",
+      "doc": "The identity of an arrival: `dedupeEtas` collapses on it, and `applyLiveEtasToStopDetail` falls back to it when a row's exact service-type variant is not the one upstream published. A bus line at one pole is `<etaLineKey>|<pole>`, because its variants are one bus. A green minibus is `<route id>|<pole>`: its number does not name a route, so the wire keeps every route's reading and lets the screen decide what shares a row. The literal format is pinned because it is a key.",
       "cases": [
         {
           "name": "two-poles-of-one-line-are-two-keys",
           "why": "The whole point. KMB runs 269D outbound off two poles of Tin Shui Estate, so there are two arrivals to publish and two rows to fill. Compare the next row: it is the SAME line and the keys differ only by the pole.",
           "args": {
             "operator": "KMB",
-            "routeId": "KMB:269D:outbound:3",
-            "stopId": "KMB:BD53690B9DA1C956"
+            "routeNo": "269D",
+            "bound": "outbound",
+            "stopId": "KMB:BD53690B9DA1C956",
+            "routeId": "KMB:269D:outbound:1"
           },
           "expect": "KMB|269D|outbound|KMB:BD53690B9DA1C956"
         },
         {
-          "name": "two-service-type-variants-at-one-pole-are-one-key",
-          "why": "The half that must not change: types 1 and 4 of 269D board at the same kerb, so they are one bus to a rider and one key. Citybus 969 appears three times at one pole for the same reason.",
+          "name": "the-same-line-at-the-other-pole",
           "args": {
             "operator": "KMB",
-            "routeId": "KMB:269D:outbound:4",
-            "stopId": "KMB:C052B4D46E1F48EA"
+            "routeNo": "269D",
+            "bound": "outbound",
+            "stopId": "KMB:C052B4D46E1F48EA",
+            "routeId": "KMB:269D:outbound:1"
           },
           "expect": "KMB|269D|outbound|KMB:C052B4D46E1F48EA"
         },
         {
-          "name": "an-unparseable-route-id-still-keys-on-its-pole",
-          "why": "The pole is appended to the fallback line key too, so two unreadable readings at two kerbs stay two arrivals. The pole is deliberately LAST: a pipe in the trailing field can only split a line, never merge two, and canonical ids carry colons and never a pipe (ADR-032).",
+          "name": "a-minibus-reading-is-its-own-routes",
+          "why": "The number and direction are the same as the next case's; the routes are not.",
           "args": {
-            "operator": "KMB",
-            "routeId": "KMB:garbage",
-            "stopId": "KMB:ST141"
+            "operator": "GMB",
+            "routeNo": "52",
+            "bound": "outbound",
+            "routeId": "GMB:52:outbound:2005220",
+            "destination": { "en": "STANLEY PRISON", "zh-Hant": "赤柱監獄", "zh-Hans": "赤柱監獄" },
+            "stopId": "GMB:20012871"
           },
-          "expect": "KMB|KMB:garbage|KMB:ST141"
+          "expect": "GMB:52:outbound:2005220|GMB:20012871"
+        },
+        {
+          "name": "another-minibus-with-the-same-number-is-another-reading",
+          "why": "Keyed on the number, this one was thrown away before any screen saw it.",
+          "args": {
+            "operator": "GMB",
+            "routeNo": "52",
+            "bound": "outbound",
+            "routeId": "GMB:52:outbound:2005286",
+            "destination": {
+              "en": "ABERDEEN (YUE FAI ROAD)",
+              "zh-Hant": "香港仔(漁暉道)",
+              "zh-Hans": "香港仔(漁暉道)"
+            },
+            "stopId": "GMB:20012871"
+          },
+          "expect": "GMB:52:outbound:2005286|GMB:20012871"
         }
       ]
     },
     "dedupeEtas": {
-      "doc": "Collapse rider-duplicate arrivals to one reading per line AT ONE BOARDING POINT, keeping the soonest. A rider thinks 'route number + direction', so the key is operator + route number + bound — parsed out of the canonical route id, `etaLineKey` below — plus the canonical id of the POLE the reading's board was called at. The pole joined WP5-9: a place is N poles (ADR-042) and a rider walks to one of them, so one line boarding at two of them is two arrivals and not one. Service-type variants AT one pole still collapse, which is what the rule is for. `args.etas` carries only the four fields the rule reads (routeId, operator, stopId, arrivals); a port should fill the remaining required Eta fields with inert values. `expect` is the surviving routeIds, in output order (insertion order of first sighting).",
+      "doc": "Collapse rider-duplicate arrivals to one reading per line AT ONE BOARDING POINT, keeping the soonest. A rider thinks 'route number + direction', so the key is operator + route number + bound — the reading's own fields, `etaLineKey` above — plus the canonical id of the POLE the reading's board was called at. The pole joined WP5-9: a place is N poles (ADR-042) and a rider walks to one of them, so one line boarding at two of them is two arrivals and not one. A green minibus is the exception: its number does not name a route, so every route keeps its own reading. Service-type variants AT one pole still collapse, which is what the rule is for. `args.etas` carries only the fields the rule reads, plus the routeId that names a row in `expect`; a port should fill the remaining required Eta fields with inert values. `expect` is the surviving routeIds, in output order (insertion order of first sighting).",
       "cases": [
         {
           "name": "service-type-variants-collapse-keeping-the-sooner",
@@ -679,12 +766,16 @@
             "etas": [
               {
                 "routeId": "KMB:1A:outbound:1",
+                "routeNo": "1A",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:09:00+08:00"]
               },
               {
                 "routeId": "KMB:1A:outbound:2",
+                "routeNo": "1A",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:05:00+08:00"]
@@ -700,12 +791,16 @@
             "etas": [
               {
                 "routeId": "KMB:1A:outbound:1",
+                "routeNo": "1A",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:05:00+08:00"]
               },
               {
                 "routeId": "KMB:1A:inbound:1",
+                "routeNo": "1A",
+                "bound": "inbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:07:00+08:00"]
@@ -721,12 +816,16 @@
             "etas": [
               {
                 "routeId": "KMB:10:outbound:1",
+                "routeNo": "10",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:05:00+08:00"]
               },
               {
                 "routeId": "CTB:10:outbound:1",
+                "routeNo": "10",
+                "bound": "outbound",
                 "operator": "CTB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:06:00+08:00"]
@@ -736,25 +835,54 @@
           "expect": ["KMB:10:outbound:1", "CTB:10:outbound:1"]
         },
         {
-          "name": "gmb-regional-variants-of-one-number-collapse",
-          "why": "GMB route numbers repeat across regions, but a stop belongs to exactly one region, so two arrivals at ONE POLE sharing number+bound are always the same route (ADR-047). Collapsing them, keeping the sooner, is intended — not a bug. Across two poles of one place the same shape means the opposite thing; see `one-minibus-number-at-two-poles-is-two-services`.",
+          "name": "two-minibus-routes-sharing-a-number-at-one-pole-keep-both-readings",
+          "why": "52 to Stanley and 52 to Aberdeen at one pole, both 'outbound'. This row used to expect one survivor, on the belief that a number is unique at a stop. It is not: two minibus routes share a number and direction at one pole 1,585 times over, and 681 times they go to different places. Dropping a reading here also blanked that stop on the dropped route's own screen, whatever the destination.",
           "args": {
             "etas": [
               {
-                "routeId": "GMB:1:outbound:1001",
+                "routeId": "GMB:52:outbound:2005220",
+                "routeNo": "52",
+                "bound": "outbound",
                 "operator": "GMB",
-                "stopId": "KMB:ST141",
+                "stopId": "GMB:20012871",
                 "arrivals": ["2026-07-27T12:11:00+08:00"]
               },
               {
-                "routeId": "GMB:1:outbound:2002",
+                "routeId": "GMB:52:outbound:2005286",
+                "routeNo": "52",
+                "bound": "outbound",
                 "operator": "GMB",
-                "stopId": "KMB:ST141",
+                "stopId": "GMB:20012871",
                 "arrivals": ["2026-07-27T12:04:00+08:00"]
               }
             ]
           },
-          "expect": ["GMB:1:outbound:2002"]
+          "expect": ["GMB:52:outbound:2005220", "GMB:52:outbound:2005286"]
+        },
+        {
+          "name": "one-minibus-route-calling-twice-at-a-pole-is-one-reading",
+          "why": "A circular passes the pole on the way out and on the way back. One route, one pole, the sooner.",
+          "args": {
+            "etas": [
+              {
+                "routeId": "GMB:54:outbound:2003637",
+                "routeNo": "54",
+                "bound": "outbound",
+                "operator": "GMB",
+                "stopId": "GMB:20023791",
+                "arrivals": ["2026-07-27T12:31:00+08:00"]
+              },
+              {
+                "routeId": "GMB:54:outbound:2003637",
+                "routeNo": "54",
+                "bound": "outbound",
+                "operator": "GMB",
+                "stopId": "GMB:20023791",
+                "arrivals": ["2026-07-27T12:08:00+08:00"]
+              }
+            ]
+          },
+          "expect": ["GMB:54:outbound:2003637"]
         },
         {
           "name": "one-line-at-two-poles-keeps-a-reading-for-each",
@@ -763,18 +891,24 @@
             "etas": [
               {
                 "routeId": "KMB:269D:outbound:1",
+                "routeNo": "269D",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:C052B4D46E1F48EA",
                 "arrivals": ["2026-07-27T12:18:00+08:00"]
               },
               {
                 "routeId": "KMB:269D:outbound:4",
+                "routeNo": "269D",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:C052B4D46E1F48EA",
                 "arrivals": ["2026-07-27T12:03:00+08:00"]
               },
               {
                 "routeId": "KMB:269D:outbound:3",
+                "routeNo": "269D",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:BD53690B9DA1C956",
                 "arrivals": ["2026-07-27T12:07:00+08:00"]
@@ -790,12 +924,16 @@
             "etas": [
               {
                 "routeId": "GMB:20:outbound:2002320",
+                "routeNo": "20",
+                "bound": "outbound",
                 "operator": "GMB",
                 "stopId": "GMB:20000270",
                 "arrivals": ["2026-07-27T12:05:00+08:00"]
               },
               {
                 "routeId": "GMB:20:outbound:2002319",
+                "routeNo": "20",
+                "bound": "outbound",
                 "operator": "GMB",
                 "stopId": "GMB:20009406",
                 "arrivals": ["2026-07-27T12:11:00+08:00"]
@@ -811,12 +949,16 @@
             "etas": [
               {
                 "routeId": "KMB:1A:outbound:1",
+                "routeNo": "1A",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": []
               },
               {
                 "routeId": "KMB:1A:outbound:2",
+                "routeNo": "1A",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:05:00+08:00"]
@@ -831,12 +973,16 @@
             "etas": [
               {
                 "routeId": "KMB:1A:outbound:1",
+                "routeNo": "1A",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:05:00+08:00"]
               },
               {
                 "routeId": "KMB:1A:outbound:2",
+                "routeNo": "1A",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": []
@@ -847,17 +993,21 @@
         },
         {
           "name": "literal-pipe-in-route-id-collides",
-          "why": "NAMED BOUNDARY ROW (an id containing a literal `|`), and a worked example of what this corpus is FOR. The dedupe key is three fields joined with '|', and nothing escapes a '|' inside a field. When this row was written the key was built by splitting the route id on ':' and defaulting missing fields to '', so 'KMB:1|2:outbound:1' (routeNo '1|2') and 'KMB:1:2|outbound:1' (bound '2|outbound') both flattened to the key 'KMB|1|2|outbound': two distinct lines silently collapsed and one arrival DISAPPEARED from the rider's list. The row was recorded as a knownDefect with that broken expectation. WP1-2's id grammar then landed, `parseRouteId` rejects both of these as unparseable, and an unparseable id keys on the whole id — so they no longer collide and `expect` is now BOTH routeIds. That is the intended lifecycle: the row went red, the expectation was updated in the same commit as the fix, and every other platform's suite will go red until it ports the parser. The row's job now is to keep it fixed. Note the same unescaped-concatenation shape underlies the favourites key `${memberStopId}|${routeId}` (ADR-032, 'canonical ids carry colons, never a pipe').",
+          "why": "NAMED BOUNDARY ROW (a literal `|`). The key joins its fields with '|' and escapes nothing, and it once came from splitting these two ids on ':', which flattened both to one key and made an arrival DISAPPEAR. The key is built from the fields now, so two route numbers are two lines whatever their ids contain.",
           "args": {
             "etas": [
               {
                 "routeId": "KMB:1|2:outbound:1",
+                "routeNo": "1|2",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:05:00+08:00"]
               },
               {
                 "routeId": "KMB:1:2|outbound:1",
+                "routeNo": "1",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:09:00+08:00"]
@@ -867,46 +1017,37 @@
           "expect": ["KMB:1|2:outbound:1", "KMB:1:2|outbound:1"]
         },
         {
-          "name": "two-different-malformed-ids-stay-two-rows",
-          "why": "The regression the pipe row's fix had to avoid re-introducing. Two unparseable ids from one operator used to share the key 'KMB||' and collapse into a single row, dropping every reading but one. Keying an unparseable id on the id itself is the least-bad answer when the data is already known to be odd: show the rider both, rather than silently choosing.",
+          "name": "the-route-id-is-never-read",
+          "why": "Ids are opaque. The first two readings carry the same number and direction and ids that say nothing, so they are one line; the third has an id that LOOKS like the first line's and fields that say otherwise, so it is its own. A port that parses the id gets both halves wrong.",
           "args": {
             "etas": [
               {
                 "routeId": "KMB:garbage",
+                "routeNo": "1A",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
-                "arrivals": ["2026-07-27T12:05:00+08:00"]
+                "arrivals": ["2026-07-27T12:09:00+08:00"]
               },
               {
                 "routeId": "KMB:rubbish",
-                "operator": "KMB",
-                "stopId": "KMB:ST141",
-                "arrivals": ["2026-07-27T12:09:00+08:00"]
-              }
-            ]
-          },
-          "expect": ["KMB:garbage", "KMB:rubbish"]
-        },
-        {
-          "name": "an-unparseable-id-at-two-poles-stays-two-rows",
-          "why": "The pole is appended to the fallback key too, not just to the parsed one. An id we cannot read already dedupes only against its own twin (see the two rows above); after WP5-9 that twin also has to be at the same kerb, or one of two odd readings would still vanish. Note the stop id is the key's LAST field, so a pipe inside it can only ever split a line, never merge two — canonical ids carry colons and never a pipe (ADR-032).",
-          "args": {
-            "etas": [
-              {
-                "routeId": "KMB:garbage",
+                "routeNo": "1A",
+                "bound": "outbound",
                 "operator": "KMB",
                 "stopId": "KMB:ST141",
                 "arrivals": ["2026-07-27T12:05:00+08:00"]
               },
               {
-                "routeId": "KMB:garbage",
+                "routeId": "KMB:1A:outbound:1",
+                "routeNo": "1A",
+                "bound": "inbound",
                 "operator": "KMB",
-                "stopId": "KMB:ST142",
-                "arrivals": ["2026-07-27T12:09:00+08:00"]
+                "stopId": "KMB:ST141",
+                "arrivals": ["2026-07-27T12:07:00+08:00"]
               }
             ]
           },
-          "expect": ["KMB:garbage", "KMB:garbage"]
+          "expect": ["KMB:rubbish", "KMB:1A:outbound:1"]
         },
         {
           "name": "empty-input",
@@ -1415,6 +1556,50 @@
         }
       ]
     },
+    "formatFrequency": {
+      "doc": "How often a route runs: its headway, else \"Fixed times\". The dataset gives hours without a headway only when every trip is a single timetabled departure, so there is no frequency to state. Absent when the dataset has neither.",
+      "cases": [
+        {
+          "name": "a-headway-wins",
+          "args": {
+            "service": {
+              "headway": { "min": 10, "max": 20 },
+              "hours": { "start": "05:40", "end": "21:30" }
+            },
+            "locale": "en"
+          },
+          "expect": "every 10 – 20 min"
+        },
+        {
+          "name": "single-departures-only-en",
+          "why": "Minibus 56B runs at 07:45 and 08:30. The feed gives each a frequency of 1, which used to read \"every 1 min\".",
+          "args": { "service": { "hours": { "start": "07:45", "end": "08:30" } }, "locale": "en" },
+          "expect": "Fixed times"
+        },
+        {
+          "name": "single-departures-only-zh-hant",
+          "args": {
+            "service": { "hours": { "start": "07:45", "end": "08:30" } },
+            "locale": "zh-Hant"
+          },
+          "expect": "定時班次"
+        },
+        {
+          "name": "single-departures-only-zh-hans",
+          "args": {
+            "service": { "hours": { "start": "07:45", "end": "08:30" } },
+            "locale": "zh-Hans"
+          },
+          "expect": "定时班次"
+        },
+        {
+          "name": "no-timetable",
+          "args": { "service": { "fareFull": "6.7" }, "locale": "en" },
+          "expect": null
+        },
+        { "name": "no-service-block", "args": { "locale": "en" }, "expect": null }
+      ]
+    },
     "formatServiceHours": {
       "doc": "Daily service span on a 24h clock, locale-independent. Same spaced U+2013 EN DASH as formatHeadway. Note what this does NOT do: it performs no wrap normalization, so a past-midnight band value reaches the screen verbatim. Normalizing is the caller's job.",
       "cases": [
@@ -1678,7 +1863,9 @@
           "args": {
             "eta": {
               "routeId": "KMB:86K:outbound:1",
-              "stopId": "548DAB3A4F71EB68",
+              "routeNo": "86K",
+              "bound": "outbound",
+              "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-29T11:53:50+08:00"],
               "dataTimestamp": "2026-07-29T11:50:19+08:00",
@@ -1703,7 +1890,9 @@
           "args": {
             "eta": {
               "routeId": "KMB:86K:outbound:1",
-              "stopId": "548DAB3A4F71EB68",
+              "routeNo": "86K",
+              "bound": "outbound",
+              "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-29T11:51:15+08:00"],
               "dataTimestamp": "2026-07-29T11:50:19+08:00",
@@ -1733,7 +1922,9 @@
           "args": {
             "eta": {
               "routeId": "KMB:86K:outbound:1",
-              "stopId": "548DAB3A4F71EB68",
+              "routeNo": "86K",
+              "bound": "outbound",
+              "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": [],
               "dataTimestamp": "2026-07-29T11:50:19+08:00",
@@ -1756,7 +1947,9 @@
           "args": {
             "eta": {
               "routeId": "KMB:86K:outbound:1",
-              "stopId": "548DAB3A4F71EB68",
+              "routeNo": "86K",
+              "bound": "outbound",
+              "stopId": "KMB:548DAB3A4F71EB68",
               "operator": "KMB",
               "arrivals": ["2026-07-29T11:54:30+08:00"],
               "dataTimestamp": "2026-07-29T11:48:29+08:00",
@@ -2091,6 +2284,7 @@
               {
                 "stop": {
                   "id": "KMB:18492910339E23AA",
+                  "poleIds": ["KMB:18492910339E23AA"],
                   "name": {
                     "en": "Sau Mau Ping (Central)",
                     "zh-Hant": "Sau Mau Ping (Central)",
@@ -2111,6 +2305,8 @@
                 "etas": [
                   {
                     "routeId": "KMB:15:outbound:1",
+                    "routeNo": "15",
+                    "bound": "outbound",
                     "stopId": "KMB:18492910339E23AA",
                     "operator": "KMB",
                     "arrivals": ["2026-08-12T14:24:00+08:00"],
@@ -2123,6 +2319,7 @@
               {
                 "stop": {
                   "id": "CTB:001992",
+                  "poleIds": ["CTB:001992"],
                   "name": {
                     "en": "Tin Shui Wai Park",
                     "zh-Hant": "Tin Shui Wai Park",
@@ -2143,6 +2340,8 @@
                 "etas": [
                   {
                     "routeId": "CTB:969:outbound:1",
+                    "routeNo": "969",
+                    "bound": "outbound",
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "arrivals": ["2026-08-12T14:26:00+08:00"],
@@ -2164,6 +2363,7 @@
               {
                 "stop": {
                   "id": "CTB:001992",
+                  "poleIds": ["CTB:001992"],
                   "name": {
                     "en": "Tin Shui Wai Park",
                     "zh-Hant": "Tin Shui Wai Park",
@@ -2187,6 +2387,7 @@
               {
                 "stop": {
                   "id": "KMB:18492910339E23AA",
+                  "poleIds": ["KMB:18492910339E23AA"],
                   "name": {
                     "en": "Sau Mau Ping (Central)",
                     "zh-Hant": "Sau Mau Ping (Central)",
@@ -2207,6 +2408,8 @@
                 "etas": [
                   {
                     "routeId": "KMB:15:outbound:1",
+                    "routeNo": "15",
+                    "bound": "outbound",
                     "stopId": "KMB:18492910339E23AA",
                     "operator": "KMB",
                     "arrivals": ["2026-08-12T14:24:00+08:00"],
@@ -2236,6 +2439,7 @@
               {
                 "stop": {
                   "id": "KMB:18492910339E23AA",
+                  "poleIds": ["KMB:18492910339E23AA"],
                   "name": {
                     "en": "Sau Mau Ping (Central)",
                     "zh-Hant": "Sau Mau Ping (Central)",
@@ -2256,6 +2460,8 @@
                 "etas": [
                   {
                     "routeId": "KMB:15:outbound:1",
+                    "routeNo": "15",
+                    "bound": "outbound",
                     "stopId": "KMB:18492910339E23AA",
                     "operator": "KMB",
                     "arrivals": [],
@@ -2282,6 +2488,7 @@
               {
                 "stop": {
                   "id": "CTB:001992",
+                  "poleIds": ["CTB:001992"],
                   "name": {
                     "en": "Tin Shui Wai Park",
                     "zh-Hant": "Tin Shui Wai Park",
@@ -2305,6 +2512,7 @@
                       "operator": "CTB",
                       "routeNo": "969",
                       "bound": "outbound",
+                      "serviceType": "1",
                       "origin": {
                         "en": "Tin Shui Wai",
                         "zh-Hant": "Tin Shui Wai",
@@ -2318,6 +2526,8 @@
                     },
                     "eta": {
                       "routeId": "CTB:969:outbound:1",
+                      "routeNo": "969",
+                      "bound": "outbound",
                       "stopId": "CTB:001992",
                       "operator": "CTB",
                       "arrivals": ["2026-08-12T14:26:00+08:00"],
@@ -2332,6 +2542,7 @@
               {
                 "stop": {
                   "id": "KMB:18492910339E23AA",
+                  "poleIds": ["KMB:18492910339E23AA"],
                   "name": {
                     "en": "Sau Mau Ping (Central)",
                     "zh-Hant": "Sau Mau Ping (Central)",
@@ -2355,6 +2566,7 @@
                       "operator": "KMB",
                       "routeNo": "15",
                       "bound": "outbound",
+                      "serviceType": "1",
                       "origin": {
                         "en": "Sau Mau Ping",
                         "zh-Hant": "Sau Mau Ping",
@@ -2368,6 +2580,8 @@
                     },
                     "eta": {
                       "routeId": "KMB:15:outbound:1",
+                      "routeNo": "15",
+                      "bound": "outbound",
                       "stopId": "KMB:18492910339E23AA",
                       "operator": "KMB",
                       "arrivals": ["2026-08-12T14:24:00+08:00"],
@@ -2391,6 +2605,7 @@
               {
                 "stop": {
                   "id": "CTB:001992",
+                  "poleIds": ["CTB:001992"],
                   "name": {
                     "en": "Tin Shui Wai Park",
                     "zh-Hant": "Tin Shui Wai Park",
@@ -2414,6 +2629,7 @@
                       "operator": "CTB",
                       "routeNo": "969",
                       "bound": "outbound",
+                      "serviceType": "2",
                       "origin": {
                         "en": "Tin Shui Wai",
                         "zh-Hant": "Tin Shui Wai",
@@ -2425,6 +2641,7 @@
                         "zh-Hans": "Causeway Bay"
                       }
                     },
+                    "eta": null,
                     "stopId": "CTB:001992"
                   },
                   {
@@ -2433,6 +2650,7 @@
                       "operator": "CTB",
                       "routeNo": "969",
                       "bound": "outbound",
+                      "serviceType": "1",
                       "origin": {
                         "en": "Tin Shui Wai",
                         "zh-Hant": "Tin Shui Wai",
@@ -2446,6 +2664,8 @@
                     },
                     "eta": {
                       "routeId": "CTB:969:outbound:1",
+                      "routeNo": "969",
+                      "bound": "outbound",
                       "stopId": "CTB:001992",
                       "operator": "CTB",
                       "arrivals": ["2026-08-12T14:26:00+08:00"],
@@ -2477,6 +2697,7 @@
               {
                 "stop": {
                   "id": "CTB:001992",
+                  "poleIds": ["CTB:001992"],
                   "name": {
                     "en": "Tin Shui Wai Park",
                     "zh-Hant": "Tin Shui Wai Park",
@@ -2500,6 +2721,7 @@
                       "operator": "CTB",
                       "routeNo": "969",
                       "bound": "outbound",
+                      "serviceType": "1",
                       "origin": {
                         "en": "Tin Shui Wai",
                         "zh-Hant": "Tin Shui Wai",
@@ -2513,6 +2735,8 @@
                     },
                     "eta": {
                       "routeId": "CTB:969:outbound:1",
+                      "routeNo": "969",
+                      "bound": "outbound",
                       "stopId": "CTB:001992",
                       "operator": "CTB",
                       "arrivals": [],

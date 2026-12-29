@@ -624,7 +624,7 @@ function swift() {
 }
 
 function kotlin() {
-  const L = [...banner('//'), '//', ...lines(UNVERIFIED, '', '//'), '//']
+  const L = [...banner('//'), '//', '// Compiled in place by apps/android.', '//']
   L.push('// Assumes Jetpack Compose for `Color`, `Dp` and `TextUnit`.')
   L.push('', 'package hk.nextbus.tokens', '')
   L.push('import androidx.compose.ui.graphics.Color')

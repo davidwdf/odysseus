@@ -24,6 +24,7 @@ import {
   formatClock,
   formatFare,
   formatFareRange,
+  formatFrequency,
   formatHeadway,
   formatJourney,
   formatRelative,
@@ -36,7 +37,15 @@ import {
   type RemarkView,
   remarkView,
 } from '../src/eta'
-import type { Eta, I18nText, Locale, NearbyStop, RemarkKind, StopDetail } from '../src/types'
+import type {
+  Eta,
+  I18nText,
+  Locale,
+  NearbyStop,
+  RemarkKind,
+  RouteServiceSummary,
+  StopDetail,
+} from '../src/types'
 import { at, nullToUndefined, specCases } from './corpus'
 
 // Every `describe` below is one `@spec` group in ../spec/eta.spec.json, driven by the corpus rather
@@ -45,12 +54,14 @@ import { at, nullToUndefined, specCases } from './corpus'
 
 const cases = <A, E>(group: string) => specCases<A, E>(corpus, group)
 
-/** The four fields `dedupeEtas` reads; the rest of `Eta` is filled with inert values. `stopId` joined
+/** The fields `dedupeEtas` reads, plus the id a row is named by; the rest of `Eta` is filled with inert values. `stopId` joined
  *  them in WP5-9 — it is the pole a reading's board was called at, and therefore half its identity —
  *  so it is stated per row rather than defaulted here: a default would have made every row a
  *  single-pole row and the cross-pole cases unwritable. */
 interface EtaRow {
   routeId: string
+  routeNo: string
+  bound: Eta['bound']
   operator: Eta['operator']
   stopId: string
   arrivals: string[]
@@ -158,6 +169,8 @@ describe('eta#isStale', () => {
     it(c.name, () => {
       const eta = toEta({
         routeId: 'KMB:1:outbound:1',
+        routeNo: '1',
+        bound: 'outbound',
         operator: 'KMB',
         stopId: 'KMB:ST141',
         arrivals: [],
@@ -174,7 +187,7 @@ describe('eta#isStale', () => {
 })
 
 describe('eta#etaLineKey', () => {
-  for (const c of cases<{ operator: Eta['operator']; routeId: string }, string>('etaLineKey')) {
+  for (const c of cases<Parameters<typeof etaLineKey>[0], string>('etaLineKey')) {
     it(c.name, () => {
       expect(etaLineKey(c.args)).toBe(c.expect)
     })
@@ -182,9 +195,7 @@ describe('eta#etaLineKey', () => {
 })
 
 describe('eta#etaBoardingKey', () => {
-  for (const c of cases<{ operator: Eta['operator']; routeId: string; stopId: string }, string>(
-    'etaBoardingKey',
-  )) {
+  for (const c of cases<Parameters<typeof etaBoardingKey>[0], string>('etaBoardingKey')) {
     it(c.name, () => {
       expect(etaBoardingKey(c.args)).toBe(c.expect)
     })
@@ -286,6 +297,16 @@ describe('eta#formatHeadway', () => {
   )) {
     it(c.name, () => {
       expect(formatHeadway(c.args.headway, c.args.locale)).toBe(c.expect)
+    })
+  }
+})
+
+describe('eta#formatFrequency', () => {
+  for (const c of cases<{ service?: RouteServiceSummary; locale: Locale }, string | null>(
+    'formatFrequency',
+  )) {
+    it(c.name, () => {
+      expect(formatFrequency(c.args.service, c.args.locale) ?? null).toBe(c.expect)
     })
   }
 })

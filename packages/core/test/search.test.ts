@@ -50,11 +50,11 @@ describe('search#routeMatchesFilter', () => {
 })
 
 describe('search#stopMatchesOperators', () => {
-  for (const c of cases<{ stopId: string; operators: OperatorId[] }, boolean>(
+  for (const c of cases<{ stop: Pick<StopLite, 'operators'>; operators: OperatorId[] }, boolean>(
     'stopMatchesOperators',
   )) {
     it(c.name, () => {
-      expect(stopMatchesOperators(c.args.stopId, c.args.operators)).toBe(c.expect)
+      expect(stopMatchesOperators(c.args.stop, c.args.operators)).toBe(c.expect)
     })
   }
 })
@@ -166,6 +166,7 @@ describe('search#searchStops', () => {
     const stops: StopLite[] = Array.from({ length: 70 }, (_, i) => ({
       id: `KMB:ST${i}`,
       name: { en: `CITY STOP ${i}`, 'zh-Hant': '城市站', 'zh-Hans': '城市站' },
+      operators: ['KMB'],
       lat: 22.3,
       lng: 114.17,
     }))
@@ -282,8 +283,8 @@ describe('search#searchView', () => {
   })
 
   it('never lists a recent the index cannot open', () => {
-    // A saved id is a *reference*: the dataset is rebuilt daily, a route can leave it and clustering can
-    // mint a new `P:` id for a place (ADR-042). So a history row must always name something openable —
+    // A saved id is a *reference*: the dataset is rebuilt daily, a route can leave it and a place
+    // can be regrouped under another pole's id (ADR-042). So a history row must always name something openable —
     // rendering the id and hoping is the failure, and it is invisible until a rider taps it.
     for (const c of cases<Args, SearchView>('searchView')) {
       const got = run(c.args)

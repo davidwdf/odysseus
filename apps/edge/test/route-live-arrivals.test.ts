@@ -71,7 +71,7 @@ function datasetWith(operator: 'KMB' | 'CTB' | 'GMB'): DatasetSource {
  * real one, which throws — so a code path that reached for a URL this test did not name would be a loud
  * failure rather than a silent network call.
  */
-function stubUpstream(mode: 'answers' | 'rejects'): () => void {
+function stubUpstream(mode: 'answers' | 'rejects', data: unknown[] = []): () => void {
   const real = globalThis.fetch
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
@@ -82,7 +82,7 @@ function stubUpstream(mode: 'answers' | 'rejects'): () => void {
       // it throws, which would arrive here as `unavailable` and quietly make this test assert the
       // opposite of its name.
       return new Response(
-        JSON.stringify({ generated_timestamp: '2026-08-09T09:00:00+08:00', data: [] }),
+        JSON.stringify({ generated_timestamp: '2026-08-09T09:00:00+08:00', data }),
         {
           headers: { 'content-type': 'application/json' },
         },
@@ -107,6 +107,34 @@ describe('a route says whether anybody answered', () => {
       // …and this is the case the field has to be distinguishable *from*: a round that happened and found
       // nothing. Every stop is `null` here too.
       expect(detail.stops.every((s) => s.eta === null)).toBe(true)
+    } finally {
+      restore()
+    }
+  })
+
+  it('names each reading by the canonical pole it is for, with its route number and direction', async () => {
+    const restore = stubUpstream('answers', [
+      {
+        co: 'KMB',
+        route: '1',
+        dir: 'O',
+        service_type: 1,
+        seq: 2,
+        dest_en: '',
+        dest_tc: '',
+        dest_sc: '',
+        eta_seq: 1,
+        eta: '2026-08-09T09:08:00+08:00',
+        rmk_en: '',
+        rmk_tc: '',
+        rmk_sc: '',
+        data_timestamp: '2026-08-09T09:00:00+08:00',
+      },
+    ])
+    try {
+      const { stops } = await routeDetail(datasetWith('KMB'), 'KMB:1:outbound:1')
+      const at = stops.find((s) => s.seq === 2)
+      expect(at?.eta).toMatchObject({ stopId: at?.stop.id, routeNo: '1', bound: 'outbound' })
     } finally {
       restore()
     }

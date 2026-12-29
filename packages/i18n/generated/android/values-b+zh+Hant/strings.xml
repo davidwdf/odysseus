@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generated from packages/i18n/src/catalogue.ts — do not edit. Re-run `pnpm --filter @nextbus/i18n strings:emit`. Locale: zh-Hant.
+<!-- Generated from packages/i18n/src/catalogue.ts — do not edit. Re-run `strings:emit` in packages/i18n. Locale: zh-Hant.
      Simple arguments are %s — pass them as strings, even a count. Only a <plurals> quantity is
      numeric (%1$d), because ICU `{n}` carries no type and this subset adds none. -->
 <resources>
@@ -26,18 +26,27 @@
 	<string name="regionNt">新界</string>
 	<string name="nearbyTitle">附近的車站</string>
 	<string name="noService">暫無班次</string>
+	<string name="nothingDue">暫未有到站時間</string>
+	<string name="noLongerListed">此車站或路線已不再提供</string>
 	<!-- {s} → %1$s -->
 	<string name="updatedAgo">%1$s 秒前更新</string>
 	<!-- {time} → %1$s -->
 	<string name="feedLastUpdated">最後更新 %1$s</string>
 	<string name="feedOffline">你目前離線，顯示最後取得的時間</string>
 	<string name="feedUnreachable">無法連線至 NextBus，正在重試</string>
+	<string name="feedOperatorsUnreachable">無法連線至巴士公司，正在重試</string>
+	<string name="loadingTimes">正在取得即時班次</string>
 	<string name="stale">資料過時</string>
 	<string name="retry">重試</string>
 	<string name="locating">正在尋找附近車站…</string>
+	<string name="nearbyNone">500 米內沒有車站</string>
+	<string name="approximateLocation">正在使用你的大概位置</string>
+	<string name="usePreciseLocation">使用準確位置</string>
 	<string name="lastKnownLocation">最後已知位置</string>
 	<string name="locationDenied">未開啟定位權限</string>
 	<string name="locationDeniedHelp">請在系統設定中開啟定位權限，然後再試一次。</string>
+	<string name="locationOff">此手機的定位服務已關閉</string>
+	<string name="locationOffHelp">開啟後即可查看你附近的車站。</string>
 	<string name="openSettings">前往設定</string>
 	<string name="nearbyPrimeTitle">附近的巴士</string>
 	<string name="nearbyPrimeBody">開啟定位權限，即可查看你附近車站的即時到站時間。</string>
@@ -96,6 +105,9 @@
 	<string name="routesLabel">條路線</string>
 	<plurals name="stopCount">
 		<item quantity="other">%1$d 個站</item>
+	</plurals>
+	<plurals name="routeCount">
+		<item quantity="other">%1$d 條路線</item>
 	</plurals>
 	<plurals name="moreRoutes">
 		<item quantity="other">另外 %1$d 條路線</item>

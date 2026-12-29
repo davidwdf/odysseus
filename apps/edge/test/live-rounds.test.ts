@@ -96,7 +96,7 @@ import { datasetJson, ORIGIN, poles } from './fixtures'
 const RAW_OF_POLE: Record<string, string> = { A: 'SOLO0', B: 'SOLO1', C1: 'POLE00', C2: 'POLE01' }
 const canonicalPole = (label: string): string => `KMB:${RAW_OF_POLE[label]}`
 
-/** Logical place → the canonical id a client subscribes with. `C`'s `P:` id is read from the dataset. */
+/** Logical place → the canonical id a client subscribes with. `C`'s is read from the dataset. */
 const placeIds = new Map<string, string>()
 
 const HASH = 'liverounds01'
@@ -190,8 +190,8 @@ beforeAll(async () => {
   await kv.put(datasetKeys.current, JSON.stringify(manifest))
   globalThis.fetch = realFetch
 
-  // **The topology is read out of the dataset, never guessed.** A `P:` id is minted by the build from
-  // its members in order (ADR-042), so hard-coding one here would break silently the day clustering
+  // **The topology is read out of the dataset, never guessed.** Which pole anchors a place is the
+  // build's decision, so hard-coding one here would break silently the day clustering
   // changed — and the assertions below would still pass while measuring a different place.
   for (const [label, pole] of Object.entries(RAW_OF_POLE)) {
     if (label === 'C2') continue
@@ -366,14 +366,14 @@ const shardStub = (targets: readonly string[]) =>
  * one hand-written list, so a formatter that drifted makes a row red rather than making two engines
  * agree with each other.
  */
-function settled(session: LiveSession, labelOf: (id: string) => string): string {
+function settled(session: LiveSession, { labelOf, placeOf }: Labels): string {
   const state = session.status.error
     ? `${session.status.state}!${session.status.error.code}`
     : session.status.state
   const etas = session.etas.map(
     (e) => `${labelOf(e.stopId)}/${labelOf(e.routeId)}@${e.arrivals.map(minutesFromNow).join(',')}`,
   )
-  const watching = session.targets.map((t) => labelOf(t.stopId))
+  const watching = session.targets.map((t) => placeOf(t.stopId))
   // The `failed` column is WP5-14's (ADR-081) and it is the reason the grammar moved: until the frames
   // carried the failure set, this line could show a retained reading but not *why* it was retained, so a
   // row could not distinguish "the kerb is refusing and we are keeping its last bus" from "the kerb is
@@ -382,11 +382,19 @@ function settled(session: LiveSession, labelOf: (id: string) => string): string 
   return `${state} etas=[${etas.join(' ')}] watching=[${watching.join(' ')}] failed=[${failed.join(' ')}]`
 }
 
+interface Labels {
+  /** Pole or route id → its label. */
+  labelOf: (id: string) => string
+  /** Target id → its place label. Separate because `C` and `C1` are one id: a place's is its anchor's. */
+  placeOf: (id: string) => string
+}
+
 /** Concrete id → the fixture's label, for every id a row can produce. */
-function labeller(scenario: LiveRoundsScenario): (id: string) => string {
+function labeller(scenario: LiveRoundsScenario): Labels {
   const map = new Map<string, string>()
+  const places = new Map<string, string>()
   for (const place of scenario.targets) {
-    map.set(placeIds.get(place) as string, place)
+    places.set(placeIds.get(place) as string, place)
     for (const pole of polesOf(place)) map.set(canonicalPole(pole), pole)
   }
   for (const round of scenario.rounds) {
@@ -397,7 +405,7 @@ function labeller(scenario: LiveRoundsScenario): (id: string) => string {
       for (const line of answer) map.set(`KMB:${line.route}:outbound:1`, line.route)
     }
   }
-  return (id) => map.get(id) ?? id
+  return { labelOf: (id) => map.get(id) ?? id, placeOf: (id) => places.get(id) ?? id }
 }
 
 const polesOf = (label: string): readonly string[] =>
@@ -462,7 +470,7 @@ async function awaitShardRounds(targets: readonly string[], n: number): Promise<
 }
 
 async function throughShard(scenario: LiveRoundsScenario): Promise<string[]> {
-  const labelOf = labeller(scenario)
+  const labels = labeller(scenario)
   const targets = scenario.targets.map((place) => placeIds.get(place) as string)
 
   loadBoards(scenario, 0)
@@ -512,7 +520,7 @@ async function throughShard(scenario: LiveRoundsScenario): Promise<string[]> {
         false,
       )
     }
-    lines.push(applied === 0 ? 'silent' : settled(session, labelOf))
+    lines.push(applied === 0 ? 'silent' : settled(session, labels))
   }
   return lines
 }
@@ -694,7 +702,7 @@ describe('/v1/etas/:id says which boarding points would not answer', () => {
   it('says it per card on /v1/nearby, attributed to the place whose kerb refused', async () => {
     // The surface the outage was most invisible on: a card with no rows and no explanation reads exactly
     // like a stop with no buses. `stopArrivals` runs per place here, so the failures already name this
-    // place's own poles — the kernel's `memberStopIds` attribution is for the live path, where one
+    // place's own poles — the kernel's `Stop.poleIds` attribution is for the live path, where one
     // round's failures span every card (WP5-7).
     for (const pole of poles) boards.set(pole.rawId, [{ route: pole.route, at: ['+4'] }])
     boards.set('SOLO0', 'refused')

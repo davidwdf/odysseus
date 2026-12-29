@@ -217,7 +217,9 @@ function FreqBody({
           {day.bands.map((band) => (
             <div key={band.hours} className="flex items-baseline justify-between gap-3 py-0.5">
               <span className="text-caption text-muted tabular-nums">{band.hours}</span>
-              <span className="text-caption text-text tabular-nums">{band.headway}</span>
+              {band.headway ? (
+                <span className="text-caption text-text tabular-nums">{band.headway}</span>
+              ) : null}
             </div>
           ))}
         </div>

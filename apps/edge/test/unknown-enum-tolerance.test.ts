@@ -105,6 +105,8 @@ const UNKNOWN_OPERATOR = 'NLB'
 
 const etaWithUnknownMembers = {
   routeId: 'NLB:11:outbound:1',
+  routeNo: '11',
+  bound: 'outbound',
   stopId: 'NLB:0001',
   operator: UNKNOWN_OPERATOR,
   arrivals: ['2026-07-29T14:31:00+08:00'],

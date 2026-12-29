@@ -147,9 +147,9 @@ describe('every declared destination opens, and none of them is blank', () => {
   })
 
   for (const destination of DESTINATIONS) {
-    // A parameterised path needs a concrete one to visit. The id is percent-encoded because a canonical
-    // place id contains `+`, which a URL decodes as a space — ADR-079's own trap, one layer up.
-    const path = destination.path.replace(':id', encodeURIComponent('P:KMB:AA+CTB:AB'))
+    // A parameterised path needs a concrete one to visit. The id is percent-encoded because the
+    // grammar lets an operator put a `/` in one, which would otherwise be a path separator.
+    const path = destination.path.replace(':id', encodeURIComponent('KMB:A/B'))
     it(`renders something at ${path}`, () => {
       // **Text OR a labelled control**, which is a change and a strengthening rather than a weakening.
       // This used to assert text alone, and it passed on the two id-parameterised screens only because the
@@ -172,7 +172,7 @@ describe('every declared destination opens, and none of them is blank', () => {
     // Asserted over *every* destination rather than over the one that happened to be last, because that is
     // the claim that cannot go stale — a ninth destination added without a screen fails here.
     for (const destination of DESTINATIONS) {
-      const path = destination.path.replace(':id', encodeURIComponent('P:KMB:AA+CTB:AB'))
+      const path = destination.path.replace(':id', encodeURIComponent('KMB:A/B'))
       expect(renderedText(remount(path)), path).not.toContain(t('en', 'comingSoon'))
     }
   })

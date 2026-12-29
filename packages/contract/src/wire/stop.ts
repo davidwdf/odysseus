@@ -6,8 +6,16 @@ import { I18nTextSchema, LatLngSchema, OperatorIdSchema } from './primitives'
 /** A canonical bus stop, with the per-operator source IDs it was merged from. */
 export const StopSchema = z
   .object({
-    /** Canonical, app-stable stop id. */
-    id: z.string(),
+    id: z
+      .string()
+      .describe(
+        'Opaque. A merged place is named by its anchor pole: the lowest member pole id in code-point order. Never read a fact out of it.',
+      ),
+    poleIds: z
+      .array(z.string())
+      .describe(
+        'Every canonical pole id this stop answers for, folded aliases included, in code-point order. `Eta.stopId` and `EtaFailure.stopId` are always pole ids, so this is how a reading is matched to a place. One entry for a lone pole, and for each stop of a route.',
+      ),
     name: I18nTextSchema,
     location: LatLngSchema,
     /** The operator-native stop ids this canonical stop maps to. */

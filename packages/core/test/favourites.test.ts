@@ -7,9 +7,11 @@ import {
   mergePreferences,
   mergeSavedKeys,
   migrateFavouriteKeys,
+  migrateRecentStops,
 } from '../src/favourites'
-import { formatFavoriteRouteKey, parseFavoriteRouteKey } from '../src/ids'
+import { expandLegacyFavoriteKey, formatFavoriteRouteKey, parseFavoriteRouteKey } from '../src/ids'
 import type { StopCardOptions, StopCardView } from '../src/stop-card'
+import { dedupeRoutes } from '../src/stop-detail'
 import type { Locale, StopDetail } from '../src/types'
 import { specCases } from './corpus'
 
@@ -58,12 +60,7 @@ describe('favourites#migrateFavouriteKeys', () => {
         const fromInput = c.args.saved.some((original) => {
           if (typeof original !== 'string') return false
           if (original === entry) return true
-          const source = parseFavoriteRouteKey(original)
-          return (
-            source?.stop.kind === 'place' &&
-            source.routeId === parsed.routeId &&
-            source.stop.members.some((m) => formatFavoriteRouteKey(m.id, source.routeId) === entry)
-          )
+          return expandLegacyFavoriteKey(original)?.includes(entry) ?? false
         })
         expect(fromInput, `${c.name}: invented ${entry}`).toBe(true)
       }
@@ -84,12 +81,28 @@ describe('favourites#migrateFavouriteKeys', () => {
     // The anti-vacuous control for the shared constant. Two stores stamp a blob with this number, and a
     // disagreement is silent: a lower version re-runs a completed step, a higher one makes the next step
     // skip data it has never seen. The corpus's own "already at the current version" row is written
-    // against the literal 1, so the two cannot drift apart without a red test.
-    expect(FAVOURITE_KEY_VERSION).toBe(1)
+    // against the literal 2, so the two cannot drift apart without a red test.
+    expect(FAVOURITE_KEY_VERSION).toBe(2)
     const current = cases<Args, unknown[]>('migrateFavouriteKeys').find(
       (c) => c.args.fromVersion === FAVOURITE_KEY_VERSION,
     )
     expect(current, 'no corpus row exercises the already-current version').toBeDefined()
+  })
+})
+
+describe('favourites#migrateRecentStops', () => {
+  type Args = { saved: string[]; fromVersion: number | undefined }
+  for (const c of cases<Args, string[]>('migrateRecentStops')) {
+    it(c.name, () => {
+      expect(migrateRecentStops(c.args.saved, c.args.fromVersion ?? Number.NaN)).toEqual(c.expect)
+    })
+  }
+
+  it('is idempotent, for the same reason the favourites step is', () => {
+    for (const c of cases<Args, string[]>('migrateRecentStops')) {
+      const once = migrateRecentStops(c.args.saved, 0)
+      expect(migrateRecentStops(once, 0), c.name).toEqual(once)
+    }
   })
 })
 
@@ -166,11 +179,18 @@ describe('favourites#favouritesView', () => {
           return parsed ? [parsed.routeId] : []
         }),
       )
+      // A minibus row may run on an unsaved route, but only one a saved route shares its row with.
+      const shared = (id: string) =>
+        c.args.places.some((place) =>
+          dedupeRoutes(place.routes, place.members).some(
+            (line) => line.routeIds.includes(id) && line.routeIds.some((r) => savedRouteIds.has(r)),
+          ),
+        )
       for (const card of got) {
         for (const row of card.rows) {
-          expect(savedRouteIds.has(row.routeId), `${c.name}: ${row.routeId} was not saved`).toBe(
-            true,
-          )
+          const allowed =
+            savedRouteIds.has(row.routeId) || (row.operator === 'GMB' && shared(row.routeId))
+          expect(allowed, `${c.name}: ${row.routeId} was not saved`).toBe(true)
           checked += 1
         }
       }
@@ -346,10 +366,7 @@ describe('favourites — the edges the corpus cannot reach', () => {
     expect(view[0]?.rows.map((row) => row.routeId)).toEqual([second.route.id, first.route.id])
   })
 
-  it('falls back to the raw route id when the grammar cannot read a route number out of it', () => {
-    // ADR-052 treats these ids as an open vocabulary, so a shape this build's grammar does not know will
-    // reach a row before a parser update does — and showing the id beats showing nothing, which is the
-    // same argument `operatorName` makes for an unknown operator code.
+  it('prints the route’s own number, whatever its id looks like', () => {
     const place = placeFrom(QUIET)
     const [route] = place.routes
     if (!route) throw new Error('unreachable: the cloned place has no routes')
@@ -358,7 +375,7 @@ describe('favourites — the edges the corpus cannot reach', () => {
       { saved: [formatFavoriteRouteKey('CTB:001992', 'NOT-AN-ID')], places: [place] },
       options,
     )
-    expect(view[0]?.rows[0]?.routeNo).toBe('NOT-AN-ID')
+    expect(view[0]?.rows[0]?.routeNo).toBe(route.route.routeNo)
   })
 
   it('lets a remark stand in as the headline when the destination is blank, and untitle-cases it', () => {

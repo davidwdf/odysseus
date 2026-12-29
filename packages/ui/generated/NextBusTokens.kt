@@ -2,11 +2,7 @@
 // Run `pnpm --filter @nextbus/ui tokens:emit`; `pnpm --filter @nextbus/ui test` fails on a stale
 // copy, so drifting from the declaration is a red build, not a silent surprise.
 //
-// UNVERIFIED: this repo has no Swift or Kotlin toolchain, so nothing below has ever been compiled.
-// It is deliberately plain — nested namespaces of constants, no protocols, no generics, no
-// extensions — so the first native client can compile it as-is, and so any fix is a one-line
-// change to the emitter. Treat a compile error here as a bug in generate-tokens.mjs, not something
-// to patch in place.
+// Compiled in place by apps/android.
 //
 // Assumes Jetpack Compose for `Color`, `Dp` and `TextUnit`.
 

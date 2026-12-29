@@ -245,7 +245,7 @@
     "recents": {
       "must": "The rider’s recent routes under a heading that says so, with a way to clear them.",
       "mustNot": "A result list presented as a search. What a rider looked at before is not what they asked for now.",
-      "why": "A saved id is a *reference*: the dataset is rebuilt daily, a route can leave it, and clustering can mint a new `P:` id for a place — so a recent the index no longer has is dropped rather than rendered as a row that opens nothing.",
+      "why": "A saved id is a *reference*: the dataset is rebuilt daily, a route can leave it, and regrouping can anchor a place on another pole — so a recent the index no longer has is dropped rather than rendered as a row that opens nothing.",
       "enforcement": {
         "shows": [
           {

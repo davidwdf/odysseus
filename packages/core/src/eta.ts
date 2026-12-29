@@ -1,6 +1,13 @@
-import { parseRouteId } from './ids'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
-import type { Eta, I18nText, Locale, NearbyStop, RemarkKind, StopDetail } from './types'
+import type {
+  Eta,
+  I18nText,
+  Locale,
+  NearbyStop,
+  RemarkKind,
+  RouteServiceSummary,
+  StopDetail,
+} from './types'
 
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
 // JSON corpus at `../spec/<module>.spec.json`, group `<export>`. These are **domain rules** — the
@@ -479,82 +486,44 @@ export function formatClock(arrivalIso: string): string {
 }
 
 /**
- * The rider-facing line an arrival belongs to: operator + route number + direction.
+ * The rider-facing line an arrival belongs to: what a list shows as one row.
  *
- * **One declaration, three readers.** `dedupeEtas` builds its key on top of it, `stopCardView`
- * collapses a compact card's rows with it, and the edge indexes a place's destinations by it
- * (`stampTables` in `apps/edge/src/stop-route.ts`, which used to carry its own copy under a comment
- * saying "must agree with `dedupeEtas` exactly" — a comment is not a mechanism, and a second spelling
- * of one line silently drops a destination rather than failing).
- *
- * The service type is deliberately absent: a rider does not choose a timetable variant. The pole is
- * absent too, because a *line* is not a boarding point — `dedupeEtas` appends the pole itself, and
- * keeping the two halves separate is what lets the edge index by line while the wire keys by kerb.
- *
- * An unparseable route id keys on the whole id, so it only ever dedupes against its own twin. The
- * `split(':')` this rule replaced defaulted the missing fields to `''`, which collapsed *every*
- * malformed reading from one operator into a single row and dropped the rest — the worst available
- * answer for the case where we already know the data is odd.
+ * Operator + route number + direction; the service type is absent because a rider does not choose one.
+ * **A green minibus is number + destination instead.** Its number does not name a route: 52 to Stanley
+ * and 52 to Aberdeen leave one pole, both "outbound". Compared in Traditional Chinese, because the feed
+ * spells one terminus two ways in English. With no destination it is its own line, so nothing hides it.
  *
  * @spec eta#etaLineKey
  */
-export function etaLineKey(eta: Pick<Eta, 'operator' | 'routeId'>): string {
-  const line = parseRouteId(eta.routeId)
-  return line ? `${eta.operator}|${line.routeNo}|${line.bound}` : `${eta.operator}|${eta.routeId}`
+export function etaLineKey(
+  eta: Pick<Eta, 'operator' | 'routeNo' | 'bound' | 'routeId' | 'destination'>,
+): string {
+  if (eta.operator === 'GMB')
+    return `GMB|${eta.routeNo}|${eta.destination?.['zh-Hant'] || eta.routeId}`
+  return `${eta.operator}|${eta.routeNo}|${eta.bound}`
 }
 
 /**
- * **The identity of an arrival: a rider line at one boarding point.** `<line>|<pole>`.
+ * **The identity of an arrival**: a bus line at one pole, or a minibus *route* at one pole.
  *
- * This is the unit WP5-9 made the model agree on. A place is N poles (ADR-042); a route row is per
- * pole; and this is the matching unit for a *reading*, so "one arrival" and "one row" finally mean the
- * same thing. Two readers, and they must not disagree: `dedupeEtas` collapses on it, and
- * `applyLiveEtasToStopDetail` uses it to find the reading for a row whose exact service-type variant
- * is not the one upstream published. A fallback keyed differently from the normalisation would put a
- * reading on a row the wire never gave it to.
- *
- * The pole is **last**, and both halves are joined with `|` while nothing escapes a `|` inside a
- * field. That is a real hazard rather than a theoretical one — it cost this repo an arrival once
- * already, see `dedupeEtas:literal-pipe-in-route-id-collides` — and it is bounded here: canonical ids
- * carry colons and never a pipe (ADR-032), a route id that breaks that rule has already fallen back
- * to the whole id in `etaLineKey`, and a pipe in the trailing field can only ever *split* one line,
- * never merge two.
+ * Finer than `etaLineKey` for a minibus on purpose. What shares a row is the screen's decision; the wire
+ * keeps every route's reading, because the route screen needs its own route's.
  *
  * @spec eta#etaBoardingKey
  */
-export function etaBoardingKey(eta: Pick<Eta, 'operator' | 'routeId' | 'stopId'>): string {
+export function etaBoardingKey(
+  eta: Pick<Eta, 'operator' | 'routeNo' | 'bound' | 'routeId' | 'stopId'>,
+): string {
+  if (eta.operator === 'GMB') return `${eta.routeId}|${eta.stopId}`
   return `${etaLineKey(eta)}|${eta.stopId}`
 }
 
 /**
- * Collapse rider-duplicate ETAs to one entry per line **at one boarding point**, keeping the soonest
- * reading.
+ * One reading per `etaBoardingKey`, keeping the soonest, in first-appearance order.
  *
- * A stop is indexed per direction (and per operator service-type), but the upstream
- * KMB feed returns *every* direction of a route in one response — so fetching a
- * stop's routes can surface the same arrival more than once (identical times), and
- * service-type variants show the same line twice. A rider thinks "route + direction",
- * so we key by operator + route number + bound. Pure function; arrivals are ISO-8601
- * with a fixed +08:00 offset, so lexical comparison is chronological.
- *
- * ## The pole is in the key, and that is WP5-9
- *
- * A place is N poles (ADR-042) and a rider walks to *one* of them, so one line boarding at two of
- * them is **two arrivals**, not one. Keyed without the pole, this function was the last place in the
- * model where the unit of "an arrival" was (line, place) while the unit of a row had become (line,
- * pole) — so `/v1/etas/:id` published at most one reading per line for a whole place and the sibling
- * pole's row read "no reading right now" while a bus was genuinely due there. Measured against the
- * live GMB feed on 2026-07-31: 68K had buses at both poles of Fu Kin Street 11 s apart and we
- * published one. Upstream keeps the two distinct; fusing them was ours.
- *
- * Two poles of one line are also not always two buses of one service. At Tai On Street two different
- * minibus services share the number 20 and both are circular, so number and direction separate
- * nothing and only the pole can (`dedupeRoutes` was corrected the same way one wave earlier). So the
- * pole is not merely a tie-break here — for GMB it is part of the identity.
- *
- * **What still collapses, deliberately:** two service-type variants at the SAME pole. Citybus 969 is
- * listed three times at one kerb, all bound for Causeway Bay; KMB runs 269D as types 1 and 4 off one
- * pole. Those are one bus to a rider and this is the function that says so.
+ * A bus's service-type variants at one pole collapse: Citybus lists 969 three times at one kerb, and
+ * that is one bus to a rider. A line at two poles does not, because a rider walks to one of them. A
+ * minibus collapses only with itself.
  *
  * @spec eta#dedupeEtas
  */
@@ -786,6 +755,25 @@ export function formatHeadway(headway: { min: number; max: number }, locale: Loc
     : `${EVERY_LABEL[locale]} ${span} ${MIN_LABEL[locale]}`
 }
 
+const FIXED_TIMES_LABEL: Record<Locale, string> = {
+  en: 'Fixed times',
+  'zh-Hant': '定時班次',
+  'zh-Hans': '定时班次',
+}
+
+/**
+ * How often a route runs. Hours without a headway means it only makes single timetabled departures.
+ *
+ * @spec eta#formatFrequency
+ */
+export function formatFrequency(
+  service: Pick<RouteServiceSummary, 'headway' | 'hours'> | undefined,
+  locale: Locale,
+): string | undefined {
+  if (service?.headway) return formatHeadway(service.headway, locale)
+  return service?.hours ? FIXED_TIMES_LABEL[locale] : undefined
+}
+
 /**
  * Normalize a GTFS-style `"HH:mm"` that may run past midnight into a real clock time.
  *
@@ -794,7 +782,7 @@ export function formatHeadway(headway: { min: number; max: number }, locale: Loc
  * 24:00 wraps; everything else, including values we can't parse, passes through untouched so a
  * surprising upstream string is shown rather than mangled.
  */
-function wrapPastMidnight(hhmm: string): string {
+export function formatServiceTime(hhmm: string): string {
   const m = /^(\d{1,3}):(\d{2})$/.exec(hhmm)
   if (!m?.[1] || !m[2]) return hhmm
   const h = Number(m[1])
@@ -812,7 +800,7 @@ function wrapPastMidnight(hhmm: string): string {
  * @spec eta#formatServiceHours
  */
 export function formatServiceHours(hours: { start: string; end: string }): string {
-  return `${wrapPastMidnight(hours.start)} – ${wrapPastMidnight(hours.end)}`
+  return `${formatServiceTime(hours.start)} – ${formatServiceTime(hours.end)}`
 }
 
 // `RemarkKind` used to be declared here as a union literal. It is now `z.infer` of

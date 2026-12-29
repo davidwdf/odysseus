@@ -22,6 +22,8 @@ const ROUTE_B = 'CTB:91:inbound:1'
 function reading(routeId: string): Eta {
   return {
     routeId,
+    routeNo: '91',
+    bound: routeId === ROUTE_A ? 'outbound' : 'inbound',
     stopId: 'CTB:001028',
     operator: 'CTB',
     arrivals: ['2026-08-11T22:35:00+08:00'],

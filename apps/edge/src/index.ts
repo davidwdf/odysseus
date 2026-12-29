@@ -386,7 +386,7 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext): Promis
         // fault, absent is nobody's, and neither is worth retrying. `KMB:6:sideways:1` is a 400;
         // `KMB:999X:outbound:1` is a 404. Without this the malformed id fell through to the lookup
         // and answered 404, which tells a client to stop asking rather than to fix its id.
-        if (!parseRouteId(id)) throw badRequest(`not a route id: ${id}`)
+        if (parseRouteId(id) === null) throw badRequest(`not a route id: ${id}`)
         const doc = await dataset.route(id)
         if (!doc) throw notFound(`unknown route: ${id}`)
         return routePath(doc, id)

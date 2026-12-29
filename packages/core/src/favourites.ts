@@ -18,8 +18,13 @@
 // Nothing here reads a clock, a locale or a device: `now` and `locale` arrive as arguments, for the reason
 // every rule in this package takes them that way.
 
-import { etaReadout, formatHeadway, type RemarkView, remarkView } from './eta'
-import { formatFavoriteRouteKey, parseFavoriteRouteKey, parseRouteId } from './ids'
+import { etaReadout, formatFrequency, type RemarkView, remarkView } from './eta'
+import {
+  expandLegacyFavoriteKey,
+  formatFavoriteRouteKey,
+  migrateStopId,
+  parseFavoriteRouteKey,
+} from './ids'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
 import {
   displayName,
@@ -28,7 +33,7 @@ import {
   type StopCardView,
   stopCardCaption,
 } from './stop-card'
-import type { StopDetailRoute } from './stop-detail'
+import { dedupeRoutes, type StopDetailRoute } from './stop-detail'
 import { titleCaseName } from './stop-name'
 import type { Locale, StopDetail } from './types'
 
@@ -43,13 +48,15 @@ import type { Locale, StopDetail } from './types'
  * it has never seen. Neither fails loudly.
  *
  * `0 → 1` — favourite keys are re-based from the `P:` place id onto the member pole id (ADR-042/ADR-062).
+ * `1 → 2` — a place is named by a pole and the `P:` form is gone, so the saved *recents* move too
+ * (`migrateRecentStops`), and any `P:` favourite a v1 blob still holds is re-based as in the first step.
  */
-export const FAVOURITE_KEY_VERSION = 1
+export const FAVOURITE_KEY_VERSION = 2
 
 /**
  * Bring a rider's saved keys up to `FAVOURITE_KEY_VERSION`, from whatever version wrote them.
  *
- * ## v0 → v1: one key per member pole, in save order
+ * ## One key per member pole, in save order
  *
  * **Every member, not a guess at one.** A place-keyed favourite recorded "this route, at this merged
  * place" and simply does not say which kerb the rider meant. Picking a member would be a coin flip whose
@@ -90,14 +97,28 @@ function rebaseOntoPoles(entries: readonly unknown[]): readonly unknown[] {
     out.push(entry)
   }
   for (const entry of entries) {
-    const parsed = typeof entry === 'string' ? parseFavoriteRouteKey(entry) : null
-    if (parsed?.stop.kind === 'place') {
-      for (const member of parsed.stop.members) {
-        keep(formatFavoriteRouteKey(member.id, parsed.routeId))
-      }
-    } else keep(entry)
+    const expanded = typeof entry === 'string' ? expandLegacyFavoriteKey(entry) : null
+    for (const key of expanded ?? [entry]) keep(key)
   }
   return out
+}
+
+/**
+ * The same step for the recently-opened stops: `P:<a>+<b>` becomes the pole a place is named by now.
+ *
+ * One entry each, not one per pole: a recent is a place the rider opened, so expanding it would list one
+ * place several times. An unreadable `P:` id denotes nothing and is dropped; every other string is kept.
+ *
+ * @spec favourites#migrateRecentStops
+ */
+export function migrateRecentStops(saved: readonly string[], fromVersion: number): string[] {
+  if (fromVersion >= FAVOURITE_KEY_VERSION) return [...saved]
+  const out = new Set<string>()
+  for (const id of saved) {
+    const migrated = migrateStopId(id)
+    if (migrated !== null) out.add(migrated)
+  }
+  return [...out]
 }
 
 // ── One blob, more than one writer ─────────────────────────────────────────────────────────────
@@ -405,9 +426,15 @@ export function favouritesView(input: FavouritesInput, opts: StopCardOptions): S
     // `order` is built from the keys of `byPlace`, so the entry exists; the `as` records that rather
     // than a `?? throw` arm no payload can reach — the shape the 100 % branch threshold refuses.
     const detail = byPlace.get(placeId) as StopDetail
-    const saved = detail.routes.filter((route) =>
-      savedKeys.has(formatFavoriteRouteKey(route.stopId, route.route.id)),
-    )
+    const isSaved = (stopId: string, routeId: string) =>
+      savedKeys.has(formatFavoriteRouteKey(stopId, routeId))
+    // A minibus favourite is the line, so it covers every route that shares its row on the stop screen.
+    const saved = [
+      ...detail.routes.filter((r) => r.route.operator !== 'GMB' && isSaved(r.stopId, r.route.id)),
+      ...dedupeRoutes(detail.routes.filter((r) => r.route.operator === 'GMB')).filter((line) =>
+        line.routeIds.some((id) => isSaved(line.stopId, id)),
+      ),
+    ]
 
     // **Two rows for one line saved at two kerbs, and no label naming them** (WP6-4b, closing WP5-12's
     // residual from the favourites side). The collapse this used to inherit from `soonestPerLine` is right
@@ -508,19 +535,20 @@ function favouriteRow(
   // operator wrote for a rider to read, where a stop or route name arrives ALL-CAPS.
   const headline = destination === undefined ? remark?.text : titleCaseName(destination)
   const reading = route.eta ? etaReadout(route.eta, locale, now, policy) : undefined
-  const headway = route.route.service?.headway
+  const frequency = formatFrequency(route.route.service, locale)
   return {
     routeId: route.route.id,
+    stopId: route.stopId,
     operator: route.route.operator,
-    routeNo: parseRouteId(route.route.id)?.routeNo ?? route.route.id,
+    routeNo: route.route.routeNo,
     ...(headline === undefined ? {} : { headline }),
     // Its own line only when it is not already the headline — otherwise the same words print twice.
     ...(destination === undefined || remark === undefined ? {} : { remark }),
     ...(reading ?? {
       label:
-        headway === undefined
+        frequency === undefined
           ? ({ kind: 'none' } as const)
-          : ({ kind: 'headway', text: formatHeadway(headway, locale) } as const),
+          : ({ kind: 'headway', text: frequency } as const),
       urgency: 'none' as const,
       stale: false,
     }),

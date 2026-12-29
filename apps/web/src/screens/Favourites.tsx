@@ -29,7 +29,7 @@ export function Favourites() {
   const locale = useLocale()
   const navigate = useNavigate()
   const { policy } = useClientPolicy()
-  // ADR-042/ADR-062: favourites key on the *member pole* id, never the churning `P:` place id.
+  // ADR-042/ADR-062: favourites key on the *pole* they were saved at, never on the place.
   const saved = usePreferences((s) => s.favoriteRoutes)
 
   // Which poles to ask about — a rule, and one the screen needs *before* it has any data, which is why it is
@@ -133,16 +133,15 @@ export function Favourites() {
           {cards.map((card, i) => (
             <div key={card.stopId} className={i === 0 ? '' : 'border-t border-border'}>
               {/* The same two destinations, spelled the same way, as the RN screen's — declared once, in
-                  `StopRow`'s spec. A row opens that route **at this place**, which is what the RN screen
-                  passes too: the card has no per-row kerb (see `favouritesView` on why the label was
-                  declined), so the place id is the honest thing to hand on. */}
+                  `StopRow`'s spec. A row opens that route at the row's own pole, which is the
+                  id the route's stop list knows it by. */}
               <StopCard
                 view={card}
                 locale={locale}
                 onPress={() => navigate(`/stop/${encodeURIComponent(card.stopId)}`)}
-                onRoutePress={(routeId) =>
+                onRoutePress={(row) =>
                   navigate(
-                    `/route/${encodeURIComponent(routeId)}?stop=${encodeURIComponent(card.stopId)}`,
+                    `/route/${encodeURIComponent(row.routeId)}?stop=${encodeURIComponent(row.stopId)}`,
                   )
                 }
               />

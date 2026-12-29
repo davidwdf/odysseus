@@ -22,6 +22,8 @@ const ROUTE_1 = 'KMB:1:outbound:1'
 function eta(stopId: string, hhmm: string): Eta {
   return {
     routeId: ROUTE_1,
+    routeNo: '1',
+    bound: 'outbound',
     stopId,
     operator: 'KMB',
     arrivals: [`2026-07-30T${hhmm}:00+08:00`],

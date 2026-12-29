@@ -367,13 +367,20 @@ describe('the blob stays the one the Expo PWA can read', () => {
   })
 
   it('brings an older writer’s place-keyed favourites up to date before merging them', () => {
-    // The other app may be an older build. Merging its v0 keys in raw would put back exactly the
+    // The other app may be an older build. Merging its keys in raw would put back exactly the
     // place-keyed favourites ADR-062 spent a work package rebasing onto member poles — and they resolve to
     // nothing the day clustering is re-tuned, which is the bug that migration exists for.
     const placeKey = `P:${POLE_B}+${POLE_A}|${ROUTE_720}`
     window.localStorage.setItem(
       PREFERENCES_STORAGE_KEY,
-      JSON.stringify({ state: { ...DEFAULTS, favoriteRoutes: [placeKey] }, version: 0 }),
+      JSON.stringify({
+        state: {
+          ...DEFAULTS,
+          favoriteRoutes: [placeKey],
+          recentStops: [`P:${POLE_A}+${POLE_B}`, POLE_C],
+        },
+        version: 1,
+      }),
     )
     window.dispatchEvent(
       new StorageEvent('storage', {
@@ -383,6 +390,8 @@ describe('the blob stays the one the Expo PWA can read', () => {
     )
 
     expect(inMemory().favoriteRoutes).toEqual([FAV_B, formatFavoriteRouteKey(POLE_A, ROUTE_720)])
+    // A recent place keeps its position and becomes its anchor, the lowest of its poles.
+    expect(inMemory().recentStops).toEqual([POLE_B, POLE_C])
   })
 
   it('survives a blob it cannot read at all', () => {

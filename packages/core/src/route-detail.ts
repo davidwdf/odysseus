@@ -10,15 +10,17 @@ import {
   fareStages,
   formatFare,
   formatFareRange,
+  formatFrequency,
   formatHeadway,
   formatJourney,
   formatServiceHours,
+  formatServiceTime,
   isStale,
   joyYouEligible,
   newestBoard,
 } from './eta'
 import { formatDistance, routeDistanceM } from './geo'
-import { formatFavoriteRouteKey, memberStopIds } from './ids'
+import { formatFavoriteRouteKey } from './ids'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
 import { type BusMarker, inferBusMarkers } from './route-position'
 import { displayName, type StopCardName } from './stop-card'
@@ -46,20 +48,6 @@ import type {
 // JSON corpus at `../spec/<module>.spec.json`, group `<export>`. Change a rule and you edit the
 // corpus; every platform's suite then goes red until it has been ported.
 // `scripts/check-spec-coverage.mjs` fails a tagged export with no corpus **and** a corpus with no tag.
-
-/**
- * Does a route-sequence stop id refer to the stop we opened this route from?
- *
- * `memberStopIds` handles a merged same-kerb place id (`P:<a>+<b>+…`, any number of members) by
- * yielding its poles, and a lone pole id by yielding itself — so there is no place/pole branch
- * here at all. Grammar: `@nextbus/core/ids`.
- *
- * @spec route-detail#isOriginStop
- */
-export function isOriginStop(routeStopId: string, origin?: string): boolean {
-  if (!origin) return false
-  return memberStopIds(origin).includes(routeStopId)
-}
 
 /**
  * Upcoming (not-yet-departed) arrivals at a stop, capped at `maxArrivals`.
@@ -606,8 +594,8 @@ export interface RouteDetailOptions {
   policy?: ResolvedClientPolicy
   labels: RouteDetailLabels
   /**
-   * The stop the rider opened this route from, if any. May be a merged `P:` place id, in which case any
-   * of its poles anchors the screen (`isOriginStop`).
+   * The **pole** the rider opened this route from, if any — a row's own `stopId`, never a place's id,
+   * which names one pole of several and is often not the one this route calls at.
    */
   arrivedFromStop?: string
   /**
@@ -647,9 +635,7 @@ export function routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): 
   // The anchor, and the flip that drops it. `-1` for "no anchor" is the value the reveal's second beat
   // already tests against, kept rather than an `undefined` a renderer would have to remember to check.
   const hereIndex =
-    opts.flipped === true
-      ? -1
-      : stops.findIndex((s) => isOriginStop(s.stop.id, opts.arrivedFromStop))
+    opts.flipped === true ? -1 : stops.findIndex((s) => s.stop.id === opts.arrivedFromStop)
 
   const saved = new Set(opts.savedRouteKeys ?? [])
   // The kerbs the round could not ask about, as a set, so a 41-row walk is not 41 array scans. Read from
@@ -800,11 +786,15 @@ function routeFacts(
         : { note: `${formatFare(service.fareFullHoliday)} ${labels.holiday}` }),
     })
   }
-  if (service.headway !== undefined) {
-    facts.push({ key: 'freq', value: formatHeadway(service.headway, locale) })
-  }
+  const frequency = formatFrequency(service, locale)
+  if (frequency !== undefined) facts.push({ key: 'freq', value: frequency })
   if (service.hours !== undefined) {
-    facts.push({ key: 'hours', value: formatServiceHours(service.hours) })
+    const { start, end } = service.hours
+    const once = service.headway === undefined && start === end
+    facts.push({
+      key: 'hours',
+      value: once ? formatServiceTime(start) : formatServiceHours(service.hours),
+    })
   }
   // A route with **no stops** gets no count pill rather than a "0 stops" one, which is the RN strip's
   // behaviour (`if (stopCount)`) preserved: zero stops is a broken payload, and printing it as a fact
@@ -894,10 +884,10 @@ export interface FreqDayRow {
   /** What this day is called — a named type, or the running days composed from the mask. */
   day: string
   bands: Array<{
-    /** The band's span, e.g. "07:00 – 09:30". */
+    /** The band's span, e.g. "07:00 – 09:30", or the time of a single departure. */
     hours: string
-    /** Its headway, e.g. "every 4 min". */
-    headway: string
+    /** Its headway, e.g. "every 4 min". Absent for a single departure. */
+    headway?: string
   }>
 }
 
@@ -1171,21 +1161,24 @@ function freqSheet(
 ): RouteFactSheetView {
   const days = (service?.patterns ?? []).map((pattern) => ({
     day: dayLabel(pattern, labels),
-    bands: pattern.bands.map((band) => ({
-      hours: formatServiceHours({ start: band.start, end: band.end }),
-      // A band has one headway, not a range, so it is formatted as a degenerate range rather than with a
-      // second rule — which is what keeps "every 4 min" here and "every 4 – 12 min" on the pill in one voice.
-      headway: formatHeadway({ min: band.headwayMin, max: band.headwayMin }, locale),
-    })),
+    bands: pattern.bands.map((band) =>
+      band.start === band.end
+        ? { hours: formatServiceTime(band.start) }
+        : {
+            hours: formatServiceHours({ start: band.start, end: band.end }),
+            // A band has one headway, not a range, so it is formatted as a degenerate range rather than with
+            // a second rule — which keeps "every 4 min" here and "every 4 – 12 min" on the pill in one voice.
+            headway: formatHeadway({ min: band.headwayMin, max: band.headwayMin }, locale),
+          },
+    ),
   }))
+  const frequency = days.length > 0 ? undefined : formatFrequency(service, locale)
   return {
     kind: 'freq',
     days,
     // The coarse range only where there is no table to show instead. Both absent is a real state: the pill
     // that opened this sheet exists on the stop count, so a route with no frequency data can still be here.
-    ...(days.length > 0 || service?.headway === undefined
-      ? {}
-      : { headway: formatHeadway(service.headway, locale) }),
+    ...(frequency === undefined ? {} : { headway: frequency }),
   }
 }
 

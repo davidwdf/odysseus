@@ -26,18 +26,27 @@
 "regionNt" = "新界";
 "nearbyTitle" = "附近的車站";
 "noService" = "暫無班次";
+"nothingDue" = "暫未有到站時間";
+"noLongerListed" = "此車站或路線已不再提供";
 /* {s} → %1$@ */
 "updatedAgo" = "%1$@ 秒前更新";
 /* {time} → %1$@ */
 "feedLastUpdated" = "最後更新 %1$@";
 "feedOffline" = "你目前離線，顯示最後取得的時間";
 "feedUnreachable" = "無法連線至 NextBus，正在重試";
+"feedOperatorsUnreachable" = "無法連線至巴士公司，正在重試";
+"loadingTimes" = "正在取得即時班次";
 "stale" = "資料過時";
 "retry" = "重試";
 "locating" = "正在尋找附近車站…";
+"nearbyNone" = "500 米內沒有車站";
+"approximateLocation" = "正在使用你的大概位置";
+"usePreciseLocation" = "使用準確位置";
 "lastKnownLocation" = "最後已知位置";
 "locationDenied" = "未開啟定位權限";
 "locationDeniedHelp" = "請在系統設定中開啟定位權限，然後再試一次。";
+"locationOff" = "此手機的定位服務已關閉";
+"locationOffHelp" = "開啟後即可查看你附近的車站。";
 "openSettings" = "前往設定";
 "nearbyPrimeTitle" = "附近的巴士";
 "nearbyPrimeBody" = "開啟定位權限，即可查看你附近車站的即時到站時間。";
@@ -95,6 +104,7 @@
 "operatorGmb" = "專線小巴";
 "routesLabel" = "條路線";
 /* stopCount: plural — see Localizable.stringsdict */
+/* routeCount: plural — see Localizable.stringsdict */
 /* moreRoutes: plural — see Localizable.stringsdict */
 "etasUnavailable" = "無法取得即時班次";
 "routePathApproximate" = "約略路線 — 依次顯示各站";

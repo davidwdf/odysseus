@@ -282,7 +282,7 @@ describe('a navigation is announced, and focus goes with it', () => {
     mount('/settings')
     press(button(t('en', 'aboutData')))
     expect(announcement()).toBe(t('en', 'aboutData'))
-    navigate(`/stop/${encodeURIComponent('P:KMB:AA+CTB:AB')}`)
+    navigate(`/stop/${encodeURIComponent('KMB:A/B')}`)
     expect(announcement()).toBe('')
     // …and the half a missing string does not excuse: focus still lands on the screen.
     expect(document.activeElement).toBe(screen())

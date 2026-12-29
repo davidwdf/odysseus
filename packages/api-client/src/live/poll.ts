@@ -364,8 +364,8 @@ export function createPollTransport(deps: PollTransportDeps): LiveEtaEngine {
      *
      * **Pole failures only.** A whole *target* that could not be answered is reported as a `status` frame
      * below (and, if permanent, by the re-echoed snapshot), because `EtaFailure.stopId` is a boarding
-     * point while a target may be a merged place — feeding a place id into this list would make it match
-     * no reading and no card, which is safe by luck rather than by design (ADR-073 decision 2).
+     * point while a target may be a whole place — feeding its id into this list would blame its anchor
+     * pole alone for a failure every pole shares (ADR-073 decision 2).
      */
     const nextFailed = unionFailures(
       results.map((result) => ('etas' in result ? result.failed : [])),

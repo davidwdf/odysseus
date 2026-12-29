@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import corpus from '../spec/stop-detail.spec.json'
-// The two rules the pin-label property below re-derives, so that "the dot and the heading agree" is
-// asserted against the *rules* rather than against a second copy of the expected strings.
-import { parseStopId } from '../src/ids'
 import {
   boardingPoleId,
   dedupeRoutes,
@@ -17,6 +14,7 @@ import {
   placeDetailView,
   poleDistinctions,
   poleSideOctants,
+  type StopDetailLine,
   type StopDetailPole,
   type StopDetailRoute,
 } from '../src/stop-detail'
@@ -30,8 +28,8 @@ const cases = <A, E>(group: string) => specCases<A, E>(corpus, group)
 
 /** A surviving route row, stated as the two things that matter: the line, and the pole it leaves
  *  from. `dedupeRoutes` chooses both at once, and only one of them is the route. */
-const rows = (routes: StopDetailRoute[]) =>
-  routes.map((r) => ({ routeId: r.route.id, stopId: r.stopId }))
+const rows = (lines: StopDetailLine[]) =>
+  lines.map((r) => ({ routeId: r.route.id, stopId: r.stopId, routeIds: r.routeIds }))
 
 /** The corpus states distances as an object because a Map is not JSON. */
 const distances = (byPole: Record<string, number>) => new Map(Object.entries(byPole))
@@ -69,7 +67,9 @@ describe('stop-detail#boardingPoleId', () => {
 
 describe('stop-detail#dedupeRoutes', () => {
   type Args = { routes: StopDetailRoute[]; members?: StopDetailPole[] }
-  for (const c of cases<Args, Array<{ routeId: string; stopId: string }>>('dedupeRoutes')) {
+  for (const c of cases<Args, Array<{ routeId: string; stopId: string; routeIds: string[] }>>(
+    'dedupeRoutes',
+  )) {
     it(c.name, () => {
       // `members` is absent from most rows on purpose — that is the default, and it is the answer for
       // every place with no folded pole. Passing `[]` here instead would leave the default untested.
@@ -348,8 +348,7 @@ describe('placeDetailView', () => {
       if (members.length > 1) {
         expect([...pinned].sort(), c.name).toEqual(members.map((m) => m.id).sort())
       } else {
-        // A lone stop is one pin at the place's own coordinate — the place id, not a member id, because
-        // the wire may give a single-member place a merged `P:` id and the pin belongs to the place.
+        // A lone stop is one pin at the place's own coordinate, under the place's own id.
         expect(pinned, c.name).toEqual([c.args.detail.stop.id])
       }
     }
@@ -369,7 +368,6 @@ describe('placeDetailView', () => {
     // rule), so the asymmetry is asserted in both directions and carried in `docs/07` with an owner.
     let withCode = 0
     let withoutCode = 0
-    let unreadable = 0
     for (const c of cases<Args, PlaceDetailView>('placeDetailView')) {
       const got = placeDetailView(c.args.detail, optionsFor(c.args))
       if (!got.grouped) continue
@@ -381,16 +379,7 @@ describe('placeDetailView', () => {
         const member = members.find((m) => m.id === group.poleId)
         if (!member) throw new Error(`${c.name}: group ${group.poleId} is not a member`)
         const code = poleFlagCode(member.name, c.args.locale)
-        const rawId = parseStopId(group.poleId)?.rawId
-        if (code === undefined && rawId === undefined) {
-          // An id neither rule can read: the dot carries **no label at all** and the heading names nothing
-          // either — this is the `" · Southwest side"` defect ADR-085 pinned, seen from the map. Unreachable
-          // by any id a real build produces; asserted so that "nothing at all" stays the answer rather than
-          // becoming an `undefined` printed on a dot.
-          expect(parts, `${c.name} / ${group.poleId}`).toEqual([])
-          unreadable += 1
-          continue
-        }
+        const rawId = member.operatorStopId
         if (code === undefined) {
           // No printed code: the dot says the raw id, the heading says only the operator. **They disagree**,
           // and that is the finding this property exists to have made visible.
@@ -404,11 +393,10 @@ describe('placeDetailView', () => {
         withCode += 1
       }
     }
-    // Three anti-vacuous controls, one per branch, because a single total would let two of the three never
+    // Two anti-vacuous controls, one per branch, because a single total would let one of the two never
     // run — which is exactly how the disagreement in the middle branch would have stayed invisible.
     expect(withCode, 'no corpus case had a pole with a printed code').toBeGreaterThan(0)
     expect(withoutCode, 'no corpus case had a pole without one').toBeGreaterThan(0)
-    expect(unreadable, 'no corpus case had a pole id neither rule can read').toBeGreaterThan(0)
   })
 
   it('says nothing about distance without a fix', () => {

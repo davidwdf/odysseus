@@ -34,7 +34,7 @@ import { safeLocalStorage } from '../adapters/storage'
 const PERSIST_KEY = 'nextbus.query.v1'
 
 /** Drop the whole persisted cache when this moves — the escape hatch for a shape change. */
-const CACHE_BUSTER = 'v1'
+const CACHE_BUSTER = 'v2'
 
 /** A day. Anything older is thrown away on load rather than shown as ancient history. */
 const MAX_AGE_MS = 24 * 60 * 60 * 1000

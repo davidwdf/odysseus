@@ -25,7 +25,6 @@ import {
   LIVE_ROUTE_NAME_PREFIX,
   LIVE_ROUTE_RETRY_MS,
   liveShardFor,
-  parseStopId,
   routeWatchName,
 } from '@nextbus/core'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -105,10 +104,32 @@ function boardJson(rawId: string): unknown {
   }
 }
 
+/** The shared fixture is all KMB; this adds one Citybus route, far from every place the file watches. */
+const CTB_ROUTE_ID = 'CTB:11:outbound:1'
+function datasetWithCtbRoute(): unknown {
+  const data = datasetJson() as {
+    routeList: Record<string, unknown>
+    stopList: Record<string, unknown>
+  }
+  const name = { en: 'FAR SIDE', zh: '遠方' }
+  data.stopList['001001'] = { location: { lat: 22.45, lng: 114.0 }, name }
+  data.stopList['001002'] = { location: { lat: 22.46, lng: 114.01 }, name }
+  data.routeList['11+1+C+D'] = {
+    co: ['ctb'],
+    route: '11',
+    serviceType: '1',
+    bound: { ctb: 'O' },
+    orig: name,
+    dest: name,
+    stops: { ctb: ['001001', '001002'] },
+  }
+  return data
+}
+
 function stubUpstream(): void {
   globalThis.fetch = (async (input: RequestInfo | URL) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-    if (DATASET.test(url)) return jsonResponse(datasetJson())
+    if (DATASET.test(url)) return jsonResponse(datasetWithCtbRoute())
     const board = KMB_STOP_ETA.exec(url)
     if (board || KMB_ROUTE_ETA.test(url)) {
       boardCalls.push(url)
@@ -132,6 +153,8 @@ const upgrade = (query: string) =>
 /** A route id the seeded fixture actually carries, and its stop ids, straight from the route endpoint. */
 let ROUTE_ID = ''
 let ROUTE_POLES: string[] = []
+/** The operator's own ids for the same poles, which are what the upstream URLs carry. */
+let ROUTE_RAW_POLES: string[] = []
 
 beforeAll(async () => {
   stubUpstream()
@@ -149,10 +172,13 @@ beforeAll(async () => {
   for (const { route } of place.routes) {
     const res = await get(`/v1/route/${encodeURIComponent(route.id)}`)
     if (!res.ok) continue
-    const detail = (await res.json()) as { stops: { stop: { id: string } }[] }
+    const detail = (await res.json()) as {
+      stops: { stop: { id: string; sources: { operatorStopId: string }[] } }[]
+    }
     if (detail.stops.length >= 2) {
       ROUTE_ID = route.id
       ROUTE_POLES = detail.stops.map((s) => s.stop.id)
+      ROUTE_RAW_POLES = detail.stops.map((s) => s.stop.sources[0]?.operatorStopId as string)
       break
     }
   }
@@ -501,6 +527,8 @@ describe('what a narrowed read costs upstream', () => {
     // instead of one per route at the pole — is measured on the heavy CTB fixture in `eta-hub-caps`.
     const placeId = ROUTE_POLES[0] as string
 
+    expect((await get(`/v1/route/${encodeURIComponent(CTB_ROUTE_ID)}`)).status).toBe(200)
+
     // First the control: unnarrowed, the pole's board is called.
     expect((await get(`/v1/etas/${encodeURIComponent(placeId)}`)).status).toBe(200)
     expect(boardCalls.length, 'the fixture made no upstream call at all').toBeGreaterThan(0)
@@ -508,7 +536,7 @@ describe('what a narrowed read costs upstream', () => {
     boardCalls = []
     resetEtaCache()
     const narrowed = await get(
-      `/v1/etas/${encodeURIComponent(placeId)}?routes=${encodeURIComponent('CTB:11:outbound:1')}`,
+      `/v1/etas/${encodeURIComponent(placeId)}?routes=${encodeURIComponent(CTB_ROUTE_ID)}`,
     )
     expect(narrowed.status).toBe(200)
     expect(boardCalls, 'a KMB board was asked about a Citybus route').toEqual([])
@@ -787,13 +815,9 @@ describe('the phase a mixed-age round aligns to', () => {
     // and re-ask on a phase the operator has already left.
     const newest = new Date(Date.now() - 20_000)
     const stalest = new Date(Date.now() - 50_000)
-    // The operator's own id, through the one parser (`check-no-adhoc-id-parsing` polices this, and caught
-    // a hand-rolled `split(':')` here) — it is what the upstream URL carries and therefore what the stub
-    // keys its per-pole answer on.
-    const rawOf = (poleId: string) => (parseStopId(poleId) as { rawId: string }).rawId
     boardPublishedAtByPole = {
-      [rawOf(ROUTE_POLES[0] as string)]: stalest.toISOString(),
-      [rawOf(ROUTE_POLES[1] as string)]: newest.toISOString(),
+      [ROUTE_RAW_POLES[0] as string]: stalest.toISOString(),
+      [ROUTE_RAW_POLES[1] as string]: newest.toISOString(),
     }
 
     await openRouteWatch(ROUTE_ID)

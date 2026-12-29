@@ -14,7 +14,14 @@
 // `poleSideOctants` takes the heading *text* for the same reason and returns an **octant, not a
 // word** — the rule is the kernel's, the word is `@nextbus/i18n`'s (ADR-054).
 
-import { type EtaReadout, etaReadout, formatHeadway, type RemarkView, remarkView } from './eta'
+import {
+  type EtaReadout,
+  etaLineKey,
+  etaReadout,
+  formatFrequency,
+  type RemarkView,
+  remarkView,
+} from './eta'
 import {
   bearingOctant,
   formatBearing,
@@ -24,18 +31,10 @@ import {
   haversineMeters,
   initialBearingDeg,
 } from './geo'
-import { parseStopId } from './ids'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
 import { displayName, type StopCardName } from './stop-card'
 import { poleFlagCode, poleNameKey } from './stop-name'
-import type {
-  I18nText,
-  LatLng,
-  Locale,
-  OperatorId,
-  ResolvedClientPolicy,
-  StopDetail,
-} from './types'
+import type { LatLng, Locale, OperatorId, ResolvedClientPolicy, StopDetail } from './types'
 
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
 // JSON corpus at `../spec/<module>.spec.json`, group `<export>`. These are **domain rules** — the
@@ -96,87 +95,47 @@ export function boardingPoleId(
   return poleId
 }
 
+/** A route row, and every route it stands for. The row's own route is the one whose bus comes soonest. */
+export interface StopDetailLine extends StopDetailRoute {
+  /** First seen first, so it does not move as buses depart. A star saved under any of them is this row's. */
+  routeIds: string[]
+}
+
 /**
- * Collapse rider-duplicate variants to one row per line, keeping the one with a live ETA.
+ * One row per rider line (`etaLineKey`) at each pole, showing the variant whose bus comes soonest.
  *
- * A "line" is **operator + route number + direction, at one pole** — the unit a rider thinks in,
- * boarded somewhere specific. The operators publish finer: KMB and Citybus split a route into
- * service-type variants (Citybus 969 is listed three times at one pole, all bound for Causeway Bay),
- * and GMB does the same with "Normal"/"Special" codes. Showing those raw is three identical-looking
- * rows to choose between. The key includes the operator so a merged same-kerb place still keeps
- * KMB-6 and CTB-6 apart.
+ * The soonest and not a joined list: the minibus operator often publishes one bus under two routes, and
+ * joining them would count it twice.
  *
- * **The pole is in the key, and that is a Wave 5 change** whose reasoning is worth keeping, because
- * the franchised case and the minibus case pull in opposite directions:
- *
- *   · For KMB and Citybus the pole-free key was almost right — the field it discarded is genuinely
- *     noise, a timetable variant of the same bus, and those variants share a pole, so they still
- *     collapse.
- *   · **For GMB that field is the route's identity.** Minibus numbers repeat — it is why a GMB route
- *     id is built on the government's globally-unique id rather than on the number (ADR-047) — and two
- *     different services can share one number in one neighbourhood. At Tai On Street,
- *     `GMB:20:outbound:2002320` boards at `GMB:20000270` for Chai Wan (Fung Yip Street) and
- *     `GMB:20:outbound:2002319` boards at `GMB:20009406` for Chai Wan Industrial City. Both are
- *     circular, so both are "outbound" on every leg and direction cannot separate them either. Fused,
- *     the second destination was never shown — and where route 20 was that pole's only route the
- *     pole's whole group vanished from the list while its dot stayed on the map: **21 poles emptied**
- *     in the 2026-07-27 build.
- *
- * Wave 5 is why it is fixed now rather than eventually. `/v1/etas/:id` collapses readings across the
- * **whole place** and keeps the sooner arrival, so the live merge fills only one of the two poles'
- * rows — and with the survivor chosen by *which row has a reading*, that row's destination, its lit
- * map dot and its scroll target followed the sooner kerb and **moved as buses departed**. Measured
- * against live upstream on 2026-07-31: GMB 68K with both poles publishing 11 s apart, and another pair
- * flipping between "Kai Ham" and "Ho Chung".
- *
- * Note the edge's `dedupeEtas` still collapses *across* poles, so at most one of a line's poles can
- * carry a reading and the other renders as "no reading right now" even when a bus is due there. That
- * is the honest half-answer: the row no longer lies about *where*, and the missing arrival needs the
- * edge to stop discarding it — a wire change, owned separately.
- *
- * **Order is first-appearance:** replacing a keyed entry keeps the position its first variant had,
- * so the list does not reshuffle when a later variant happens to be the one carrying the reading.
- *
- * ⚠️ One corpus row here is still `knownDefect`, and the pole does not touch it: two KMB service-type
- * variants **at one pole** still collapse, and the rule keeps the first variant carrying a reading
- * rather than the *sooner* one. Read `spec/stop-detail.spec.json` before changing the tie-break.
- *
- * ⚠️ A display consequence, not a data one: where two members of a place print the same heading, a
- * line boarding at both renders twice under two identical labels. Two rules share the remedy and
- * neither fuses two services back together. `poleSideOctants` below puts a **compass side** on the
- * heading where the two poles are far enough apart for one to mean something — 226 of the 567
- * affected places. Where they are not, they are usually one physical pole published twice, and the
- * build folds those onto one member (WP5-11) — which is what `members` is for here. Tin Shui Wai
- * Park's two `TN510` poles, 1.1 m apart, are the case both rules were measured on: no side to name,
- * one member after the fold. Read `poleSideOctants`' last section before reaching for an ordinal.
- *
- * ## `members` — collapsing two ids of one pole, without touching the rows
- *
- * Pass a place's `members` and the key uses each row's **boarding point** (`boardingPoleId`) instead
- * of its raw pole, so a line boarding at two ids of one physical pole is one row rather than two.
- * Omit it and nothing changes: every id is its own boarding point, which is the answer for a place
- * that has no aliases — most of them — and for a caller that has no member list to hand.
- *
- * **The rows themselves come back untouched, raw pole id and all.** That is the load-bearing half.
- * Re-basing the key is a display decision; re-basing the *row* would rewrite the id `SaveStar`
- * persists, and the key it wrote would then match no row on the Favourites tab. So the collapse is
- * expressed as a key here rather than as a `map()` at the call site — a call site cannot make that
- * mistake if it never holds a rewritten row. See `boardingPoleId`.
+ * Pass a place's `members` and a line at two ids of one physical pole is one row (`boardingPoleId`).
+ * Rows keep the pole id they came with, because a favourite is keyed on it.
  *
  * @spec stop-detail#dedupeRoutes
  */
 export function dedupeRoutes(
   routes: readonly StopDetailRoute[],
   members: readonly Pick<StopDetailPole, 'id' | 'aliasIds'>[] = [],
-): StopDetailRoute[] {
-  const byKey = new Map<string, StopDetailRoute>()
+): StopDetailLine[] {
+  const byKey = new Map<string, StopDetailLine>()
   for (const r of routes) {
-    const pole = boardingPoleId(r.stopId, members)
-    const key = `${r.route.operator}|${r.route.routeNo}|${r.route.bound}|${pole}`
-    const existing = byKey.get(key)
-    if (!existing || (!existing.eta && r.eta)) byKey.set(key, r)
+    const line = etaLineKey({ ...r.route, routeId: r.route.id })
+    const key = `${line}|${boardingPoleId(r.stopId, members)}`
+    const held = byKey.get(key)
+    if (!held) {
+      byKey.set(key, { ...r, routeIds: [r.route.id] })
+      continue
+    }
+    const routeIds = [...new Set([...held.routeIds, r.route.id])]
+    byKey.set(key, { ...(sooner(r, held) ? r : held), routeIds })
   }
   return [...byKey.values()]
+}
+
+function sooner(a: StopDetailRoute, b: StopDetailRoute): boolean {
+  if (!a.eta) return false
+  const offered = a.eta.arrivals[0] ?? ''
+  const held = b.eta?.arrivals[0] ?? ''
+  return !b.eta || (offered !== '' && (held === '' || offered < held))
 }
 
 /**
@@ -202,10 +161,9 @@ export function operatorsOf(routes: readonly Pick<StopDetailRoute, 'route'>[]): 
  *      better answer, it is a different question.
  *   2. **Nearest first**, when a distance is known for both. Absent an explicit ask, how far you
  *      have to walk is the only rider-facing difference between two kerbs at one place.
- *   3. **Server order** — the place's own member order, which ADR-042 makes the sorted member-id
- *      list embedded in the `P:` id. Arbitrary, but *stable*: it is identical before and after a
- *      location fix lands, so the list does not reshuffle under the rider's thumb when the GPS
- *      resolves, and identical between two renders of the same payload.
+ *   3. **Server order** — the place's own member order, sorted by id (ADR-042). Arbitrary, but *stable*:
+ *      it is identical before and after a location fix lands, so the list does not reshuffle under the
+ *      rider's thumb when the GPS resolves, and identical between two renders of the same payload.
  *
  * Tier 2 applies only when **both** distances are known. That is not graceful degradation, it is a
  * statement about the only caller: a location fix either exists, in which case every member has
@@ -675,7 +633,10 @@ export interface PlaceGroup {
 
 /** One line at one kerb. */
 export interface PlaceRouteRow {
+  /** The route to open: the one whose bus the row is showing. */
   routeId: string
+  /** Every route this row stands for. It is starred if any of them is saved at this pole. */
+  routeIds: string[]
   /** The **raw** boarding pole this row departs from — what a favourite is keyed on (ADR-062). */
   stopId: string
   operator: OperatorId
@@ -735,7 +696,7 @@ export interface PlaceDetailOptions {
 export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailView {
   const { locale, now, labels } = opts
   const policy = opts.policy ?? CLIENT_POLICY_DEFAULTS
-  const members = detail.members ?? []
+  const members = detail.members
   // `members` is passed so a line boarding at one physical pole published under two ids is one row.
   const routes = dedupeRoutes(detail.routes, members)
 
@@ -777,7 +738,7 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
     shown.map(({ member }) => ({
       id: member.id,
       location: member.location,
-      heading: poleHeading(member.id, member.name, locale, labels),
+      heading: poleHeading(member, locale, labels),
       name: displayName(member.name[locale]).label,
     })),
   )
@@ -806,7 +767,7 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
             poleId: member.id,
             // The side is **appended, never substituted**: it earns its place only where two poles print
             // the same heading, so most places read exactly as they always have.
-            heading: `${poleHeading(member.id, member.name, locale, labels)}${side}`,
+            heading: `${poleHeading(member, locale, labels)}${side}`,
             ...(cue?.name === undefined ? {} : { distinctName: cue.name }),
             crowded: cue?.crowded === true,
             ...(walk === undefined ? {} : { walk: formatWalk(walk, locale) }),
@@ -825,7 +786,7 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
 /**
  * The heading above a pole's routes: "KMB · TN510", "Citybus".
  *
- * It takes the whole `I18nText` rather than one locale's string, because `poleFlagCode` prefers this
+ * It reads the whole `I18nText` rather than one locale's string, because `poleFlagCode` prefers this
  * locale's own trailing parenthetical and otherwise **borrows a flag-shaped code from another locale** —
  * at Prince Edward Station two KMB poles share a coordinate and read identically in English while the
  * Chinese carries `(MK356)` and `(MK357)`, so the only thing that could tell them apart was on the wire
@@ -835,15 +796,9 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
  * copies is precisely how the rule would come to be told about a heading the screen no longer prints, and
  * then quietly stop disambiguating.
  */
-function poleHeading(
-  poleId: string,
-  name: I18nText,
-  locale: Locale,
-  labels: PlaceDetailLabels,
-): string {
-  const operator = parseStopId(poleId)?.operator
-  const code = poleFlagCode(name, locale)
-  return `${operator ? labels.operator(operator) : ''}${code ? ` · ${code}` : ''}`
+function poleHeading(member: StopDetailPole, locale: Locale, labels: PlaceDetailLabels): string {
+  const code = poleFlagCode(member.name, locale)
+  return `${labels.operator(member.operator)}${code ? ` · ${code}` : ''}`
 }
 
 /**
@@ -858,11 +813,10 @@ function poleHeading(
  *
  * The three decisions it takes out of the renderers:
  *
- *  · **the label falls back to the raw pole id** where the operator published no flag-shaped code, and it
+ *  · **the label falls back to the operator's own stop id** where the operator published no flag-shaped code, and it
  *    is `poleFlagCode`'s answer — the *same* call `poleHeading` makes. Two copies of that is how the dot
  *    at Prince Edward would come to read the raw id while the heading above it read `KMB · MK356`;
- *  · **the colour is the pole's own operator**, and `parseStopId` returning `null` for a merged `P:` id is
- *    the honest answer rather than a lookup on the letter `P` that silently misses;
+ *  · **the colour is the pole's own operator**, never the place's, which may have several;
  *  · **poles at one coordinate fold into one pin** (ADR-086) — not "close enough at this zoom", which is a
  *    different answer per viewport, but published at the same point, which every renderer agrees on.
  */
@@ -878,24 +832,20 @@ function placePins(
   // "absent stays absent" branches in the one place whose corpus already exercises both sides of them.
   const points =
     members.length > 1
-      ? members.map((member) => {
-          const pole = parseStopId(member.id)
-          return {
-            id: member.id,
-            location: member.location,
-            operator: pole?.operator,
-            label: poleFlagCode(member.name, locale) ?? pole?.rawId,
-          }
-        })
+      ? members.map((member) => ({
+          id: member.id,
+          location: member.location,
+          operator: member.operator,
+          label: poleFlagCode(member.name, locale) ?? member.operatorStopId,
+        }))
       : // A lone stop is one pin at the **place's** own coordinate, carrying **no label**: a single dot
         // needs no code beside it to be told from a neighbour it does not have, and the code is already in
-        // the heading above. It is the place id and not the member's, because the wire may name a
-        // single-member place with a merged `P:` id, and the pin belongs to the place.
+        // the heading above.
         [
           {
             id: detail.stop.id,
             location: detail.stop.location,
-            operator: parseStopId(detail.stop.id)?.operator,
+            operator: members[0]?.operator,
           },
         ]
   return mergeCoincidentPins(points)
@@ -944,14 +894,16 @@ function placeSummary(
 
 /** One row: the line, where it is headed, and the three-way readout. */
 function placeRouteRow(
-  route: StopDetailRoute,
+  route: StopDetailLine,
   locale: Locale,
   now: number,
   policy: ResolvedClientPolicy,
 ): PlaceRouteRow {
   const remark = remarkView(route.eta?.remark, locale, route.eta?.remarkKind)
+  const frequency = formatFrequency(route.route.service, locale)
   return {
     routeId: route.route.id,
+    routeIds: route.routeIds,
     stopId: route.stopId,
     operator: route.route.operator,
     routeNo: route.route.routeNo,
@@ -959,8 +911,8 @@ function placeRouteRow(
     ...(remark === undefined ? {} : { remark }),
     readout: route.eta
       ? { kind: 'eta', ...etaReadout(route.eta, locale, now, policy) }
-      : route.route.service?.headway
-        ? { kind: 'headway', text: formatHeadway(route.route.service.headway, locale) }
+      : frequency
+        ? { kind: 'headway', text: frequency }
         : { kind: 'none' },
   }
 }
@@ -982,7 +934,7 @@ export interface MapPin {
   /**
    * The operator, kept **only when every folded pole agrees**. A pin where a KMB and a Citybus pole share
    * a coordinate has no single brand colour, and picking the first pole's would state something the data
-   * does not — the neutral pin is the honest answer, the same call `parseStopId` makes for a merged `P:` id.
+   * does not — the neutral pin is the honest answer.
    */
   operator?: OperatorId
   /** The folded poles' labels, joined — "TN511 · TN510". Absent when none of them had one. */

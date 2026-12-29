@@ -89,7 +89,7 @@ export const WatchTargetSchema = z
     stopId: z
       .string()
       .describe(
-        'Canonical stop id ("KMB:1234") or merged place id ("P:<a>+<b>"). Validated with the same parser the HTTP endpoints use, so a malformed favourite is dropped identically on every transport.',
+        'Canonical stop id, e.g. "KMB:1234". Any pole of a place names the whole place. Validated with the same parser the HTTP endpoints use, so a malformed favourite is dropped identically on every transport.',
       ),
     routeIds: z
       .array(z.string())
@@ -396,7 +396,7 @@ export const LIVE_CHANNEL = {
       required: false,
       type: 'string',
       description:
-        'Comma-separated canonical stop or place ids. **Percent-encode the value** — place ids contain "+", which a query string decodes as a space, so an unencoded `P:KMB:a+KMB:b` arrives as a malformed id and is dropped; this is the same requirement `/v1/stop/{id}` states for the same reason. The **server** derives the shard from this list (sorted ids → FNV-1a over the lowest → `% shardCount`, `liveShardFor` in `@nextbus/core`), so a client with a stale shard count cannot silently land on a different shard — it does not compute one. The `subscribe` frame re-declares the same set, with optional per-stop route narrowing this parameter cannot express. **Exactly one of `targets` and `route` is given**; `route` wins if both are, and neither is a `bad_request`.',
+        'Comma-separated canonical stop or place ids. **Percent-encode the value.** The **server** derives the shard from this list (sorted ids → FNV-1a over the lowest → `% shardCount`, `liveShardFor` in `@nextbus/core`), so a client with a stale shard count cannot silently land on a different shard — it does not compute one. The `subscribe` frame re-declares the same set, with optional per-stop route narrowing this parameter cannot express. **Exactly one of `targets` and `route` is given**; `route` wins if both are, and neither is a `bad_request`.',
     },
     {
       name: 'route',

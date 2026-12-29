@@ -114,8 +114,8 @@ export const ETAS_BATCH_MAX_IDS = 12
  * generators handle best.
  *
  * **`id` is the id as asked, verbatim, and it is not decoration.** A reading's `stopId` is a *pole*; a
- * requested id may be a `P:` place spanning several poles, or a bare pole id that the dataset's alias
- * table promotes to its place. So the map from "the id I asked about" to "the poles that answered"
+ * requested id names a place that may span several poles, and may be any of them (the alias table
+ * promotes it). So the map from "the id I asked about" to "the poles that answered"
  * lives in the dataset and no client holds a copy — which is why a flat list of readings across all
  * requested ids would be *undecodable* rather than merely awkward, and why every requested id gets an
  * entry even when it has nothing to report.
@@ -148,7 +148,7 @@ export const EtaBatchEntrySchema = EtaReportSchema.extend({
  * and the order is those ids sorted in code-point order — the same total order `acceptTargets` puts its
  * accepted set in (`packages/core/src/live.ts`, D1), so the batching engine and the socket engine
  * cannot serialize one round differently. Two ids that resolve to the *same place* stay two entries:
- * `KMB:A` and `P:KMB:A+CTB:B` are two questions with one answer, and the caller asked both.
+ * `CTB:B` and `KMB:A` at one kerb are two questions with one answer, and the caller asked both.
  */
 export const EtaBatchSchema = z
   .object({ reports: z.array(EtaBatchEntrySchema) })
@@ -230,7 +230,7 @@ export const WIRE_ENDPOINTS = [
         required: true,
         type: 'string',
         description:
-          'Canonical stop id (e.g. "KMB:1234") or merged place id ("P:<a>+<b>"). A member pole id is promoted to its place. **Percent-encode it** — place ids contain "+", which decodes to a space.',
+          'Canonical stop id, e.g. "KMB:1234". Any pole of a place, folded aliases included, resolves to that place. Percent-encode it.',
       },
     ],
   },
@@ -302,7 +302,7 @@ export const WIRE_ENDPOINTS = [
         required: false,
         type: 'string[]',
         description:
-          'Canonical stop or place ids, **repeated** (`?ids=a&ids=b`), each percent-encoded. Repeated and not comma-separated, and that is a grammar constraint rather than a preference: `,` is a legal `idchar` (`ids/id-grammar.abnf`) and a query string decodes `%2C` before any delimiter could be split on, so a comma list cannot be parsed back unambiguously — the parameter repetition is the only separator not drawn from the id alphabet. A `+` in a place id must be `%2B` or it arrives as a space and the id is rejected. At most 12 ids (`ETAS_BATCH_MAX_IDS`); more is a 400. Duplicates collapse to one entry. **Required unless `route` is given** — the two are mutually exclusive, which an OpenAPI parameter table cannot state formally and this sentence states instead.',
+          'Canonical stop or place ids, **repeated** (`?ids=a&ids=b`), each percent-encoded. Repeated and not comma-separated, and that is a grammar constraint rather than a preference: `,` is a legal `idchar` (`ids/id-grammar.abnf`) and a query string decodes `%2C` before any delimiter could be split on, so a comma list cannot be parsed back unambiguously — the parameter repetition is the only separator not drawn from the id alphabet. At most 12 ids (`ETAS_BATCH_MAX_IDS`); more is a 400. Duplicates collapse to one entry. **Required unless `route` is given** — the two are mutually exclusive, which an OpenAPI parameter table cannot state formally and this sentence states instead.',
       },
       {
         name: 'route',

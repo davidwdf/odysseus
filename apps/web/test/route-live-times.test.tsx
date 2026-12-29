@@ -137,10 +137,16 @@ async function pushRound(etas: Eta[], failed: EtaFailure[] = []): Promise<void> 
 }
 
 /** A reading for one pole of a route, `mins` minutes out from the mounted case's clock. */
-function reading(routeId: string, stopId: string, mins: number): Eta {
+function reading(
+  route: Pick<RouteDetailPayload['route'], 'id' | 'routeNo' | 'bound'>,
+  stopId: string,
+  mins: number,
+): Eta {
   const at = new Date(Date.now() + mins * 60_000).toISOString()
   return {
-    routeId,
+    routeId: route.id,
+    routeNo: route.routeNo,
+    bound: route.bound,
     stopId,
     operator: 'CTB',
     arrivals: [at],
@@ -173,7 +179,7 @@ describe('a route whose times only a live watch can supply', () => {
     expect(text()).toContain(NOTICE)
 
     const first = detail.stops[0]?.stop.id as string
-    await pushRound([reading(detail.route.id, first, 7)])
+    await pushRound([reading(detail.route, first, 7)])
 
     // After: a time on the row it was read at, and the explanation gone — there is nothing left to explain.
     expect(text()).toContain('7')
@@ -186,7 +192,7 @@ describe('a route whose times only a live watch can supply', () => {
     const refused = detail.stops[1]?.stop.id as string
 
     await pushRound(
-      [reading(detail.route.id, answered, 4)],
+      [reading(detail.route, answered, 4)],
       [
         {
           stopId: refused,
@@ -209,7 +215,7 @@ describe('a route whose times only a live watch can supply', () => {
     // often as it likes.
     const detail = await mountCase(PER_STOP_ONLY)
     const first = detail.stops[0]?.stop.id as string
-    await pushRound([reading(detail.route.id, first, 9)])
+    await pushRound([reading(detail.route, first, 9)])
     expect(text()).toContain('9')
 
     const before = routeFetches
@@ -246,11 +252,11 @@ describe('a route whose times only a live watch can supply', () => {
     // is unchanged here. That is `useLiveRoute`'s own suite — see `live-route-tag.test.tsx`.)
     const detail = await mountCase(PER_STOP_ONLY)
     const first = detail.stops[0]?.stop.id as string
-    await pushRound([reading(detail.route.id, first, 8)])
+    await pushRound([reading(detail.route, first, 8)])
     expect(text()).toContain('8')
 
     await pushRound(
-      [reading('CTB:5B:outbound:1', first, 3)],
+      [reading({ id: 'CTB:5B:outbound:1', routeNo: '5B', bound: 'outbound' }, first, 3)],
       [{ stopId: first, error: { code: 'upstream_unavailable', message: 'no', retryable: true } }],
     )
     // The stale round is ignored whole: no other route's time, and no marker from its failure set.

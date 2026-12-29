@@ -2,6 +2,7 @@ import {
   applyLiveEtasToStopDetail,
   type Bound,
   classifyRemark,
+  compareCodePoints,
   dedupeEtas,
   type Eta,
   type EtaBatch,
@@ -12,7 +13,6 @@ import {
   narrowEtasToRoutes,
   parseRouteId,
   parseStopId,
-  parseStopOrPlaceId,
   type RouteDetail,
   type Stop,
   type StopDetail,
@@ -58,16 +58,12 @@ export const LIST_CTB_BUDGET = 12
 /** A place's members as a canonical `Stop` — one id carrying every member operator's source id.
  *  `name`/`location` are the place's chosen name + anchor, picked once by the build so every
  *  screen reads the same (ADR-042 "name once"). */
-export function toMergedStop(place: {
-  id: string
-  name: PlaceDoc['name']
-  lat: number
-  lng: number
-  bearingDeg?: number
-  members: MemberDoc[]
-}): Stop {
+export function toMergedStop(
+  place: Pick<PlaceDoc, 'id' | 'poleIds' | 'name' | 'lat' | 'lng' | 'bearingDeg' | 'members'>,
+): Stop {
   return {
     id: place.id,
+    poleIds: place.poleIds,
     name: place.name,
     location: { lat: place.lat, lng: place.lng },
     sources: place.members.map((m) => ({ operator: m.operator, operatorStopId: m.stopId })),
@@ -78,15 +74,19 @@ export function toMergedStop(place: {
 /** Map a GMB stop-board's raw (route_id, route_seq) entries to canonical `Eta`s (ADR-047).
  *  `route_seq` 1 → outbound, 2 → inbound; entries whose route isn't in this place's resolution
  *  table (or with no arrivals) are dropped. */
-function gmbEtasFrom(entries: GmbEtaEntry[], gmbLive: Record<string, string>): Eta[] {
+function gmbEtasFrom(entries: GmbEtaEntry[], place: PlaceDoc): Eta[] {
+  const gmbLive = place.gmbLive ?? {}
+  const routes = new Map(place.routes.map((r) => [r.route.id, r.route]))
   const out: Eta[] = []
   for (const en of entries) {
     if (en.arrivals.length === 0) continue
     const bound: Bound = en.routeSeq === 2 ? 'inbound' : 'outbound'
-    const routeId = gmbLive[`${en.routeId}:${bound}`]
-    if (!routeId) continue
+    const route = routes.get(gmbLive[`${en.routeId}:${bound}`] ?? '')
+    if (!route) continue
     out.push({
-      routeId,
+      routeId: route.id,
+      routeNo: route.routeNo,
+      bound,
       stopId: en.stopId,
       operator: 'GMB',
       arrivals: en.arrivals,
@@ -121,9 +121,7 @@ interface BoardCall {
  * An alias is a second upstream id for the same physical pole (WP5-11), and it has its own board
  * with its own routes: in build `1ccad7436a8df480`, 0 of the 324 route rows sitting on a folded pole
  * also appear on the member it was folded onto. Calling only the member would therefore leave those
- * rows permanently blank while looking entirely healthy. The raw id an alias's API takes is the
- * second field of its canonical id (`parseStopId` — ADR-059's grammar, not a `split(':')` here), and
- * an alias that does not parse is skipped rather than guessed at.
+ * rows permanently blank while looking entirely healthy.
  *
  * Each call keeps the pole's **own** canonical id, which is the id its readings are stamped with —
  * *not* the boarding point it is displayed under. See `atPole` for why that is not a detail.
@@ -138,10 +136,8 @@ function boardCalls(place: PlaceDoc): BoardCall[] {
       calls.push({ poleId, rawStopId, operator: m.operator })
     }
     push(m.id, m.stopId)
-    for (const aliasId of m.aliasIds ?? []) {
-      const raw = parseStopId(aliasId)?.rawId
-      if (raw) push(aliasId, raw)
-    }
+    for (const [aliasId, rawStopId] of Object.entries(m.aliasStopIds ?? {}))
+      push(aliasId, rawStopId)
   }
   return calls
 }
@@ -150,8 +146,8 @@ function boardCalls(place: PlaceDoc): BoardCall[] {
 type BoardResult = { poleId: string; etas: Eta[] } | { poleId: string; error: EtaFailure['error'] }
 
 /**
- * Which upstream boards a **narrowed** read can possibly need — decided from the route ids' grammar
- * alone, and `undefined` when nothing was narrowed.
+ * Which upstream boards a **narrowed** read can possibly need, from the requested routes' own operator
+ * and number, and `undefined` when nothing was narrowed.
  *
  * ## Why this exists: a narrowed read used to cost the same as an unnarrowed one
  *
@@ -175,10 +171,10 @@ type BoardResult = { poleId: string; etas: Eta[] } | { poleId: string; error: Et
  * call key is per (pole, route) and a narrowed caller's unwanted routes are individually-priced questions.
  * That is the 312 → 18.
  *
- * Both tests are on the *route id*, never on whether a pole is thought to serve a route: a pole-membership
- * guess that is wrong drops readings a rider was watching, and there is no need to guess. An unparseable
- * route id contributes nothing to either set — it can match no reading either, so `narrowEtasToRoutes`
- * would have dropped everything it selected anyway.
+ * Neither test asks whether a pole is thought to serve a route: a board publishes variants the static list
+ * does not name there, and a wrong guess drops readings a rider was watching. So a route this place does
+ * not list is looked up in the dataset instead, and one the dataset does not have either narrows nothing:
+ * not knowing whose board would answer is a reason to ask them all, not a reason to ask none.
  *
  * **What this changes about `failed`, stated because it is wire-visible.** `stopEtas` documents that
  * `routes=` filters readings and never failures; that is still true of the boards we call. But a board we
@@ -187,24 +183,34 @@ type BoardResult = { poleId: string; etas: Eta[] } | { poleId: string; error: Et
  * outage could not have affected the rider's answer — and it is what makes a route watch's *"we could not
  * ask"* marker mean the route's own poles (ADR-114, ADR-081).
  */
-function boardsFor(
+async function boardsFor(
+  ds: DatasetSource,
+  place: PlaceDoc,
   routeIds: readonly string[] | undefined,
-): { operators: Set<string>; ctbRouteNos: Set<string> } | undefined {
+): Promise<WantedBoards | undefined> {
   if (!routeIds?.length) return undefined
+  const listed = new Map(place.routes.map((r) => [r.route.id, r.route]))
+  const routes = await Promise.all(
+    routeIds.map(async (id) => listed.get(id) ?? (await ds.route(id))?.route),
+  )
   const operators = new Set<string>()
   const ctbRouteNos = new Set<string>()
-  for (const id of routeIds) {
-    const parts = parseRouteId(id)
-    if (!parts) continue
-    operators.add(parts.operator)
+  for (const route of routes) {
+    if (!route) return undefined
+    operators.add(route.operator)
     // Either operator's route may be read off the other's pole, because both are the KMB board.
-    if (parts.operator === 'KMB' || parts.operator === 'LWB') {
+    if (route.operator === 'KMB' || route.operator === 'LWB') {
       operators.add('KMB')
       operators.add('LWB')
     }
-    if (parts.operator === 'CTB') ctbRouteNos.add(parts.routeNo)
+    if (route.operator === 'CTB') ctbRouteNos.add(route.routeNo)
   }
   return { operators, ctbRouteNos }
+}
+
+interface WantedBoards {
+  operators: Set<string>
+  ctbRouteNos: Set<string>
 }
 
 /**
@@ -239,11 +245,10 @@ function boardsFor(
 async function memberEtaLists(
   place: PlaceDoc,
   ctbBudget = DEFAULT_CTB_BUDGET,
-  routeIds?: readonly string[],
+  wanted?: WantedBoards,
 ): Promise<{ etas: Eta[]; failed: EtaFailure[] }> {
   const tasks: Array<Promise<BoardResult>> = []
   let ctbRemaining = ctbBudget
-  const wanted = boardsFor(routeIds)
   /** Every board call's answer, tagged with the pole, so a rejection cannot look like an empty board. */
   const board = (poleId: string, etas: Promise<Eta[]>): Promise<BoardResult> =>
     atPole(poleId, etas).then(
@@ -277,14 +282,13 @@ async function memberEtaLists(
     } else if (call.operator === 'GMB') {
       // GMB: one stop-board call returns every route at this pole (like KMB); the edge
       // resolves its raw route_id/seq to our canonical ids (ADR-047).
-      const gmbLive = place.gmbLive ?? {}
       const raw = coalesce<GmbEtaEntry[]>(`gmb-board|${call.rawStopId}`, () =>
         fetchGmbStopEta(call.rawStopId),
       )
       tasks.push(
         board(
           call.poleId,
-          raw.then((entries) => gmbEtasFrom(entries, gmbLive)),
+          raw.then((entries) => gmbEtasFrom(entries, place)),
         ),
       )
     } else {
@@ -313,7 +317,7 @@ async function memberEtaLists(
   // Sorted by pole id, because both engines turn each entry into one `status` frame and D1's canonical
   // order is what keeps their frame sequences byte-identical for identical upstream behaviour.
   const failed = [...failedByPole.entries()]
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .sort(([a], [b]) => compareCodePoints(a, b))
     .map(([stopId, error]): EtaFailure => ({ stopId, error }))
   return { etas, failed }
 }
@@ -328,7 +332,7 @@ async function memberEtaLists(
  * pair `formatFavoriteRouteKey` encodes", and that grammar's stop half is a canonical pole id (it is what
  * `SaveStar` saves). Everything that *reads* the pair therefore compares it against a canonical id:
  * `applyLiveEtasToStopDetail` matches a row by `(row.stopId, row.route.id)` and `applyLiveEtasToNearby`
- * maps a reading to a place through `memberStopIds`. Against the raw spelling, **both matched nothing.**
+ * maps a reading to a place through `Stop.poleIds`. Against the raw spelling, **both matched nothing.**
  *
  * It had no symptom for four waves because nothing had ever compared the two: `stopDetail` attaches
  * `routes[].eta` by `routeId` alone, and `/v1/nearby` hands a place its own readings by construction. The
@@ -392,6 +396,8 @@ function stampTables(place: PlaceDoc) {
     destinationByRoute.set(r.route.id, r.route.destination)
     const boarding = etaBoardingKey({
       operator: r.route.operator,
+      routeNo: r.route.routeNo,
+      bound: r.route.bound,
       routeId: r.route.id,
       stopId: r.stopId,
     })
@@ -423,7 +429,7 @@ function withRemarkKind(eta: Eta): Eta {
 
 /**
  * THE canonical live arrivals for a stop or merged place: upstream calls deduped by
- * (route, serviceType), then collapsed to **one rider line per route+direction**
+ * (route, serviceType), then collapsed to **one reading per bus line, or per minibus route, at a pole**
  * (`dedupeEtas`), soonest first — **plus the boarding points that would not answer** (ADR-073).
  * The single source every reading-bearing endpoint (`/v1/nearby`, `/v1/etas`) flows through — so the
  * API is consistently de-duplicated and the frontend never re-dedupes. (`/v1/stop` returns the full
@@ -436,9 +442,9 @@ function withRemarkKind(eta: Eta): Eta {
 export async function stopArrivals(
   place: PlaceDoc,
   ctbBudget = DEFAULT_CTB_BUDGET,
-  routeIds?: readonly string[],
+  wanted?: WantedBoards,
 ): Promise<EtaReport> {
-  const { etas: raw, failed } = await memberEtaLists(place, ctbBudget, routeIds)
+  const { etas: raw, failed } = await memberEtaLists(place, ctbBudget, wanted)
   const all = dedupeEtas(raw)
   const { fareByRouteAndPole, destinationByRoute, destinationByBoardingLine } = stampTables(place)
   // Stamp each reading with its route's destination + boarding fare so flat ETA lists can show
@@ -473,14 +479,14 @@ export async function stopArrivals(
  * otherwise walk the alias table looking for it.
  */
 async function requirePlace(ds: DatasetSource, id: string): Promise<PlaceDoc> {
-  if (!parseStopOrPlaceId(id)) throw badRequest(`not a stop or place id: ${id}`)
+  if (parseStopId(id) === null) throw badRequest(`not a stop id: ${id}`)
   const place = await ds.place(id)
   if (!place) throw notFound(`unknown stop: ${id}`)
   return place
 }
 
 /** GET /v1/stop/:id — a stop (or merged same-kerb place) and every route serving it,
- *  each with its next ETA. A `P:`-prefixed id spans both operators at one kerb.
+ *  each with its next ETA. Any pole's id answers with the whole place it belongs to.
  *
  *  Routes go out at the **summary** service tier (`RouteSummary`, no frequency profiles —
  *  ADR-065). The shard build already drops `patterns` for size, but a KV document is untyped
@@ -513,6 +519,8 @@ export async function stopDetail(ds: DatasetSource, id: string): Promise<StopDet
     // collapses two ids of one pole to one row (`boardingPoleId`, `dedupeRoutes` — WP5-11).
     members: place.members.map((m) => ({
       id: m.id,
+      operator: m.operator,
+      operatorStopId: m.stopId,
       name: m.name,
       location: { lat: m.lat, lng: m.lng },
       ...(m.aliasIds?.length ? { aliasIds: m.aliasIds } : {}),
@@ -563,7 +571,7 @@ export async function stopEtas(
   // The narrowing goes **in** as well as being applied on the way out: `boardsFor` bounds which upstream
   // boards are called at all, and this line's `narrowEtasToRoutes` is what makes the answer exact (a KMB
   // board returns every route at the pole whatever we asked). One is the cost, the other the contract.
-  const report = await stopArrivals(place, ctbBudget, routeIds)
+  const report = await stopArrivals(place, ctbBudget, await boardsFor(ds, place, routeIds))
   if (!routeIds?.length) return report
   // **The kernel's rule, not a `Set` and a `.filter` here** (WP5-7). It used to be three lines in this
   // function, which was fine while the edge was the only narrower. The batch endpoint carries no
@@ -648,7 +656,7 @@ export async function routeEtasBatch(
   routeId: string,
   ctbBudget?: number,
 ): Promise<EtaBatch> {
-  if (!parseRouteId(routeId)) throw badRequest(`not a route id: ${routeId}`)
+  if (parseRouteId(routeId) === null) throw badRequest(`not a route id: ${routeId}`)
   const doc = await ds.route(routeId)
   if (!doc) throw notFound(`unknown route: ${routeId}`)
   const poles = [...new Set(doc.stops.map((stop) => stop.id))]
@@ -661,7 +669,7 @@ export async function routeEtasBatch(
 export async function routeDetail(ds: DatasetSource, id: string): Promise<RouteDetail> {
   // Same split as `requirePlace`: unparseable is the caller's fault, absent is nobody's, and
   // neither is worth retrying. `KMB:6:sideways:1` is a 400; `KMB:999X:outbound:1` is a 404.
-  if (!parseRouteId(id)) throw badRequest(`not a route id: ${id}`)
+  if (parseRouteId(id) === null) throw badRequest(`not a route id: ${id}`)
   const doc = await ds.route(id)
   if (!doc) throw notFound(`unknown route: ${id}`)
   const { route } = doc
@@ -715,13 +723,13 @@ export async function routeDetail(ds: DatasetSource, id: string): Promise<RouteD
         seq: s.seq,
         stop: {
           id: s.id,
+          poleIds: [s.id],
           name: s.name,
           location: { lat: s.lat, lng: s.lng },
           sources: [{ operator: s.operator, operatorStopId: s.stopId }],
         },
-        // route-eta carries no stop id, so stamp the operator stop id we already know
-        // (matching the raw-id convention the other ETA endpoints use).
-        eta: eta ? withRemarkKind({ ...eta, stopId: s.stopId }) : null,
+        // route-eta carries no stop id, so stamp the pole it was read for.
+        eta: eta ? withRemarkKind({ ...eta, stopId: s.id }) : null,
         fare: s.fare,
       }
     }),

@@ -2,85 +2,8 @@
   "module": "route-detail",
   "source": "src/route-detail.ts",
   "version": 1,
-  "doc": "The rules the route-detail screen applies to a route payload before anything is drawn: which stop the rider boarded at (`isOriginStop`), which arrivals count as upcoming (`upcoming`), which inferred buses are worth a token on the rail (`visibleBusMarkers`), and what the two ends of the route are called (`routeTerminusNames`). Three of the four are honesty judgements rather than data transformations — a bus parked at the terminus is not an arrival, a departed reading is not an arrival, and a circular route has no second terminus to name — so they are exactly the kind of thing a hand-port to Swift or Kotlin gets subtly wrong while still looking right. ISO arrival strings carry a fixed +08:00 offset; `nowIso` is the clock reading, always passed in, never read. Since WP6-6 it also carries `routeDetailView` — the whole screen composed in one call, which is where those four rules are actually joined.",
+  "doc": "The rules the route-detail screen applies to a route payload before anything is drawn: which arrivals count as upcoming (`upcoming`), which inferred buses are worth a token on the rail (`visibleBusMarkers`), and what the two ends of the route are called (`routeTerminusNames`). All three are honesty judgements rather than data transformations — a bus parked at the terminus is not an arrival, a departed reading is not an arrival, and a circular route has no second terminus to name — so they are exactly the kind of thing a hand-port to Swift or Kotlin gets subtly wrong while still looking right. ISO arrival strings carry a fixed +08:00 offset; `nowIso` is the clock reading, always passed in, never read. Since WP6-6 it also carries `routeDetailView` — the whole screen composed in one call, which is where those rules are actually joined.",
   "groups": {
-    "isOriginStop": {
-      "doc": "Does a stop in the route sequence refer to the stop the rider opened this route from? The origin may be a merged same-kerb place id (`P:<a>+<b>+…`), in which case any of its poles counts.",
-      "cases": [
-        {
-          "name": "a-pole-of-the-origin-place-is-the-origin",
-          "why": "The common case on a merged kerb: the rider tapped a place, the route sequence names one pole of it. A port that compared the two ids directly would never find the boarding stop, so the here-anchor and its auto-scroll would silently stop working on exactly the busy stops where they matter most.",
-          "args": {
-            "routeStopId": "KMB:18492910339E23AA",
-            "origin": "P:CTB:002403+CTB:002404+KMB:18492910339E23AA+KMB:5BB4A5D9AAF9D5C1"
-          },
-          "expect": true
-        },
-        {
-          "name": "the-last-member-of-a-four-member-place-still-counts",
-          "why": "Clustering has been N-member since ADR-042, so a rule that only looked at the first two members would pass a pair fixture and fail here.",
-          "args": {
-            "routeStopId": "KMB:5BB4A5D9AAF9D5C1",
-            "origin": "P:CTB:002403+CTB:002404+KMB:18492910339E23AA+KMB:5BB4A5D9AAF9D5C1"
-          },
-          "expect": true
-        },
-        {
-          "name": "a-pole-across-the-road-is-not-the-origin",
-          "why": "The opposite kerb is a different place id and a different pole. Matching it would anchor the screen on the stop going the other way — the one mistake that makes the whole here-anchor untrustworthy.",
-          "args": {
-            "routeStopId": "KMB:AC7B0FE9E1D5A1B7",
-            "origin": "P:CTB:002403+CTB:002404+KMB:18492910339E23AA+KMB:5BB4A5D9AAF9D5C1"
-          },
-          "expect": false
-        },
-        {
-          "name": "a-lone-pole-matches-itself",
-          "why": "A stop that was never merged has no place id at all. `memberStopIds` yields it unchanged, so there is no place/pole branch in this rule — the row that stops a port from adding one.",
-          "args": {
-            "routeStopId": "KMB:18492910339E23AA",
-            "origin": "KMB:18492910339E23AA"
-          },
-          "expect": true
-        },
-        {
-          "name": "no-origin-anchors-nothing",
-          "why": "The route screen is reachable without a boarding stop — from search, from a saved route, from a deep link. Every row must then read as an ordinary stop rather than the first one being highlighted by accident.",
-          "args": {
-            "routeStopId": "KMB:18492910339E23AA",
-            "origin": null
-          },
-          "expect": false
-        },
-        {
-          "name": "a-blank-origin-anchors-nothing",
-          "why": "An empty string is what an absent query parameter degrades to on the way through a URL. It denotes no stop, so it must behave like no stop and not fall through to an id comparison against an empty string.",
-          "args": {
-            "routeStopId": "KMB:18492910339E23AA",
-            "origin": ""
-          },
-          "expect": false
-        },
-        {
-          "name": "a-malformed-place-id-denotes-no-pole",
-          "why": "`P:` with no members parses to nothing, and `memberStopIds` returns an empty list rather than the literal string. Nothing may match it — least of all a stop that happens to be called `P:`.",
-          "args": {
-            "routeStopId": "KMB:18492910339E23AA",
-            "origin": "P:"
-          },
-          "expect": false
-        },
-        {
-          "name": "an-unrecognised-origin-id-is-compared-as-itself",
-          "why": "An id we cannot parse is passed through opaquely rather than rejected: a grammar written today must not invalidate an id a rider saved yesterday that the dataset still resolves (ADR-052 durability).",
-          "args": {
-            "routeStopId": "definitely-not-an-id",
-            "origin": "definitely-not-an-id"
-          },
-          "expect": true
-        }
-      ]
-    },
     "upcoming": {
       "doc": "The arrivals a stop row shows: not-yet-departed only, feed order preserved, capped at `maxArrivals`. The cap is served policy (ADR-053), not a constant: a row with no `maxArrivals` argument is stating the shipped default of three, and the last row states an override. These rows were pinned at a literal three until Wave 3, when the number moved to `ClientPolicy` so that the same question could stop being answered three different ways across the app — so they now pin the *rule* (filter first, then cap) and only incidentally the count.",
       "cases": [
@@ -714,6 +637,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -737,6 +661,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -755,6 +680,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:18492910339E23AA",
                     "operator": "KMB",
                     "arrivals": [
@@ -771,6 +698,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -794,6 +722,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -817,6 +746,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -989,8 +919,8 @@
           }
         },
         {
-          "name": "a-merged-place-anchors-on-any-of-its-poles",
-          "why": "The rider tapped a merged same-kerb place, so `?stop=` is a `P:` id and the sequence names one member of it. This is `isOriginStop` reached through the composition rather than on its own, which is the level a renderer actually calls — the row that stops a port from comparing the two ids directly and silently losing the anchor on exactly the busy stops where it matters most.",
+          "name": "a-place-id-that-is-not-a-pole-of-this-route-anchors-nothing",
+          "why": "`arrivedFromStop` is a POLE. The rider's place is Citybus `CTB:002403` + KMB `KMB:5BB4A5D9AAF9D5C1` and is named by the first, but this KMB route calls at the second. Passing the place's id therefore anchors nothing, which is why every row that opens a route carries its own `stopId` for the renderer to pass instead.",
           "args": {
             "detail": {
               "route": {
@@ -1027,6 +957,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -1050,6 +981,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -1073,6 +1005,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -1096,6 +1029,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -1119,6 +1053,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -1141,7 +1076,7 @@
             },
             "locale": "en",
             "now": "2026-08-05T14:00:00+08:00",
-            "arrivedFromStop": "P:CTB:002403+KMB:5BB4A5D9AAF9D5C1"
+            "arrivedFromStop": "CTB:002403"
           },
           "expect": {
             "header": {
@@ -1211,7 +1146,7 @@
                 "arrivals": [],
                 "fare": "11.2",
                 "fareLabel": "$11.2",
-                "here": true,
+                "here": false,
                 "first": false,
                 "last": false,
                 "saved": false
@@ -1247,7 +1182,7 @@
             "buses": [],
             "lastUpdatedIso": null,
             "vehicle": "bus",
-            "hereIndex": 2,
+            "hereIndex": -1,
             "distanceM": 27667.212574335084,
             "liveArrivals": "answered"
           }
@@ -1291,6 +1226,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -1314,6 +1250,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -1337,6 +1274,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -1360,6 +1298,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -1383,6 +1322,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -1404,10 +1344,6 @@
               ],
               "reverse": {
                 "id": "KMB:264X:inbound:1",
-                "operator": "KMB",
-                "routeNo": "264X",
-                "bound": "inbound",
-                "serviceType": "1",
                 "origin": {
                   "en": "CENTRAL",
                   "zh-Hant": "中環",
@@ -1574,6 +1510,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -1592,6 +1529,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "KMB",
                     "arrivals": ["2026-08-05T14:01:00+08:00"],
@@ -1604,6 +1543,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -1627,6 +1567,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -1650,6 +1591,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -1673,6 +1615,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -1861,6 +1804,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -1879,6 +1823,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "KMB",
                     "arrivals": ["2026-08-05T14:08:00+08:00"],
@@ -1891,6 +1837,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -1914,6 +1861,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -1937,6 +1885,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -1960,6 +1909,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -2142,6 +2092,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -2165,6 +2116,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -2188,6 +2140,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -2206,6 +2159,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:5BB4A5D9AAF9D5C1",
                     "operator": "KMB",
                     "arrivals": ["2026-08-05T14:22:00+08:00"],
@@ -2218,6 +2173,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -2236,6 +2192,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:AC7B0FE9E1D5A1B7",
                     "operator": "KMB",
                     "arrivals": ["2026-08-05T14:07:00+08:00"],
@@ -2248,6 +2206,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -2454,6 +2413,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -2477,6 +2437,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -2500,6 +2461,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -2518,6 +2480,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:5BB4A5D9AAF9D5C1",
                     "operator": "KMB",
                     "arrivals": ["2026-08-05T14:26:00+08:00"],
@@ -2530,6 +2494,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -2548,6 +2513,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:AC7B0FE9E1D5A1B7",
                     "operator": "KMB",
                     "arrivals": ["2026-08-05T14:00:00+08:00"],
@@ -2560,6 +2527,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -2736,6 +2704,7 @@
                 "routeNo": "78",
                 "bound": "outbound",
                 "serviceType": "1",
+                "operatorRouteId": "1234",
                 "origin": {
                   "en": "TIN SHUI WAI",
                   "zh-Hant": "天水圍",
@@ -2764,6 +2733,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -2787,6 +2757,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -2810,6 +2781,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -2833,6 +2805,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -2990,6 +2963,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -3013,6 +2987,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -3036,6 +3011,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -3059,6 +3035,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -3082,6 +3059,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -3103,10 +3081,6 @@
               ],
               "reverse": {
                 "id": "KMB:264X:inbound:1",
-                "operator": "KMB",
-                "routeNo": "264X",
-                "bound": "inbound",
-                "serviceType": "1",
                 "origin": {
                   "en": "CENTRAL",
                   "zh-Hant": "中環",
@@ -3271,6 +3245,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -3294,6 +3269,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -3317,6 +3293,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -3340,6 +3317,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -3363,6 +3341,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -3603,6 +3582,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -3625,6 +3605,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -3647,6 +3628,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -3669,6 +3651,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -3691,6 +3674,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -3855,6 +3839,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -3877,6 +3862,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -3899,6 +3885,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -3921,6 +3908,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -3943,6 +3931,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -4095,6 +4084,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -4117,6 +4107,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -4139,6 +4130,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -4161,6 +4153,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -4183,6 +4176,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -4329,6 +4323,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -4352,6 +4347,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -4370,6 +4366,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:18492910339E23AA",
                     "operator": "KMB",
                     "arrivals": ["2026-08-05T14:04:00+08:00", "2026-08-05T14:19:00+08:00"],
@@ -4382,6 +4380,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -4405,6 +4404,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -4428,6 +4428,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -4631,6 +4632,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -4654,6 +4656,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -4672,6 +4675,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:18492910339E23AA",
                     "operator": "KMB",
                     "arrivals": [
@@ -4688,6 +4693,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -4706,6 +4712,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:5BB4A5D9AAF9D5C1",
                     "operator": "KMB",
                     "arrivals": ["2026-08-05T14:09:00+08:00", "2026-08-05T14:24:00+08:00"],
@@ -4718,6 +4726,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -4741,6 +4750,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -4971,6 +4981,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -4994,6 +5005,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -5017,6 +5029,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -5035,6 +5048,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:5BB4A5D9AAF9D5C1",
                     "operator": "KMB",
                     "arrivals": ["2026-08-05T13:57:00+08:00"],
@@ -5047,6 +5062,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -5070,6 +5086,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -5241,6 +5258,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -5264,6 +5282,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -5282,6 +5301,8 @@
                   },
                   "eta": {
                     "routeId": "KMB:264X:outbound:1",
+                    "routeNo": "264X",
+                    "bound": "outbound",
                     "stopId": "KMB:18492910339E23AA",
                     "operator": "KMB",
                     "arrivals": [
@@ -5299,6 +5320,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -5322,6 +5344,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -5345,6 +5368,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -5542,6 +5566,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -5564,6 +5589,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -5586,6 +5612,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -5608,6 +5635,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -5630,6 +5658,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -5782,6 +5811,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -5805,6 +5835,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -5828,6 +5859,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -5851,6 +5883,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -5874,6 +5907,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -6045,6 +6079,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -6068,6 +6103,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -6091,6 +6127,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -6114,6 +6151,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -6137,6 +6175,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -6309,6 +6348,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -6327,6 +6367,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:962:outbound:1",
+                    "routeNo": "962",
+                    "bound": "outbound",
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "arrivals": ["2026-08-05T14:04:00+08:00"],
@@ -6339,6 +6381,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -6357,6 +6400,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:962:outbound:1",
+                    "routeNo": "962",
+                    "bound": "outbound",
                     "stopId": "KMB:18492910339E23AA",
                     "operator": "CTB",
                     "arrivals": ["2026-08-05T14:11:00+08:00"],
@@ -6369,6 +6414,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -6392,6 +6438,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -6410,6 +6457,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:962:outbound:1",
+                    "routeNo": "962",
+                    "bound": "outbound",
                     "stopId": "KMB:AC7B0FE9E1D5A1B7",
                     "operator": "CTB",
                     "arrivals": ["2026-08-05T14:26:00+08:00"],
@@ -6422,6 +6471,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -6440,6 +6490,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:962:outbound:1",
+                    "routeNo": "962",
+                    "bound": "outbound",
                     "stopId": "KMB:9E2A7C1F3B4D5E60",
                     "operator": "CTB",
                     "arrivals": ["2026-08-05T14:07:00+08:00"],
@@ -6677,6 +6729,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -6695,6 +6748,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:962:outbound:1",
+                    "routeNo": "962",
+                    "bound": "outbound",
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "arrivals": ["2026-08-05T14:04:00+08:00"],
@@ -6707,6 +6762,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -6725,6 +6781,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:962:outbound:1",
+                    "routeNo": "962",
+                    "bound": "outbound",
                     "stopId": "KMB:18492910339E23AA",
                     "operator": "CTB",
                     "arrivals": ["2026-08-05T14:11:00+08:00"],
@@ -6737,6 +6795,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -6755,6 +6814,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:962:outbound:1",
+                    "routeNo": "962",
+                    "bound": "outbound",
                     "stopId": "KMB:5BB4A5D9AAF9D5C1",
                     "operator": "CTB",
                     "arrivals": ["2026-08-05T14:09:00+08:00"],
@@ -6767,6 +6828,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -6785,6 +6847,8 @@
                   },
                   "eta": {
                     "routeId": "CTB:962:outbound:1",
+                    "routeNo": "962",
+                    "bound": "outbound",
                     "stopId": "KMB:AC7B0FE9E1D5A1B7",
                     "operator": "CTB",
                     "arrivals": ["2026-08-05T14:26:00+08:00"],
@@ -6797,6 +6861,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -7030,6 +7095,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -7053,6 +7119,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -7076,6 +7143,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -7099,6 +7167,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -7122,6 +7191,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -7296,6 +7366,58 @@
             "distanceM": 27667.212574335084,
             "liveArrivals": "perStopOnly"
           }
+        },
+        {
+          "name": "one-departure-a-day-is-fixed-times-at-that-time",
+          "why": "Minibus 56A to Pennington Street runs once, at 20:00. The strip read \"every 1 min\" and \"20:00 – 20:00\".",
+          "args": {
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": { "fareFull": "11.7", "hours": { "start": "20:00", "end": "20:00" } }
+              },
+              "stops": []
+            },
+            "locale": "en",
+            "now": "2026-08-05T14:00:00+08:00"
+          },
+          "expect": {
+            "header": {
+              "operator": "KMB",
+              "routeNo": "264X",
+              "origin": "Tin Shui Wai",
+              "destination": "Central",
+              "circular": false,
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central"
+            },
+            "facts": [
+              { "key": "fare", "value": "$11.7" },
+              { "key": "freq", "value": "Fixed times" },
+              { "key": "hours", "value": "20:00" }
+            ],
+            "stops": [],
+            "buses": [],
+            "lastUpdatedIso": null,
+            "vehicle": "bus",
+            "hereIndex": -1,
+            "distanceM": 0,
+            "liveArrivals": "answered"
+          }
         }
       ]
     },
@@ -7342,6 +7464,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -7365,6 +7488,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -7388,6 +7512,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -7411,6 +7536,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -7434,6 +7560,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -7555,6 +7682,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -7578,6 +7706,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -7601,6 +7730,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -7624,6 +7754,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -7647,6 +7778,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -7768,6 +7900,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -7791,6 +7924,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -7814,6 +7948,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -7837,6 +7972,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -7860,6 +7996,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -7919,6 +8056,7 @@
                 "routeNo": "601",
                 "bound": "outbound",
                 "serviceType": "1",
+                "operatorRouteId": "1",
                 "origin": {
                   "en": "TIN SHUI WAI",
                   "zh-Hant": "天水圍",
@@ -7945,6 +8083,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "GMB:20015091",
+                    "poleIds": ["GMB:20015091"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -7967,6 +8106,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "GMB:20015092",
+                    "poleIds": ["GMB:20015092"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -8074,6 +8214,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -8097,6 +8238,7 @@
                   "seq": 6,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -8120,6 +8262,7 @@
                   "seq": 7,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -8143,6 +8286,7 @@
                   "seq": 8,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -8166,6 +8310,7 @@
                   "seq": 9,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -8325,6 +8470,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -8348,6 +8494,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -8371,6 +8518,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -8394,6 +8542,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -8417,6 +8566,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -8512,6 +8662,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -8535,6 +8686,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -8558,6 +8710,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -8581,6 +8734,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -8604,6 +8758,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -8664,6 +8819,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -8687,6 +8843,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -8710,6 +8867,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -8733,6 +8891,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -8756,6 +8915,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -8862,6 +9022,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -8885,6 +9046,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -8908,6 +9070,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -8931,6 +9094,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -8954,6 +9118,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -9033,6 +9198,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -9056,6 +9222,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -9079,6 +9246,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -9102,6 +9270,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -9125,6 +9294,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -9209,6 +9379,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -9232,6 +9403,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -9255,6 +9427,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -9278,6 +9451,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -9301,6 +9475,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -9394,6 +9569,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -9417,6 +9593,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -9440,6 +9617,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -9463,6 +9641,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -9486,6 +9665,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -9598,6 +9778,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -9621,6 +9802,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -9644,6 +9826,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -9667,6 +9850,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -9690,6 +9874,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -9769,6 +9954,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -9792,6 +9978,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -9815,6 +10002,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -9838,6 +10026,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -9861,6 +10050,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -10034,6 +10224,7 @@
                   "seq": 1,
                   "stop": {
                     "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
                     "name": {
                       "en": "TIN SHUI WAI STATION (TN511)",
                       "zh-Hant": "天水圍站",
@@ -10057,6 +10248,7 @@
                   "seq": 2,
                   "stop": {
                     "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
                     "name": {
                       "en": "TIN SHUI WAI PARK (TN510)",
                       "zh-Hant": "天水圍公園",
@@ -10080,6 +10272,7 @@
                   "seq": 3,
                   "stop": {
                     "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
                     "name": {
                       "en": "KINGSWOOD RICHLY PLAZA",
                       "zh-Hant": "嘉湖銀座",
@@ -10103,6 +10296,7 @@
                   "seq": 4,
                   "stop": {
                     "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
                     "name": {
                       "en": "TSUEN WAN STATION",
                       "zh-Hant": "荃灣站",
@@ -10126,6 +10320,7 @@
                   "seq": 5,
                   "stop": {
                     "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
                     "name": {
                       "en": "CENTRAL (EXCHANGE SQUARE)",
                       "zh-Hant": "中環（交易廣場）",
@@ -10180,6 +10375,184 @@
               }
             ]
           }
+        },
+        {
+          "name": "a-single-departure-is-a-time-with-no-frequency",
+          "why": "A band that starts and ends together is one departure. The feed still gives it a frequency, usually 1, which means nothing.",
+          "args": {
+            "kind": "freq",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "9.5",
+                  "headway": { "min": 20, "max": 20 },
+                  "hours": { "start": "05:40", "end": "21:30" },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        { "start": "05:40", "end": "05:40", "headwayMin": 1 },
+                        { "start": "06:50", "end": "21:30", "headwayMin": 20 }
+                      ],
+                      "first": "05:40",
+                      "last": "21:30"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T14:00:00+08:00"
+          },
+          "expect": {
+            "kind": "freq",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "bands": [
+                  { "hours": "05:40" },
+                  { "hours": "06:50 – 21:30", "headway": "every 20 min" }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -10193,6 +10566,8 @@
               "etas": [
                 {
                   "routeId": "CTB:962:outbound:1",
+                  "routeNo": "962",
+                  "bound": "outbound",
                   "stopId": "CTB:002009",
                   "operator": "CTB",
                   "arrivals": [
@@ -10253,6 +10628,8 @@
               "etas": [
                 {
                   "routeId": "CTB:B3:inbound:1",
+                  "routeNo": "B3",
+                  "bound": "inbound",
                   "stopId": "CTB:002009",
                   "operator": "CTB",
                   "arrivals": ["2026-08-09T01:02:00.000Z"],
@@ -10279,6 +10656,8 @@
               "etas": [
                 {
                   "routeId": "CTB:962:outbound:1",
+                  "routeNo": "962",
+                  "bound": "outbound",
                   "stopId": "CTB:009999",
                   "operator": "CTB",
                   "arrivals": ["2026-08-09T01:01:00.000Z"],
@@ -10287,6 +10666,8 @@
                 },
                 {
                   "routeId": "CTB:962:outbound:1",
+                  "routeNo": "962",
+                  "bound": "outbound",
                   "stopId": "CTB:002009",
                   "operator": "CTB",
                   "arrivals": ["2026-08-09T01:12:00.000Z"],
@@ -10324,6 +10705,8 @@
               "etas": [
                 {
                   "routeId": "CTB:962:outbound:1",
+                  "routeNo": "962",
+                  "bound": "outbound",
                   "stopId": "CTB:009999",
                   "operator": "CTB",
                   "arrivals": ["2026-08-09T01:07:00.000Z"],
@@ -10360,6 +10743,8 @@
               "etas": [
                 {
                   "routeId": "CTB:962:outbound:1",
+                  "routeNo": "962",
+                  "bound": "outbound",
                   "stopId": "CTB:009999",
                   "operator": "CTB",
                   "arrivals": ["2026-08-09T01:01:00.000Z"],
@@ -10368,6 +10753,8 @@
                 },
                 {
                   "routeId": "CTB:962:outbound:1",
+                  "routeNo": "962",
+                  "bound": "outbound",
                   "stopId": "CTB:008888",
                   "operator": "CTB",
                   "arrivals": ["2026-08-09T01:04:00.000Z"],
@@ -10396,8 +10783,9 @@
                 {
                   "stopId": "CTB:002009",
                   "error": {
-                    "code": "UPSTREAM_ERROR",
-                    "message": "no"
+                    "code": "upstream_unavailable",
+                    "message": "board did not answer",
+                    "retryable": true
                   }
                 }
               ]
@@ -10419,6 +10807,8 @@
               "etas": [
                 {
                   "routeId": "CTB:962:outbound:1",
+                  "routeNo": "962",
+                  "bound": "outbound",
                   "stopId": "CTB:002009",
                   "operator": "CTB",
                   "arrivals": ["2026-08-09T01:05:00.000Z"],
@@ -10430,8 +10820,9 @@
                 {
                   "stopId": "CTB:009999",
                   "error": {
-                    "code": "UPSTREAM_ERROR",
-                    "message": "no"
+                    "code": "upstream_unavailable",
+                    "message": "board did not answer",
+                    "retryable": true
                   }
                 }
               ]
@@ -10464,6 +10855,8 @@
               "etas": [
                 {
                   "routeId": "CTB:962:outbound:1",
+                  "routeNo": "962",
+                  "bound": "outbound",
                   "stopId": "CTB:002009",
                   "operator": "CTB",
                   "arrivals": ["2026-08-09T01:04:00.000Z", "2026-08-09T01:09:00.000Z"],
@@ -10726,6 +11119,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -10743,6 +11138,8 @@
           },
           "expect": {
             "routeId": "KMB:1:outbound:1",
+            "routeNo": "1",
+            "bound": "outbound",
             "stopId": "KMB:HK58-S-1250-0",
             "operator": "KMB",
             "arrivals": [
@@ -10762,6 +11159,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-N-1251-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -10779,6 +11178,8 @@
           },
           "expect": {
             "routeId": "KMB:1:outbound:1",
+            "routeNo": "1",
+            "bound": "outbound",
             "stopId": "KMB:HK58-N-1251-0",
             "operator": "KMB",
             "arrivals": [
@@ -10798,6 +11199,8 @@
               "etas": [
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-N-1251-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -10810,6 +11213,8 @@
                 },
                 {
                   "routeId": "KMB:1:outbound:1",
+                  "routeNo": "1",
+                  "bound": "outbound",
                   "stopId": "KMB:HK59-S-1260-0",
                   "operator": "KMB",
                   "arrivals": [
@@ -10835,6 +11240,8 @@
               "etas": [
                 {
                   "routeId": "KMB:6:outbound:1",
+                  "routeNo": "6",
+                  "bound": "outbound",
                   "stopId": "KMB:HK58-S-1250-0",
                   "operator": "KMB",
                   "arrivals": [

@@ -321,39 +321,36 @@
       ]
     },
     "stopMatchesOperators": {
-      "doc": "Whether a stop or place id involves any of the given operators. Places are pre-merged on the edge into a self-describing id — `P:` followed by member canonical ids joined by `+` — so the operators of a place are read straight out of its id with no lookup. An empty operator list means no restriction.",
+      "doc": "Whether a stop or place is run by any of the given operators, read from `StopLite.operators`. An empty operator list means no restriction.",
       "cases": [
         {
           "name": "four-member-place-any-member-operator",
-          "why": "NAMED BOUNDARY ROW (a 4-member place). Clustering has been N-member since ADR-042, so a two-member fixture proves nothing about the general case. This id has FOUR members across THREE operators, including two poles of the same operator: `P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142`. Filtering by GMB must match on the THIRD member, so a port that only inspects the id's prefix, or only the first member, passes a two-member fixture and fails here.",
+          "why": "NAMED BOUNDARY ROW (a 4-member place: one Citybus pole, one minibus pole, two KMB). `operators` names each operator once, however many poles it has. GMB is neither first nor last, so a port that reads only one end of the list passes a two-operator fixture and fails here.",
           "args": {
-            "stopId": "P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142",
+            "stop": {
+              "operators": ["CTB", "GMB", "KMB"]
+            },
             "operators": ["GMB"]
           },
           "expect": true
         },
         {
-          "name": "four-member-place-first-member-operator",
+          "name": "four-member-place-first-operator",
           "args": {
-            "stopId": "P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142",
+            "stop": {
+              "operators": ["CTB", "GMB", "KMB"]
+            },
             "operators": ["CTB"]
           },
           "expect": true
         },
         {
-          "name": "four-member-place-repeated-member-operator",
-          "why": "Two of the four poles are KMB. One match is enough; nothing counts occurrences.",
-          "args": {
-            "stopId": "P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142",
-            "operators": ["KMB"]
-          },
-          "expect": true
-        },
-        {
           "name": "four-member-place-absent-operator",
-          "why": "LWB serves no pole of this place. Note LWB is a distinct operator from KMB in the canonical model even though they share a feed.",
+          "why": "LWB runs no pole of this place. Note LWB is a distinct operator from KMB in the canonical model even though they share a feed.",
           "args": {
-            "stopId": "P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142",
+            "stop": {
+              "operators": ["CTB", "GMB", "KMB"]
+            },
             "operators": ["LWB"]
           },
           "expect": false
@@ -361,15 +358,19 @@
         {
           "name": "four-member-place-or-across-the-operator-axis",
           "args": {
-            "stopId": "P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142",
+            "stop": {
+              "operators": ["CTB", "GMB", "KMB"]
+            },
             "operators": ["LWB", "CTB"]
           },
           "expect": true
         },
         {
-          "name": "no-operator-filter-matches-any-id",
+          "name": "no-operator-filter-matches-any-stop",
           "args": {
-            "stopId": "P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142",
+            "stop": {
+              "operators": ["CTB", "GMB", "KMB"]
+            },
             "operators": []
           },
           "expect": true
@@ -377,7 +378,9 @@
         {
           "name": "lone-pole-matches-its-operator",
           "args": {
-            "stopId": "KMB:ST141",
+            "stop": {
+              "operators": ["KMB"]
+            },
             "operators": ["KMB"]
           },
           "expect": true
@@ -385,19 +388,24 @@
         {
           "name": "lone-pole-rejects-another-operator",
           "args": {
-            "stopId": "KMB:ST141",
+            "stop": {
+              "operators": ["KMB"]
+            },
             "operators": ["CTB"]
           },
           "expect": false
         },
         {
-          "name": "the-operator-code-must-be-followed-by-a-colon",
-          "why": "A raw stop code that merely contains an operator's letters must not match: 'KMB:CTB999' is a KMB pole whose upstream code happens to read CTB. The colon is what makes the test a code test rather than a substring test.",
+          "name": "the-id-is-never-read",
+          "why": "The id is a Citybus pole's because that sorts lowest; the place is KMB's too. A port that reads the operator out of the id hides every shared place from every operator but one.",
           "args": {
-            "stopId": "KMB:CTB999",
-            "operators": ["CTB"]
+            "stop": {
+              "id": "CTB:002451",
+              "operators": ["CTB", "GMB", "KMB"]
+            },
+            "operators": ["KMB"]
           },
-          "expect": false
+          "expect": true
         }
       ]
     },
@@ -1374,6 +1382,7 @@
                   "zh-Hant": "北角城",
                   "zh-Hans": "北角城"
                 },
+                "operators": ["CTB"],
                 "lat": 22.2911,
                 "lng": 114.2005
               },
@@ -1384,6 +1393,7 @@
                   "zh-Hant": "第一城站",
                   "zh-Hans": "第一城站"
                 },
+                "operators": ["KMB"],
                 "lat": 22.3833,
                 "lng": 114.2044
               }
@@ -1407,6 +1417,7 @@
                   "zh-Hant": "第一城站",
                   "zh-Hans": "第一城站"
                 },
+                "operators": ["KMB"],
                 "lat": 22.3833,
                 "lng": 114.2044
               },
@@ -1417,6 +1428,7 @@
                   "zh-Hant": "城市花園",
                   "zh-Hans": "城市花园"
                 },
+                "operators": ["KMB"],
                 "lat": 22.2925,
                 "lng": 114.1953
               }
@@ -1439,6 +1451,7 @@
                   "zh-Hant": "第一城站",
                   "zh-Hans": "第一城站"
                 },
+                "operators": ["KMB"],
                 "lat": 22.3833,
                 "lng": 114.2044
               }
@@ -1461,6 +1474,7 @@
                   "zh-Hant": "第一城站",
                   "zh-Hans": "第一城站"
                 },
+                "operators": ["KMB"],
                 "lat": 22.3833,
                 "lng": 114.2044
               }
@@ -1484,6 +1498,7 @@
                   "zh-Hant": "大角咀(循環線)",
                   "zh-Hans": "大角咀(循环线)"
                 },
+                "operators": ["GMB"],
                 "lat": 22.3216,
                 "lng": 114.1595
               }
@@ -1507,6 +1522,7 @@
                   "zh-Hant": "大角咀(循環線)",
                   "zh-Hans": "大角咀(循环线)"
                 },
+                "operators": ["GMB"],
                 "lat": 22.3216,
                 "lng": 114.1595
               }
@@ -1520,16 +1536,17 @@
         },
         {
           "name": "four-member-place-appears-once",
-          "why": "NAMED BOUNDARY ROW (a 4-member place). The edge pre-merges a same-kerb group into ONE index row carrying a 4-member `P:` id, so a query returns one result for the place, not one per pole — and the id the rider navigates to is the whole place. A port that re-derived rows per member would show the same kerb four times.",
+          "why": "NAMED BOUNDARY ROW (a 4-member place). The edge pre-merges a same-kerb group into ONE index row named by its anchor pole, so a query returns one result for the place, not one per pole.",
           "args": {
             "stops": [
               {
-                "id": "P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142",
+                "id": "CTB:002451",
                 "name": {
                   "en": "CHOI HUNG ESTATE",
                   "zh-Hant": "彩虹邨",
                   "zh-Hans": "彩虹邨"
                 },
+                "operators": ["CTB", "GMB", "KMB"],
                 "lat": 22.3346,
                 "lng": 114.2085
               },
@@ -1540,6 +1557,7 @@
                   "zh-Hant": "第一城站",
                   "zh-Hans": "第一城站"
                 },
+                "operators": ["KMB"],
                 "lat": 22.3833,
                 "lng": 114.2044
               }
@@ -1549,20 +1567,21 @@
             "operators": [],
             "limit": 60
           },
-          "expect": ["P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142"]
+          "expect": ["CTB:002451"]
         },
         {
           "name": "four-member-place-passes-a-third-member-operator-filter",
-          "why": "The GMB filter must reach the place through its THIRD member id. Pairs the stopMatchesOperators row with the search path that actually calls it.",
+          "why": "The place's id is a Citybus pole's and the filter is GMB, so this passes only by reading `operators`. Pairs the stopMatchesOperators row with the search path that actually calls it.",
           "args": {
             "stops": [
               {
-                "id": "P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142",
+                "id": "CTB:002451",
                 "name": {
                   "en": "CHOI HUNG ESTATE",
                   "zh-Hant": "彩虹邨",
                   "zh-Hans": "彩虹邨"
                 },
+                "operators": ["CTB", "GMB", "KMB"],
                 "lat": 22.3346,
                 "lng": 114.2085
               }
@@ -1572,19 +1591,20 @@
             "operators": ["GMB"],
             "limit": 60
           },
-          "expect": ["P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142"]
+          "expect": ["CTB:002451"]
         },
         {
           "name": "four-member-place-fails-an-absent-operator-filter",
           "args": {
             "stops": [
               {
-                "id": "P:CTB:002451+GMB:HK1234+KMB:ST141+KMB:ST142",
+                "id": "CTB:002451",
                 "name": {
                   "en": "CHOI HUNG ESTATE",
                   "zh-Hant": "彩虹邨",
                   "zh-Hans": "彩虹邨"
                 },
+                "operators": ["CTB", "GMB", "KMB"],
                 "lat": 22.3346,
                 "lng": 114.2085
               }
@@ -1608,6 +1628,7 @@
                   "zh-Hant": "城市花園",
                   "zh-Hans": "城市花园"
                 },
+                "operators": ["KMB"],
                 "lat": 22.2925,
                 "lng": 114.1953
               }
@@ -1630,6 +1651,7 @@
                   "zh-Hant": "第一城站",
                   "zh-Hans": "第一城站"
                 },
+                "operators": ["KMB"],
                 "lat": 22.3833,
                 "lng": 114.2044
               },
@@ -1640,6 +1662,7 @@
                   "zh-Hant": "城市花園",
                   "zh-Hans": "城市花园"
                 },
+                "operators": ["KMB"],
                 "lat": 22.2925,
                 "lng": 114.1953
               }
@@ -1662,6 +1685,7 @@
                   "zh-Hant": "第一城站",
                   "zh-Hans": "第一城站"
                 },
+                "operators": ["KMB"],
                 "lat": 22.3833,
                 "lng": 114.2044
               }
@@ -1683,6 +1707,7 @@
           "why": "The first launch. `source` is `recents` with nothing in it rather than `none`, because \"you have not searched yet\" and \"that matched nothing\" are different sentences and the copy differs.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -1772,22 +1797,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -1898,6 +1925,7 @@
           "why": "The ordinary route search. The rows carry both ends of the journey **title-cased**, because the feeds shout and do not agree about it — and the arrow between them is the renderer’s literal, so handing it two finished strings is what stops two renderers composing the pair differently.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -1987,22 +2015,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -2112,6 +2142,7 @@
           "why": "Three states, not two. A rider who mistyped must not be told they have no history — `source` is `none` here and `recents` above, and the two draw different copy.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -2201,22 +2232,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -2318,6 +2351,7 @@
           "why": "ADR-037: a fifth operator lights up the day its adapter lands, with no UI change. Sorted, so the row does not reorder itself as the dataset is rebuilt — this index publishes CTB and KMB, so exactly those two chips exist.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -2407,22 +2441,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -2533,6 +2569,7 @@
           "why": "The invariant that makes a dimmed key honest: the keypad’s live keys and the searchable set are computed from ONE filtered list, so a key a rider can press and a row they can reach never disagree. With `night` on, only N-prefixed numbers survive and the keypad’s first characters shrink to match.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -2622,22 +2659,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -2744,6 +2783,7 @@
           "why": "The other axis, and the one that also applies in stops mode. `active: true` on the chip is what a renderer draws as pressed — it is not the renderer’s own state.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -2833,22 +2873,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -2959,6 +3001,7 @@
           "why": "A stop has no route number, so a *category* cannot narrow it — only an operator can. A dimmed-but-present night-bus chip over a stop list would offer a filter that does nothing.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -3048,22 +3091,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -3159,6 +3204,7 @@
           "why": "ADR-034: the code is shown smaller and muted, so the split is the model’s and not the row’s. Doing it the other way round produces \"St311\", which is the kind of difference that survives review.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -3248,22 +3294,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -3342,7 +3390,7 @@
               "kind": "stops",
               "stops": [
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "label": "Belair Garden, Tai Chung Kiu Road"
                   }
@@ -3357,6 +3405,7 @@
           "why": "A saved id is a *reference*, not a record: the dataset is rebuilt daily and a route can leave it. Resolving it here is what keeps a history row from rendering blank.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -3446,22 +3495,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -3587,6 +3638,7 @@
           "why": "Silently, and that is the right answer rather than an apology: the rider’s next search simply will not offer it, and the alternative is a row naming something that cannot be opened. The kept ids stay in save order around the hole.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -3676,22 +3728,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -3807,9 +3861,10 @@
         },
         {
           "name": "a-recent-stop-is-resolved-the-same-way",
-          "why": "The same rule on the other list, because a stop id churns for a different reason: clustering can mint a new `P:` id for a place (ADR-042), so yesterday’s recent may name nothing today.",
+          "why": "The same rule on the other list: a pole can be retired upstream, or regrouped so that its place is named by another pole, and yesterday’s recent then names no row of today’s index.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -3899,22 +3954,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -3927,10 +3984,7 @@
               "categories": []
             },
             "recentRouteIds": [],
-            "recentStopIds": [
-              "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
-              "P:GONE+GONE"
-            ],
+            "recentStopIds": ["CTB:001965", "KMB:GONE"],
             "locale": "en"
           },
           "expect": {
@@ -4005,7 +4059,7 @@
               "kind": "stops",
               "stops": [
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "label": "Belair Garden, Tai Chung Kiu Road"
                   }
@@ -4020,6 +4074,7 @@
           "why": "The list shows one thing at a time. With both a query and saved recents, the results win — `source` is `results` — because a rider who has typed is asking a question, not browsing.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -4109,22 +4164,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -4234,6 +4291,7 @@
           "why": "The no-results state, and **it is reachable only in stops mode** — a fact about the keypad rather than about this state. A smart keypad cannot type a query that matches nothing: the key that would take you there is inert by construction. Found by writing the conformance driver, which pressed `9` five times and got a one-character query. So the no-results copy exists for the mode with a free-text field.",
           "args": {
             "index": {
+              "version": "a5b3b5ab71a0a6ae",
               "routes": [
                 {
                   "id": "KMB:1:outbound:1",
@@ -4323,22 +4381,24 @@
               ],
               "stops": [
                 {
-                  "id": "P:KMB:56E5C65B4893D75C+KMB:A37F8CF766FCF9F3+KMB:A6AED77D365E7011+KMB:E10A0960D4E103B1",
+                  "id": "KMB:56E5C65B4893D75C",
                   "name": {
                     "en": "TAK SHING STREET TSIM SHA TSUI (YT555)",
                     "zh-Hant": "尖沙咀德成街 (YT555)",
                     "zh-Hans": "尖沙咀德成街 (YT555)"
                   },
+                  "operators": ["KMB"],
                   "lat": 22.30436333333333,
                   "lng": 114.17181000000001
                 },
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
@@ -4483,12 +4543,13 @@
               ],
               "stops": [
                 {
-                  "id": "P:CTB:001965+KMB:4039C75BB85BF238+KMB:548DAB3A4F71EB68+KMB:66BF94751BD28BAD+KMB:A401ECF82924D465",
+                  "id": "CTB:001965",
                   "name": {
                     "en": "Belair Garden, Tai Chung Kiu Road",
                     "zh-Hant": "富豪花園, 大涌橋路",
                     "zh-Hans": "富豪花園, 大涌橋路"
                   },
+                  "operators": ["CTB", "KMB"],
                   "lat": 22.38469,
                   "lng": 114.198138
                 }
