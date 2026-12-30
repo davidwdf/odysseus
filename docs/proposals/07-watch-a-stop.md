@@ -1,6 +1,6 @@
 # 07 — Watch a stop
 
-> **Proposal, nothing built.** Written 2026-09-20 to the owner's ask: *from a stop's menu on Route detail,
+> **Built on Android as a Live Update** ([`docs/12`](../12-android.md)); the web pill and card below are not built. Written 2026-09-20 to the owner's ask: *from a stop's menu on Route detail,
 > **Watch** it; a floating pill at the bottom of the screen then shows that stop and when the next bus is
 > due, and a tap expands it into a richer card.* The point is to keep an eye on one route-at-stop **while
 > you carry on using the app**.

@@ -1,6 +1,12 @@
 // What a tap on the route screen opens: a stop's actions, or the detail behind a fact.
 package hk.nextbus.app.ui
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,11 +29,16 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,6 +47,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import hk.nextbus.app.R
 import hk.nextbus.app.Silence
 import hk.nextbus.kernel.ConcessionClass
@@ -81,6 +94,8 @@ fun StopSheet(
     row: RouteStopRowView,
     header: RouteJourneyHeader,
     silence: Silence,
+    watching: Boolean,
+    onWatch: () -> Unit,
     onFavourite: () -> Unit,
     onStop: () -> Unit,
     onClose: () -> Unit,
@@ -138,7 +153,39 @@ fun StopSheet(
     Hairline(Modifier.padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 4.dp))
     if (row.saved) Action(R.drawable.ic_star_filled, R.string.removeFavorite) { close(onFavourite) }
     else Action(R.drawable.ic_star, R.string.addFavorite) { close(onFavourite) }
+    WatchAction(watching) { close(onWatch) }
     Action(R.drawable.ic_pin, R.string.viewStop) { close(onStop) }
+}
+
+/** A watch is a notification, so it first asks to show them, and says so if it may not. */
+@Composable
+private fun WatchAction(watching: Boolean, onToggle: () -> Unit) {
+    val context = LocalContext.current
+    var refused by rememberSaveable { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onToggle() else refused = true
+    }
+    val allowed = { NotificationManagerCompat.from(context).areNotificationsEnabled() }
+    LifecycleResumeEffect(Unit) {
+        if (allowed()) refused = false
+        onPauseOrDispose {}
+    }
+    when {
+        watching -> Action(R.drawable.ic_watch, R.string.stopWatching, onToggle)
+        refused -> Action(R.drawable.ic_watch, R.string.watchNeedsNotifications) {
+            context.startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+            )
+        }
+        else -> Action(R.drawable.ic_watch, R.string.watchStop) {
+            when {
+                allowed() -> onToggle()
+                Build.VERSION.SDK_INT >= 33 -> ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+                else -> refused = true
+            }
+        }
+    }
 }
 
 @Composable

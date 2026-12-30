@@ -3,6 +3,7 @@ package hk.nextbus.app
 import androidx.lifecycle.SavedStateHandle
 import hk.nextbus.data.LiveRoute
 import hk.nextbus.kernel.BusMarker
+import hk.nextbus.kernel.WatchRecord
 import hk.nextbus.kernel.RouteDetail
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,6 +49,8 @@ class RouteViewModelTest {
         kotlinx.coroutines.awaitCancellation()
     }.onCompletion { polling-- }
 
+    private val watched = MutableStateFlow<WatchRecord?>(null)
+
     private fun model(saved: SavedStateHandle = SavedStateHandle()) = RouteViewModel(
         routeId = "out",
         from = "b",
@@ -56,10 +59,27 @@ class RouteViewModelTest {
         watch = { answer(routes.getValue(it)) },
         favourites = MutableStateFlow(emptyList()),
         toggle = { _, _ -> },
+        watched = watched,
+        setWatch = { watched.value = it },
         online = online,
         saved = saved,
         clock = { NOW },
     )
+
+    @Test
+    fun `a watch is on one stop of one direction, and a second tap ends it`() = runTest(dispatcher) {
+        val model = model()
+        backgroundScope.launch { model.state.collect() }
+        runCurrent()
+        model.toggleWatch("b")
+        runCurrent()
+        assertEquals("b" to "out", watched.value?.run { poleId to routeId })
+        assertTrue(model.state.value.isWatching("b"))
+        assertEquals(false, model.state.value.isWatching("a"))
+        model.toggleWatch("b")
+        runCurrent()
+        assertNull(watched.value)
+    }
 
     @Test
     fun `turning round lands across the road and turning back lands where they were`() = runTest(dispatcher) {
@@ -127,7 +147,7 @@ class RouteViewModelTest {
     fun `a route the dataset dropped says so`() = runTest(dispatcher) {
         val model = RouteViewModel(
             "missing", null, { null }, { null }, { answer(out) }, MutableStateFlow(emptyList()),
-            { _, _ -> }, online, SavedStateHandle(),
+            { _, _ -> }, watched, {}, online, SavedStateHandle(),
         )
         backgroundScope.launch { model.state.collect() }
         runCurrent()

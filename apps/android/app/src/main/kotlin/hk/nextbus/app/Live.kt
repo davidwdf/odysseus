@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-private fun isOld(at: Long, now: Long) = now - at > CLIENT_POLICY_DEFAULTS.staleAfterMs
+internal fun isOld(at: Long, now: Long) = now - at > CLIENT_POLICY_DEFAULTS.staleAfterMs
 
 /** Why a stop has no time to show. The three must never look alike. */
 enum class Silence { WAITING, COULD_NOT_ASK, NO_BUSES }

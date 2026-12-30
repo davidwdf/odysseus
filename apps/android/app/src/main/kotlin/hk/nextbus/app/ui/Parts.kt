@@ -5,8 +5,10 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -32,6 +34,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -41,13 +45,18 @@ import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -116,9 +125,12 @@ fun RouteChip(
     )
 }
 
-/** What a tapped row already knows, so the route screen's header can start with its chip. */
+/**
+ * What a tapped row already knows, so the route screen's header can start with its chip. [poleId] is null
+ * when the row was not at a stop.
+ */
 @Serializable
-data class RouteTap(val routeId: String, val poleId: String, val operator: OperatorId, val routeNo: String)
+data class RouteTap(val routeId: String, val poleId: String?, val operator: OperatorId, val routeNo: String)
 
 /** The tapped row, so its chip and the route screen's are one object. */
 data class ChipKey(val poleId: String?, val routeId: String)
@@ -423,6 +435,48 @@ fun StopCard(
 @Composable
 private fun GroupText(text: String) =
     Text(text, color = colorScheme.onSurfaceVariant, style = typography.bodyMedium)
+
+/** One of two or three views. */
+@Composable
+fun Switch(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val at by animateFloatAsState(selected.toFloat(), spring(0.75f, Spring.StiffnessMediumLow))
+    val thumb = colorScheme.primary
+    Row(
+        modifier
+            .clip(RoundedCornerShape(Radius.full))
+            .background(palette.raised)
+            .drawBehind {
+                val half = Size(size.width / labels.size, size.height)
+                drawRoundRect(thumb, Offset(at * half.width, 0f), half, CornerRadius(size.height / 2))
+            }
+            .selectableGroup(),
+    ) {
+        labels.forEachIndexed { i, label ->
+            val on = i == selected
+            val ink by animateColorAsState(
+                if (on) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
+                tween(Motion.base),
+            )
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(Radius.full))
+                    .selectable(on, role = Role.Tab) { onSelect(i) }
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 8.dp),
+                Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    color = ink,
+                    style = typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun Hairline(modifier: Modifier = Modifier) = HorizontalDivider(modifier, 1.dp, colorScheme.outline)

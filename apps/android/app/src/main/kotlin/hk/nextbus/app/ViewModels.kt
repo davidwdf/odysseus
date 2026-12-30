@@ -9,11 +9,15 @@ import hk.nextbus.data.withLive
 import hk.nextbus.kernel.LatLng
 import hk.nextbus.kernel.NearbyStop
 import hk.nextbus.kernel.RouteDetail
+import hk.nextbus.kernel.SearchIndex
+import hk.nextbus.kernel.SearchMode
 import hk.nextbus.kernel.StopDetail
+import hk.nextbus.kernel.WatchRecord
 import hk.nextbus.kernel.applyLiveEtasToNearby
 import hk.nextbus.kernel.applyLiveEtasToStopDetail
 import hk.nextbus.kernel.favouritePoleIds
 import hk.nextbus.kernel.snapFix
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -164,9 +168,12 @@ data class RouteState(
     /** Null until a round has finished. */
     val buses: Buses? = null,
     val saved: List<String> = emptyList(),
+    val watched: WatchRecord? = null,
 ) {
     val detail: RouteDetail? =
         found?.let { route -> live?.let { route.withLive(it.copy(failed = board.failed)) } ?: route }
+
+    fun isWatching(poleId: String) = watched?.poleId == poleId && watched.routeId == found?.route?.id
 }
 
 class RouteViewModel(
@@ -178,6 +185,9 @@ class RouteViewModel(
     private val watch: (String) -> Flow<LiveRoute>,
     private val favourites: Flow<List<String>>,
     private val toggle: suspend (poleId: String, routeId: String) -> Unit,
+    private val watched: Flow<WatchRecord?>,
+    /** Null ends the watch. */
+    private val setWatch: suspend (WatchRecord?) -> Unit,
     private val online: StateFlow<Boolean>,
     private val saved: SavedStateHandle,
     private val clock: () -> Long = System::currentTimeMillis,
@@ -189,6 +199,7 @@ class RouteViewModel(
 
     val state = current.whileWatched(viewModelScope) {
         launch { favourites.collect { keys -> current.update { it.copy(saved = keys) } } }
+        launch { watched.collect { record -> current.update { it.copy(watched = record) } } }
         shown.collectLatest { follow(it) }
     }
 
@@ -201,6 +212,14 @@ class RouteViewModel(
         viewModelScope.launch { toggle(poleId, route) }
     }
 
+    fun toggleWatch(poleId: String) {
+        val state = current.value
+        val detail = state.found ?: return
+        val record = if (state.isWatching(poleId)) null
+        else watchRecord(detail, poleId, Instant.fromEpochMilliseconds(clock()).toString()) ?: return
+        viewModelScope.launch { setWatch(record) }
+    }
+
     private suspend fun follow(routeId: String) {
         if (current.value.found?.route?.id != routeId) {
             val found = route(routeId)
@@ -210,7 +229,7 @@ class RouteViewModel(
             }
             // One update, so one direction's stops are never shown with the other's times.
             val here = boardingStop(found, from, from?.let { poleAt(it) })
-            current.update { RouteState(found, here = here, saved = it.saved) }
+            current.update { RouteState(found, here = here, saved = it.saved, watched = it.watched) }
         }
         val detail = current.value.found ?: return
         val poles = detail.stops.map { it.stop.id }
@@ -234,5 +253,39 @@ class RouteViewModel(
 
     private companion object {
         const val SHOWN = "shownRoute"
+    }
+}
+
+data class SearchState(
+    /** Null until it has been read. */
+    val index: SearchIndex? = null,
+    val recentRoutes: List<String> = emptyList(),
+    val recentStops: List<String> = emptyList(),
+)
+
+class SearchViewModel(
+    index: suspend () -> SearchIndex,
+    private val routes: RecentStore,
+    private val stops: RecentStore,
+) : ViewModel() {
+    private val current = MutableStateFlow(SearchState())
+
+    val state = current.whileWatched(viewModelScope) {
+        val found = current.value.index ?: index()
+        combine(routes.ids, stops.ids) { routes, stops -> SearchState(found, routes, stops) }
+            .collect { current.value = it }
+    }
+
+    fun opened(mode: SearchMode, id: String) {
+        viewModelScope.launch { recents(mode).add(id) }
+    }
+
+    fun clearRecents(mode: SearchMode) {
+        viewModelScope.launch { recents(mode).clear() }
+    }
+
+    private fun recents(mode: SearchMode) = when (mode) {
+        SearchMode.ROUTES -> routes
+        SearchMode.STOPS -> stops
     }
 }

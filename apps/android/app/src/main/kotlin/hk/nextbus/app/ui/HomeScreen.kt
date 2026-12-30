@@ -8,19 +8,12 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,10 +21,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
@@ -43,15 +34,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -71,8 +57,6 @@ import hk.nextbus.kernel.StopCardView
 import hk.nextbus.kernel.favouritesView
 import hk.nextbus.kernel.nearbyView
 import hk.nextbus.kernel.stopCardView
-import hk.nextbus.tokens.NextBusTokens.Motion
-import hk.nextbus.tokens.NextBusTokens.Radius
 import kotlinx.coroutines.flow.StateFlow
 
 private enum class Tab(val label: Int) {
@@ -85,6 +69,7 @@ fun HomeScreen(
     nearby: NearbyViewModel,
     favourites: FavouritesViewModel,
     online: StateFlow<Boolean>,
+    onSearch: () -> Unit,
     onStop: (poleId: String) -> Unit,
     onRoute: (RouteTap) -> Unit,
 ) {
@@ -94,53 +79,22 @@ fun HomeScreen(
     val connected by online.collectAsStateWithLifecycle()
     val openRoute = { row: StopCardRow -> onRoute(RouteTap(row.routeId, row.stopId, row.operator, row.routeNo)) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Switch(tab) { tab = it }
+        Row(
+            Modifier.fillMaxWidth().padding(start = Gutter, end = 8.dp).padding(vertical = 8.dp),
+            Arrangement.spacedBy(4.dp),
+            Alignment.CenterVertically,
+        ) {
+            Switch(
+                Tab.entries.map { stringResource(it.label) }, tab.ordinal, { tab = Tab.entries[it] }, Modifier.weight(1f),
+            )
+            val search = stringResource(R.string.tabSearch)
+            IconButton(onSearch, Modifier.semantics { contentDescription = search }) {
+                Glyph(R.drawable.ic_search, colorScheme.onSurface, 22.dp)
+            }
+        }
         when (tab) {
             Tab.NEARBY -> Nearby(nearby, nearbyList, connected, onStop, openRoute)
             Tab.FAVOURITES -> Favourites(favourites, favouritesList, connected, onStop, openRoute)
-        }
-    }
-}
-
-@Composable
-private fun Switch(selected: Tab, onSelect: (Tab) -> Unit) {
-    val at by animateFloatAsState(selected.ordinal.toFloat(), spring(0.75f, Spring.StiffnessMediumLow))
-    val thumb = colorScheme.primary
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Gutter, vertical = 8.dp)
-            .clip(RoundedCornerShape(Radius.full))
-            .background(palette.raised)
-            .drawBehind {
-                val half = Size(size.width / Tab.entries.size, size.height)
-                drawRoundRect(thumb, Offset(at * half.width, 0f), half, CornerRadius(size.height / 2))
-            }
-            .selectableGroup(),
-    ) {
-        Tab.entries.forEach { tab ->
-            val on = tab == selected
-            val ink by animateColorAsState(
-                if (on) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
-                tween(Motion.base),
-            )
-            Box(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(Radius.full))
-                    .selectable(on, role = Role.Tab) { onSelect(tab) }
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 8.dp),
-                Alignment.Center,
-            ) {
-                Text(
-                    stringResource(tab.label),
-                    color = ink,
-                    style = typography.labelLarge,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                )
-            }
         }
     }
 }

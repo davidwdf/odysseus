@@ -7,7 +7,9 @@ import hk.nextbus.data.EtaRepository
 import hk.nextbus.data.StaticStore
 import hk.nextbus.data.installDataset
 import hk.nextbus.kernel.Locale
+import hk.nextbus.kernel.SearchIndex
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,7 +39,13 @@ class Container(context: Context) {
         Data(store, EtaRepository(store) { Locale(context.getString(R.string.localeTag)) })
     }
 
+    /** Read on the first search, then kept: it is about 13,000 rows. */
+    val searchIndex: Deferred<SearchIndex> = scope.async(start = CoroutineStart.LAZY) { data.await().store.searchIndex() }
+
     val favourites = FavouriteStore(context)
+    val recentRoutes = RecentStore(context, "recentRoutes")
+    val recentStops = RecentStore(context, "recentStops")
+    val watch = WatchStore(context)
     val location = LocationSource(context)
     val online = online(context, scope)
 }
