@@ -30,13 +30,13 @@ One framing to start with, because it decides how you spend your first week:
 | `packages/contract/openapi.json` | OpenAPI 3.1, v3.0.0 — **9 paths, 40 component schemas** | Generate your models. This is the only artefact you *must* consume. |
 | `packages/contract/asyncapi.json` | AsyncAPI 3.0.0 for the `/v1/live` socket — **6 frames, 51 component schemas** | Read it. **Do not plan to generate from it** — there is no AsyncAPI→Swift generator at all, and the Kotlin one cannot serialise. See §7. |
 | `packages/contract/src/ids/id-grammar.abnf` | ABNF (RFC 5234) for every id that crosses the wire | Hand-write a parser against it. The `ids` corpus below is what proves your parser agrees with ours. |
-| `packages/core/spec/` | **19 corpora, 139 groups, 1189 cases, 2 `knownDefect` rows** | Drive your XCTest/JUnit suite from these bytes. This is the domain-rule half of the port. |
+| `packages/core/spec/` | **19 corpora, 140 groups, 1199 cases, 2 `knownDefect` rows** | Drive your XCTest/JUnit suite from these bytes. This is the domain-rule half of the port. |
 | `packages/contract/ui/` | **12 component spec(s)** — AboutData, Faq, Favourites, Nearby, PlaceDetail, PlaceRow, RouteDetail, Search, Settings, StopRow, WatchCard, WatchPill; each declares its slots and their order, all five states with what each must *not* look like, its interaction targets and its a11y role (4 state(s) marked `knownDefect`) | The **view** half of the port, and the newest thing here — read §7 before you rely on it. Two renderers drive these today; yours would be the third and the first independent one. |
 | `packages/contract/native/ios/CorpusConformanceTests.swift` | **Template — never compiled, never run** | Copy into your test target on day one and make it build. See §6. |
 | `packages/contract/native/android/CorpusConformanceTest.kt` | **Superseded** by the working suite in `apps/android/kernel/src/test` | Read the working suite instead. |
 | `packages/ui/generated/NextBusTokens.swift` | 134 design tokens — **never compiled** | Compile it. A compile error here is a bug in the emitter, not something to patch in place. |
 | `packages/ui/generated/NextBusTokens.kt` | 134 design tokens — compiled by `apps/android` | In use. |
-| `packages/i18n/generated/ios/` | 3 locales × 170 strings + 5 plural messages | `.lproj` bundles — drop in as-is; do not retype a string. |
+| `packages/i18n/generated/ios/` | 3 locales × 171 strings + 5 plural messages | `.lproj` bundles — drop in as-is; do not retype a string. |
 | `packages/i18n/generated/android/` | 3 resource folders | `values*/strings.xml` — drop in as-is. |
 <!-- END GENERATED: artefacts -->
 
@@ -233,7 +233,7 @@ one rot check covers them all.
 <!-- BEGIN GENERATED: corpus -->
 | Corpus | Reference implementation | Groups | Cases | `knownDefect` |
 | --- | --- | --: | --: | --: |
-| `eta.spec.json` | `packages/core/src/eta.ts` | 27 | 198 | — |
+| `eta.spec.json` | `packages/core/src/eta.ts` | 28 | 207 | — |
 | `favourites.spec.json` | `packages/core/src/favourites.ts` | 6 | 46 | — |
 | `geo-snap.spec.json` | `packages/core/src/geo-snap.ts` | 1 | 12 | — |
 | `geo.spec.json` | `packages/core/src/geo.ts` | 10 | 87 | — |
@@ -250,9 +250,9 @@ one rot check covers them all.
 | `settings.spec.json` | `packages/core/src/settings.ts` | 3 | 12 | — |
 | `stop-card.spec.json` | `packages/core/src/stop-card.ts` | 4 | 35 | — |
 | `stop-detail.spec.json` | `packages/core/src/stop-detail.ts` | 8 | 76 | — |
-| `stop-name.spec.json` | `packages/core/src/stop-name.ts` | 6 | 58 | — |
+| `stop-name.spec.json` | `packages/core/src/stop-name.ts` | 6 | 59 | — |
 | `watch.spec.json` | `packages/core/src/watch.ts` | 2 | 21 | — |
-| **total** |  | **139** | **1189** | **2** |
+| **total** |  | **140** | **1199** | **2** |
 <!-- END GENERATED: corpus -->
 
 Each file is `{module, source, version, doc, groups}`; each group is `{doc, cases[]}`; each case is

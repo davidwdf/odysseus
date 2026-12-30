@@ -126,7 +126,7 @@ export function RouteStopSheet({
             screen** (ADR-114/115). The four arms are ordered deliberately, and the ordering is the whole
             content of ADR-088's lesson: `loading` first, because a board on its way must never render as
             nothing due; then `incomplete`, because a board that refused us is not an empty one; then the
-            readings; and `noService` **last**, as the arm that is only reached when we asked, were
+            readings; and `nothingDue` **last**, as the arm that is only reached when we asked, were
             answered, and the answer was nothing. `docs/07` still carries a 🔴 for exactly this arm being
             reached by a paused fetch on Nearby.
           */}
@@ -155,7 +155,7 @@ export function RouteStopSheet({
                   <ArrivalSlot key={arrival.iso} arrival={arrival} first={slot === 0} />
                 ))
               ) : (
-                <span className="text-label text-muted">{t(locale, 'noService')}</span>
+                <span className="text-label text-muted">{t(locale, 'nothingDue')}</span>
               )}
             </span>
             {fares ? (

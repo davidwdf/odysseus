@@ -18,7 +18,7 @@
 // Nothing here reads a clock, a locale or a device: `now` and `locale` arrive as arguments, for the reason
 // every rule in this package takes them that way.
 
-import { etaReadout, formatFrequency, type RemarkView, remarkView } from './eta'
+import { etaReadout, formatFrequency, nextArrival, type RemarkView, remarkView } from './eta'
 import {
   expandLegacyFavoriteKey,
   formatFavoriteRouteKey,
@@ -535,6 +535,7 @@ function favouriteRow(
   // operator wrote for a rider to read, where a stop or route name arrives ALL-CAPS.
   const headline = destination === undefined ? remark?.text : titleCaseName(destination)
   const reading = route.eta ? etaReadout(route.eta, locale, now, policy) : undefined
+  const due = route.eta && nextArrival(route.eta, now, policy?.dueUnderSec)
   const frequency = formatFrequency(route.route.service, locale)
   return {
     routeId: route.route.id,
@@ -552,6 +553,6 @@ function favouriteRow(
       urgency: 'none' as const,
       stale: false,
     }),
-    ...(route.eta?.arrivals[0] === undefined ? {} : { due: route.eta.arrivals[0] }),
+    ...(due ? { due } : {}),
   }
 }

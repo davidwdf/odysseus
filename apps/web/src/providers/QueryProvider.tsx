@@ -75,7 +75,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
             // query sits at `status: 'pending'`, `fetchStatus: 'paused'`, `fetchFailureCount: 0` — for as
             // long as the rider stays offline, with no error, no data and no attempt on record. Every
             // screen here reads that as *"the fetch is not loading and did not fail"* and draws its empty
-            // branch, which is how an offline Nearby claimed "No scheduled service": the ADR-073
+            // branch, which is how an offline Nearby claimed "No arrivals due": the ADR-073
             // conflation, reintroduced by a library default rather than by our code. Worse, the state is
             // unrecoverable — `refetchInterval` fires only on `status === 'error'` (ADR-079), which a
             // paused query never reaches.

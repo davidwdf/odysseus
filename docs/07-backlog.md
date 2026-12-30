@@ -29,18 +29,20 @@ the `DataSource` interface and the UI do not change.
 - [ ] **The minibus API blocks an address that asks too fast.** About 700 requests in a few minutes earned a 403 for
       this Mac on 2026-12-29. The exact limit is unpublished. A phone asks far less, but every web rider shares the
       Worker's few addresses: find the limit before deploying the web app.
-- [ ] **Citybus loops change direction halfway in the feed.** A stop board on the far half of about 30 loop
-      variants shows times under the wrong direction's row, or none. Fix in the edge and Android together.
-- [ ] **A reading's remark is its first row's**, so a Citybus time can read "KMB Cycle", and a minibus list that
-      starts live hides a later "Scheduled".
-- [ ] **`etaReadout` reads only the first arrival**, so a bus that has just left hides the ones behind it. Android
-      filters departed arrivals first; the web probably shows the fault. Fix in the kernel, then drop the filter.
+- [ ] **A watched stop does not say "leave in 4 min".** `watchView` can; the phone's Live Update does not, because it
+      needs the rider's position while the app is out of sight, which is another permission. The web has no watch yet.
+- [ ] **Two search results can read the same**, such as the two kerbs of Belair Garden. Add the direction. Web too.
+- [ ] **A far stop is given in walking hours** ("1.1 hr walk"). Past some distance, say only how far. Web too.
+- [ ] **The web drops live times at big Citybus stops.** The live round asks for 12 Citybus routes a place
+      (`LIVE_CTB_BUDGET`), so every later route falls back to its timetable: 324 of 2588 places with Citybus. The
+      phone asks once per pole for all of them (`batch/stop-eta`); do the same in the Worker before deploying. That
+      answer is in one language, so remarks need a plan. Seen at Westlands Gardens, 2026-12-29.
 - [ ] **`inferBusMarkers` cannot tell "unknown" from "no bus".** Android leaves failed stops out before calling it.
       Give the rule a third value, and export the token placement that `BusRail.kt` repeats.
-- [ ] **The web says "No scheduled service" when nothing is due.** Android says "No arrivals due".
 - [ ] **Stop detail:** several kerbs can share the heading "KMB", and night routes show a frequency by day.
 - [ ] **Android:** offline with no earlier times still says "showing the last times we had"; listen through
-      TalkBack; check the LWB chip's contrast; the bundled dataset only updates with the app.
+      TalkBack; check the LWB chip's contrast; the bundled dataset only updates with the app;
+      measure the start-up time on a phone (an emulator cannot tell).
 - [ ] **Light Rail (LRT) & MTR heavy rail** — different domain (rail), but the canonical model can host it.
 - [ ] **Ferries** (Star Ferry / franchised ferries) — if scope expands beyond buses.
 

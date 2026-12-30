@@ -157,11 +157,6 @@ export const CATALOGUE = {
     'zh-Hant': '附近的車站',
     'zh-Hans': '附近的车站',
   },
-  noService: {
-    en: 'No scheduled service',
-    'zh-Hant': '暫無班次',
-    'zh-Hans': '暂无班次',
-  },
   /** The operator answered and nothing is on its way. The route may still be running. */
   nothingDue: {
     en: 'No arrivals due',
@@ -843,7 +838,7 @@ export const CATALOGUE = {
    * pill and its card say afterwards.
    *
    * Two of the pill's four sentences are **not** here on purpose: a board that refused us says
-   * `etasUnavailable` and a board with nothing due says `noService`, which are the same words the stop
+   * `etasUnavailable` and a board with nothing due says `nothingDue`, which are the same words the stop
    * card and the route sheet already use for the same two facts. A watch that invented its own wording
    * for them would be the app disagreeing with itself about what happened — and the rider would have no
    * way to know the two screens meant the same thing.
@@ -852,6 +847,18 @@ export const CATALOGUE = {
     en: 'Watch this stop',
     'zh-Hant': '追蹤此站',
     'zh-Hans': '追踪此站',
+  },
+  /** Android shows a watch as a notification, so it can do nothing without them. A tap opens the setting. */
+  watchNeedsNotifications: {
+    en: 'Turn on notifications to watch a stop',
+    'zh-Hant': '請開啟通知以追蹤車站',
+    'zh-Hans': '请开启通知以追踪车站',
+  },
+  /** The name Android's own settings give these notifications. */
+  watchChannel: {
+    en: 'Watched stop',
+    'zh-Hant': '追蹤中的車站',
+    'zh-Hans': '追踪中的车站',
   },
   /** The card's own control, and the only way a watch ends before its 90 minutes are up. */
   stopWatching: {

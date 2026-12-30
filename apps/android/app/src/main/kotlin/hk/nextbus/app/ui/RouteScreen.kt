@@ -158,6 +158,8 @@ fun RouteScreen(
                 row = row,
                 header = view.header,
                 silence = board.silence(listOf(row.stopId)),
+                watching = state.isWatching(row.stopId),
+                onWatch = { model.toggleWatch(row.stopId) },
                 onFavourite = { model.toggleFavourite(row.stopId) },
                 onStop = { onStop(row.stopId) },
                 onClose = { tappedStop = null },

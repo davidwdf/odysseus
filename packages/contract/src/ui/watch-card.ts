@@ -110,7 +110,7 @@ export const WATCH_CARD_SPEC: ComponentSpec = {
           },
         ],
         unavailable: [{ name: 'boardUnavailable', text: { message: 'etasUnavailable' } }],
-        noService: [{ name: 'boardNoService', text: { message: 'noService' } }],
+        noService: [{ name: 'boardNoService', text: { message: 'nothingDue' } }],
       },
       invariant:
         "The four arms in ADR-088's order, and the card draws the sentence at full size where the pill could only manage a dash. `readout.rest` is capped by the served `ClientPolicy.maxArrivals` before it gets here (ADR-053) — a card that sliced again would be a second answer to a served question.",

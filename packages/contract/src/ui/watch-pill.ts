@@ -78,7 +78,7 @@ export const WATCH_PILL_SPEC: ComponentSpec = {
         ],
         offline: [{ name: 'subOffline', text: { message: 'watchOffline' } }],
         unavailable: [{ name: 'subUnavailable', text: { message: 'etasUnavailable' } }],
-        noService: [{ name: 'subNoService', text: { message: 'noService' } }],
+        noService: [{ name: 'subNoService', text: { message: 'nothingDue' } }],
         scheduled: [{ name: 'subScheduled', text: { message: 'watchScheduled' } }],
       },
       invariant:

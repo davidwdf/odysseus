@@ -1,5 +1,6 @@
 import { CLIENT_POLICY_DEFAULTS } from './policy'
 import type {
+  Bound,
   Eta,
   I18nText,
   Locale,
@@ -220,6 +221,15 @@ export function etaUrgency(
  */
 export type EtaUrgency = 'due' | 'soon' | 'normal' | 'none'
 
+/** The first arrival still to come. Operators go on listing a bus for a while after it has left. */
+export function nextArrival(
+  eta: Eta,
+  now: number,
+  dueUnderSec: number = CLIENT_POLICY_DEFAULTS.dueUnderSec,
+): string | undefined {
+  return eta.arrivals.find((arrival) => !etaView(arrival, now, dueUnderSec).hasDeparted)
+}
+
 /** Everything an honest arrival readout needs, and nothing a renderer could disagree about. */
 export interface EtaReadout {
   /** The figure and its unit, or the status word — never a fabricated sub-minute number (ADR-008). */
@@ -250,7 +260,7 @@ export function etaReadout(
     'dueUnderSec' | 'warnUnderSec' | 'staleAfterMs'
   > = CLIENT_POLICY_DEFAULTS,
 ): EtaReadout {
-  const next = eta.arrivals[0]
+  const next = nextArrival(eta, now, policy.dueUnderSec)
   return {
     label:
       next === undefined
@@ -541,6 +551,37 @@ export function dedupeEtas(etas: Eta[]): Eta[] {
     if (b && (!a || b < a)) byLine.set(key, eta) // keep the sooner first arrival
   }
   return [...byLine.values()]
+}
+
+/** One call a Citybus route makes at a pole: its place in the stop list, and whether the list loops. */
+export interface CitybusCall {
+  bound: Bound
+  seq: number
+  /** The route's first and last stop are one pole. */
+  loop: boolean
+}
+
+/**
+ * The direction our stop lists file a Citybus reading under.
+ *
+ * Citybus turns a loop from "O" to "I" halfway round while counting its stops straight on; the stop list
+ * has the whole loop as one direction. The same number often has a real inbound route at the same pole,
+ * so the stop count decides between them, and a tie goes to the direction Citybus gave.
+ *
+ * @spec eta#citybusBound
+ */
+export function citybusBound(
+  calls: readonly CitybusCall[],
+  reading: Pick<CitybusCall, 'bound' | 'seq'>,
+): Bound {
+  let best: { bound: Bound; off: number } | undefined
+  for (const call of calls) {
+    const said = call.bound === reading.bound
+    if (!said && !call.loop) continue
+    const off = Math.abs(call.seq - reading.seq)
+    if (!best || off < best.off || (off === best.off && said)) best = { bound: call.bound, off }
+  }
+  return best?.bound ?? reading.bound
 }
 
 // --- Static service-fact formatting (fares / frequency / journey time) -------------------

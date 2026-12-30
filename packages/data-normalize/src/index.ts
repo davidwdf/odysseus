@@ -19,6 +19,8 @@ export async function fetchEta(
   serviceType = '1',
   fetchImpl: typeof fetch = fetch,
 ): Promise<Eta[]> {
-  if (operator === 'CTB') return fetchCitybusEta(stopId, route, fetchImpl)
+  if (operator === 'CTB') {
+    return (await fetchCitybusEta(stopId, route, fetchImpl)).map((call) => call.eta)
+  }
   return fetchKmbEta(stopId, route, serviceType, fetchImpl)
 }

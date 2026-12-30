@@ -147,7 +147,7 @@
           {
             "name": "boardNoService",
             "text": {
-              "message": "noService"
+              "message": "nothingDue"
             }
           }
         ]

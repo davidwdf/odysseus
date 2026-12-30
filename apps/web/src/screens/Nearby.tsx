@@ -150,7 +150,7 @@ export function Nearby() {
              which resumes on `visibilitychange`. Both are measured in
              `test/query-failure-state.test.tsx`; the screen's half is `test/nearby-offline.test.tsx`. A parked query
              matched neither this arm nor the error arm, so it fell through to the list and an empty
-             `cards` said **"No scheduled service"** — a claim about Hong Kong made out of our own silence,
+             `cards` said **"No arrivals due"** — a claim about Hong Kong made out of our own silence,
              which is the exact conflation ADR-073 spent a wave separating and ADR-088 already fixed one
              screen over. Fall back to the skeleton: the wait is real, and saying so is true. */
       loc.status === 'loading' || query.isPending ? (
@@ -199,7 +199,7 @@ export function Nearby() {
             </div>
           ))}
           {cards.length === 0 ? (
-            <p className="px-4 pt-4 text-body text-muted">{t(locale, 'noService')}</p>
+            <p className="px-4 pt-4 text-body text-muted">{t(locale, 'nothingDue')}</p>
           ) : null}
         </div>
       )}

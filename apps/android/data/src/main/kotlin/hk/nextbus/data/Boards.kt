@@ -3,6 +3,7 @@
 package hk.nextbus.data
 
 import hk.nextbus.kernel.Bound
+import hk.nextbus.kernel.CitybusCall
 import hk.nextbus.kernel.Eta
 import hk.nextbus.kernel.I18nText
 import hk.nextbus.kernel.KernelJson
@@ -11,6 +12,7 @@ import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.Route
 import hk.nextbus.kernel.RouteDetail
 import hk.nextbus.kernel.RouteDetailStop
+import hk.nextbus.kernel.citybusBound
 import hk.nextbus.kernel.classifyRemark
 import hk.nextbus.kernel.dedupeEtas
 import kotlin.math.abs
@@ -61,6 +63,10 @@ internal class Line(
     val serviceType: String,
     val operatorRouteId: String?,
     val destination: I18nText,
+    /** Where in the route's stop list this pole comes; twice for some circulars. */
+    val seqs: List<Int>,
+    /** The list starts and ends at one pole. */
+    val loop: Boolean,
 )
 
 /** One route-direction's arrivals at one call, still in the operator's terms. */
@@ -89,12 +95,20 @@ internal fun Board.readings(rows: List<BoardRow>, observedAt: String): List<Eta>
     // A stop board is about the pole, so two calls there are one reading. The edge leaves a minibus's
     // two calls to `dedupeEtas`, which keeps the sooner.
     val lines = rows
+        .map { if (operator == OperatorId.CTB) it.copy(bound = boundHere(it)) else it }
         .groupBy { listOf(it.operator, it.routeNo, it.bound, it.serviceType, it.operatorRouteId) }
         .values.flatMap { calls -> if (operator == OperatorId.GMB) calls else listOf(calls.merged()) }
     return dedupeEtas(
         lines.filter { it.arrivals.isNotEmpty() }.mapNotNull { reading(it, observedAt) },
     )
 }
+
+private fun Board.boundHere(row: BoardRow): Bound = citybusBound(
+    lines.filter { it.poleId == poleId && it.operator == operator && it.routeNo == row.routeNo }
+        .flatMap { line -> line.seqs.map { CitybusCall(line.bound, it, line.loop) } },
+    row.bound,
+    row.seq,
+)
 
 /**
  * This route's readings off one of its poles, by stop `seq`.
@@ -148,7 +162,11 @@ private fun Route.reading(call: RouteDetailStop, row: BoardRow, observedAt: Stri
 )
 
 private fun List<BoardRow>.merged(): BoardRow =
-    first().copy(arrivals = flatMap { it.arrivals }.sorted())
+    soonest { it.arrivals.firstOrNull() }.copy(arrivals = flatMap { it.arrivals }.sorted())
+
+/** The one that comes first. Its remark is the one to show; a slot with no time says nothing of it. */
+private fun <T> List<T>.soonest(eta: (T) -> String?): T =
+    filterNot { eta(it).isNullOrEmpty() }.minByOrNull { eta(it)!! } ?: first()
 
 private fun Board.reading(row: BoardRow, observedAt: String): Eta? {
     // This pole's own rows first, then the rest of the place: a board can publish a variant the static
@@ -219,7 +237,7 @@ private fun parseKmb(body: String): List<BoardRow> {
                 operatorRouteId = null,
                 seq = first.seq,
                 arrivals = cleanArrivals(rows.map { it.eta }),
-                remark = remarkOf(first.remarkEn, first.remarkTc, first.remarkSc),
+                remark = rows.soonest { it.eta }.run { remarkOf(remarkEn, remarkTc, remarkSc) },
                 dataTimestamp = first.dataTimestamp ?: board.generated,
             )
         }
@@ -255,7 +273,7 @@ private fun parseCitybus(body: String): List<BoardRow> {
             seq = first.seq,
             arrivals = cleanArrivals(rows.map { it.eta }),
             // The board answers in the one language it was asked for, so all three carry it.
-            remark = remarkOf(first.rmk, first.rmk, first.rmk),
+            remark = rows.soonest { it.eta }.rmk.let { remarkOf(it, it, it) },
             dataTimestamp = first.dataTimestamp ?: board.generated,
         )
     }

@@ -2,10 +2,13 @@ package hk.nextbus.app.ui
 
 import android.content.res.Resources
 import hk.nextbus.app.R
+import hk.nextbus.kernel.GmbRegion
 import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.PlaceDetailLabels
+import hk.nextbus.kernel.RouteCategory
 import hk.nextbus.kernel.RouteDetailLabels
 import hk.nextbus.kernel.RouteFactLabels
+import hk.nextbus.kernel.SearchLabels
 import hk.nextbus.kernel.ServiceDayType
 
 private val SIDES = listOf(
@@ -52,5 +55,26 @@ fun Resources.factLabels() = RouteFactLabels(
                 else -> R.string.dayOther
             },
         )
+    },
+)
+
+fun Resources.searchLabels() = SearchLabels(
+    operator = ::operatorName,
+    category = {
+        getString(
+            when (it) {
+                RouteCategory.NIGHT -> R.string.filterNight
+                RouteCategory.AIRPORT -> R.string.filterAirport
+                RouteCategory.EXPRESS -> R.string.filterExpress
+            },
+        )
+    },
+    region = {
+        when (it) {
+            GmbRegion.HKI -> getString(R.string.regionHki)
+            GmbRegion.KLN -> getString(R.string.regionKln)
+            GmbRegion.NT -> getString(R.string.regionNt)
+            else -> it.code
+        }
     },
 )

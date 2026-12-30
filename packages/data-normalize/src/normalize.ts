@@ -67,3 +67,11 @@ export function optionalRemark(en: string, tc: string, sc: string): I18nText | u
 export function cleanArrivals(arrivals: Array<string | null>): string[] {
   return arrivals.filter((a): a is string => Boolean(a)).sort()
 }
+
+/** The row a group's remark comes from: its soonest arrival's. A slot with no time says nothing of it. */
+export function soonestRow<T extends { eta: string | null }>(rows: readonly T[]): T | undefined {
+  return rows.reduce<T | undefined>(
+    (best, row) => (row.eta && (!best?.eta || row.eta < best.eta) ? row : (best ?? row)),
+    undefined,
+  )
+}

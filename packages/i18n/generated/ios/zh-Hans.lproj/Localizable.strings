@@ -25,7 +25,6 @@
 "regionKln" = "九龙";
 "regionNt" = "新界";
 "nearbyTitle" = "附近的车站";
-"noService" = "暂无班次";
 "nothingDue" = "暂未有到站时间";
 "noLongerListed" = "此车站或路线已不再提供";
 /* {s} → %1$@ */
@@ -129,6 +128,8 @@
 "removeFavorite" = "移除收藏";
 "viewStop" = "查看车站";
 "watchStop" = "追踪此站";
+"watchNeedsNotifications" = "请开启通知以追踪车站";
+"watchChannel" = "追踪中的车站";
 "stopWatching" = "停止追踪";
 "watchOffline" = "离线 — 显示最后取得的时间";
 "watchScheduled" = "原定班次，非实时";

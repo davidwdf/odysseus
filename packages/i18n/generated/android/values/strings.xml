@@ -25,7 +25,6 @@
 	<string name="regionKln">Kowloon</string>
 	<string name="regionNt">NT</string>
 	<string name="nearbyTitle">Stops near you</string>
-	<string name="noService">No scheduled service</string>
 	<string name="nothingDue">No arrivals due</string>
 	<string name="noLongerListed">This stop or route is no longer listed</string>
 	<!-- {s} → %1$s -->
@@ -138,6 +137,8 @@
 	<string name="removeFavorite">Remove from favourites</string>
 	<string name="viewStop">View stop</string>
 	<string name="watchStop">Watch this stop</string>
+	<string name="watchNeedsNotifications">Turn on notifications to watch a stop</string>
+	<string name="watchChannel">Watched stop</string>
 	<string name="stopWatching">Stop watching</string>
 	<string name="watchOffline">Offline — showing the last times</string>
 	<string name="watchScheduled">Timetabled, not live</string>

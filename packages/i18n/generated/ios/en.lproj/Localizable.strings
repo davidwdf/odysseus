@@ -25,7 +25,6 @@
 "regionKln" = "Kowloon";
 "regionNt" = "NT";
 "nearbyTitle" = "Stops near you";
-"noService" = "No scheduled service";
 "nothingDue" = "No arrivals due";
 "noLongerListed" = "This stop or route is no longer listed";
 /* {s} → %1$@ */
@@ -129,6 +128,8 @@
 "removeFavorite" = "Remove from favourites";
 "viewStop" = "View stop";
 "watchStop" = "Watch this stop";
+"watchNeedsNotifications" = "Turn on notifications to watch a stop";
+"watchChannel" = "Watched stop";
 "stopWatching" = "Stop watching";
 "watchOffline" = "Offline — showing the last times";
 "watchScheduled" = "Timetabled, not live";

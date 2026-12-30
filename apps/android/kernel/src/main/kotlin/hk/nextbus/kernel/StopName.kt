@@ -3,7 +3,8 @@ package hk.nextbus.kernel
 import kotlinx.serialization.Serializable
 
 private val KEEP_UPPER =
-    setOf("MTR", "KMB", "CTB", "LWB", "NLB", "GMB", "BBI", "HK", "PTI", "LRT", "EKCC")
+    setOf("MTR", "KMB", "CTB", "LWB", "NLB", "GMB", "BBI", "HK", "PTI", "LRT", "EKCC") +
+        setOf("II", "III", "IV", "VI", "VII", "VIII", "IX")
 private val SMALL_WORDS = setOf("of", "the", "and", "to", "at", "in", "for", "by")
 
 // Spelled out rather than IGNORE_CASE, \s, \d or $: those differ between JavaScript, the JVM and Android.

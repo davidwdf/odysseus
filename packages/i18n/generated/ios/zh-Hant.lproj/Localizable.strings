@@ -25,7 +25,6 @@
 "regionKln" = "九龍";
 "regionNt" = "新界";
 "nearbyTitle" = "附近的車站";
-"noService" = "暫無班次";
 "nothingDue" = "暫未有到站時間";
 "noLongerListed" = "此車站或路線已不再提供";
 /* {s} → %1$@ */
@@ -129,6 +128,8 @@
 "removeFavorite" = "移除收藏";
 "viewStop" = "查看車站";
 "watchStop" = "追蹤此站";
+"watchNeedsNotifications" = "請開啟通知以追蹤車站";
+"watchChannel" = "追蹤中的車站";
 "stopWatching" = "停止追蹤";
 "watchOffline" = "離線 — 顯示最後取得的時間";
 "watchScheduled" = "原定班次，非實時";

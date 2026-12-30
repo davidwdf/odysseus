@@ -1,7 +1,7 @@
 # 12 — The Android app
 
-Kotlin and Jetpack Compose, in this repo at `apps/android`. First version: **Nearby, Favourites, Stop
-detail, Route detail with approximate bus positions**. It works without any server of ours.
+Kotlin and Jetpack Compose, in this repo at `apps/android`. First version: **Nearby, Favourites, Search,
+Stop detail, Route detail with approximate bus positions, and a watched stop**. It works without any server of ours.
 
 ## Shape
 
@@ -59,15 +59,26 @@ Applies to every platform, not only Android.
 The phone calls KMB, Citybus and GMB itself, behind `:data`. No Worker, no hop, no cost, and it works
 before anything is deployed. The browser app keeps the Worker.
 
-- **Polling, at 30 s, only while a screen is visible,** with an immediate fetch on opening or resuming.
+- **Polling, at 30 s, only while a screen is visible or a stop is watched,** with an immediate fetch on opening or resuming.
   No socket: operators publish no push and refresh about every 45–60 s, so our own socket polls them too.
 - One request per pole for every operator. Citybus uses
   `https://rt.data.gov.hk/v1/transport/batch/stop-eta/CTB/{stop}?lang=`, not one call per route.
 - A whole route: one `route-eta` call for KMB, every pole at once (16 parallel per host) for Citybus and GMB.
   Bus positions come from `inferBusMarkers` over a **complete** round, never a partial one.
+- Citybus calls the far half of a loop "inbound"; our stop lists do not. `eta#citybusBound` settles which row it is.
 - A pole that did not answer is reported as failed and keeps its last reading (`retainFailedPoles`). A
   failure is never shown as "no buses".
 - ETAs are never counted down between readings (ADR-008).
+
+## A watched stop
+
+"Watch this stop" on the route screen keeps one route at one stop in a notification: a Live Update with a status bar
+chip on Android 16 and later, an ordinary ongoing notification before that. `Watch.kt` holds what is watched and
+`WatchService.kt` is the foreground service that asks and draws; what it says is the kernel's `watchView`.
+
+- One watch, ended by the rider or 90 minutes after they last opened the app.
+- It asks every 30 s, or 60 s with the screen off, holding a wake lock so the time is right when the phone comes out of
+  a pocket. One missed round keeps the last times; after 90 s of silence it says it could not ask.
 
 ## The app module
 

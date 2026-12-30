@@ -694,9 +694,11 @@
                 "headline": "Shatin Station",
                 "remark": null,
                 "label": {
-                  "kind": "departed"
+                  "kind": "mins",
+                  "value": 21,
+                  "unit": "min"
                 },
-                "urgency": "none",
+                "urgency": "normal",
                 "stale": false
               },
               {
@@ -905,9 +907,11 @@
                 "headline": "沙田站",
                 "remark": null,
                 "label": {
-                  "kind": "departed"
+                  "kind": "mins",
+                  "value": 21,
+                  "unit": "分鐘"
                 },
-                "urgency": "none",
+                "urgency": "normal",
                 "stale": false
               },
               {
@@ -2556,9 +2560,11 @@
                 "headline": "Shatin Station",
                 "remark": null,
                 "label": {
-                  "kind": "departed"
+                  "kind": "mins",
+                  "value": 9,
+                  "unit": "min"
                 },
-                "urgency": "none",
+                "urgency": "normal",
                 "stale": false
               },
               {
@@ -2569,9 +2575,11 @@
                 "headline": "Tsing Yi Ferry",
                 "remark": null,
                 "label": {
-                  "kind": "departed"
+                  "kind": "mins",
+                  "value": 8,
+                  "unit": "min"
                 },
-                "urgency": "none",
+                "urgency": "normal",
                 "stale": false
               }
             ],
@@ -5503,9 +5511,11 @@
                   "headline": "Kwong Yuen",
                   "remark": null,
                   "label": {
-                    "kind": "departed"
+                    "kind": "mins",
+                    "value": 27,
+                    "unit": "min"
                   },
-                  "urgency": "none",
+                  "urgency": "normal",
                   "stale": false
                 },
                 {
@@ -6431,9 +6441,11 @@
                   "headline": "Kwong Yuen",
                   "remark": null,
                   "label": {
-                    "kind": "departed"
+                    "kind": "mins",
+                    "value": 27,
+                    "unit": "min"
                   },
-                  "urgency": "none",
+                  "urgency": "normal",
                   "stale": false
                 },
                 {

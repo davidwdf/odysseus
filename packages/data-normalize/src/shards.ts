@@ -93,6 +93,8 @@ export interface PlaceRouteDoc {
   stopId: string
   route: RouteSummary
   fare?: string
+  /** Citybus only: where in the route's list this pole comes, and whether that list loops. */
+  calls?: { seqs: number[]; loop: boolean }
 }
 
 /**
@@ -313,6 +315,14 @@ function seqOf(index: StaticIndex, routeId: string, stopId: string): number | un
   return index.routeToStops.get(routeId)?.find((rs) => rs.stopId === stopId)?.seq
 }
 
+function callsOf(index: StaticIndex, routeId: string, stopId: string): PlaceRouteDoc['calls'] {
+  const stops = index.routeToStops.get(routeId) ?? []
+  return {
+    seqs: stops.filter((rs) => rs.stopId === stopId).map((rs) => rs.seq),
+    loop: stops.length > 1 && stops[0]?.stopId === stops.at(-1)?.stopId,
+  }
+}
+
 /** GMB live-board resolution entries for exactly the routes at these poles (ADR-047). */
 function gmbLiveFor(
   index: StaticIndex,
@@ -381,7 +391,13 @@ export function placeDocFor(index: StaticIndex, id: string): PlaceDoc | null {
       const meta = index.routeMeta.get(ref.id)
       const seq = seqOf(index, ref.id, pole.id)
       const fare = meta && seq ? routeFareAtSeq(meta, seq) : undefined
-      routes.push({ stopId: pole.id, route: toRouteSummary(route), ...(fare ? { fare } : {}) })
+      const calls = route.operator === 'CTB' ? callsOf(index, ref.id, pole.id) : undefined
+      routes.push({
+        stopId: pole.id,
+        route: toRouteSummary(route),
+        ...(fare ? { fare } : {}),
+        ...(calls ? { calls } : {}),
+      })
     }
   }
 

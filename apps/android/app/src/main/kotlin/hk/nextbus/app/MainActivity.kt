@@ -1,5 +1,6 @@
 package hk.nextbus.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,8 +26,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -40,23 +47,52 @@ import hk.nextbus.app.ui.LocalChipTravel
 import hk.nextbus.app.ui.NextBusTheme
 import hk.nextbus.app.ui.RouteScreen
 import hk.nextbus.app.ui.RouteTap
+import hk.nextbus.app.ui.SearchScreen
 import hk.nextbus.app.ui.StopScreen
 import hk.nextbus.tokens.NextBusTokens.Motion
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as NextBusApp).container
-        setContent { NextBusTheme { NextBus(container) } }
+        // After a rotation the route is already on the stack.
+        if (savedInstanceState == null) asked.value = intent.route()
+        lifecycleScope.launch {
+            // Android may have ended the watch's service; opening the app is when it can start again.
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                container.watch.record.first()?.let { container.watch.start(it) }
+            }
+        }
+        setContent { NextBusTheme { NextBus(container, asked) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        asked.value = intent.route()
+    }
+
+    /** A route opened from outside the app, until it has been shown. */
+    private val asked = mutableStateOf<RouteTap?>(null)
+
+    private fun Intent.route() = getStringExtra(ROUTE)?.let { Json.decodeFromString<RouteTap>(it) }
+
+    companion object {
+        const val ROUTE = "route"
     }
 }
 
 @Serializable
 private data object Home : NavKey
+
+@Serializable
+private data object Search : NavKey
 
 /** [from] is the pole the rider tapped, when they tapped one rather than the place. */
 @Serializable
@@ -67,8 +103,13 @@ private data class Route(val tap: RouteTap) : NavKey
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-private fun NextBus(container: Container) {
+private fun NextBus(container: Container, asked: MutableState<RouteTap?>) {
     val stack = rememberNavBackStack(Home)
+    LaunchedEffect(asked.value) {
+        val route = asked.value?.let(::Route) ?: return@LaunchedEffect
+        if (stack.last() != route) stack.add(route)
+        asked.value = null
+    }
     val back: () -> Unit = { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     val sides = WindowInsets.displayCutout.union(WindowInsets.navigationBars)
         .only(WindowInsetsSides.Horizontal)
@@ -93,6 +134,15 @@ private fun NextBus(container: Container) {
                                 nearby = viewModel { container.nearbyModel() },
                                 favourites = viewModel { container.favouritesModel() },
                                 online = container.online,
+                                onSearch = { stack.add(Search) },
+                                onStop = { stack.add(Stop(it)) },
+                                onRoute = { stack.add(Route(it)) },
+                            )
+                        }
+                        entry<Search> {
+                            SearchScreen(
+                                model = viewModel { container.searchModel() },
+                                onBack = back,
                                 onStop = { stack.add(Stop(it)) },
                                 onRoute = { stack.add(Route(it)) },
                             )
@@ -149,6 +199,8 @@ private fun Container.nearbyModel() =
 private fun Container.favouritesModel() =
     FavouritesViewModel(favourites.keys, { data.await().store.stops(it) }, watchPoles(), online)
 
+private fun Container.searchModel() = SearchViewModel(searchIndex::await, recentRoutes, recentStops)
+
 private fun Container.stopModel(poleId: String) = StopViewModel(
     poleId = poleId,
     // Walks from a blurred position would be invented, as on Nearby.
@@ -168,6 +220,8 @@ private fun Container.routeModel(routeId: String, from: String?, saved: androidx
         watch = { route -> flow { emitAll(data.await().etas.watchRoute(route)) } },
         favourites = favourites.keys,
         toggle = favourites::toggle,
+        watched = watch.record,
+        setWatch = { if (it == null) watch.stop() else watch.start(it) },
         online = online,
         saved = saved,
     )

@@ -30,6 +30,14 @@ const KEEP_UPPER = new Set([
   'PTI',
   'LRT',
   'EKCC',
+  // Phases of an estate. Not XI, which is also a name.
+  'II',
+  'III',
+  'IV',
+  'VI',
+  'VII',
+  'VIII',
+  'IX',
 ])
 
 /**
