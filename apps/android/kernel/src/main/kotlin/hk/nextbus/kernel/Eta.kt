@@ -1,6 +1,7 @@
 // What an arrival, a board, a fare and a remark say to a rider. `now` is always epoch milliseconds.
 package hk.nextbus.kernel
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.serialization.SerialName
@@ -115,14 +116,14 @@ fun etaUrgency(
 @Serializable
 data class EtaReadout(val label: EtaLabelParts, val urgency: EtaUrgency, val stale: Boolean)
 
-/** The first arrival of a reading, ready to draw. */
+/** The next arrival of a reading, ready to draw. Operators list a bus for a while after it has left. */
 fun etaReadout(
     eta: Eta,
     locale: Locale,
     now: Long,
     policy: ResolvedClientPolicy = CLIENT_POLICY_DEFAULTS,
 ): EtaReadout {
-    val next = eta.arrivals.firstOrNull()
+    val next = eta.arrivals.firstOrNull { !etaView(it, now, policy.dueUnderSec).hasDeparted }
     return EtaReadout(
         label = if (next == null) EtaLabelParts.Departed
         else etaLabelParts(next, now, locale, policy.dueUnderSec),
@@ -246,6 +247,22 @@ fun dedupeEtas(etas: List<Eta>): List<Eta> {
     }
     return byLine.values.toList()
 }
+
+/** One call a Citybus route makes at a pole. A [loop]'s first and last stop are one pole. */
+@Serializable
+data class CitybusCall(val bound: Bound, val seq: Int, val loop: Boolean)
+
+/**
+ * The direction our stop lists file a Citybus reading under.
+ *
+ * Citybus turns a loop from "O" to "I" halfway round while counting its stops straight on; the stop
+ * list has it as one direction. The same number often has a real inbound route at the same pole, so the
+ * count decides, and a tie goes to the direction Citybus gave.
+ */
+fun citybusBound(calls: List<CitybusCall>, bound: Bound, seq: Int): Bound =
+    calls.filter { it.loop || it.bound == bound }
+        .minWithOrNull(compareBy({ abs(it.seq - seq) }, { it.bound != bound }))
+        ?.bound ?: bound
 
 fun formatFare(fare: String): String = "$$fare"
 

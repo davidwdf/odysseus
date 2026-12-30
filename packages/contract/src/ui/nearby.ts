@@ -95,7 +95,7 @@ export const NEARBY_SPEC: ComponentSpec = {
         shows: [
           { name: 'subtitle', text: { message: 'appName' } },
           FEED_NOTICE,
-          { name: 'noService', text: { message: 'noService' } },
+          { name: 'noService', text: { message: 'nothingDue' } },
         ],
       },
     },

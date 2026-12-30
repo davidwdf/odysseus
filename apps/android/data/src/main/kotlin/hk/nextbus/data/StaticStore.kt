@@ -202,6 +202,8 @@ class StaticStore(
                 serviceType = it.text(),
                 operatorRouteId = it.textOrNull(),
                 destination = it.i18n(),
+                seqs = it.text().split(',').map(String::toInt),
+                loop = it.int() == 1,
             )
         }.groupBy({ it.first }, { it.second })
         poles.map { Board(it.id, it.operator, it.stopId, lines[it.place].orEmpty()) }
@@ -295,7 +297,10 @@ class StaticStore(
                ORDER BY member_pk, pole_id, r.sort_key, r.id"""
         const val PLACE_LINES =
             """SELECT p.place_pk, p.id, s.fare, r.id, r.operator, r.route_no, r.bound, r.service_type,
-                      r.operator_route_id, r.dest_en, r.dest_tc, r.dest_sc, min(s.seq)
+                      r.operator_route_id, r.dest_en, r.dest_tc, r.dest_sc, group_concat(s.seq),
+                      (SELECT pole_pk FROM route_stop WHERE route_pk = r.pk ORDER BY seq LIMIT 1) =
+                      (SELECT pole_pk FROM route_stop WHERE route_pk = r.pk ORDER BY seq DESC LIMIT 1),
+                      min(s.seq)
                FROM pole p JOIN route_stop s ON s.pole_pk = p.pk JOIN route r ON r.pk = s.route_pk
                WHERE p.place_pk IN (?) GROUP BY p.pk, r.pk ORDER BY p.id, r.id"""
     }

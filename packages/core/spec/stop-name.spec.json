@@ -147,6 +147,14 @@
           "expect": "KMB Depot"
         },
         {
+          "name": "a-roman-numeral-stays-upper",
+          "why": "Estates number their phases this way: \"Yoho Mall Ii\" is not a name anyone has seen.",
+          "args": {
+            "name": "YOHO MALL II"
+          },
+          "expect": "Yoho Mall II"
+        },
+        {
           "name": "known-acronym-stays-upper-trailing",
           "why": "PTI (public transport interchange) at the END of the name. Covers the allowlist hit in non-first position, which is a different branch from the leading acronym above.",
           "args": {

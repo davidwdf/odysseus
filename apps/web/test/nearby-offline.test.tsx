@@ -1,6 +1,6 @@
-// **"No scheduled service" is a claim about Hong Kong. Nearby used to make it out of its own silence.**
+// **"No arrivals due" is a claim about Hong Kong. Nearby used to make it out of its own silence.**
 //
-// docs/07 recorded it as *"an offline, paused fetch renders 'No scheduled service' on Nearby — a false
+// docs/07 recorded it as *"an offline, paused fetch renders 'No arrivals due' on Nearby — a false
 // claim, and the exact ADR-073 conflation one screen over from where it was fixed."* This file is that
 // claim's regression suite, and it is deliberately separate from `nearby-states.test.tsx`: that suite
 // builds its own `QueryClient` with `retry: false` and drives the spec's declared states, whereas the
@@ -158,7 +158,7 @@ afterEach(() => {
 })
 
 const OFFLINE = () => Promise.reject(new TypeError('Failed to fetch'))
-const NO_SERVICE = t(LOCALE, 'noService')
+const NO_SERVICE = t(LOCALE, 'nothingDue')
 const LOCATING = t(LOCALE, 'locating')
 
 describe('Nearby never says "no service" out of its own silence', () => {

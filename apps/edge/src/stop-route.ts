@@ -1,6 +1,7 @@
 import {
   applyLiveEtasToStopDetail,
   type Bound,
+  citybusBound,
   classifyRemark,
   compareCodePoints,
   dedupeEtas,
@@ -10,6 +11,7 @@ import {
   type EtaFailure,
   type EtaReport,
   etaBoardingKey,
+  formatRouteId,
   narrowEtasToRoutes,
   parseRouteId,
   parseStopId,
@@ -18,13 +20,14 @@ import {
   type StopDetail,
 } from '@nextbus/core'
 import {
-  fetchEta,
+  fetchCitybusEta,
   fetchGmbStopEta,
   fetchKmbRouteEta,
   fetchKmbStopEta,
   type GmbEtaEntry,
   type MemberDoc,
   type PlaceDoc,
+  type RouteEtaEntry,
   toRouteSummary,
 } from '@nextbus/data-normalize'
 import type { DatasetSource } from './dataset'
@@ -96,6 +99,35 @@ function gmbEtasFrom(entries: GmbEtaEntry[], place: PlaceDoc): Eta[] {
     })
   }
   return out
+}
+
+/** A Citybus answer under our own directions (`citybusBound`), one reading for each. */
+function ctbEtasFrom(
+  entries: RouteEtaEntry[],
+  place: PlaceDoc,
+  poleId: string,
+  routeNo: string,
+): Eta[] {
+  const calls = place.routes
+    .filter((r) => r.stopId === poleId && r.route.operator === 'CTB' && r.route.routeNo === routeNo)
+    .flatMap(({ route, calls }) =>
+      (calls?.seqs ?? []).map((seq) => ({ bound: route.bound, seq, loop: calls?.loop === true })),
+    )
+  const byBound = new Map<Bound, Eta>()
+  const soonestFirst = entries
+    .filter(({ eta }) => eta.arrivals.length > 0)
+    .sort((a, b) => compareCodePoints(a.eta.arrivals[0] ?? '', b.eta.arrivals[0] ?? ''))
+  for (const { seq, eta } of soonestFirst) {
+    const bound = citybusBound(calls, { bound: eta.bound, seq })
+    const first = byBound.get(bound)
+    byBound.set(
+      bound,
+      first
+        ? { ...first, arrivals: [...first.arrivals, ...eta.arrivals].sort() }
+        : { ...eta, bound, routeId: formatRouteId('CTB', routeNo, bound, '1') },
+    )
+  }
+  return [...byBound.values()]
 }
 
 /** Distinct CTB route numbers at one pole, in document order. */
@@ -275,7 +307,9 @@ async function memberEtaLists(
         tasks.push(
           board(
             call.poleId,
-            coalesce(key, () => fetchEta('CTB', call.rawStopId, routeNo, '1')),
+            coalesce(key, () => fetchCitybusEta(call.rawStopId, routeNo)).then((entries) =>
+              ctbEtasFrom(entries, place, call.poleId, routeNo),
+            ),
           ),
         )
       }

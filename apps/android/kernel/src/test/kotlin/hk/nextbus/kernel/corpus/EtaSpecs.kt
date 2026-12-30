@@ -115,6 +115,9 @@ private data class NoticeArgs(
 @Serializable private data class NearbyArgs(val stops: List<NearbyStop>)
 @Serializable private data class PlacesArgs(val places: List<StopDetail>)
 
+@Serializable private data class CitybusReading(val bound: Bound, val seq: Int)
+@Serializable private data class CitybusArgs(val calls: List<CitybusCall>, val reading: CitybusReading)
+
 val etaSpec = spec("eta") {
     group("etaView") { a: ArrivalArgs -> etaView(a.arrivalIso!!, at(a.nowIso), a.dueUnderSec) }
     group("formatRelative") { a: ArrivalArgs ->
@@ -136,6 +139,7 @@ val etaSpec = spec("eta") {
     group("formatClock") { a: ClockArgs -> formatClock(a.arrivalIso) }
     group("etaLineKey") { a: EtaRow -> etaLineKey(a.toEta()) }
     group("etaBoardingKey") { a: EtaRow -> etaBoardingKey(a.toEta()) }
+    group("citybusBound") { a: CitybusArgs -> citybusBound(a.calls, a.reading.bound, a.reading.seq) }
     group("dedupeEtas") { a: RowsArgs -> dedupeEtas(a.etas.map { it.toEta() }).map { it.routeId } }
     group("formatFare") { a: FareArgs -> formatFare(a.fare) }
     group("fareRange") { a: FaresArgs -> fareRange(a.fares) }

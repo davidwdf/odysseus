@@ -16,7 +16,7 @@
 //   · a sheet must be open → nothing is fetched until a rider asks.
 //
 // The four render arms are asserted on the component directly, because their ORDER is the point and jsdom can
-// see it: `loading` must never fall through to "No scheduled service". `docs/07` still carries a 🔴 for that
+// see it: `loading` must never fall through to "No arrivals due". `docs/07` still carries a 🔴 for that
 // exact arm being reached by a paused fetch on Nearby, which is why it is pinned here rather than trusted.
 
 import {
@@ -300,7 +300,7 @@ describe('the sheet asks for one stop’s board, and only when there is nothing 
       says so (ADR-120). A rider tapping *that* row is the person who most wants an answer, and the gate
       that stops a quiet route from re-asking for ever must not also stop this one: without
       `sheetRow.incomplete` in it, the board is never fetched, `routeStopBoard(undefined, …)` reports
-      nothing, and the sheet's last arm prints **"No scheduled service"** directly under a row that just
+      nothing, and the sheet's last arm prints **"No arrivals due"** directly under a row that just
       said we could not ask — the ADR-073 conflation this whole feature exists to remove, one level down.
     */
     const detail = await mountCase(PER_STOP_ONLY)
@@ -385,7 +385,7 @@ describe('the sheet’s four arms, in order', () => {
     const times = container.querySelector('[data-arrivals]')?.textContent ?? ''
     expect(times).toContain('3')
     expect(times).toContain('11')
-    expect(container.textContent ?? '').not.toContain(t(LOCALE, 'noService'))
+    expect(container.textContent ?? '').not.toContain(t(LOCALE, 'nothingDue'))
   })
 
   it('the previous test cannot pass without arrivals', () => {
@@ -402,21 +402,21 @@ describe('the sheet’s four arms, in order', () => {
     // is coming" are different sentences and only one of them is true.
     const text = render({ arrivals: [], incomplete: true, loading: false })
     expect(text).toContain(t(LOCALE, 'etasUnavailable'))
-    expect(text).not.toContain(t(LOCALE, 'noService'))
+    expect(text).not.toContain(t(LOCALE, 'nothingDue'))
   })
 
   it('never renders waiting as nothing due', () => {
     // The arm ordering, and the reason it is pinned: `docs/07` carries a 🔴 for a paused fetch reaching
-    // "No scheduled service" on Nearby. A skeleton is not a claim about buses.
+    // "No arrivals due" on Nearby. A skeleton is not a claim about buses.
     const text = render({ arrivals: [], incomplete: false, loading: true })
-    expect(text).not.toContain(t(LOCALE, 'noService'))
+    expect(text).not.toContain(t(LOCALE, 'nothingDue'))
     expect(text).not.toContain(t(LOCALE, 'etasUnavailable'))
     expect(container.querySelector('.animate-pulse'), 'no waiting state at all').not.toBeNull()
   })
 
   it('says nothing is due only when we asked, were answered, and the answer was nothing', () => {
     const text = render({ arrivals: [], incomplete: false, loading: false })
-    expect(text).toContain(t(LOCALE, 'noService'))
+    expect(text).toContain(t(LOCALE, 'nothingDue'))
   })
 
   it('still offers both actions in every arm', () => {

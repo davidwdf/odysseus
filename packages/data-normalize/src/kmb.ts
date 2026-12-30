@@ -5,6 +5,7 @@ import {
   cleanArrivals,
   fetchUpstream,
   optionalRemark,
+  soonestRow,
   toBound,
 } from './normalize'
 
@@ -70,6 +71,7 @@ export async function fetchKmbStopEta(
 function rowsToEta(bucket: KmbRow[], stopId: string, generated: string, observedAt: string): Eta {
   // Caller guarantees a non-empty bucket.
   const first = bucket[0] as KmbRow
+  const said = soonestRow(bucket) ?? first
   const operator: OperatorId = first.co === 'LWB' ? 'LWB' : 'KMB'
   const bound = toBound(first.dir)
   return {
@@ -79,7 +81,7 @@ function rowsToEta(bucket: KmbRow[], stopId: string, generated: string, observed
     stopId,
     operator,
     arrivals: cleanArrivals(bucket.map((r) => r.eta)),
-    remark: optionalRemark(first.rmk_en, first.rmk_tc, first.rmk_sc),
+    remark: optionalRemark(said.rmk_en, said.rmk_tc, said.rmk_sc),
     dataTimestamp: first.data_timestamp ?? generated,
     observedAt,
   }

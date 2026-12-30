@@ -25,7 +25,6 @@
 	<string name="regionKln">九龙</string>
 	<string name="regionNt">新界</string>
 	<string name="nearbyTitle">附近的车站</string>
-	<string name="noService">暂无班次</string>
 	<string name="nothingDue">暂未有到站时间</string>
 	<string name="noLongerListed">此车站或路线已不再提供</string>
 	<!-- {s} → %1$s -->
@@ -135,6 +134,8 @@
 	<string name="removeFavorite">移除收藏</string>
 	<string name="viewStop">查看车站</string>
 	<string name="watchStop">追踪此站</string>
+	<string name="watchNeedsNotifications">请开启通知以追踪车站</string>
+	<string name="watchChannel">追踪中的车站</string>
 	<string name="stopWatching">停止追踪</string>
 	<string name="watchOffline">离线 — 显示最后取得的时间</string>
 	<string name="watchScheduled">原定班次，非实时</string>

@@ -1854,6 +1854,98 @@
         }
       ]
     },
+    "citybusBound": {
+      "doc": "The direction our stop lists file a Citybus reading under. Citybus flips a loop from O to I halfway round and counts its stops straight on; the lists have the loop as one direction. `calls` is every call of that route number at the pole.",
+      "cases": [
+        {
+          "name": "a-loops-far-half-is-filed-under-its-one-direction",
+          "why": "Route 85 is one 69-stop outbound list; Citybus says inbound from the turn on.",
+          "args": {
+            "calls": [{ "bound": "outbound", "seq": 52, "loop": true }],
+            "reading": { "bound": "inbound", "seq": 52 }
+          },
+          "expect": "outbound"
+        },
+        {
+          "name": "a-loop-and-a-real-inbound-route-the-count-decides",
+          "why": "Both call here. Stop 52 is the loop, not the 30-stop inbound route.",
+          "args": {
+            "calls": [
+              { "bound": "inbound", "seq": 14, "loop": false },
+              { "bound": "outbound", "seq": 52, "loop": true }
+            ],
+            "reading": { "bound": "inbound", "seq": 52 }
+          },
+          "expect": "outbound"
+        },
+        {
+          "name": "the-same-pole-the-real-inbound-bus",
+          "why": "The other half of the row above: stop 14 is the inbound route.",
+          "args": {
+            "calls": [
+              { "bound": "outbound", "seq": 52, "loop": true },
+              { "bound": "inbound", "seq": 14, "loop": false }
+            ],
+            "reading": { "bound": "inbound", "seq": 14 }
+          },
+          "expect": "inbound"
+        },
+        {
+          "name": "a-tie-goes-to-the-direction-citybus-gave",
+          "why": "Two lists equally far from the count: nothing says the operator is wrong.",
+          "args": {
+            "calls": [
+              { "bound": "outbound", "seq": 22, "loop": true },
+              { "bound": "inbound", "seq": 18, "loop": false }
+            ],
+            "reading": { "bound": "inbound", "seq": 20 }
+          },
+          "expect": "inbound"
+        },
+        {
+          "name": "a-tie-whichever-list-comes-first",
+          "why": "The row above with its lists swapped: the order they are stored in must not decide.",
+          "args": {
+            "calls": [
+              { "bound": "inbound", "seq": 18, "loop": false },
+              { "bound": "outbound", "seq": 22, "loop": true }
+            ],
+            "reading": { "bound": "inbound", "seq": 20 }
+          },
+          "expect": "inbound"
+        },
+        {
+          "name": "a-route-that-does-not-loop-is-never-turned",
+          "why": "An inbound bus with only an outbound list here stays inbound, however close the count.",
+          "args": {
+            "calls": [{ "bound": "outbound", "seq": 20, "loop": false }],
+            "reading": { "bound": "inbound", "seq": 20 }
+          },
+          "expect": "inbound"
+        },
+        {
+          "name": "a-loops-pole-called-at-twice",
+          "why": "The terminus is the first stop and the last. Either way it is the one direction.",
+          "args": {
+            "calls": [
+              { "bound": "outbound", "seq": 1, "loop": true },
+              { "bound": "outbound", "seq": 69, "loop": true }
+            ],
+            "reading": { "bound": "inbound", "seq": 69 }
+          },
+          "expect": "outbound"
+        },
+        {
+          "name": "nothing-listed",
+          "why": "A route the stop lists do not have here keeps what the operator said.",
+          "args": {
+            "calls": [],
+            "reading": { "bound": "outbound", "seq": 3 }
+          },
+          "expect": "outbound"
+        }
+      ]
+    },
     "etaReadout": {
       "doc": "The three things every arrival readout is made of — label, urgency, staleness — derived together. They travel together because they must AGREE: the label's \"Due\" band and the urgency's `due` band are the same `dueUnderSec`, so a caller computing one with a served policy and the other with the default renders the word \"Due\" in the ordinary colour. Two screens were deriving these by hand before WP4-0 (the Nearby card and the Place detail row); a third renderer would have made three.",
       "cases": [
@@ -1966,6 +2058,33 @@
             },
             "urgency": "normal",
             "stale": true
+          }
+        },
+        {
+          "name": "the-bus-that-left-does-not-hide-the-next-one",
+          "why": "Operators go on listing a bus after it has gone. The row is about the next bus, so it must not read as a dash while one is eight minutes away.",
+          "args": {
+            "eta": {
+              "routeId": "KMB:86K:outbound:1",
+              "routeNo": "86K",
+              "bound": "outbound",
+              "stopId": "KMB:548DAB3A4F71EB68",
+              "operator": "KMB",
+              "arrivals": ["2026-07-29T11:48:00+08:00", "2026-07-29T11:58:40+08:00"],
+              "dataTimestamp": "2026-07-29T11:50:19+08:00",
+              "observedAt": "2026-07-29T03:50:19.000Z"
+            },
+            "locale": "en",
+            "nowIso": "2026-07-29T11:50:30+08:00"
+          },
+          "expect": {
+            "label": {
+              "kind": "mins",
+              "value": 8,
+              "unit": "min"
+            },
+            "urgency": "normal",
+            "stale": false
           }
         }
       ]

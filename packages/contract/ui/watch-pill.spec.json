@@ -71,7 +71,7 @@
           {
             "name": "subNoService",
             "text": {
-              "message": "noService"
+              "message": "nothingDue"
             }
           }
         ],

@@ -136,6 +136,23 @@ class BoardsTest {
         assertEquals(mapOf(1 to "out"), arrivals(oneWay.readingsAt(TestDataset.CTB, rows, "now")))
     }
 
+    @Test
+    fun `a stop board files a loop's far half under the loop`() {
+        fun row(no: String, seq: Int, eta: String?, rmk: String = "") =
+            """{"route":"$no","dir":"I","seq":$seq,"eta":${eta?.let { "\"$it\"" }},"rmk":"$rmk"}"""
+        val etas = read(
+            TestDataset.CTB,
+            """{"generated_timestamp":"g","data":[${row("85", 3, "b")},${row("107", 30, null, "KMB Cycle")},
+                ${row("107", 30, "a")}]}""",
+        ).associateBy { it.routeNo }
+        assertEquals("r9", etas.getValue("85").routeId)
+        assertEquals(Bound.OUTBOUND, etas.getValue("85").bound)
+        assertEquals("to 9", etas.getValue("85").destination?.en)
+        // Not a loop, so its direction stands; and the empty slot's remark is not this bus's.
+        assertEquals(Bound.INBOUND, etas.getValue("107").bound)
+        assertNull(etas.getValue("107").remark)
+    }
+
     private fun arrivals(etas: Map<Int, Eta>) = etas.mapValues { it.value.arrivals.single() }
 
     @Test

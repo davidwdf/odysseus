@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import corpus from '../spec/eta.spec.json'
 import {
+  type CitybusCall,
+  citybusBound,
   classifyRemark,
   dedupeEtas,
   type EtaLabelParts,
@@ -198,6 +200,17 @@ describe('eta#etaBoardingKey', () => {
   for (const c of cases<Parameters<typeof etaBoardingKey>[0], string>('etaBoardingKey')) {
     it(c.name, () => {
       expect(etaBoardingKey(c.args)).toBe(c.expect)
+    })
+  }
+})
+
+describe('eta#citybusBound', () => {
+  for (const c of cases<
+    { calls: CitybusCall[]; reading: Pick<CitybusCall, 'bound' | 'seq'> },
+    string
+  >('citybusBound')) {
+    it(c.name, () => {
+      expect(citybusBound(c.args.calls, c.args.reading)).toBe(c.expect)
     })
   }
 })

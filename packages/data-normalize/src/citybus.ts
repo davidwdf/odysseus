@@ -1,10 +1,12 @@
 import type { Eta } from '@nextbus/core'
 import { z } from 'zod'
+import type { RouteEtaEntry } from './kmb'
 import {
   canonicalRouteId,
   cleanArrivals,
   fetchUpstream,
   optionalRemark,
+  soonestRow,
   toBound,
 } from './normalize'
 
@@ -33,46 +35,50 @@ const CtbEtaResponse = z.object({
 type CtbRow = z.infer<typeof CtbEtaRow>
 
 /**
- * Live ETAs for one Citybus route at one stop. Citybus has no service-type
- * dimension, so we use "1". `stopId` is the operator-native numeric stop id.
+ * Live ETAs for one Citybus route at one stop, one entry per call it makes there. Citybus has no
+ * service-type dimension, so we use "1". `stopId` is the operator-native numeric stop id.
+ *
+ * The direction is Citybus's own, which on a loop is not ours: see `citybusBound` in the kernel.
  */
 export async function fetchCitybusEta(
   stopId: string,
   route: string,
   fetchImpl: typeof fetch = fetch,
-): Promise<Eta[]> {
+): Promise<RouteEtaEntry[]> {
   const res = await fetchUpstream(fetchImpl, `${CTB_BASE}/eta/CTB/${stopId}/${route}`)
   if (!res.ok) throw new Error(`Citybus ETA ${res.status} for ${route}@${stopId}`)
   const { generated_timestamp, data } = CtbEtaResponse.parse(await res.json())
   return groupCtb(stopId, generated_timestamp, data)
 }
 
-function groupCtb(stopId: string, generated: string, rows: CtbRow[]): Eta[] {
+function groupCtb(stopId: string, generated: string, rows: CtbRow[]): RouteEtaEntry[] {
   const observedAt = new Date().toISOString()
   const groups = new Map<string, CtbRow[]>()
   for (const row of rows) {
-    const key = `${row.route}|${row.dir}`
+    const key = `${row.route}|${row.dir}|${row.seq}`
     const bucket = groups.get(key)
     if (bucket) bucket.push(row)
     else groups.set(key, [row])
   }
 
-  const etas: Eta[] = []
+  const entries: RouteEtaEntry[] = []
   for (const bucket of groups.values()) {
     const first = bucket[0]
     if (!first) continue
+    const said = soonestRow(bucket) ?? first
     const bound = toBound(first.dir)
-    etas.push({
+    const eta: Eta = {
       routeId: canonicalRouteId('CTB', first.route, bound, '1'),
       routeNo: first.route,
       bound,
       stopId,
       operator: 'CTB',
       arrivals: cleanArrivals(bucket.map((r) => r.eta)),
-      remark: optionalRemark(first.rmk_en, first.rmk_tc, first.rmk_sc),
+      remark: optionalRemark(said.rmk_en, said.rmk_tc, said.rmk_sc),
       dataTimestamp: first.data_timestamp ?? generated,
       observedAt,
-    })
+    }
+    entries.push({ seq: first.seq, eta })
   }
-  return etas
+  return entries
 }
