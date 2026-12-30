@@ -1368,7 +1368,7 @@
       ]
     },
     "searchStops": {
-      "doc": "Stops and places whose name contains the query in ANY locale, so a Chinese rider and an English rider both find a stop regardless of the UI language. A prefix match ranks above a mid-string match; ties keep index order, which means a port needs a STABLE sort (Swift's `sorted(by:)` is not stable — use an index tiebreak). The query is trimmed and lower-cased on both sides. An empty query returns nothing. The operator filter, if any, is applied through the id. `expect` is the resulting ids in order.",
+      "doc": "Stops and places whose name contains the query in ANY locale, so a Chinese rider and an English rider both find a stop regardless of the UI language. A prefix match ranks above a mid-string match; a stop where only another pole's name (`otherNames`) matches ranks last; ties keep index order, which means a port needs a STABLE sort (Swift's `sorted(by:)` is not stable — use an index tiebreak). The query is trimmed and lower-cased on both sides. An empty query returns nothing. The operator filter, if any, is applied through the id. `expect` is the resulting ids in order.",
       "cases": [
         {
           "name": "prefix-ranks-above-mid-string",
@@ -1691,6 +1691,119 @@
               }
             ],
             "query": "nowhere",
+            "locale": "en",
+            "operators": [],
+            "limit": 60
+          },
+          "expect": []
+        },
+        {
+          "name": "another-poles-name-ranks-last",
+          "why": "A minibus stand filed under the bus stop beside it is still found by its own wording, after every stop whose shown name matches.",
+          "args": {
+            "stops": [
+              {
+                "id": "GMB:20001553",
+                "name": {
+                  "en": "BELAIR GARDEN",
+                  "zh-Hant": "富豪花園",
+                  "zh-Hans": "富豪花园"
+                },
+                "operators": ["GMB", "KMB"],
+                "lat": 22.3785,
+                "lng": 114.1965,
+                "otherNames": [
+                  {
+                    "en": "Tai Chung Kiu Road, outside Belair Gardens",
+                    "zh-Hant": "大涌橋路，富豪花園外",
+                    "zh-Hans": "大涌桥路，富豪花园外"
+                  }
+                ]
+              },
+              {
+                "id": "CTB:001",
+                "name": {
+                  "en": "Shatin Centre, Tai Chung Kiu Road",
+                  "zh-Hant": "沙田中心, 大涌橋路",
+                  "zh-Hans": "沙田中心, 大涌桥路"
+                },
+                "operators": ["CTB"],
+                "lat": 22.3785,
+                "lng": 114.1965
+              },
+              {
+                "id": "GMB:2",
+                "name": {
+                  "en": "Tai Chung Kiu Road, near Yuen Wo Road",
+                  "zh-Hant": "大涌橋路，近源禾路",
+                  "zh-Hans": "大涌桥路，近源禾路"
+                },
+                "operators": ["GMB"],
+                "lat": 22.3785,
+                "lng": 114.1965
+              }
+            ],
+            "query": "tai chung kiu",
+            "locale": "en",
+            "operators": [],
+            "limit": 60
+          },
+          "expect": ["GMB:2", "CTB:001", "GMB:20001553"]
+        },
+        {
+          "name": "another-poles-name-in-chinese",
+          "args": {
+            "stops": [
+              {
+                "id": "GMB:20001553",
+                "name": {
+                  "en": "BELAIR GARDEN",
+                  "zh-Hant": "富豪花園",
+                  "zh-Hans": "富豪花园"
+                },
+                "operators": ["GMB", "KMB"],
+                "lat": 22.3785,
+                "lng": 114.1965,
+                "otherNames": [
+                  {
+                    "en": "Tai Chung Kiu Road, outside Belair Gardens",
+                    "zh-Hant": "大涌橋路，富豪花園外",
+                    "zh-Hans": "大涌桥路，富豪花园外"
+                  }
+                ]
+              }
+            ],
+            "query": "大涌橋路",
+            "locale": "en",
+            "operators": [],
+            "limit": 60
+          },
+          "expect": ["GMB:20001553"]
+        },
+        {
+          "name": "another-poles-name-does-not-match",
+          "args": {
+            "stops": [
+              {
+                "id": "GMB:20001553",
+                "name": {
+                  "en": "BELAIR GARDEN",
+                  "zh-Hant": "富豪花園",
+                  "zh-Hans": "富豪花园"
+                },
+                "operators": ["GMB", "KMB"],
+                "lat": 22.3785,
+                "lng": 114.1965,
+                "otherNames": [
+                  {
+                    "en": "Tai Chung Kiu Road, outside Belair Gardens",
+                    "zh-Hant": "大涌橋路，富豪花園外",
+                    "zh-Hans": "大涌桥路，富豪花园外"
+                  }
+                ]
+              }
+            ],
+            "query": "yuen wo",
             "locale": "en",
             "operators": [],
             "limit": 60

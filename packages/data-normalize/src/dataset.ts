@@ -9,6 +9,7 @@ import {
   type OperatorId,
   type RouteServiceInfo,
   type ServiceDayType,
+  type ServiceRun,
 } from '@nextbus/core'
 import { GMB_REGION_BY_ROUTE_ID } from './gmb-regions.generated'
 import { haversineM } from './kmb-static'
@@ -66,6 +67,8 @@ interface RawDataset {
   /** GTFS service-id → 7-day run mask `[Sun,Mon,Tue,Wed,Thu,Fri,Sat]` ("1" = runs). Resolves
    *  the `freq` service ids to day-types for the per-day-type patterns (ADR-044). */
   serviceDayMap?: Record<string, string[]>
+  /** Public holidays, `YYYYMMDD`. They run to the Sunday column of `serviceDayMap`. */
+  holidays?: string[]
 }
 
 export interface IndexStop {
@@ -161,6 +164,8 @@ export interface IndexPlace {
 }
 
 export interface StaticIndex {
+  /** Public holidays, `YYYY-MM-DD`. */
+  holidays: string[]
   stops: IndexStop[]
   /** canonical stop id → stop record. */
   stopById: Map<string, IndexStop>
@@ -209,7 +214,10 @@ function summarizeFreq(freq: RawRoute['freq']): Pick<RouteServiceInfo, 'headway'
     for (const [start, val] of Object.entries(bands)) {
       const s = Number(start)
       if (Number.isFinite(s)) minStart = Math.min(minStart, s)
-      if (!val) continue
+      if (!val) {
+        if (Number.isFinite(s)) maxEnd = Math.max(maxEnd, s)
+        continue
+      }
       const end = Number(val[0])
       const head = Number(val[1])
       if (Number.isFinite(end)) maxEnd = Math.max(maxEnd, end)
@@ -248,7 +256,8 @@ const DAY_TYPE_ORDER: ServiceDayType[] = ['weekday', 'saturday', 'sunday', 'dail
  * Turn the GTFS frequency table into per-day-type profiles by joining each `freq` service id to
  * `serviceDayMap` (ADR-044). One profile per day-type; when several service ids share a day-type
  * (seasonal variants) we keep the richest (most bands) as the representative — the Static tier is
- * a coarse summary, not a promise of every variant. Bands are sorted by clock start; first/last
+ * a coarse summary, not a promise of every variant. Bands are sorted by clock start; a band with no
+ * end upstream is a single departure, which we write as ending when it starts. first/last
  * are the earliest start → latest end (mirrors `summarizeFreq`, so the badge and sheet agree).
  */
 function buildPatterns(freq: RawRoute['freq'], dayMap: DayMap): FreqPattern[] | undefined {
@@ -257,9 +266,9 @@ function buildPatterns(freq: RawRoute['freq'], dayMap: DayMap): FreqPattern[] | 
   for (const [serviceId, bands] of Object.entries(freq)) {
     const mask = dayMap[serviceId]
     if (!bands || !mask) continue
-    const rows = Object.entries(bands)
-      .filter((e): e is [string, [string, string]] => e[1] != null)
-      .map(([start, v]) => [start, v[0], v[1]] as [string, string, string])
+    const rows = Object.entries(bands).map(
+      ([start, v]) => [start, v?.[0] ?? start, v?.[1] ?? '0'] as [string, string, string],
+    )
     if (rows.length === 0) continue
     const dayType = classifyDays(mask)
     const prev = byType.get(dayType)
@@ -275,7 +284,12 @@ function buildPatterns(freq: RawRoute['freq'], dayMap: DayMap): FreqPattern[] | 
         end: hhmm(Number(end)),
         headwayMin: Math.round(Number(head) / 60),
       }))
-      .filter((b) => Number.isFinite(b.startN) && Number.isFinite(b.endN) && b.headwayMin > 0)
+      .filter(
+        (b) =>
+          Number.isFinite(b.startN) &&
+          Number.isFinite(b.endN) &&
+          (b.headwayMin > 0 || b.startN === b.endN),
+      )
       .sort((a, b) => a.startN - b.startN)
     if (parsed.length === 0) continue
     patterns.push({
@@ -290,12 +304,57 @@ function buildPatterns(freq: RawRoute['freq'], dayMap: DayMap): FreqPattern[] | 
   return patterns.length > 0 ? patterns : undefined
 }
 
+/** Departures further apart than this are separate runs: morning and evening peaks, say. */
+const RUN_GAP_MIN = 120
+
+const minutesOf = (hhmm: string) => Math.floor(Number(hhmm) / 100) * 60 + (Number(hhmm) % 100)
+
+/** When the route sets off, by day: every service id's departures joined, then alike days together. */
+function buildRuns(freq: RawRoute['freq'], dayMap: DayMap): ServiceRun[] | undefined {
+  if (!freq || !dayMap) return undefined
+  const daysByRun = new Map<string, boolean[]>()
+  for (let day = 0; day < 7; day++) {
+    const spans: { from: number; to: number }[] = []
+    for (const [serviceId, bands] of Object.entries(freq)) {
+      if (!bands || dayMap[serviceId]?.[day] !== '1') continue
+      for (const [start, val] of Object.entries(bands)) {
+        const from = minutesOf(start)
+        const end = minutesOf(val?.[0] ?? start)
+        // "2350" to "0230" ends the next day.
+        if (Number.isFinite(from) && Number.isFinite(end))
+          spans.push({ from, to: end < from ? end + 1440 : end })
+      }
+    }
+    spans.sort((a, b) => a.from - b.from)
+    const runs: typeof spans = []
+    for (const span of spans) {
+      const last = runs.at(-1)
+      if (last && span.from - last.to <= RUN_GAP_MIN) last.to = Math.max(last.to, span.to)
+      else runs.push({ ...span })
+    }
+    for (const { from, to } of runs) {
+      const key = `${from}-${to}`
+      const days = daysByRun.get(key) ?? Array<boolean>(7).fill(false)
+      days[day] = true
+      daysByRun.set(key, days)
+    }
+  }
+  const runs = [...daysByRun].map(([key, days]) => {
+    const [from = 0, to = 0] = key.split('-').map(Number)
+    return { days: days.map((d) => (d ? '1' : '0')).join(''), from, to }
+  })
+  return runs.length > 0
+    ? runs.sort((a, b) => a.from - b.from || a.to - b.to || (a.days < b.days ? -1 : 1))
+    : undefined
+}
+
 const asString = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
 
 /** Build the static service facts for a route entry, or undefined if the dataset has none. */
 function buildService(entry: RawRoute, dayMap: DayMap): RouteServiceInfo | undefined {
   const { headway, hours } = summarizeFreq(entry.freq)
   const patterns = buildPatterns(entry.freq, dayMap)
+  const runs = buildRuns(entry.freq, dayMap)
   const fareFull = asString(entry.fares?.[0])
   const holidayFull = asString(entry.faresHoliday?.[0])
   const journeyMin = entry.jt && Number.isFinite(Number(entry.jt)) ? Number(entry.jt) : undefined
@@ -305,6 +364,7 @@ function buildService(entry: RawRoute, dayMap: DayMap): RouteServiceInfo | undef
   if (journeyMin) info.journeyMin = journeyMin
   if (headway) info.headway = headway
   if (hours) info.hours = hours
+  if (runs) info.runs = runs
   if (patterns) info.patterns = patterns
   return Object.keys(info).length > 0 ? info : undefined
 }
@@ -346,6 +406,112 @@ function namesMatch(a: I18nText, b: I18nText): boolean {
   const bZh = landmark(b['zh-Hant'])
   return Boolean(aZh && bZh && aZh === bZh)
 }
+
+// Minibus names lead with the road ("Tai Chung Kiu Road, outside Belair Gardens"), bus names with the
+// landmark, so their heads never match. These read every part of both names.
+const STOP_CODE = /\s*\([A-Z]{0,3}\d{1,4}\)/gi
+const POSITION_EN =
+  /\b(outside|o\/s|opposite to|opposite|opp\.?|near|next to|adjacent to|in front of|beside|behind)\s+/i
+const POSITION_ZH = /(對面|對出|附近|外|旁|側)$/
+const ROAD_EN =
+  /\b(road|rd|street|avenue|ave|lane|path|drive|terrace|crescent|praya|highway|bypass|circuit|boulevard|way|rise|hill|tunnel|bridge)\b/i
+const ROAD_ZH = /(道|街|路|徑|里|坊|巷|段|橋)[東南西北中]?$/
+
+interface NamePart {
+  text: string
+  road: boolean
+  side?: 'outside' | 'opposite'
+}
+
+const plain = (s: string): string => s.replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase()
+
+const sideOf = (position: string): NamePart['side'] =>
+  /^(outside|o\/s|外)/i.test(position)
+    ? 'outside'
+    : /^(opp|對面)/i.test(position)
+      ? 'opposite'
+      : undefined
+
+function partsEn(name: string): NamePart[] {
+  const parts: NamePart[] = []
+  for (const segment of name.replace(STOP_CODE, '').split(/[,，]/)) {
+    // The capture group makes `split` return text, position, text, position, text…
+    const bits = segment.split(POSITION_EN)
+    for (let i = 0; i < bits.length; i += 2) {
+      const raw = bits[i] ?? ''
+      const text = plain(raw).replace(/(?<=.{4})s$/, '')
+      if (text.length >= 3)
+        parts.push({ text, road: ROAD_EN.test(raw), side: sideOf(bits[i - 1] ?? '') })
+    }
+  }
+  return parts
+}
+
+function partsZh(name: string): NamePart[] {
+  const parts: NamePart[] = []
+  for (const segment of name.replace(STOP_CODE, '').split(/[,，]|(?<=\p{Script=Han})\s+/u)) {
+    const raw = segment.trim()
+    const position = POSITION_ZH.exec(raw)?.[1] ?? ''
+    const place = raw.slice(0, raw.length - position.length).replace(/^近/, '')
+    const text = plain(place)
+    if (text.length >= 2) parts.push({ text, road: ROAD_ZH.test(place), side: sideOf(position) })
+  }
+  return parts
+}
+
+const nameParts = (n: I18nText): NamePart[][] => [partsEn(n.en), partsZh(n['zh-Hant'])]
+
+/** The landmarks (never roads, which run for kilometres) that both names mention. */
+function sharedLandmarks(a: I18nText, b: I18nText): Array<[NamePart, NamePart]> {
+  const inB = nameParts(b)
+  return nameParts(a).flatMap((parts, lang) =>
+    parts.flatMap((x) =>
+      (inB[lang] ?? [])
+        .filter((y) => !x.road && !y.road && x.text === y.text)
+        .map((y): [NamePart, NamePart] => [x, y]),
+    ),
+  )
+}
+
+/** Both names give a road, in both languages, and it is not the same one: a corner, not a kerb. */
+function roadsDiffer(a: I18nText, b: I18nText): boolean {
+  const inB = nameParts(b)
+  return nameParts(a).every((parts, lang) => {
+    const ra = parts.filter((p) => p.road)
+    const rb = (inB[lang] ?? []).filter((p) => p.road)
+    return (
+      ra.length > 0 &&
+      rb.length > 0 &&
+      !ra.some((x) => rb.some((y) => x.text.includes(y.text) || y.text.includes(x.text)))
+    )
+  })
+}
+
+// Poles at one kerb line up along the direction of travel. Further apart than this *across* it is
+// another kerb, another road or a bus terminus.
+const KERB_WIDTH_M = 10
+
+/** Distance between two poles measured across their shared direction of travel. */
+function acrossTravelM(a: IndexStop, b: IndexStop, travelDeg: number): number {
+  const angle = toRad(initialBearingDeg(a, b) - travelDeg)
+  return Math.abs(haversineM(a.lat, a.lng, b.lat, b.lng) * Math.sin(angle))
+}
+
+/** Whether two poles line up along one kerb, as far as their routes can tell us. */
+function inLine(
+  a: IndexStop,
+  b: IndexStop,
+  meanBearing: Map<string, number>,
+  bothWays: Set<string>,
+): boolean {
+  if (bothWays.has(a.id) || bothWays.has(b.id)) return false
+  const travel = meanBearingOf([a.id, b.id], meanBearing)
+  return travel !== undefined && acrossTravelM(a, b, travel) <= KERB_WIDTH_M
+}
+
+/** "outside X" against "opposite X": the operator itself says these are two kerbs. */
+const oppositeSides = (a: IndexStop, b: IndexStop): boolean =>
+  sharedLandmarks(a.name, b.name).some(([x, y]) => x.side && y.side && x.side !== y.side)
 
 // Direction gate (ADR-042 quick win). Two co-located, same-named cross-operator stops can
 // still be OPPOSITE kerbs that merely share a landmark name; merging them fuses opposite-
@@ -404,11 +570,14 @@ function directionAgrees(
 }
 
 /** The richest member name — most complete (en + zh) and longest — so a place reads well
- *  regardless of which member you came from (ADR-042 "name once"). Deterministic on ties
- *  (lowest id wins). Called only with a non-empty member list. */
+ *  regardless of which member you came from (ADR-042 "name once"). Bus names win over minibus ones,
+ *  which lead with the road, unless they too name only a road. Ties go to the lowest id. Needs a
+ *  non-empty list. */
 function pickName(members: IndexStop[]): I18nText {
   const score = (n: I18nText) => n.en.length + n['zh-Hant'].length
-  return members.reduce((acc, m) => {
+  const buses = members.filter((m) => m.operator !== 'GMB')
+  const namesPlace = buses.some((m) => partsEn(m.name.en).some((p) => !p.road))
+  return (namesPlace ? buses : members).reduce((acc, m) => {
     const sa = score(acc.name)
     const sm = score(m.name)
     if (sa !== sm) return sa > sm ? acc : m
@@ -674,6 +843,7 @@ function buildPlaces(
   jointPairs: Set<string>,
   consecutivePairs: Set<string>,
   linesByStop: Map<string, Set<string>>,
+  bothWays: Set<string>,
 ): {
   places: IndexPlace[]
   placeByStopId: Map<string, IndexPlace>
@@ -692,7 +862,7 @@ function buildPlaces(
 
   // Candidate edges within range (each unordered pair once); same-operator pairs are now
   // allowed — the direction gate, not the operator, separates kerbs.
-  const candidates: Array<{ i: number; j: number; d: number }> = []
+  const candidates: Array<{ i: number; j: number; d: number; beside: boolean }> = []
   stops.forEach((s, i) => {
     const ci = Math.round(s.lat / cell)
     const cj = Math.round(s.lng / cell)
@@ -705,18 +875,21 @@ function buildPlaces(
           const o = stops[j]
           if (!o) continue
           const d = haversineM(s.lat, s.lng, o.lat, o.lng)
-          if (
-            d <= MERGE_RADIUS_M &&
-            namesMatch(s.name, o.name) &&
-            directionAgrees(s, o, meanBearing, jointPairs)
-          ) {
-            candidates.push({ i, j, d })
-          }
+          if (d > MERGE_RADIUS_M || !directionAgrees(s, o, meanBearing, jointPairs)) continue
+          if (namesMatch(s.name, o.name)) candidates.push({ i, j, d, beside: false })
+          else if (
+            (s.operator === 'GMB') !== (o.operator === 'GMB') &&
+            inLine(s, o, meanBearing, bothWays) &&
+            sharedLandmarks(s.name, o.name).length > 0
+          )
+            candidates.push({ i, j, d, beside: true })
         }
       }
     }
   })
-  candidates.sort((a, b) => a.d - b.d) // nearest edges win contention
+  // Nearest edges win contention. Minibus-beside-bus edges go last, so they add to places and can
+  // never split one.
+  candidates.sort((a, b) => Number(a.beside) - Number(b.beside) || a.d - b.d)
 
   // Agglomerative single-linkage with cluster-level guards. Stops enter a cluster only via a
   // candidate edge, so singletons never become places.
@@ -752,13 +925,26 @@ function buildPlaces(
     const ids = [...a, ...b].map((i) => stops[i]?.id).filter((id): id is string => Boolean(id))
     return bearingSpread(ids, meanBearing) <= BEARING_SPREAD_CAP_DEG
   }
-  for (const { i, j } of candidates) {
+  const hasBus = (c: number[]) => c.some((i) => stops[i]?.operator !== 'GMB')
+  /** Minibus stands join the bus place beside them, if every one of them is in line with it. They do
+   *  not weld two bus places together. */
+  const canJoinBeside = (a: number[], b: number[]): boolean => {
+    if (hasBus(a) && hasBus(b)) return false
+    const at = (c: number[]) => c.map((i) => stops[i]).filter((s): s is IndexStop => Boolean(s))
+    const [place, stands] = hasBus(a) ? [at(a), at(b)] : [at(b), at(a)]
+    return stands.every(
+      (g) =>
+        place.some((p) => p.operator !== 'GMB' && inLine(g, p, meanBearing, bothWays)) &&
+        !place.some((p) => oppositeSides(g, p) || roadsDiffer(g.name, p.name)),
+    )
+  }
+  for (const { i, j, beside } of candidates) {
     const ci = ensure(i)
     const cj = ensure(j)
     if (ci === cj) continue
     const a = clusters.get(ci)
     const b = clusters.get(cj)
-    if (!a || !b || !canMerge(a, b)) continue
+    if (!a || !b || !canMerge(a, b) || (beside && !canJoinBeside(a, b))) continue
     for (const ib of b) {
       clusterOf.set(ib, ci)
       a.push(ib)
@@ -845,7 +1031,7 @@ export async function fetchConsolidatedIndex(
   const routeMeta = new Map<string, IndexRouteMeta>()
   const routeToStops = new Map<string, IndexRouteStop[]>()
   // Per-stop mean travel bearing, accumulated as circular-mean components (ADR-042).
-  const bearingAcc = new Map<string, { x: number; y: number }>()
+  const bearingAcc = new Map<string, { x: number; y: number; n: number }>()
   // Stop pairs proven to be the same physical pole by a co-run KMB+CTB route.
   const jointPairs = new Set<string>()
   // Cluster-level veto inputs (ADR-042): pairs consecutive on some route, and the set of
@@ -936,8 +1122,9 @@ export async function fetchConsolidatedIndex(
           if (acc) {
             acc.x += Math.cos(b)
             acc.y += Math.sin(b)
+            acc.n++
           } else {
-            bearingAcc.set(stopId, { x: Math.cos(b), y: Math.sin(b) })
+            bearingAcc.set(stopId, { x: Math.cos(b), y: Math.sin(b), n: 1 })
           }
         }
         const list = stopToRoutes.get(stopId)
@@ -988,7 +1175,10 @@ export async function fetchConsolidatedIndex(
 
   // Reduce the accumulated circular-mean components to one bearing per stop.
   const meanBearing = new Map<string, number>()
-  for (const [id, { x, y }] of bearingAcc) {
+  // Poles whose routes pull different ways (a terminus, one id for both kerbs): the mean says little.
+  const bothWays = new Set<string>()
+  for (const [id, { x, y, n }] of bearingAcc) {
+    if (Math.hypot(x, y) / n < 0.7) bothWays.add(id)
     meanBearing.set(id, ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360)
   }
 
@@ -998,8 +1188,10 @@ export async function fetchConsolidatedIndex(
     jointPairs,
     consecutivePairs,
     linesByStop,
+    bothWays,
   )
   return {
+    holidays: (data.holidays ?? []).map((d) => d.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3')),
     stops,
     stopById,
     stopToRoutes,

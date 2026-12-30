@@ -3,8 +3,11 @@ package hk.nextbus.app
 import androidx.lifecycle.SavedStateHandle
 import hk.nextbus.data.LiveRoute
 import hk.nextbus.kernel.BusMarker
-import hk.nextbus.kernel.WatchRecord
+import hk.nextbus.kernel.PathPoint
 import hk.nextbus.kernel.RouteDetail
+import hk.nextbus.kernel.RoutePathPresentation
+import hk.nextbus.kernel.WatchRecord
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -51,12 +54,15 @@ class RouteViewModelTest {
 
     private val watched = MutableStateFlow<WatchRecord?>(null)
 
+    private var line: suspend (RouteDetail) -> List<PathPoint>? = { null }
+
     private fun model(saved: SavedStateHandle = SavedStateHandle()) = RouteViewModel(
         routeId = "out",
         from = "b",
         route = { routes[it] },
         poleAt = { pole -> out.stops.find { it.stop.id == pole }?.stop?.location },
         watch = { answer(routes.getValue(it)) },
+        line = { line(it) },
         favourites = MutableStateFlow(emptyList()),
         toggle = { _, _ -> },
         watched = watched,
@@ -65,6 +71,26 @@ class RouteViewModelTest {
         saved = saved,
         clock = { NOW },
     )
+
+    @Test
+    fun `a line that could not be fetched is asked for again, and belongs to one direction`() = runTest(dispatcher) {
+        val road = listOf(PathPoint(114.17, 22.30), PathPoint(114.17, 22.31))
+        val model = model()
+        backgroundScope.launch { model.state.collect() }
+        runCurrent()
+        assertNull(model.state.value.path)
+        line = { throw IOException() }
+        model.trace()
+        runCurrent()
+        assertEquals(RoutePathPresentation.None, model.state.value.path)
+        line = { road }
+        model.trace()
+        runCurrent()
+        assertEquals(RoutePathPresentation.Surveyed(road), model.state.value.path)
+        model.reverse()
+        runCurrent()
+        assertNull(model.state.value.path)
+    }
 
     @Test
     fun `a watch is on one stop of one direction, and a second tap ends it`() = runTest(dispatcher) {
@@ -146,7 +172,7 @@ class RouteViewModelTest {
     @Test
     fun `a route the dataset dropped says so`() = runTest(dispatcher) {
         val model = RouteViewModel(
-            "missing", null, { null }, { null }, { answer(out) }, MutableStateFlow(emptyList()),
+            "missing", null, { null }, { null }, { answer(out) }, { null }, MutableStateFlow(emptyList()),
             { _, _ -> }, watched, {}, online, SavedStateHandle(),
         )
         backgroundScope.launch { model.state.collect() }

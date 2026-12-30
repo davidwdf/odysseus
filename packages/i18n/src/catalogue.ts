@@ -999,6 +999,12 @@ export const CATALOGUE = {
     'zh-Hant': '由此起',
     'zh-Hans': '由此起',
   },
+  /** Over a map whose tiles did not come. Its route and stops still draw. */
+  mapBackgroundUnavailable: {
+    en: 'The background map is not loading',
+    'zh-Hant': '背景地圖未能載入',
+    'zh-Hans': '背景地图未能加载',
+  },
   /**
    * The map's "take me to my position" control.
    *
@@ -1242,6 +1248,46 @@ export const CATALOGUE = {
     en: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat',
     'zh-Hant': '日,一,二,三,四,五,六',
     'zh-Hans': '日,一,二,三,四,五,六',
+  },
+  /** Day names that stand on their own, Sunday-first and comma-separated: "Sat 07:00". */
+  dayNames: {
+    en: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat',
+    'zh-Hant': '星期日,星期一,星期二,星期三,星期四,星期五,星期六',
+    'zh-Hans': '周日,周一,周二,周三,周四,周五,周六',
+  },
+  daysMonSat: {
+    en: 'Mon – Sat',
+    'zh-Hant': '星期一至六',
+    'zh-Hans': '周一至六',
+  },
+  /** A public holiday runs to the Sunday timetable. */
+  daysWeekend: {
+    en: 'Sat, Sun and holidays',
+    'zh-Hant': '星期六、日及假日',
+    'zh-Hans': '周六、日及假日',
+  },
+  daysSunday: {
+    en: 'Sun and holidays',
+    'zh-Hant': '星期日及假日',
+    'zh-Hans': '周日及假日',
+  },
+  /** Beside a moon, on a line that only sets off at night. */
+  nightsOnly: {
+    en: 'Nights only',
+    'zh-Hant': '只在夜間行駛',
+    'zh-Hans': '只在夜间行驶',
+  },
+  /** Heads the lines the timetable says are not running at this hour, or today. */
+  notRunningNow: {
+    en: 'Not running now',
+    'zh-Hant': '現時沒有服務',
+    'zh-Hans': '现时没有服务',
+  },
+  /** Above the time a line next sets off: "from 23:20". */
+  startsFrom: {
+    en: 'from',
+    'zh-Hant': '由',
+    'zh-Hans': '由',
   },
   // Route overview sheet (behind the stop-count badge — ADR-044)
   overviewTitle: {

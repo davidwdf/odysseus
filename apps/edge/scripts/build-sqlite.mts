@@ -24,7 +24,7 @@ import {
 import { buildSearchIndex } from '../src/search-index'
 
 /** Bump on any change to the tables; `StaticStore` refuses a file whose version it does not know. */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 const OUT = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -49,7 +49,8 @@ CREATE TABLE route(
   operator_route_id TEXT, region TEXT, sort_key TEXT NOT NULL,
   origin_en TEXT NOT NULL, origin_tc TEXT NOT NULL, origin_sc TEXT NOT NULL,
   dest_en TEXT NOT NULL, dest_tc TEXT NOT NULL, dest_sc TEXT NOT NULL,
-  service_json TEXT, reverse_pk INTEGER REFERENCES route(pk), in_search INTEGER NOT NULL);
+  service_json TEXT, reverse_pk INTEGER REFERENCES route(pk), in_search INTEGER NOT NULL,
+  survey_id TEXT);
 CREATE TABLE route_stop(
   route_pk INTEGER NOT NULL REFERENCES route(pk), seq INTEGER NOT NULL,
   pole_pk INTEGER NOT NULL REFERENCES pole(pk), fare TEXT,
@@ -133,6 +134,7 @@ async function rowsOf(index: StaticIndex): Promise<Rows> {
       route.service ? JSON.stringify(route.service) : null,
       doc.reverse ? (routePk.get(doc.reverse.id) ?? null) : null,
       searchable.has(id) ? 1 : 0,
+      meta.gtfsId ?? null,
     ])
     for (const s of doc.stops) rows.route_stop.push([pk, s.seq, poleOf(s.id), s.fare ?? null])
   }
@@ -165,8 +167,9 @@ export async function emitSqlite(
     }
     const meta = db.prepare('INSERT INTO meta VALUES (?, ?)')
     meta.run('schema_version', String(SCHEMA_VERSION))
-    meta.run('build_hash', sha(JSON.stringify([SCHEMA_VERSION, rows])).slice(0, 16))
+    meta.run('build_hash', sha(JSON.stringify([SCHEMA_VERSION, index.holidays, rows])).slice(0, 16))
     meta.run('source_hash', sourceHash)
+    meta.run('holidays', index.holidays.join(','))
     meta.run('built_at', builtAt)
     db.exec(`${INDEXES} PRAGMA user_version = ${SCHEMA_VERSION}; COMMIT; ANALYZE; VACUUM;`)
     const counts = verify(db, index)

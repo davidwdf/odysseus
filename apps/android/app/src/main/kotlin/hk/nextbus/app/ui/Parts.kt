@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -84,11 +86,12 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import hk.nextbus.app.R
 import hk.nextbus.app.Silence
 import hk.nextbus.kernel.EtaLabelParts
-import hk.nextbus.kernel.EtaUrgency
 import hk.nextbus.kernel.FeedNotice
 import hk.nextbus.kernel.FeedNoticeKind
 import hk.nextbus.kernel.OperatorId
+import hk.nextbus.kernel.PlaceRowReadout
 import hk.nextbus.kernel.RemarkView
+import hk.nextbus.kernel.ServiceMark
 import hk.nextbus.kernel.StopCardRow
 import hk.nextbus.kernel.StopCardView
 import hk.nextbus.kernel.StopCodeSplit
@@ -109,16 +112,19 @@ fun RouteChip(
     routeNo: String,
     modifier: Modifier = Modifier,
     style: TextStyle = typography.labelLarge,
+    /** For a line that is not running now: the livery as a border, at full contrast. */
+    outline: Boolean = false,
 ) {
     val livery = livery(operator)
+    val shape = RoundedCornerShape(Radius.md)
     Text(
         routeNo,
         modifier
-            .clip(RoundedCornerShape(Radius.md))
-            .background(livery.fill)
+            .clip(shape)
+            .then(if (outline) Modifier.border(2.dp, livery.fill, shape) else Modifier.background(livery.fill))
             .widthIn(min = 48.dp)
             .padding(horizontal = 8.dp, vertical = 4.dp),
-        color = livery.text,
+        color = if (outline) colorScheme.onSurface else livery.text,
         style = style.copy(fontWeight = FontWeight.Bold),
         textAlign = TextAlign.Center,
         maxLines = 1,
@@ -153,33 +159,24 @@ fun Modifier.travels(key: ChipKey): Modifier {
     }
 }
 
+/** When a line runs, if not all day and every day. */
 @Composable
-fun toneOf(urgency: EtaUrgency): Color = when (urgency) {
-    EtaUrgency.DUE -> palette.positive
-    EtaUrgency.SOON -> palette.warning
-    EtaUrgency.NORMAL -> colorScheme.onSurface
-    EtaUrgency.NONE -> colorScheme.onSurfaceVariant
+private fun ServiceNote(service: ServiceMark) = Row(
+    Modifier.padding(top = 1.dp),
+    Arrangement.spacedBy(5.dp),
+    Alignment.CenterVertically,
+) {
+    Glyph(if (service.night) R.drawable.ic_moon else R.drawable.ic_calendar, colorScheme.onSurfaceVariant, 13.dp)
+    Text(service.text, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
 }
 
-/** A time as the kernel worded it. */
+/** When a line that is not running next sets off. Not in the size of a time a rider can catch. */
 @Composable
-fun EtaText(label: EtaLabelParts, color: Color, figure: TextStyle) {
-    when (label) {
-        is EtaLabelParts.Mins -> Row {
-            Text("${label.value}", Modifier.alignByBaseline(), color, style = figure, maxLines = 1)
-            Text(
-                label.unit,
-                Modifier.alignByBaseline().padding(start = 3.dp),
-                colorScheme.onSurfaceVariant,
-                style = typography.bodySmall,
-                maxLines = 1,
-            )
-        }
-        is EtaLabelParts.Due -> Text(label.label, color = color, style = figure, maxLines = 1)
-        is EtaLabelParts.Headway -> HeadwayText(label.text)
-        EtaLabelParts.Departed, EtaLabelParts.None -> NoTime()
+fun StartsText(starts: PlaceRowReadout.Starts) =
+    Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.End) {
+        Text(starts.day, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+        Text(starts.time, style = typography.titleSmall)
     }
-}
 
 /** The timetable, where there is no reading: small and quiet, so it never passes for a bus seen. */
 @Composable
@@ -312,6 +309,8 @@ fun RouteLine(
     onClick: () -> Unit,
     first: Boolean,
     last: Boolean,
+    service: ServiceMark? = null,
+    outline: Boolean = false,
     trailing: @Composable () -> Unit = {},
     time: @Composable () -> Unit,
 ) = Row(
@@ -324,12 +323,13 @@ fun RouteLine(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    RouteChip(operator, routeNo, Modifier.travels(chip))
+    RouteChip(operator, routeNo, Modifier.travels(chip), outline = outline)
     Column(Modifier.weight(1f)) {
         if (destination != null) {
             Text(destination, style = typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (remark != null) Remark(remark)
+        if (service != null) ServiceNote(service)
     }
     time()
     trailing()
@@ -388,14 +388,17 @@ fun StopCard(
     }
     val more = view.remaining > 0
     view.rows.forEachIndexed { i, row ->
-        RouteLine(
-            row.operator, row.routeNo, row.headline, row.remark, ChipKey(row.stopId, row.routeId), { onRoute(row) },
-            first = i == 0,
-            last = i == view.rows.lastIndex && status == null && !more,
-        ) {
-            val unasked = row.label is EtaLabelParts.None || row.label is EtaLabelParts.Headway
-            if (unasked && silence == Silence.WAITING) TimeOnItsWay()
-            else EtaText(row.label, toneOf(row.urgency), typography.headlineMedium)
+        // A bus keeps its own time as the rows change places, so only its own countdown rolls.
+        key(row.stopId, row.routeId) {
+            RouteLine(
+                row.operator, row.routeNo, row.headline, row.remark, ChipKey(row.stopId, row.routeId), { onRoute(row) },
+                first = i == 0,
+                last = i == view.rows.lastIndex && status == null && !more,
+            ) {
+                val unasked = row.label is EtaLabelParts.None || row.label is EtaLabelParts.Headway
+                if (unasked && silence == Silence.WAITING) TimeOnItsWay()
+                else EtaText(row.label, row.urgency, typography.headlineMedium)
+            }
         }
     }
     if (status != null) {

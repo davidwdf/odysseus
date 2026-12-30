@@ -312,8 +312,8 @@ const fold = (s: string) => s.trim().toLowerCase()
 
 /**
  * Stops/places whose name contains the query in any locale (so English or Chinese
- * input both work). Prefix matches rank above mid-string matches; ties keep index
- * order. Operator filter (if any) applies via the id.
+ * input both work). Prefix matches rank above mid-string matches, and those above a match
+ * in another pole's name only; ties keep index order. Operator filter (if any) applies via the id.
  *
  * @spec search#searchStops
  */
@@ -342,6 +342,9 @@ export function searchStops(
         break
       }
       if (at > 0) rank = Math.max(rank, 1) // contains
+    }
+    if (rank < 0 && s.otherNames?.some((n) => Object.values(n).some((t) => fold(t).includes(q)))) {
+      rank = 0
     }
     if (rank >= 0) scored.push({ s, rank })
   }

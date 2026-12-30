@@ -624,6 +624,99 @@
         ]
       }
     },
+    "notRunning": {
+      "must": "Every line that is not running, after all the others, under one heading that says so.",
+      "mustNot": "A greyed-out row, which reads as disabled. Nor one of these among the lines a rider can catch now.",
+      "why": "At 3 pm a stop with two night routes looked as if it had two more buses coming than it did.",
+      "enforcement": {
+        "shows": [
+          {
+            "name": "summary",
+            "invariant": "One string from the kernel, **two separator widths and all** — `\" · \"` binds a distance to its own walk time, the wider `\"  ·  \"` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).",
+            "text": {
+              "field": "summary"
+            }
+          },
+          {
+            "name": "mapAttribution",
+            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
+            "text": {
+              "message": "mapAttribution"
+            }
+          },
+          {
+            "name": "feedNotice",
+            "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
+            "oneOf": "notice.kind",
+            "cases": {
+              "none": [],
+              "lastUpdated": [
+                {
+                  "name": "feedLastUpdated",
+                  "invariant": "An **absolute** time, from the corpus-pinned `formatClock`. ADR-008 prefers it to a fabricated relative one: *\"2 minutes ago\"* ages while nothing re-renders, which is the same dishonesty as a client-side countdown, and it is the reading’s own operator clock (`dataTimestamp`) rather than when we fetched it.",
+                  "text": {
+                    "message": "feedLastUpdated",
+                    "args": {
+                      "time": "notice.at"
+                    }
+                  }
+                }
+              ],
+              "offline": [
+                {
+                  "name": "feedOffline",
+                  "invariant": "Said only where the platform reports **no network**, which is evidence; a platform that reports a network merely has no evidence against one — `true` is `true` behind a captive portal, the ordinary MTR-station case — and the `unreachable` arm is what covers that.",
+                  "text": {
+                    "message": "feedOffline"
+                  }
+                }
+              ],
+              "unreachable": [
+                {
+                  "name": "feedUnreachable",
+                  "invariant": "A failure that reached **us**: our own edge answered and said no, or the request never arrived. It is not an upstream board’s refusal, which the rows and cards say for themselves.",
+                  "text": {
+                    "message": "feedUnreachable"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "routesLabel",
+            "text": {
+              "message": "routesAtStop"
+            }
+          },
+          {
+            "name": "rows",
+            "each": "rows",
+            "of": [
+              {
+                "name": "row",
+                "component": "PlaceRow"
+              }
+            ]
+          },
+          {
+            "name": "notRunningLabel",
+            "text": {
+              "message": "notRunningNow"
+            }
+          },
+          {
+            "name": "notRunning",
+            "each": "notRunning",
+            "of": [
+              {
+                "name": "row",
+                "component": "PlaceRow"
+              }
+            ]
+          }
+        ]
+      }
+    },
     "imminentRows": {
       "must": "A number and its unit on the right of the row, in tabular figures.",
       "mustNot": "A client-side countdown. The value changes only when fresh data arrives (ADR-008), and the band that colours it is the **served** `ClientPolicy`’s, not a literal in a component.",

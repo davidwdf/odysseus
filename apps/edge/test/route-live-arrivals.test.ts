@@ -61,6 +61,7 @@ function datasetWith(operator: 'KMB' | 'CTB' | 'GMB'): DatasetSource {
     route: async (id: string) => (id === doc.route.id ? (doc as never) : null),
     cells: async () => [],
     searchIndex: async () => ({ routes: [], stops: [] }) as never,
+    holidays: async () => [],
   }
 }
 

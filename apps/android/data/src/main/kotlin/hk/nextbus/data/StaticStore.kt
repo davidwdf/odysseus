@@ -87,9 +87,10 @@ class StaticStore(
             )
         }.groupBy({ it.first }, { it.second })
         val byPk = places(order).associateBy { it.pk }
+        val holidays = meta()["holidays"]?.split(',')
         order.map { pk ->
             val place = byPk.getValue(pk)
-            StopDetail(place.stop, routes[pk].orEmpty(), place.members)
+            StopDetail(place.stop, routes[pk].orEmpty(), place.members, holidays = holidays)
         }
     }
 
@@ -127,6 +128,11 @@ class StaticStore(
         RouteDetail(route, stops, reverse = reverse)
     }
 
+    /** What the Transport Department calls this route in its survey of route lines, if it lists it. */
+    suspend fun surveyId(routeId: String): String? = read {
+        rows("SELECT survey_id FROM route WHERE id = ?", listOf(routeId)) { it.textOrNull() }.firstOrNull()
+    }
+
     /** Pole id → pole. Unknown ids are absent. */
     suspend fun poles(ids: Collection<String>): Map<String, Pole> = read {
         select(
@@ -146,6 +152,13 @@ class StaticStore(
         val operators = HashMap<Long, MutableList<OperatorId>>()
         rows("SELECT DISTINCT place_pk, operator FROM pole ORDER BY place_pk, operator") {
             operators.getOrPut(it.long()) { mutableListOf() } += OperatorId(it.text())
+        }
+        val otherNames = HashMap<Long, MutableList<I18nText>>()
+        rows(
+            """SELECT DISTINCT p.place_pk, p.name_en, p.name_tc, p.name_sc FROM pole p JOIN place ON place.pk = p.place_pk
+               WHERE (p.name_en, p.name_tc, p.name_sc) <> (place.name_en, place.name_tc, place.name_sc)""",
+        ) {
+            otherNames.getOrPut(it.long()) { mutableListOf() } += it.i18n()
         }
         SearchIndex(
             version = meta().getValue("build_hash"),
@@ -167,7 +180,7 @@ class StaticStore(
             },
             stops = rows("SELECT pk, id, name_en, name_tc, name_sc, lat, lng FROM place ORDER BY pk") {
                 val pk = it.long()
-                StopLite(it.text(), it.i18n(), it.real(), it.real(), operators[pk].orEmpty())
+                StopLite(it.text(), it.i18n(), it.real(), it.real(), operators[pk].orEmpty(), otherNames[pk])
             },
         )
     }
@@ -273,7 +286,7 @@ class StaticStore(
 
     private companion object {
         /** `SCHEMA_VERSION` in apps/edge/scripts/build-sqlite.mts. */
-        const val SCHEMA_VERSION = 1
+        const val SCHEMA_VERSION = 2
 
         /** Below the true value everywhere, so the box always contains the circle. */
         const val METERS_PER_DEG = 111_000.0

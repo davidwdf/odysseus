@@ -20,6 +20,10 @@
   --text-subtle: 100 116 139;
   --accent: 17 24 39;
   --accent-contrast: 255 255 255;
+  --due: 101 85 143;
+  --due-contrast: 255 255 255;
+  --soon: 232 222 248;
+  --soon-contrast: 74 68 88;
   --focus: 17 24 39;
   --positive: 22 163 74;
   --warning: 217 119 6;
@@ -38,6 +42,10 @@
   --text-subtle: 107 114 128;
   --accent: 226 232 240;
   --accent-contrast: 13 17 28;
+  --due: 207 189 254;
+  --due-contrast: 54 39 93;
+  --soon: 74 68 88;
+  --soon-contrast: 232 222 248;
   --focus: 226 232 240;
   --positive: 34 197 94;
   --warning: 245 158 11;

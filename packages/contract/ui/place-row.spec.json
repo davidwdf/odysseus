@@ -40,10 +40,34 @@
       }
     },
     {
+      "name": "service",
+      "when": "service",
+      "why": "Only on a line that does not run all day, every day: \"Nights only\", \"Sat, Sun and holidays\".",
+      "invariant": "The icon beside it is a moon where `service.night`, else a calendar.",
+      "text": {
+        "field": "service.text"
+      }
+    },
+    {
       "name": "readout",
       "invariant": "Tabular figures, and no client-side countdown — the value changes only when fresh data arrives (ADR-008). A `kind` with no case here is a hard failure rather than a silent skip, so growing either union goes red instead of quietly dropping the whole readout.",
       "oneOf": "readout.kind",
       "cases": {
+        "starts": [
+          {
+            "name": "startsDay",
+            "invariant": "\"from\", or a day when it is more than a day away. The row is a line that is not running: its chip is an outline, and it is never greyed out, because a rider can still open it.",
+            "text": {
+              "field": "readout.day"
+            }
+          },
+          {
+            "name": "startsTime",
+            "text": {
+              "field": "readout.time"
+            }
+          }
+        ],
         "eta": [
           {
             "name": "etaLabel",

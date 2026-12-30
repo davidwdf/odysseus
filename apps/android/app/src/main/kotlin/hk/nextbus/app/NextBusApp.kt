@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import hk.nextbus.data.EtaRepository
+import hk.nextbus.data.MapSource
 import hk.nextbus.data.StaticStore
 import hk.nextbus.data.installDataset
 import hk.nextbus.kernel.Locale
@@ -47,5 +48,7 @@ class Container(context: Context) {
     val recentStops = RecentStore(context, "recentStops")
     val watch = WatchStore(context)
     val location = LocationSource(context)
+    val maps = MapSource(context.cacheDir.resolve("map"))
+    val tiles = Tiles(maps)
     val online = online(context, scope)
 }

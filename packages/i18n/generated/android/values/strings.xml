@@ -158,6 +158,7 @@
 	<string name="routeShowDetails">Show route details</string>
 	<string name="fareNoJoyYou">The $2 Scheme does not cover airport routes.</string>
 	<string name="fareFromHere">From here</string>
+	<string name="mapBackgroundUnavailable">The background map is not loading</string>
 	<string name="mapShowMyLocation">Show my location</string>
 	<string name="routeHideDetails">Hide route details</string>
 	<string name="routeStopsSheet">Stops on this route</string>
@@ -196,6 +197,13 @@
 	<string name="dayDaily">Daily</string>
 	<string name="dayOther">Other days</string>
 	<string name="daysShort">Sun,Mon,Tue,Wed,Thu,Fri,Sat</string>
+	<string name="dayNames">Sun,Mon,Tue,Wed,Thu,Fri,Sat</string>
+	<string name="daysMonSat">Mon – Sat</string>
+	<string name="daysWeekend">Sat, Sun and holidays</string>
+	<string name="daysSunday">Sun and holidays</string>
+	<string name="nightsOnly">Nights only</string>
+	<string name="notRunningNow">Not running now</string>
+	<string name="startsFrom">from</string>
 	<string name="overviewTitle">Route overview</string>
 	<string name="overviewJourney">Full journey</string>
 	<string name="overviewJourneyNote">Typical end-to-end time — scheduled, not live.</string>

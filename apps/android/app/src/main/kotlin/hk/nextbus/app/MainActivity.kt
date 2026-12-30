@@ -44,6 +44,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import hk.nextbus.app.ui.HomeScreen
 import hk.nextbus.app.ui.LocalChipTravel
+import hk.nextbus.app.ui.LocalTiles
 import hk.nextbus.app.ui.NextBusTheme
 import hk.nextbus.app.ui.RouteScreen
 import hk.nextbus.app.ui.RouteTap
@@ -115,7 +116,7 @@ private fun NextBus(container: Container, asked: MutableState<RouteTap?>) {
         .only(WindowInsetsSides.Horizontal)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         SharedTransitionLayout {
-            CompositionLocalProvider(LocalChipTravel provides this) {
+            CompositionLocalProvider(LocalChipTravel provides this, LocalTiles provides container.tiles) {
                 NavDisplay(
                     backStack = stack,
                     modifier = Modifier.windowInsetsPadding(sides),
@@ -162,6 +163,7 @@ private fun NextBus(container: Container, asked: MutableState<RouteTap?>) {
                                     container.routeModel(key.tap.routeId, key.tap.poleId, createSavedStateHandle())
                                 },
                                 tap = key.tap,
+                                rider = container.location.current,
                                 online = container.online,
                                 onBack = back,
                                 onStop = { stack.add(Stop(it, from = it)) },
@@ -218,6 +220,7 @@ private fun Container.routeModel(routeId: String, from: String?, saved: androidx
         route = { data.await().store.route(it) },
         poleAt = { data.await().store.poles(listOf(it))[it]?.location },
         watch = { route -> flow { emitAll(data.await().etas.watchRoute(route)) } },
+        line = { maps.routeLine(it, data.await().store.surveyId(it.route.id)) },
         favourites = favourites.keys,
         toggle = favourites::toggle,
         watched = watch.record,

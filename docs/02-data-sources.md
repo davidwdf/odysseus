@@ -99,6 +99,10 @@ are **not comparable** to each other and don't mean "older vs newer tech":
 > responses; the live `rmk_*` ETA remark is now rendered too. This is the **Static** honesty tier (shown
 > plainly, never animated as live). HK open data has **no fares-by-passenger-type, no live bus GPS, and no
 > route polylines** — see [`research/02`](./research/02-data-availability-matrix.md).
+>
+> `service.runs` says when a route sets off, by day, from `freq`, `serviceDayMap` and `holidays`. Three things to
+> know about `freq`: a `null` end is a single departure, an end before its start is the next day, and every time is a
+> departure from the **first** stop. A public holiday uses the Sunday column.
 
 ## The two kinds of data (they have opposite needs)
 
@@ -133,19 +137,23 @@ Place         { id, stopIds: [] }   // physical-location grouping (see below)
 i18n          { en, "zh-Hant", "zh-Hans" }   // all three; upstream supplies name_en/_tc/_sc
 ```
 
-### Stop merging (the interesting hard part) — implemented, [ADR-022](./08-decision-log.md)
-For "nearby" to feel right, a single physical bus stop served by both KMB and Citybus should
-appear **once**, listing both operators' routes. `buildPlaces` (`data-normalize/dataset.ts`) groups by:
-1. **Cross-operator only** — two same-operator stops that close are opposite-direction kerbs; never merged
-   (invariant: ≤ 1 member per operator per place).
-2. **Proximity** — within `MERGE_RADIUS_M` = **30 m**.
-3. **Landmark name match** — the two operators name a kerb differently (`怡和大廈 (CW112)` vs
-   `怡和大廈, 干諾道中`), so we match the **landmark head** (before the first `,`/`(`) in en **or** zh, not
-   the full string. Greedy nearest-first; conservative by design (under-merge over over-merge).
+### Stop merging (the interesting hard part) — [ADR-042](./08-decision-log.md)
+Stops at one kerb should appear **once**, with every operator's routes. `buildPlaces`
+(`data-normalize/dataset.ts`) puts two poles together when all of these hold:
+1. **Proximity** — within `MERGE_RADIUS_M` = **30 m**.
+2. **Same direction of travel** — mean bearings within 45°, and at most 60° across a whole place (ADR-042).
+   This is what separates opposite kerbs. No route may serve both poles.
+3. **Same landmark** — Citybus and KMB both lead with it (`怡和大廈 (CW112)`, `怡和大廈, 干諾道中`), so we compare
+   the head of the name, before the first `,` or `(`, in English **or** Chinese.
 
-A merged place reuses the canonical `Stop` (its `sources[]` carries both operator ids); the place's id
-is its lowest member pole id, and any pole id resolves to the place holding it (ADR-179). Future: looser
-token-overlap matching and a manual override table for tricky cases.
+**Minibus stands** name the road first (`Tai Chung Kiu Road, outside Belair Gardens`), so a stand and a bus pole
+are compared on every part of the name, ignoring roads. That is weaker evidence, so the stand must also line up
+with the bus pole: at most 10 m apart measured *across* the direction of travel, on routes that agree about that
+direction. Names that give different roads, or `outside X` against `opposite X`, never join. These joins run last:
+a stand is added to a bus place, and never splits one or fuses two.
+
+A place's id is its lowest member pole id, and any pole id resolves to the place holding it (ADR-179). A place takes
+its name from a bus pole unless the bus name is only a road.
 
 This runs **offline in the daily dataset build**, not at request time, so it never costs the user
 latency — since [ADR-055](./08-decision-log.md) that build is a GitHub Action

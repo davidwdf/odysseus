@@ -56,6 +56,7 @@ import type {
   RouteSummarySchema,
   ServerFrameSchema,
   ServiceDayTypeSchema,
+  ServiceRunSchema,
   SnapshotFrameSchema,
   StatusFrameSchema,
   StopDetailSchema,
@@ -109,6 +110,9 @@ export type RouteServiceSummary = z.infer<typeof RouteServiceSummarySchema>
 /** Which days a frequency pattern runs. `other` = an uncommon mix (e.g. Mon–Sat); the UI
  *  falls back to the exact `days` mask for those. */
 export type ServiceDayType = z.infer<typeof ServiceDayTypeSchema>
+
+/** When a route sets off from its first stop, on the days it does. */
+export type ServiceRun = z.infer<typeof ServiceRunSchema>
 
 /** One frequency band within a day: buses roughly every `headwayMin` minutes between `start`
  *  and `end` (local 24h "HH:mm"; past-midnight bands wrap, e.g. "25:35" → "01:35"). */

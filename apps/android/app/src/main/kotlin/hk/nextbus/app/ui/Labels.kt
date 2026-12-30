@@ -10,6 +10,8 @@ import hk.nextbus.kernel.RouteDetailLabels
 import hk.nextbus.kernel.RouteFactLabels
 import hk.nextbus.kernel.SearchLabels
 import hk.nextbus.kernel.ServiceDayType
+import hk.nextbus.kernel.ServiceDays
+import hk.nextbus.kernel.ServiceLabels
 
 private val SIDES = listOf(
     R.string.poleSideNorth, R.string.poleSideNortheast, R.string.poleSideEast,
@@ -32,6 +34,24 @@ fun Resources.placeLabels() = PlaceDetailLabels(
     servedBy = getString(R.string.servedBy),
     routeCount = { getQuantityString(R.plurals.routeCount, it, it) },
     side = { getString(SIDES[it]) },
+    service = serviceLabels(),
+)
+
+private fun Resources.serviceLabels() = ServiceLabels(
+    nights = getString(R.string.nightsOnly),
+    days = {
+        getString(
+            when (it) {
+                ServiceDays.WEEKDAY -> R.string.dayWeekday
+                ServiceDays.MON_SAT -> R.string.daysMonSat
+                ServiceDays.WEEKEND -> R.string.daysWeekend
+                ServiceDays.SATURDAY -> R.string.daySaturday
+                ServiceDays.SUNDAY -> R.string.daysSunday
+            },
+        )
+    },
+    dayNames = getString(R.string.dayNames).split(','),
+    from = getString(R.string.startsFrom),
 )
 
 fun Resources.routeLabels() = RouteDetailLabels(

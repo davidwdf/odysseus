@@ -29,7 +29,7 @@ import {
   type StopDetail,
 } from '@nextbus/core'
 import corpus from '@nextbus/core/spec/stop-detail.spec.json'
-import { operatorName, poleSideLabel, t } from '@nextbus/i18n'
+import { operatorName, poleSideLabel, serviceLabels, t } from '@nextbus/i18n'
 import type { LocationState } from '@nextbus/ports'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, useEffect } from 'react'
@@ -67,12 +67,13 @@ function caseNamed(name: string): CorpusCase {
 const PLACE_A = 'a-merged-place-groups-its-rows-under-each-kerb'
 const PLACE_B = 'two-kerbs-that-print-the-same-heading-get-a-compass-side'
 
-/** The four words the screen composes with — the identical bundle, from the identical catalogue. */
+/** The words the screen composes with — the identical bundle, from the identical catalogue. */
 const labelsFor = (locale: Locale) => ({
   operator: (o: Parameters<typeof operatorName>[0]) => operatorName(o, locale),
   servedBy: t(locale, 'servedBy'),
   routeCount: (n: number) => `${n} ${t(locale, 'routesLabel')}`,
   side: (octant: number) => poleSideLabel(octant, locale),
+  service: serviceLabels(locale),
 })
 
 /**

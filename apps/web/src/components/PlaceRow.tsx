@@ -1,4 +1,5 @@
 import type { PlaceRouteRow } from '@nextbus/core'
+import { CalendarDays, Moon } from 'lucide-react'
 import { EtaBadge } from './EtaBadge'
 import { RemarkTag } from './RemarkTag'
 import { RouteChip } from './RouteChip'
@@ -35,17 +36,36 @@ export function PlaceRow({
   const inner = (
     <>
       <span className="flex min-w-0 flex-1 items-center gap-2.5">
-        <RouteChip operator={row.operator} routeNo={row.routeNo} />
+        <RouteChip
+          operator={row.operator}
+          routeNo={row.routeNo}
+          outline={row.readout.kind === 'starts'}
+        />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body text-text">
             <span className="text-subtle">→ </span>
             {row.destination}
           </span>
           {row.remark ? <RemarkTag remark={row.remark} /> : null}
+          {row.service ? (
+            <span className="mt-0.5 flex items-center gap-1 text-caption text-subtle">
+              {row.service.night ? (
+                <Moon size={12} className="shrink-0 fill-current" aria-hidden />
+              ) : (
+                <CalendarDays size={12} className="shrink-0" aria-hidden />
+              )}
+              <span className="truncate">{row.service.text}</span>
+            </span>
+          ) : null}
         </span>
       </span>
       {row.readout.kind === 'eta' ? (
         <EtaBadge label={row.readout.label} urgency={row.readout.urgency} />
+      ) : row.readout.kind === 'starts' ? (
+        <span className="shrink-0 text-right">
+          <span className="block text-caption text-subtle">{row.readout.day}</span>
+          <span className="block text-body text-text tabular-nums">{row.readout.time}</span>
+        </span>
       ) : row.readout.kind === 'headway' ? (
         <span className="max-w-[120px] shrink-0 text-right text-caption text-subtle">
           {row.readout.text}

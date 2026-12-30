@@ -25,17 +25,19 @@ class Palette(
     val subtle: Color,
     val route: Color,
     val routeSoft: Color,
-    val positive: Color,
-    val warning: Color,
+    val due: Color,
+    val dueContrast: Color,
+    val soon: Color,
+    val soonContrast: Color,
 )
 
 private val LightPalette = Palette(
     LightColor.surface2, LightColor.textSubtle, LightColor.route, LightColor.routeSoft,
-    LightColor.positive, LightColor.warning,
+    LightColor.due, LightColor.dueContrast, LightColor.soon, LightColor.soonContrast,
 )
 private val DarkPalette = Palette(
     DarkColor.surface2, DarkColor.textSubtle, DarkColor.route, DarkColor.routeSoft,
-    DarkColor.positive, DarkColor.warning,
+    DarkColor.due, DarkColor.dueContrast, DarkColor.soon, DarkColor.soonContrast,
 )
 
 private val LocalPalette = staticCompositionLocalOf { LightPalette }

@@ -143,6 +143,7 @@
 "routeShowDetails" = "Show route details";
 "fareNoJoyYou" = "The $2 Scheme does not cover airport routes.";
 "fareFromHere" = "From here";
+"mapBackgroundUnavailable" = "The background map is not loading";
 "mapShowMyLocation" = "Show my location";
 "routeHideDetails" = "Hide route details";
 "routeStopsSheet" = "Stops on this route";
@@ -181,6 +182,13 @@
 "dayDaily" = "Daily";
 "dayOther" = "Other days";
 "daysShort" = "Sun,Mon,Tue,Wed,Thu,Fri,Sat";
+"dayNames" = "Sun,Mon,Tue,Wed,Thu,Fri,Sat";
+"daysMonSat" = "Mon – Sat";
+"daysWeekend" = "Sat, Sun and holidays";
+"daysSunday" = "Sun and holidays";
+"nightsOnly" = "Nights only";
+"notRunningNow" = "Not running now";
+"startsFrom" = "from";
 "overviewTitle" = "Route overview";
 "overviewJourney" = "Full journey";
 "overviewJourneyNote" = "Typical end-to-end time — scheduled, not live.";

@@ -67,6 +67,14 @@ object NextBusTokens {
         val accent: Color = Color(0xFF111827)
         /** What sits on top of `accent`. */
         val accentContrast: Color = Color(0xFFFFFFFF)
+        /** Fills the pill round a bus that is due. Android only so far. */
+        val due: Color = Color(0xFF65558F)
+        /** What sits on top of `due`. */
+        val dueContrast: Color = Color(0xFFFFFFFF)
+        /** The quieter tint round a bus that is nearly due. Android only so far. */
+        val soon: Color = Color(0xFFE8DEF8)
+        /** What sits on top of `soon`. */
+        val soonContrast: Color = Color(0xFF4A4458)
         /** Keyboard/web focus ring. Must stay visible in both modes (docs/09 §8). */
         val focus: Color = Color(0xFF111827)
         /** Arriving / good. Always paired with an icon or label — never colour alone. */
@@ -126,6 +134,14 @@ object NextBusTokens {
         val accent: Color = Color(0xFFE2E8F0)
         /** What sits on top of `accent`. */
         val accentContrast: Color = Color(0xFF0D111C)
+        /** Fills the pill round a bus that is due. Android only so far. */
+        val due: Color = Color(0xFFCFBDFE)
+        /** What sits on top of `due`. */
+        val dueContrast: Color = Color(0xFF36275D)
+        /** The quieter tint round a bus that is nearly due. Android only so far. */
+        val soon: Color = Color(0xFF4A4458)
+        /** What sits on top of `soon`. */
+        val soonContrast: Color = Color(0xFFE8DEF8)
         /** Keyboard/web focus ring. Must stay visible in both modes (docs/09 §8). */
         val focus: Color = Color(0xFFE2E8F0)
         /** Arriving / good. Always paired with an icon or label — never colour alone. */

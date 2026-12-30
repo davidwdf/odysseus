@@ -19,6 +19,7 @@ import {
   etaLineKey,
   etaReadout,
   formatFrequency,
+  nextArrival,
   type RemarkView,
   remarkView,
 } from './eta'
@@ -32,6 +33,14 @@ import {
   initialBearingDeg,
 } from './geo'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
+import {
+  nextServiceStart,
+  type ServiceLabels,
+  serviceNote,
+  servicePattern,
+  serviceStartText,
+  type TimetabledService,
+} from './service-hours'
 import { displayName, type StopCardName } from './stop-card'
 import { poleFlagCode, poleNameKey } from './stop-name'
 import type { LatLng, Locale, OperatorId, ResolvedClientPolicy, StopDetail } from './types'
@@ -99,6 +108,8 @@ export function boardingPoleId(
 export interface StopDetailLine extends StopDetailRoute {
   /** First seen first, so it does not move as buses depart. A star saved under any of them is this row's. */
   routeIds: string[]
+  /** The timetable of each of them, in the same order. */
+  services: (TimetabledService | undefined)[]
 }
 
 /**
@@ -122,11 +133,12 @@ export function dedupeRoutes(
     const key = `${line}|${boardingPoleId(r.stopId, members)}`
     const held = byKey.get(key)
     if (!held) {
-      byKey.set(key, { ...r, routeIds: [r.route.id] })
+      byKey.set(key, { ...r, routeIds: [r.route.id], services: [r.route.service] })
       continue
     }
     const routeIds = [...new Set([...held.routeIds, r.route.id])]
-    byKey.set(key, { ...(sooner(r, held) ? r : held), routeIds })
+    const services = [...held.services, r.route.service]
+    byKey.set(key, { ...(sooner(r, held) ? r : held), routeIds, services })
   }
   return [...byKey.values()]
 }
@@ -589,8 +601,13 @@ export interface PlaceDetailView {
   grouped: boolean
   /** The boarding points, in the order they are shown — never one with no rows left to show. */
   groups: PlaceGroup[]
-  /** Every row, in server order, for the ungrouped case. Empty when `grouped`. */
+  /** The rows that are running, in server order, for the ungrouped case. Empty when `grouped`. */
   rows: PlaceRouteRow[]
+  /**
+   * The lines the timetable says are not running now, from every boarding point, the next to start first.
+   * Drawn last, under one heading. Each has a `starts` readout, and is in neither `groups` nor `rows`.
+   */
+  notRunning: PlaceRouteRow[]
   /**
    * The map's pins: one per **physical spot**, already folded, labelled and coloured. Never empty.
    *
@@ -644,9 +661,11 @@ export interface PlaceRouteRow {
   /** "Causeway Bay", title-cased. */
   destination: string
   remark?: RemarkView
+  /** When it runs, if not all day and every day: "Nights only", "Mon – Fri". `night` picks the icon. */
+  service?: { night: boolean; text: string }
   /**
-   * What the right-hand side says, and it is a three-way choice rather than an optional reading: a live
-   * arrival, else the timetable's own frequency, else a dash. The middle case is the one a renderer would
+   * What the right-hand side says, and it is a choice rather than an optional reading: a live arrival,
+   * else when the line next sets off if it is not running, else the timetable's own frequency, else a dash. The middle case is the one a renderer would
    * forget — a route with no reading but a published headway is not a route with nothing to say.
    */
   readout: PlaceRowReadout
@@ -654,6 +673,7 @@ export interface PlaceRouteRow {
 
 export type PlaceRowReadout =
   | ({ kind: 'eta' } & EtaReadout)
+  | { kind: 'starts'; day: string; time: string }
   | { kind: 'headway'; text: string }
   | { kind: 'none' }
 
@@ -674,6 +694,7 @@ export interface PlaceDetailLabels {
   routeCount: (n: number) => string
   /** A compass side, by octant (0 = N, clockwise). Only asked for where a side is warranted. */
   side: (octant: number) => string
+  service: ServiceLabels
 }
 
 export interface PlaceDetailOptions {
@@ -708,29 +729,30 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
   const distances = [...poleDistance.values()]
 
   const grouped = members.length > 1
-  const byPole = new Map<string, PlaceRouteRow[]>()
-  for (const route of routes) {
+  const all = routes.map((route) => {
     // Grouped by **boarding point**, not by raw pole: a row departing from a folded id belongs under the
     // member it was folded onto, and has no heading of its own to sit under (ADR-071).
-    const key = boardingPoleId(route.stopId, members)
-    byPole.set(key, [...(byPole.get(key) ?? []), placeRouteRow(route, locale, now, policy)])
-  }
+    const poleId = boardingPoleId(route.stopId, members)
+    // A bus on its way always wins over the timetable.
+    const starts =
+      route.eta && nextArrival(route.eta, now, policy.dueUnderSec) !== undefined
+        ? undefined
+        : nextServiceStart(route.services, now, detail.holidays)
+    return { poleId, starts, row: placeRouteRow(route, starts, locale, now, policy, labels) }
+  })
+  const running = all.filter((r) => r.starts === undefined)
+  const poles = orderPoles(
+    members,
+    opts.arrivedFromPole === undefined ? undefined : boardingPoleId(opts.arrivedFromPole, members),
+    poleDistance,
+  )
 
   // Only the poles that still have rows, **carrying those rows with them**. A pole with nothing left after
   // `dedupeRoutes` is not part of the list a rider is choosing between — and a compass side printed to tell
   // a heading apart from one that is not on screen is noise, which is why `poleDistinctions` is asked about
   // exactly this set.
-  //
-  // A `flatMap` rather than a `filter` and a second lookup, and the reason is a coverage threshold doing its
-  // job: `filter` left `byPole.get(m.id) ?? []` at the render site with an **unreachable** `??` arm, because
-  // the filter had already guaranteed the entry. This shape has no dead branch — a pole with no entry takes
-  // the empty arm and is dropped here.
-  const shown = orderPoles(
-    members,
-    opts.arrivedFromPole === undefined ? undefined : boardingPoleId(opts.arrivedFromPole, members),
-    poleDistance,
-  ).flatMap((member) => {
-    const rows = byPole.get(member.id) ?? []
+  const shown = poles.flatMap((member) => {
+    const rows = running.filter((r) => r.poleId === member.id).map((r) => r.row)
     return rows.length === 0 ? [] : [{ member, rows }]
   })
 
@@ -775,7 +797,11 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
           }
         })
       : [],
-    rows: grouped ? [] : routes.map((route) => placeRouteRow(route, locale, now, policy)),
+    rows: grouped ? [] : running.map((r) => r.row),
+    notRunning: all
+      .flatMap(({ starts, row }) => (starts === undefined ? [] : [{ starts, row }]))
+      .sort((a, b) => a.starts - b.starts)
+      .map((r) => r.row),
     pins: placePins(detail, members, locale),
     // Presence, not length — the same argument `stopCardView` makes: a rider cannot act on the difference
     // between one refusing kerb and four.
@@ -892,15 +918,18 @@ function placeSummary(
   return parts.join('  ·  ')
 }
 
-/** One row: the line, where it is headed, and the three-way readout. */
+/** One row: the line, where it is headed, when it runs, and the readout. */
 function placeRouteRow(
   route: StopDetailLine,
+  starts: number | undefined,
   locale: Locale,
   now: number,
   policy: ResolvedClientPolicy,
+  labels: PlaceDetailLabels,
 ): PlaceRouteRow {
   const remark = remarkView(route.eta?.remark, locale, route.eta?.remarkKind)
   const frequency = formatFrequency(route.route.service, locale)
+  const pattern = servicePattern(route.route.routeNo, route.services)
   return {
     routeId: route.route.id,
     routeIds: route.routeIds,
@@ -909,11 +938,17 @@ function placeRouteRow(
     routeNo: route.route.routeNo,
     destination: displayName(route.route.destination[locale]).label,
     ...(remark === undefined ? {} : { remark }),
-    readout: route.eta
-      ? { kind: 'eta', ...etaReadout(route.eta, locale, now, policy) }
-      : frequency
-        ? { kind: 'headway', text: frequency }
-        : { kind: 'none' },
+    ...(pattern === undefined
+      ? {}
+      : { service: { night: pattern.night, text: serviceNote(pattern, labels.service) } }),
+    readout:
+      starts !== undefined
+        ? { kind: 'starts', ...serviceStartText(starts, now, labels.service) }
+        : route.eta
+          ? { kind: 'eta', ...etaReadout(route.eta, locale, now, policy) }
+          : frequency
+            ? { kind: 'headway', text: frequency }
+            : { kind: 'none' },
   }
 }
 

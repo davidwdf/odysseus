@@ -519,6 +519,13 @@ async function requirePlace(ds: DatasetSource, id: string): Promise<PlaceDoc> {
   return place
 }
 
+/** Yesterday to two weeks ahead, as far as `nextServiceStart` looks. */
+function holidaysNear(holidays: readonly string[], now: number): string[] {
+  const day = (offset: number) =>
+    new Date(now + (8 + offset * 24) * 3_600_000).toISOString().slice(0, 10)
+  return holidays.filter((date) => date >= day(-1) && date <= day(14))
+}
+
 /** GET /v1/stop/:id — a stop (or merged same-kerb place) and every route serving it,
  *  each with its next ETA. Any pole's id answers with the whole place it belongs to.
  *
@@ -535,8 +542,10 @@ export async function stopDetail(ds: DatasetSource, id: string): Promise<StopDet
   // fail-safe direction the kernel chose.
   const { etas: raw, failed } = await memberEtaLists(place)
   const readings = raw.map(withRemarkKind)
+  const holidays = holidaysNear(await ds.holidays(), Date.now())
 
   const detail: StopDetail = {
+    ...(holidays.length > 0 ? { holidays } : {}),
     stop: toMergedStop(place),
     // `stopId` records which pole each route departs from, so the Place screen can group routes under
     // their pole (ADR-042). It is the pole the route's own stop list names — which may be a folded one

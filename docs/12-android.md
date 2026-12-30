@@ -1,7 +1,7 @@
 # 12 — The Android app
 
 Kotlin and Jetpack Compose, in this repo at `apps/android`. First version: **Nearby, Favourites, Search,
-Stop detail, Route detail with approximate bus positions, and a watched stop**. It works without any server of ours.
+Stop detail, Route detail with approximate bus positions, maps, and a watched stop**. It works without any server of ours.
 
 ## Shape
 
@@ -25,7 +25,7 @@ bundles it. Nearby, stop detail and search never wait for a network. Integer key
 the public identity. A newer file replaces the old one whole; nothing a rider saves lives in it.
 
 ```sql
-meta(key TEXT PRIMARY KEY, value TEXT)              -- schema_version, build_hash, source_hash, built_at
+meta(key TEXT PRIMARY KEY, value TEXT)              -- schema_version, build_hash, source_hash, built_at, holidays
 place(pk INTEGER PRIMARY KEY, id TEXT UNIQUE,       -- id = anchor pole id, see below
       name_en, name_tc, name_sc, lat REAL, lng REAL, bearing_deg REAL NULL, route_count INTEGER)
 pole(pk INTEGER PRIMARY KEY, id TEXT UNIQUE, operator TEXT, operator_stop_id TEXT,
@@ -34,7 +34,8 @@ pole(pk INTEGER PRIMARY KEY, id TEXT UNIQUE, operator TEXT, operator_stop_id TEX
 route(pk INTEGER PRIMARY KEY, id TEXT UNIQUE, operator TEXT, route_no TEXT, bound TEXT,
       service_type TEXT, operator_route_id TEXT NULL, region TEXT NULL, sort_key TEXT,
       origin_en, origin_tc, origin_sc, dest_en, dest_tc, dest_sc,
-      service_json TEXT NULL, reverse_pk INTEGER NULL, in_search INTEGER)
+      service_json TEXT NULL, reverse_pk INTEGER NULL, in_search INTEGER,
+      survey_id TEXT NULL)                          -- the Transport Department's ROUTE_ID, for the map line
 route_stop(route_pk, seq, pole_pk, fare TEXT NULL, PRIMARY KEY(route_pk, seq)) WITHOUT ROWID
 -- indexes: pole(lat, lng), pole(place_pk), route_stop(pole_pk), route(sort_key)
 ```
@@ -79,6 +80,18 @@ chip on Android 16 and later, an ordinary ongoing notification before that. `Wat
 - One watch, ended by the rider or 90 minutes after they last opened the app.
 - It asks every 30 s, or 60 s with the screen off, holding a wake lock so the time is right when the phone comes out of
   a pocket. One missed round keeps the last times; after 90 s of silence it says it could not ask.
+
+## Maps
+
+`TileMap.kt` draws the Lands Department's tiles itself, with the kernel's Mercator: pan, pinch, fling and double tap,
+in about 300 lines and with no map library. Move to MapLibre if we ever want vector tiles or rotation.
+
+- `MapSource` (in `:data`) asks the Lands Department and the Transport Department directly and keeps 60 MB on disk, so a
+  map seen once still draws offline. Tiles are fetched only for what is on screen; their terms ask for that, and for the
+  logo and credit on the face of every map.
+- With no tiles, the route and stops still draw and the map says its background is not loading.
+- A route's line is the survey's, matched by `survey_id`; failing that a dashed guess that says so, or nothing
+  (`routePathView`). Buses are not drawn on it: we know which stops a bus is between, not where on the road it is.
 
 ## The app module
 

@@ -1,4 +1,11 @@
-import type { GmbRegion, I18nText, Locale, OperatorId } from '@nextbus/core'
+import type {
+  GmbRegion,
+  I18nText,
+  Locale,
+  OperatorId,
+  ServiceDays,
+  ServiceLabels,
+} from '@nextbus/core'
 import { CATALOGUE, type MessageKey, SUPPORTED_LOCALES } from './catalogue'
 import { formatMessage, type MessageArgs } from './icu'
 
@@ -154,6 +161,24 @@ const POLE_SIDE_KEYS = [
 export function poleSideLabel(octant: number, locale: Locale): LocalizedString {
   const key = POLE_SIDE_KEYS[octant]
   return key ? t(locale, key) : ('' as LocalizedString)
+}
+
+const SERVICE_DAYS_KEY: Record<ServiceDays, PlainMessageKey> = {
+  weekday: 'dayWeekday',
+  monSat: 'daysMonSat',
+  weekend: 'daysWeekend',
+  saturday: 'daySaturday',
+  sunday: 'daysSunday',
+}
+
+/** The words the kernel says when a line runs with. */
+export function serviceLabels(locale: Locale): ServiceLabels {
+  return {
+    nights: t(locale, 'nightsOnly'),
+    days: (days) => t(locale, SERVICE_DAYS_KEY[days]),
+    dayNames: t(locale, 'dayNames').split(','),
+    from: t(locale, 'startsFrom'),
+  }
 }
 
 const OPERATOR_KEY: Record<OperatorId, PlainMessageKey> = {

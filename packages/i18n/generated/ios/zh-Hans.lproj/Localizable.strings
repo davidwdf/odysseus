@@ -143,6 +143,7 @@
 "routeShowDetails" = "显示路线详情";
 "fareNoJoyYou" = "$2 计划不适用于机场路线。";
 "fareFromHere" = "由此起";
+"mapBackgroundUnavailable" = "背景地图未能加载";
 "mapShowMyLocation" = "显示我的位置";
 "routeHideDetails" = "隐藏路线详情";
 "routeStopsSheet" = "本路线的车站";
@@ -181,6 +182,13 @@
 "dayDaily" = "每日";
 "dayOther" = "其他日子";
 "daysShort" = "日,一,二,三,四,五,六";
+"dayNames" = "周日,周一,周二,周三,周四,周五,周六";
+"daysMonSat" = "周一至六";
+"daysWeekend" = "周六、日及假日";
+"daysSunday" = "周日及假日";
+"nightsOnly" = "只在夜间行驶";
+"notRunningNow" = "现时没有服务";
+"startsFrom" = "由";
 "overviewTitle" = "路线概览";
 "overviewJourney" = "全程时间";
 "overviewJourneyNote" = "全程预计时间 — 为时间表数据，并非实时。";

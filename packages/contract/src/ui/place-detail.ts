@@ -214,6 +214,24 @@ export const PLACE_DETAIL_SPEC: ComponentSpec = {
       },
     },
 
+    /** Lines the timetable says are not running at this hour, or today. */
+    notRunning: {
+      must: 'Every line that is not running, after all the others, under one heading that says so.',
+      mustNot:
+        'A greyed-out row, which reads as disabled. Nor one of these among the lines a rider can catch now.',
+      why: 'At 3 pm a stop with two night routes looked as if it had two more buses coming than it did.',
+      enforcement: {
+        shows: [
+          ...LOADED_CHROME,
+          FEED_NOTICE,
+          { name: 'routesLabel', text: { message: 'routesAtStop' } },
+          { name: 'rows', each: 'rows', of: [{ name: 'row', component: 'PlaceRow' }] },
+          { name: 'notRunningLabel', text: { message: 'notRunningNow' } },
+          { name: 'notRunning', each: 'notRunning', of: [{ name: 'row', component: 'PlaceRow' }] },
+        ],
+      },
+    },
+
     /** A live reading a few minutes out — the readout's number-and-unit arm. */
     imminentRows: {
       must: 'A number and its unit on the right of the row, in tabular figures.',

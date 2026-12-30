@@ -482,6 +482,33 @@
           "last"
         ]
       },
+      "ServiceRun": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "string",
+            "pattern": "^[01]{7}$",
+            "description": "Sunday to Saturday, `1` where it runs. A public holiday counts as a Sunday."
+          },
+          "from": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "First departure, minutes after midnight of the day it runs."
+          },
+          "to": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Last departure, on the same clock: past 1440 is after midnight, the next day."
+          }
+        },
+        "required": [
+          "days",
+          "from",
+          "to"
+        ]
+      },
       "RouteServiceSummary": {
         "type": "object",
         "properties": {
@@ -528,6 +555,13 @@
               "start",
               "end"
             ]
+          },
+          "runs": {
+            "description": "When the route sets off, by day. A gap of over two hours starts a new run. Absent when the dataset has no timetable, which says nothing about whether it is running.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceRun"
+            }
           }
         },
         "description": "Static service facts at the **summary** tier — no frequency profiles. Served by /v1/stop/{id}. There is deliberately no `patterns` property here: the profiles are large and are read on one screen only, so duplicating them into every place a route touches is not worth 54 MB of the build. Load /v1/route/{id} for them."
@@ -578,6 +612,13 @@
               "start",
               "end"
             ]
+          },
+          "runs": {
+            "description": "When the route sets off, by day. A gap of over two hours starts a new run. Absent when the dataset has no timetable, which says nothing about whether it is running.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceRun"
+            }
           },
           "patterns": {
             "description": "Per-day-type frequency profiles (ADR-044). Absent here means the dataset has no frequency table for this route. A stop response cannot carry this field at all — it returns RouteServiceSummary.",
@@ -952,6 +993,13 @@
             "items": {
               "$ref": "#/components/schemas/EtaFailure"
             }
+          },
+          "holidays": {
+            "description": "Public holidays from yesterday to two weeks ahead, `YYYY-MM-DD`, for reading `service.runs`. Absent when there are none.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -1136,6 +1184,13 @@
           },
           "name": {
             "$ref": "#/components/schemas/I18nText"
+          },
+          "otherNames": {
+            "description": "What the other poles here are called, where that differs from `name`: \"Tai Chung Kiu Road, outside Belair Gardens\" at \"BELAIR GARDEN\". Search looks in these too, after `name`. Absent when there are none.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/I18nText"
+            }
           },
           "operators": {
             "type": "array",

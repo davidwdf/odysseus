@@ -110,7 +110,12 @@ fun searchRoutes(
 
 private fun fold(s: String): String = s.jsTrim().lowercase()
 
-/** Matches a name in any language. Names that start with the query come first. */
+private fun I18nText.all() = listOf(en, zhHant, zhHans)
+
+/**
+ * Matches a name in any language. Names that start with the query come first, and stops where only
+ * another pole's name matches come last.
+ */
 fun searchStops(
     stops: List<StopLite>,
     query: String,
@@ -120,13 +125,16 @@ fun searchStops(
 ): List<StopLite> {
     val q = fold(query)
     if (q.isEmpty()) return emptyList()
-    val found = stops.filter { stopMatchesOperators(it, operators) }.mapNotNull { stop ->
-        val names = listOf(stop.name[locale], stop.name.en, stop.name.zhHant, stop.name.zhHans)
-        val at = names.map { fold(it).indexOf(q) }.filter { it >= 0 }.minOrNull()
-        at?.let { stop to (it == 0) }
-    }
-    val (starts, contains) = found.partition { (_, startsWithQuery) -> startsWithQuery }
-    return (starts + contains).take(limit).map { (stop, _) -> stop }
+    return stops.filter { stopMatchesOperators(it, operators) }.mapNotNull { stop ->
+        val at = stop.name.all().map { fold(it).indexOf(q) }.filter { it >= 0 }.minOrNull()
+        val rank = when {
+            at == 0 -> 0
+            at != null -> 1
+            stop.otherNames.orEmpty().any { name -> name.all().any { q in fold(it) } } -> 2
+            else -> return@mapNotNull null
+        }
+        stop to rank
+    }.sortedBy { (_, rank) -> rank }.take(limit).map { (stop, _) -> stop }
 }
 
 @Serializable

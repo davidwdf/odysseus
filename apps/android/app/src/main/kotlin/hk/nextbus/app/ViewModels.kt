@@ -8,7 +8,9 @@ import hk.nextbus.data.LiveRoute
 import hk.nextbus.data.withLive
 import hk.nextbus.kernel.LatLng
 import hk.nextbus.kernel.NearbyStop
+import hk.nextbus.kernel.PathPoint
 import hk.nextbus.kernel.RouteDetail
+import hk.nextbus.kernel.RoutePathPresentation
 import hk.nextbus.kernel.SearchIndex
 import hk.nextbus.kernel.SearchMode
 import hk.nextbus.kernel.StopDetail
@@ -16,7 +18,9 @@ import hk.nextbus.kernel.WatchRecord
 import hk.nextbus.kernel.applyLiveEtasToNearby
 import hk.nextbus.kernel.applyLiveEtasToStopDetail
 import hk.nextbus.kernel.favouritePoleIds
+import hk.nextbus.kernel.routePathView
 import hk.nextbus.kernel.snapFix
+import java.io.IOException
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -167,6 +171,8 @@ data class RouteState(
     val board: Board = Board(),
     /** Null until a round has finished. */
     val buses: Buses? = null,
+    /** What the map draws. Null until it has been looked for. */
+    val path: RoutePathPresentation? = null,
     val saved: List<String> = emptyList(),
     val watched: WatchRecord? = null,
 ) {
@@ -183,6 +189,8 @@ class RouteViewModel(
     private val route: suspend (String) -> RouteDetail?,
     private val poleAt: suspend (String) -> LatLng?,
     private val watch: (String) -> Flow<LiveRoute>,
+    /** The road the route follows, or null where the survey has none. */
+    private val line: suspend (RouteDetail) -> List<PathPoint>?,
     private val favourites: Flow<List<String>>,
     private val toggle: suspend (poleId: String, routeId: String) -> Unit,
     private val watched: Flow<WatchRecord?>,
@@ -218,6 +226,19 @@ class RouteViewModel(
         val record = if (state.isWatching(poleId)) null
         else watchRecord(detail, poleId, Instant.fromEpochMilliseconds(clock()).toString()) ?: return
         viewModelScope.launch { setWatch(record) }
+    }
+
+    /** Finds the line to draw. A failure draws what the stops alone can show, and the next call asks again. */
+    suspend fun trace() {
+        val detail = current.value.found ?: return
+        if (current.value.path is RoutePathPresentation.Surveyed) return
+        val found = try {
+            line(detail)
+        } catch (_: IOException) {
+            null
+        }
+        val path = routePathView(found != null, found.orEmpty(), detail.stops.map { it.stop.location })
+        current.update { if (it.found?.route?.id == detail.route.id) it.copy(path = path) else it }
     }
 
     private suspend fun follow(routeId: String) {

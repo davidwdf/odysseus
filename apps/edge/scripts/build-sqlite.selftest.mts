@@ -102,7 +102,7 @@ test('writes every stop and route, with facts as columns', async () => {
   )
   assert.deepEqual(
     all('SELECT key FROM meta ORDER BY key').map((r) => r.key),
-    ['build_hash', 'built_at', 'schema_version', 'source_hash'],
+    ['build_hash', 'built_at', 'holidays', 'schema_version', 'source_hash'],
   )
   db.close()
 })

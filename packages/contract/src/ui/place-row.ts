@@ -60,9 +60,25 @@ export const PLACE_ROW_SPEC: ComponentSpec = {
         'One tone for every class (ADR-036): the honesty cue is the word "Scheduled", not a colour. A row must never be coloured to mean "not a real reading" — that is the "never colour alone" half of ADR-008.',
     },
     {
+      name: 'service',
+      text: { field: 'service.text' },
+      when: 'service',
+      why: 'Only on a line that does not run all day, every day: "Nights only", "Sat, Sun and holidays".',
+      invariant: 'The icon beside it is a moon where `service.night`, else a calendar.',
+    },
+    {
       name: 'readout',
       oneOf: 'readout.kind',
       cases: {
+        starts: [
+          {
+            name: 'startsDay',
+            text: { field: 'readout.day' },
+            invariant:
+              '"from", or a day when it is more than a day away. The row is a line that is not running: its chip is an outline, and it is never greyed out, because a rider can still open it.',
+          },
+          { name: 'startsTime', text: { field: 'readout.time' } },
+        ],
         eta: [
           {
             name: 'etaLabel',

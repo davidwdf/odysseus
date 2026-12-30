@@ -20,7 +20,7 @@ internal object TestDataset {
             .substringAfter("const SCHEMA = `").substringBefore("`")
         val db = BundledSQLiteDriver().open(file.path)
         schema.split(";").filter { it.isNotBlank() }.forEach { db.execSQL(it) }
-        db.execSQL("PRAGMA user_version = 1")
+        db.execSQL("PRAGMA user_version = 2")
         db.execSQL("INSERT INTO meta VALUES ('build_hash','b'),('source_hash','s'),('built_at','t')")
 
         // One place of three operators, and a lone pole 200 m north.
@@ -43,7 +43,7 @@ internal object TestDataset {
             db.execSQL(
                 """INSERT INTO route VALUES ($pk,'r$pk','$op','$no','$bound','$type',
                    ${opId?.let { "'$it'" }},${if (op == "GMB") "'NT'" else "NULL"},'$no',
-                   'A','甲','甲','to $pk','乙','乙','{"fareFull":"6.7","patterns":[]}',$rev,1)""",
+                   'A','甲','甲','to $pk','乙','乙','{"fareFull":"6.7","patterns":[]}',$rev,1,NULL)""",
             )
         route(1, "KMB", "265B", "outbound", "1", null, null)
         route(2, "KMB", "265M", "outbound", "2", null, null)

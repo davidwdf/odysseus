@@ -2,8 +2,10 @@ package hk.nextbus.data
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import hk.nextbus.kernel.LatLng
+import hk.nextbus.kernel.Locale
 import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.haversineMeters
+import hk.nextbus.kernel.searchStops
 import java.io.File
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -122,6 +124,13 @@ class StaticStoreTest {
             assertEquals(route.operator == OperatorId.GMB, detail.route.operatorRouteId != null)
         }
         assertEquals(index.stops.size, store.poles(index.stops.map { it.id }).size)
+    }
+
+    @Test
+    fun `a minibus stand filed under a bus stop is still found by its road`() = runBlocking<Unit> {
+        val found = searchStops(TestDataset.shipped().searchIndex().stops, "Tai Chung Kiu Road, outside Belair", Locale.EN)
+        assertTrue(found.isNotEmpty() && found.all { "belair" in it.name.en.lowercase() })
+        assertTrue(found.any { OperatorId.GMB in it.operators && it.operators.size > 1 })
     }
 
     @Test

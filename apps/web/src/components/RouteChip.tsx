@@ -16,23 +16,31 @@ export function RouteChip({
   operator,
   routeNo,
   size = 'md',
+  outline = false,
   chipRef,
 }: {
   operator: OperatorId
   routeNo: string
   size?: 'md' | 'lg'
+  /** For a line that is not running now: the livery as a border, at full contrast. */
+  outline?: boolean
   /** For the header's collapse travel — see `useFlip`. */
   chipRef?: Ref<HTMLSpanElement>
 }) {
   return (
     <span
       ref={chipRef}
-      className={`inline-flex justify-center rounded-md font-bold ${
+      className={`inline-flex justify-center rounded-md border-2 font-bold ${outline ? 'text-text' : ''} ${
         size === 'lg'
-          ? 'min-w-[52px] px-2.5 py-1.5 text-title'
-          : 'min-w-[44px] px-2 py-1 text-label'
+          ? 'min-w-[52px] px-2 py-1 text-title'
+          : 'min-w-[44px] px-1.5 py-0.5 text-label'
       }`}
-      style={{ backgroundColor: OPERATOR_ACCENT[operator], color: OPERATOR_ACCENT_TEXT[operator] }}
+      style={{
+        borderColor: OPERATOR_ACCENT[operator],
+        ...(outline
+          ? {}
+          : { backgroundColor: OPERATOR_ACCENT[operator], color: OPERATOR_ACCENT_TEXT[operator] }),
+      }}
     >
       {routeNo}
     </span>

@@ -58,6 +58,14 @@ public enum NextBusTokens {
         public static let accent = Color(red: 17 / 255, green: 24 / 255, blue: 39 / 255)
         /// What sits on top of `accent`.
         public static let accentContrast = Color(red: 255 / 255, green: 255 / 255, blue: 255 / 255)
+        /// Fills the pill round a bus that is due. Android only so far.
+        public static let due = Color(red: 101 / 255, green: 85 / 255, blue: 143 / 255)
+        /// What sits on top of `due`.
+        public static let dueContrast = Color(red: 255 / 255, green: 255 / 255, blue: 255 / 255)
+        /// The quieter tint round a bus that is nearly due. Android only so far.
+        public static let soon = Color(red: 232 / 255, green: 222 / 255, blue: 248 / 255)
+        /// What sits on top of `soon`.
+        public static let soonContrast = Color(red: 74 / 255, green: 68 / 255, blue: 88 / 255)
         /// Keyboard/web focus ring. Must stay visible in both modes (docs/09 §8).
         public static let focus = Color(red: 17 / 255, green: 24 / 255, blue: 39 / 255)
         /// Arriving / good. Always paired with an icon or label — never colour alone.
@@ -107,6 +115,14 @@ public enum NextBusTokens {
         public static let accent = Color(red: 226 / 255, green: 232 / 255, blue: 240 / 255)
         /// What sits on top of `accent`.
         public static let accentContrast = Color(red: 13 / 255, green: 17 / 255, blue: 28 / 255)
+        /// Fills the pill round a bus that is due. Android only so far.
+        public static let due = Color(red: 207 / 255, green: 189 / 255, blue: 254 / 255)
+        /// What sits on top of `due`.
+        public static let dueContrast = Color(red: 54 / 255, green: 39 / 255, blue: 93 / 255)
+        /// The quieter tint round a bus that is nearly due. Android only so far.
+        public static let soon = Color(red: 74 / 255, green: 68 / 255, blue: 88 / 255)
+        /// What sits on top of `soon`.
+        public static let soonContrast = Color(red: 232 / 255, green: 222 / 255, blue: 248 / 255)
         /// Keyboard/web focus ring. Must stay visible in both modes (docs/09 §8).
         public static let focus = Color(red: 226 / 255, green: 232 / 255, blue: 240 / 255)
         /// Arriving / good. Always paired with an icon or label — never colour alone.

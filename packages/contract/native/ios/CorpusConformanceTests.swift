@@ -110,6 +110,7 @@ enum Corpus {
         "route-path",
         "route-position",
         "search",
+        "service-hours",
         "settings",
         "stop-card",
         "stop-detail",

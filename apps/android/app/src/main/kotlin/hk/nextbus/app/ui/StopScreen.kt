@@ -104,6 +104,9 @@ fun StopScreen(
                     Text(view.summary, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
                 }
             }
+            item("map") {
+                StopMap(view.pins, view.name.label, Modifier.padding(horizontal = Gutter).padding(bottom = 8.dp))
+            }
             if (view.grouped) {
                 view.groups.forEach { group ->
                     item(group.poleId) {
@@ -118,6 +121,20 @@ fun StopScreen(
                     item("unavailable") { QuietLine(stringResource(R.string.etasUnavailable)) }
                 }
                 items(view.rows, { "${it.stopId}|${it.routeId}" }) { row(it, view.rows) }
+            }
+            if (view.notRunning.isNotEmpty()) {
+                item("notRunning") {
+                    Text(
+                        stringResource(R.string.notRunningNow),
+                        Modifier
+                            .semantics { heading() }
+                            .padding(horizontal = Gutter)
+                            .padding(top = 20.dp, bottom = 6.dp),
+                        color = colorScheme.onSurfaceVariant,
+                        style = typography.labelLarge,
+                    )
+                }
+                items(view.notRunning, { "${it.stopId}|${it.routeId}" }) { row(it, view.notRunning) }
             }
         }
     }
@@ -167,6 +184,8 @@ private fun PlaceRow(
 ) =
     RouteLine(
         row.operator, row.routeNo, row.destination, row.remark, ChipKey(row.stopId, row.routeId), onClick, first, last,
+        service = row.service,
+        outline = row.readout is PlaceRowReadout.Starts,
         trailing = {
             SavedStar(saved)
         },
@@ -174,7 +193,8 @@ private fun PlaceRow(
         val readout = row.readout
         when {
             readout is PlaceRowReadout.Reading ->
-                EtaText(readout.label, toneOf(readout.urgency), typography.headlineMedium)
+                EtaText(readout.label, readout.urgency, typography.headlineMedium)
+            readout is PlaceRowReadout.Starts -> StartsText(readout)
             silence == Silence.WAITING -> TimeOnItsWay()
             readout is PlaceRowReadout.Headway -> HeadwayText(readout.text)
             // The heading has said it could not ask; a dash would say there is no bus.

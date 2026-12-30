@@ -1,5 +1,5 @@
 import { newestPlaceBoard, type PlaceRouteRow, placeDetailView } from '@nextbus/core'
-import { operatorName, poleSideLabel, t } from '@nextbus/i18n'
+import { operatorName, poleSideLabel, serviceLabels, t } from '@nextbus/i18n'
 import { useQuery } from '@tanstack/react-query'
 import { MapPin } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -91,6 +91,7 @@ export function PlaceDetail() {
           servedBy: t(locale, 'servedBy'),
           routeCount: (n) => `${n} ${t(locale, 'routesLabel')}`,
           side: (octant) => poleSideLabel(octant, locale),
+          service: serviceLabels(locale),
         },
       })
     : undefined
@@ -354,6 +355,16 @@ export function PlaceDetail() {
               ))}
             </>
           )}
+          {view.notRunning.length > 0 ? (
+            <section>
+              <h2 className="m-0 px-4 pt-4 pb-1 font-normal text-label text-subtle">
+                {t(locale, 'notRunningNow')}
+              </h2>
+              {view.notRunning.map((row) => (
+                <PlaceRow key={`${row.stopId}|${row.routeId}`} row={row} onPress={openRoute} />
+              ))}
+            </section>
+          ) : null}
         </>
       ) : query.isError ? (
         <p className="m-0 px-4 text-body text-danger">{(query.error as Error).message}</p>

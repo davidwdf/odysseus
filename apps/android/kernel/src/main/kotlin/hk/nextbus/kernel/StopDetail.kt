@@ -14,7 +14,12 @@ fun boardingPoleId(poleId: String, members: List<StopMember>): String =
  * A route row, and every route it stands for, first seen first. [row] is the one whose bus comes
  * soonest; a star saved under any of [routeIds] is this row's.
  */
-data class StopDetailLine(val row: StopDetailRoute, val routeIds: List<String>)
+data class StopDetailLine(
+    val row: StopDetailRoute,
+    val routeIds: List<String>,
+    /** The timetable of each of them. */
+    val services: List<RouteServiceSummary?> = emptyList(),
+)
 
 /**
  * One row per [etaLineKey] at each pole, showing whichever variant comes soonest. The times are not
@@ -28,6 +33,7 @@ fun dedupeRoutes(
         StopDetailLine(
             row = rows.reduce { held, row -> if (row.isSoonerThan(held)) row else held },
             routeIds = rows.map { it.route.id }.distinct(),
+            services = rows.map { it.route.service },
         )
     }
 
@@ -142,7 +148,10 @@ fun poleDistinctions(poles: List<PoleDistinctionInput>): Map<String, PoleDistinc
     return out
 }
 
-/** Draw [groups] when [grouped], otherwise [rows]. */
+/**
+ * Draw [groups] when [grouped], otherwise [rows]. Then [notRunning] under one heading: the lines the
+ * timetable says are not running now, from every pole, the next to start first. They are in neither.
+ */
 @Serializable
 data class PlaceDetailView(
     val name: StopCodeSplit,
@@ -151,6 +160,7 @@ data class PlaceDetailView(
     val grouped: Boolean,
     val groups: List<PlaceGroup>,
     val rows: List<PlaceRouteRow>,
+    val notRunning: List<PlaceRouteRow>,
     val pins: List<MapPin>,
     val incomplete: Boolean,
 )
@@ -176,8 +186,13 @@ data class PlaceRouteRow(
     val routeNo: String,
     val destination: String,
     val remark: RemarkView? = null,
+    val service: ServiceMark? = null,
     val readout: PlaceRowReadout,
 )
+
+/** When a line runs, if not all day and every day. [night] picks the icon. */
+@Serializable
+data class ServiceMark(val night: Boolean, val text: String)
 
 @Serializable
 sealed interface PlaceRowReadout {
@@ -185,6 +200,11 @@ sealed interface PlaceRowReadout {
     @SerialName("eta")
     data class Reading(val label: EtaLabelParts, val urgency: EtaUrgency, val stale: Boolean) :
         PlaceRowReadout
+
+    /** Not running: when it next sets off, as "from" or a day, and a time. */
+    @Serializable
+    @SerialName("starts")
+    data class Starts(val day: String, val time: String) : PlaceRowReadout
 
     @Serializable
     @SerialName("headway")
@@ -203,6 +223,7 @@ class PlaceDetailLabels(
     val routeCount: (Int) -> String,
     /** "north side", for an octant counted clockwise from 0 at north. */
     val side: (octant: Int) -> String,
+    val service: ServiceLabels,
 )
 
 /** [now] is epoch milliseconds, [here] the rider, [arrivedFromPole] the pole they tapped. */
@@ -223,7 +244,8 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
         ?.let { here -> members.associate { it.id to haversineMeters(here, it.location) } }
         .orEmpty()
     val grouped = members.size > 1
-    val byPole = routes.groupBy({ boardingPoleId(it.row.stopId, members) }) { placeRouteRow(it, opts) }
+    val (running, idle) = routes.map { it to startOf(it, detail.holidays, opts) }.partition { it.second == null }
+    val byPole = running.groupBy({ boardingPoleId(it.first.row.stopId, members) }) { placeRouteRow(it.first, null, opts) }
     val shown = orderPoles(
         members,
         opts.arrivedFromPole?.let { boardingPoleId(it, members) },
@@ -256,7 +278,8 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
                 rows = byPole.getValue(member.id),
             )
         },
-        rows = if (grouped) emptyList() else routes.map { placeRouteRow(it, opts) },
+        rows = if (grouped) emptyList() else running.map { placeRouteRow(it.first, null, opts) },
+        notRunning = idle.sortedBy { it.second }.map { (line, starts) -> placeRouteRow(line, starts, opts) },
         pins = placePins(detail, locale),
         incomplete = !detail.failed.isNullOrEmpty(),
     )
@@ -303,7 +326,14 @@ private fun placeSummary(
     ).joinToString("  ·  ")
 }
 
-private fun placeRouteRow(line: StopDetailLine, opts: PlaceDetailOptions): PlaceRouteRow {
+/** When a line that is not running next sets off. A bus on its way always wins over the timetable. */
+private fun startOf(line: StopDetailLine, holidays: List<String>?, opts: PlaceDetailOptions): Long? {
+    val onItsWay = line.row.eta?.arrivals.orEmpty()
+        .any { !etaView(it, opts.now, opts.policy.dueUnderSec).hasDeparted }
+    return if (onItsWay) null else nextServiceStart(line.services, opts.now, holidays.orEmpty())
+}
+
+private fun placeRouteRow(line: StopDetailLine, starts: Long?, opts: PlaceDetailOptions): PlaceRouteRow {
     val row = line.row
     val route = row.route
     val frequency = formatFrequency(route.service?.headway, route.service?.hours, opts.locale)
@@ -315,7 +345,11 @@ private fun placeRouteRow(line: StopDetailLine, opts: PlaceDetailOptions): Place
         routeNo = route.routeNo,
         destination = displayName(route.destination[opts.locale]).label,
         remark = remarkView(row.eta?.remark, opts.locale, row.eta?.remarkKind),
+        service = servicePattern(route.routeNo, line.services)
+            ?.let { ServiceMark(it.night, serviceNote(it, opts.labels.service)) },
         readout = when {
+            starts != null -> serviceStartText(starts, opts.now, opts.labels.service)
+                .let { PlaceRowReadout.Starts(it.day, it.time) }
             row.eta != null -> etaReadout(row.eta, opts.locale, opts.now, opts.policy)
                 .let { PlaceRowReadout.Reading(it.label, it.urgency, it.stale) }
             frequency != null -> PlaceRowReadout.Headway(frequency)

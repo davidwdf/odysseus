@@ -1,5 +1,6 @@
 package hk.nextbus.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -21,11 +22,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import hk.nextbus.app.Fix
 import hk.nextbus.app.R
 import hk.nextbus.app.RouteViewModel
 import hk.nextbus.app.Silence
@@ -75,6 +80,7 @@ import hk.nextbus.kernel.routeDetailView
 import hk.nextbus.kernel.routeMarkers
 import hk.nextbus.tokens.NextBusTokens.Radius
 import kotlin.math.sqrt
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /** The facts sit above the stops in the list. */
@@ -84,6 +90,7 @@ private const val FIRST_STOP = 1
 fun RouteScreen(
     model: RouteViewModel,
     tap: RouteTap,
+    rider: Flow<Fix>,
     online: StateFlow<Boolean>,
     onBack: () -> Unit,
     onStop: (poleId: String) -> Unit,
@@ -106,6 +113,7 @@ fun RouteScreen(
     }
     val found = state.found
     var tappedStop by rememberSaveable { mutableStateOf<Int?>(null) }
+    var mapped by rememberSaveable { mutableStateOf(false) }
     var tappedFact by rememberSaveable { mutableStateOf<RouteFactKey?>(null) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -117,7 +125,9 @@ fun RouteScreen(
             if (state.gone) QuietLine(stringResource(R.string.noLongerListed))
             return@Column
         }
-        Header(view.header, tap, onBack, model::reverse)
+        Header(view.header, tap, mapped, { mapped = !mapped }, onBack, model::reverse)
+        BackHandler(mapped) { mapped = false }
+        LaunchedEffect(found.route.id, mapped) { if (mapped) model.trace() }
         val notice = board.notice(view.lastUpdatedIso, connected)
         Notice(notice)
         Hairline()
@@ -131,7 +141,8 @@ fun RouteScreen(
         val buses = state.buses?.markers
         val tokens = rememberBuses(found.route.id, buses)
         val labels = remember(resources) { resources.routeLabels() }
-        Box(Modifier.fillMaxSize()) {
+        if (mapped) RouteMap(found, state.path, view.hereIndex, rider, { tappedStop = view.stops[it].seq }, Modifier.fillMaxSize())
+        else Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), list, listPadding()) {
                 item("facts") { Facts(view.facts) { tappedFact = it } }
                 itemsIndexed(view.stops, key = { _, row -> row.seq }) { i, row ->
@@ -181,6 +192,8 @@ private val HeaderRow = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(ho
 private fun Header(
     header: RouteJourneyHeader,
     tap: RouteTap,
+    mapped: Boolean,
+    onMap: () -> Unit,
     onBack: () -> Unit,
     onReverse: () -> Unit,
 ) = Row(
@@ -211,6 +224,15 @@ private fun Header(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+    val map = stringResource(R.string.routePathLabel)
+    IconToggleButton(
+        mapped,
+        { onMap() },
+        Modifier.semantics { contentDescription = map },
+        colors = IconButtonDefaults.iconToggleButtonColors(checkedContainerColor = colorScheme.primary),
+    ) {
+        Glyph(R.drawable.ic_map, if (mapped) colorScheme.onPrimary else colorScheme.onSurface, 22.dp)
     }
     if (header.reverseId != null) {
         val label = stringResource(R.string.reverseDirection)
@@ -298,7 +320,7 @@ private fun StopRow(
                 row.name,
                 typography.bodyLarge.copy(fontWeight = if (row.here) FontWeight.SemiBold else FontWeight.Normal),
             )
-            Box(Modifier.padding(top = 2.dp)) {
+            Box(Modifier.padding(top = 4.dp)) {
                 when {
                     row.arrivals.isNotEmpty() -> Arrivals(row.arrivals)
                     silence == Silence.WAITING -> Row(
@@ -327,8 +349,8 @@ fun Arrivals(arrivals: List<RouteStopArrival>) = FlowRow(
 ) {
     arrivals.forEachIndexed { i, arrival ->
         Box(Modifier.alignByBaseline()) {
-            if (i == 0) EtaText(arrival.label, toneOf(arrival.urgency), typography.titleLarge)
-            else EtaText(arrival.label, colorScheme.onSurfaceVariant, typography.bodyMedium)
+            if (i == 0) EtaText(arrival.label, arrival.urgency, typography.titleLarge, flush = true)
+            else EtaText(arrival.label, arrival.urgency, typography.bodyMedium, quiet = true)
         }
     }
 }
@@ -366,7 +388,7 @@ private fun DrawScope.rail(
     drawPath(shape, outline, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round))
 }
 
-private fun nodeShape(kind: StopMarkerKind, centre: Offset, radius: Float) = Path().apply {
+internal fun nodeShape(kind: StopMarkerKind, centre: Offset, radius: Float) = Path().apply {
     val box = androidx.compose.ui.geometry.Rect(centre - Offset(radius, radius), Size(2 * radius, 2 * radius))
     when (kind) {
         StopMarkerKind.TERMINUS -> addRect(box)

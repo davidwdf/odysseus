@@ -55,6 +55,7 @@ export default defineConfig({
         'src/route-path.ts',
         'src/route-position.ts',
         'src/search.ts',
+        'src/service-hours.ts',
         'src/settings.ts',
         'src/stop-card.ts',
         'src/stop-detail.ts',

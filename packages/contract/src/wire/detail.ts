@@ -110,6 +110,12 @@ export const StopDetailSchema = z
       .describe(
         'Boarding points of this place whose upstream board did not answer, ordered by `stopId`; **absent when every board answered** (ADR-077). A route row whose `eta` is `null` and whose `stopId` appears here has no reading because we could not ask — not because nothing is due. **This field describes the moment this payload was built and must never be carried across a live merge:** `applyLiveEtasToStopDetail` replaces it from its own argument, so a subscription that has taken over becomes the authority (its `status: retrying` frames), rather than a stale list outliving the outage it describes.',
       ),
+    holidays: z
+      .array(z.string())
+      .optional()
+      .describe(
+        'Public holidays from yesterday to two weeks ahead, `YYYY-MM-DD`, for reading `service.runs`. Absent when there are none.',
+      ),
   })
   .meta({ id: 'StopDetail' })
 

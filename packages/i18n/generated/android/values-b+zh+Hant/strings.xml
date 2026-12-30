@@ -153,6 +153,7 @@
 	<string name="routeShowDetails">顯示路線詳情</string>
 	<string name="fareNoJoyYou">$2 計劃不適用於機場路線。</string>
 	<string name="fareFromHere">由此起</string>
+	<string name="mapBackgroundUnavailable">背景地圖未能載入</string>
 	<string name="mapShowMyLocation">顯示我的位置</string>
 	<string name="routeHideDetails">隱藏路線詳情</string>
 	<string name="routeStopsSheet">本路線的車站</string>
@@ -191,6 +192,13 @@
 	<string name="dayDaily">每日</string>
 	<string name="dayOther">其他日子</string>
 	<string name="daysShort">日,一,二,三,四,五,六</string>
+	<string name="dayNames">星期日,星期一,星期二,星期三,星期四,星期五,星期六</string>
+	<string name="daysMonSat">星期一至六</string>
+	<string name="daysWeekend">星期六、日及假日</string>
+	<string name="daysSunday">星期日及假日</string>
+	<string name="nightsOnly">只在夜間行駛</string>
+	<string name="notRunningNow">現時沒有服務</string>
+	<string name="startsFrom">由</string>
 	<string name="overviewTitle">路線概覽</string>
 	<string name="overviewJourney">全程時間</string>
 	<string name="overviewJourneyNote">全程預計時間 — 為時間表資料，並非即時。</string>

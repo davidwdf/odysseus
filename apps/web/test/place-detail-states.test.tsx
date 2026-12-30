@@ -32,7 +32,14 @@ import {
   type StopDetail,
 } from '@nextbus/core'
 import corpus from '@nextbus/core/spec/stop-detail.spec.json'
-import { CATALOGUE, type MessageKey, operatorName, poleSideLabel, t } from '@nextbus/i18n'
+import {
+  CATALOGUE,
+  type MessageKey,
+  operatorName,
+  poleSideLabel,
+  serviceLabels,
+  t,
+} from '@nextbus/i18n'
 import type { LocationState } from '@nextbus/ports'
 import { conformStates, type RenderedTree, type StatefulHarness } from '@nextbus/ui-spec'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -77,6 +84,7 @@ const FIXTURE: Record<string, string> = {
   unlocated: 'without-a-fix-the-distance-and-walk-stay-silent',
   imminentRows: 'a-served-policy-moves-the-imminence-band',
   dueRows: 'an-arrival-inside-the-minute-reads-due',
+  notRunning: 'lines-not-running-come-last',
 }
 
 function caseNamed(name: string): CorpusCase {
@@ -85,12 +93,13 @@ function caseNamed(name: string): CorpusCase {
   return found
 }
 
-/** The four words the screen composes with — the identical bundle, from the identical catalogue. */
+/** The words the screen composes with — the identical bundle, from the identical catalogue. */
 const labelsFor = (locale: Locale) => ({
   operator: (o: Parameters<typeof operatorName>[0]) => operatorName(o, locale),
   servedBy: t(locale, 'servedBy'),
   routeCount: (n: number) => `${n} ${t(locale, 'routesLabel')}`,
   side: (octant: number) => poleSideLabel(octant, locale),
+  service: serviceLabels(locale),
 })
 
 /** What the kernel says this case's screen contains — the same call the screen makes. */

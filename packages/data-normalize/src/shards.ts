@@ -177,6 +177,8 @@ export interface BuildManifest {
   /** Hash of the upstream dataset, so an unchanged crawl can skip republishing. */
   sourceHash: string
   builtAt: string
+  /** Public holidays, `YYYY-MM-DD`. Absent from a build published before 2026-12-30. */
+  holidays?: string[]
   counts: { places: number; aliases: number; routes: number; cells: number; stops: number }
 }
 

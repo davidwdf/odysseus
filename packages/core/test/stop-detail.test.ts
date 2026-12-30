@@ -21,6 +21,7 @@ import {
 import { poleFlagCode } from '../src/stop-name'
 import type { LatLng, Locale, OperatorId, ResolvedClientPolicy, StopDetail } from '../src/types'
 import { specCases } from './corpus'
+import { SERVICE_LABELS } from './service-labels'
 
 // One `describe` per `@spec` group in ../spec/stop-detail.spec.json.
 
@@ -267,6 +268,7 @@ describe('placeDetailView', () => {
     routeCount: (n: number) => `${n} routes`,
     side: (octant: number) =>
       `${['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'][octant]} side`,
+    service: SERVICE_LABELS,
   }
 
   interface Args {

@@ -20,6 +20,7 @@ private val SPECS = listOf(
     etaSpec,
     liveSpec,
     stopCardSpec,
+    serviceHoursSpec,
     stopDetailSpec,
     favouritesSpec,
     searchSpec,
