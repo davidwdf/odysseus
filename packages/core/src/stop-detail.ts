@@ -631,7 +631,7 @@ export interface PlaceDetailView {
   /** True when this place has more than one boarding point, so the rows are grouped under headings. */
   grouped: boolean
   /**
-   * **What is leaving here soon, from any kerb** — the screen's headline zone (`proposals/07` Q5, ADR-187).
+   * **What is leaving here soon, from any kerb** — the screen's headline zone (`proposals/08` Q5, ADR-187).
    *
    * Absent where there is no axis to draw, which `departureAxis` decides and this view does not second-guess:
    * fewer than `AXIS_MIN_DEPARTURES` readings inside the window. Absent is the common case at a quiet place
@@ -842,7 +842,7 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
     })),
   )
 
-  // ── The two zones above the list (`proposals/07` Q5, ADR-187) ────────────────────────────────
+  // ── The two zones above the list (`proposals/08` Q5, ADR-187) ────────────────────────────────
   //
   // The kerb badge on a token is **only drawn where the place has more than one kerb**, and that is the
   // same `grouped` the list below branches on rather than a second test of the same thing. At a one-kerb

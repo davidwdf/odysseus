@@ -321,7 +321,7 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext): Promis
   // differ only in how much of the place document they project. Two blocks would be two copies of a
   // clamp whose absence is a remote amplification from one query parameter, and the copies would agree
   // until one of them was tuned. `/v1/board` is meant to replace `/v1/nearby` once Home lands
-  // (`proposals/07`), so the pair is temporary by design and sharing the parsing is what makes the
+  // (`proposals/08`), so the pair is temporary by design and sharing the parsing is what makes the
   // removal a deletion.
   if (parts[0] === 'v1' && (parts[1] === 'nearby' || parts[1] === 'board')) {
     const wantsLines = parts[1] === 'board'

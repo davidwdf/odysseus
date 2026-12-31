@@ -229,7 +229,7 @@ describe('a navigation is announced, and focus goes with it', () => {
   it('hands focus to the screen when the control that opened it unmounts', () => {
     // **This replaces a tab-row assertion, and the swap is the finding.** The old test pinned "a control
     // that persists across the navigation keeps focus" — true of a tab in a bar that stays mounted, and
-    // no longer reachable: ADR-181's lenses render inside `TabsLayout`, so opening a pushed destination
+    // no longer reachable: ADR-196's lenses render inside `TabsLayout`, so opening a pushed destination
     // unmounts the very control that was pressed. Focus falls to `<body>` and the navigation moment
     // claims it, which is the same path the About row takes and the correct one.
     //

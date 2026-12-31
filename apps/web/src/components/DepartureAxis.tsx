@@ -23,7 +23,7 @@ const GUTTER = 34
 const LABEL_W = 30
 
 /**
- * **The time axis** — Place detail's headline zone (`proposals/07` Q5, ADR-187).
+ * **The time axis** — Place detail's headline zone (`proposals/08` Q5, ADR-187).
  *
  * ## It draws a value and computes nothing
  *

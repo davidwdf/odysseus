@@ -37,7 +37,7 @@ import { HereCard } from './home/HereCard'
 const EMPTY_IDS: readonly string[] = []
 
 /**
- * **Home** — the merge of Nearby and Favourites (`proposals/07`, ADR-177), measured against
+ * **Home** — the merge of Nearby and Favourites (`proposals/08`, ADR-192), measured against
  * `packages/contract/ui/home.spec.json`.
  *
  * ## Nothing below the `homeView` call decides anything
@@ -79,7 +79,7 @@ export function Home() {
   const poleIds = favouritePoleIds(saved)
 
   /**
-   * The board around the rider — `/v1/board`, not `/v1/nearby` (ADR-179).
+   * The board around the rider — `/v1/board`, not `/v1/nearby` (ADR-194).
    *
    * The difference is the chip strip: this endpoint sends each place's complete line-up, so a discovery
    * card's strip is whole and its "+N" expands in place. `homeView` reads either, so the choice is here
@@ -361,7 +361,7 @@ export function Home() {
   return (
     /**
      * **The map is the screen**, and the board floats over it — Route detail's shape, applied
-     * (`proposals/07` rung 3, ADR-183).
+     * (`proposals/08` rung 3, ADR-183).
      *
      * `fixed inset-0` rather than a tall scrolling page, for the reason the route screen gives: the map
      * is a layer, not a block in flow, and the only thing that scrolls is the list inside the sheet.

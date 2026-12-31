@@ -66,8 +66,8 @@ apps/web             Vite + plain React DOM — the renderer that REPLACES the E
                      (`src/map/MapSurface.tsx`) and shared by Home, Place detail and Route detail. A screen
                      never renders a map: it declares a `MapIntent` and the layer reconciles, and the
                      overlays are *painters* that render no DOM. `MiniMap` is deleted.
-                     **Since ADR-181 the front door is `Home`** — Nearby and Favourites merged into one
-                     ranked board (ADR-177) served by `/v1/board` (ADR-179), and the floating tab bar
+                     **Since ADR-196 the front door is `Home`** — Nearby and Favourites merged into one
+                     ranked board (ADR-192) served by `/v1/board` (ADR-194), and the floating tab bar
                      retired because its destinations dissolved into it. `Nearby.tsx` and `Favourites.tsx`
                      are still in the tree and still measured against their published specs, deliberately:
                      a native porter vendors those specs, so retiring one is a contract change rather than
@@ -83,7 +83,7 @@ apps/web             Vite + plain React DOM — the renderer that REPLACES the E
                      derives nothing, and a gate enforces that (ADR-068/069)
 apps/edge            Cloudflare Worker (ETA proxy, /v1/nearby and /v1/board — the same places, the second
                      also carrying each one's COMPLETE line-up, and the one the first is meant to grow into
-                     (ADR-179) — /v1/etas/:id and /v1/etas?ids=… — the
+                     (ADR-194) — /v1/etas/:id and /v1/etas?ids=… — the
                      batch one round of a live subscription is fetched in, ADR-079 — /v1/tiles,
                      /v1/health; reads precomputed dataset shards from KV/R2 — ADR-055; and /v1/live,
                      the ETA socket served by the sharded, hibernating `EtaHub` DO — ADR-056)

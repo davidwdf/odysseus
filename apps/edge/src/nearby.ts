@@ -68,7 +68,7 @@ export async function nearby(
  *
  * `/v1/nearby` sends a place's readings and a `routeCount`, which is enough to say *"six of twenty-six ·
  * +20 more"* honestly and not enough to say **which** twenty. That was the right trade while a card
- * showed a shortlist of arrivals. It is the wrong one for Home's chip strip (`proposals/07`), whose
+ * showed a shortlist of arrivals. It is the wrong one for Home's chip strip (`proposals/08`), whose
  * second half is *every route that stops here, as a badge with no time on it* — the whole point being
  * that nothing is chosen on the rider's behalf. With only a count, one half of Home's board can expand
  * its strip and the other cannot, and a rider sees that.

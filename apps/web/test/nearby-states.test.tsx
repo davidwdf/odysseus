@@ -301,7 +301,7 @@ describe('apps/web conforms to Nearby’s published spec, state by state', () =>
       // `ComponentSpecSchema` when it is *emitted* — `pnpm test` in `packages/contract` fails on a file that
       // does not parse — so the schema is the gate and TypeScript's inference of a JSON literal is not. That
       // inference also cannot see through a discriminated node (`oneOf` with a case that draws nothing), which
-      // is a real shape in `stop-row.spec.json` since ADR-177's catchability marker.
+      // is a real shape in `stop-row.spec.json` since ADR-192's catchability marker.
       const findings = conformStates(specs as ComponentSpec, harness, {
         StopRow: stopRowSpec as ComponentSpec,
       }).filter(

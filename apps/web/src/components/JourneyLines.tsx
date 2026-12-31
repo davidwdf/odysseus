@@ -94,7 +94,7 @@ export function JourneyLines({
           </span>
         </span>
         {/* `data-journey-destination` is a handle, not a hook: `RouteContextCard` measures this line on a
-            collapse so the card can carry it to where the island's line will be (ADR-178). A data
+            collapse so the card can carry it to where the island's line will be (ADR-193). A data
             attribute rather than a ref through three components, and rather than a class, because it is
             an address rather than a style. */}
         <span className="flex items-center" style={{ height: SLOT }}>

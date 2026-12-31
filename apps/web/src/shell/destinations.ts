@@ -49,7 +49,7 @@ export interface ChromeDestination extends Destination {
 }
 
 /**
- * **The roots — and since ADR-181 there is exactly one.**
+ * **The roots — and since ADR-196 there is exactly one.**
  *
  * The bottom tab bar is gone, and not because the chrome was disliked: its destinations dissolved. With
  * Nearby and Favourites merged into Home, *Saved* became a section of the screen a tab for it would
@@ -64,7 +64,7 @@ export const TABS: readonly ChromeDestination[] = [
   { path: '/', titleKey: 'homeTitle', icon: MapPin },
 ]
 
-/** Home's path — the merged board (ADR-177), and the shell's fallback for an unknown one. */
+/** Home's path — the merged board (ADR-192), and the shell's fallback for an unknown one. */
 export const NEARBY_PATH = '/'
 export const HOME_PATH = NEARBY_PATH
 
@@ -72,7 +72,7 @@ export const HOME_PATH = NEARBY_PATH
 export const SETTINGS_PATH = '/settings'
 
 /**
- * Settings as a **pushed** destination with a floating lens, since ADR-181 took the tab bar away.
+ * Settings as a **pushed** destination with a floating lens, since ADR-196 took the tab bar away.
  *
  * It was a tab because there were three of them and it was the third. It is reached from a lens now, and
  * that is a demotion it earns: it is the least-opened screen in the app, and it was taking a third of the

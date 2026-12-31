@@ -7176,7 +7176,7 @@
         },
         {
           "name": "a-board-place-draws-its-whole-line-up-and-hides-nothing",
-          "why": "What `/v1/board` buys (ADR-179). With `lines` the strip is every route at the place and `chipsMore` falls out at zero, so the '+N' badge can expand in place. The same place from `/v1/nearby` — the case above it — draws only the lines that happen to have a bus due and carries the rest as a remainder. One rule, two inputs; this row is the evidence that moving the client to the new endpoint needs no kernel change.",
+          "why": "What `/v1/board` buys (ADR-194). With `lines` the strip is every route at the place and `chipsMore` falls out at zero, so the '+N' badge can expand in place. The same place from `/v1/nearby` — the case above it — draws only the lines that happen to have a bus due and carries the rest as a remainder. One rule, two inputs; this row is the evidence that moving the client to the new endpoint needs no kernel change.",
           "args": {
             "saved": [],
             "places": [],

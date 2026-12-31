@@ -4,7 +4,7 @@ import { BACK_LENS_INSET, BACK_LENS_SIZE } from '../../shell/BackButton'
 import { CONTENT_INSET_TOP } from '../../shell/layout'
 
 /**
- * **Where you are** — Home's floating card, over the map (`proposals/07` Q4, option A, ADR-183).
+ * **Where you are** — Home's floating card, over the map (`proposals/08` Q4, option A, ADR-183).
  *
  * ## What it says, and why that was a choice between three
  *

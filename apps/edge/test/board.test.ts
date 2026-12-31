@@ -7,7 +7,7 @@ import worker from '../src/index'
 import { linesOf } from '../src/nearby'
 import { datasetJson, kmbStopEtaJson, ORIGIN } from './fixtures'
 
-// `/v1/board` — the endpoint `/v1/nearby` is meant to grow into (ADR-179).
+// `/v1/board` — the endpoint `/v1/nearby` is meant to grow into (ADR-194).
 //
 // `wire-conformance` already proves the response satisfies `BoardPlace` and carries no undocumented
 // field. What it cannot prove is the **invariant a consumer will assume the moment it sees both

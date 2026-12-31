@@ -90,7 +90,7 @@ export interface DataSource {
   getNearby(at: LatLng, radiusM: number): Promise<NearbyStop[]>
   /**
    * The same places as {@link getNearby}, each carrying its **complete line-up** as well as its
-   * readings (ADR-179) — what Home's board is drawn from.
+   * readings (ADR-194) — what Home's board is drawn from.
    *
    * **A second method rather than a flag, for the same reason it is a second endpoint**: the payloads
    * genuinely differ, the old one has callers that must not pay for the new one, and retiring it once

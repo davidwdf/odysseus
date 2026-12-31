@@ -171,7 +171,7 @@ export const BoardLineSchema = z
  * **What it adds, and the defect it exists to close.** `/v1/nearby` sends a place's *readings* plus a
  * `routeCount`, so a client can say "six of twenty-six · +20 more" honestly but cannot say **which**
  * twenty. That was fine while a card showed a shortlist of arrivals; it is not fine for Home's chip
- * strip (`proposals/07`), where the card's second half is *every route that stops here, as a badge with
+ * strip (`proposals/08`), where the card's second half is *every route that stops here, as a badge with
  * no time on it* — precisely so nothing has to be chosen on the rider's behalf. With only a count, one
  * half of Home's board can expand its strip and the other cannot, which is a difference a rider sees.
  *

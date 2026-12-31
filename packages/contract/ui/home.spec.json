@@ -126,7 +126,7 @@
               {
                 "name": "moreLines",
                 "when": "chipsMore",
-                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).",
+                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).",
                 "text": {
                   "message": "homeMoreLines",
                   "args": {
@@ -167,7 +167,7 @@
               {
                 "name": "moreLines",
                 "when": "chipsMore",
-                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).",
+                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).",
                 "text": {
                   "message": "homeMoreLines",
                   "args": {
@@ -217,7 +217,7 @@
               {
                 "name": "moreLines",
                 "when": "chipsMore",
-                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).",
+                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).",
                 "text": {
                   "message": "homeMoreLines",
                   "args": {
@@ -305,7 +305,7 @@
               {
                 "name": "moreLines",
                 "when": "chipsMore",
-                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).",
+                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).",
                 "text": {
                   "message": "homeMoreLines",
                   "args": {
@@ -412,7 +412,7 @@
               {
                 "name": "moreLines",
                 "when": "chipsMore",
-                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).",
+                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).",
                 "text": {
                   "message": "homeMoreLines",
                   "args": {
@@ -636,7 +636,7 @@
               {
                 "name": "moreLines",
                 "when": "chipsMore",
-                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).",
+                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).",
                 "text": {
                   "message": "homeMoreLines",
                   "args": {
@@ -677,7 +677,7 @@
               {
                 "name": "moreLines",
                 "when": "chipsMore",
-                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).",
+                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).",
                 "text": {
                   "message": "homeMoreLines",
                   "args": {
@@ -764,7 +764,7 @@
               {
                 "name": "moreLines",
                 "when": "chipsMore",
-                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).",
+                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).",
                 "text": {
                   "message": "homeMoreLines",
                   "args": {
@@ -805,7 +805,7 @@
               {
                 "name": "moreLines",
                 "when": "chipsMore",
-                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).",
+                "why": "Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).",
                 "text": {
                   "message": "homeMoreLines",
                   "args": {

@@ -1,6 +1,6 @@
 # Home mockups — Q4 and Q5
 
-> Built 2026-09-20 for [`proposals/07 §11`](../../07-home-and-a-shared-design-language.md), the two questions
+> Built 2026-09-20 for [`proposals/08 §11`](../../08-home-and-a-shared-design-language.md), the two questions
 > left open after the owner approved rungs 1–3. Same shape as
 > [`mockups/route-detail/`](../route-detail/README.md), which settled Route detail in five rounds: a
 > self-contained HTML file per question, opened straight from disk, no build step and no server.
@@ -183,5 +183,5 @@ that is now settled rather than options to compare.
 - **"now" → "Due"**, matching the app's own word for a bus under a minute away.
 - **Boarding-point codes are real** — `ST510`, `GM1247` — not the two-character placeholders round 3
   invented. The kerb badge is what stops the timeline duplicating the list, so it has to fit a real code.
-- **The map is the shell's**, drawn dashed here to say so: `proposals/07 §7e` is the model, and Place detail
+- **The map is the shell's**, drawn dashed here to say so: `proposals/08 §7e` is the model, and Place detail
   becomes the second screen in the header taxonomy's `map` row.

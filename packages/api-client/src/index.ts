@@ -151,7 +151,7 @@ export class EdgeClient implements DataSource {
   }
 
   /**
-   * The board: the same places, plus every line that stops at each (ADR-179).
+   * The board: the same places, plus every line that stops at each (ADR-194).
    *
    * One extra round trip is *not* what this costs — it replaces the `/v1/nearby` call rather than
    * joining it. The edge answers both from the same place documents it already reads; the difference

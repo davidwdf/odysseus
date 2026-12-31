@@ -98,7 +98,7 @@ const KERB_GROUPS: SlotNode = {
 }
 
 /**
- * **The time axis** — the headline zone, and everything in it (`proposals/07` Q5, ADR-187).
+ * **The time axis** — the headline zone, and everything in it (`proposals/08` Q5, ADR-187).
  *
  * Declared as a factory rather than a constant because exactly one thing differs between the two states
  * that draw it: the subtitle names *any boarding point* at a merged place and does not at a lone stop,
@@ -297,7 +297,7 @@ export const PLACE_DETAIL_SPEC: ComponentSpec = {
     },
 
     /**
-     * A lone stop busy enough for a headline: the axis, then the flat list (`proposals/07` Q5).
+     * A lone stop busy enough for a headline: the axis, then the flat list (`proposals/08` Q5).
      *
      * **The floor is met here and the badge is not drawn**, which is the pair of decisions this state
      * exists to pin. Three placeable buses is `AXIS_MIN_DEPARTURES` exactly — below it there is no axis at

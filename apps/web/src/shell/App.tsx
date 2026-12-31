@@ -102,7 +102,7 @@ export const routes = [
         handle: pushed,
       })),
       /*
-        **The address of a screen that no longer exists** (ADR-181). `/favorites` was a tab; its content
+        **The address of a screen that no longer exists** (ADR-196). `/favorites` was a tab; its content
         is a section of Home now. The path stays because a rider may have bookmarked or installed to it,
         and a URL a rider kept is a URL that must keep working — the same rule ADR-127 applies to an ADR
         number, one layer out. `replace`, so Back does not bounce off the forwarding address.
@@ -194,7 +194,7 @@ function NavigationMoment() {
 
 /** The tab group: the tab bar, plus the room every screen inside it must leave for the bar. */
 /**
- * The layout a **root** destination renders inside — one screen, since ADR-181 retired the tab bar.
+ * The layout a **root** destination renders inside — one screen, since ADR-196 retired the tab bar.
  *
  * It keeps its name and its shape. The bar is gone but the two things this wrapper exists for are not:
  * a root screen still has to leave the bottom edge clear (the search lens floats there, at exactly the

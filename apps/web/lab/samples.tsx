@@ -187,7 +187,7 @@ const FEED_NOTICE_STATES: Record<FeedNoticeView['kind'], Sample> = {
 }
 
 /**
- * The saved flag on a route chip's corner — the shape `proposals/07`'s Home puts it in, previewed here
+ * The saved flag on a route chip's corner — the shape `proposals/08`'s Home puts it in, previewed here
  * **before** `RouteChip` grows a `saved` prop, so the owner's open question from `docs/07` ("does it
  * survive the operator liveries and dark mode at chip size?") can be answered by looking rather than by
  * shipping it first. The offsets are the ones a `saved` prop would bake in.
@@ -242,7 +242,7 @@ export const SAMPLES: readonly SampleGroup[] = [
     samples: [
       {
         state: 'on a card — halo bg',
-        how: 'The Home card’s shape (proposals/07): the flag laps a route chip whose card background is `--bg`, so the halo is `--bg`. All four operator liveries at once, which is the open question `docs/07` has carried for months — check the CTB yellow and the GMB green in particular, and switch the gallery to dark.',
+        how: 'The Home card’s shape (proposals/08): the flag laps a route chip whose card background is `--bg`, so the halo is `--bg`. All four operator liveries at once, which is the open question `docs/07` has carried for months — check the CTB yellow and the GMB green in particular, and switch the gallery to dark.',
         render: () => <EveryLivery halo="bg" />,
       },
       {

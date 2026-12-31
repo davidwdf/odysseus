@@ -93,7 +93,7 @@ the `DataSource` interface and the UI do not change.
 
 ## Realtime & data quality
 - [x] ✅ **`/v1/nearby` sends a place's `routeCount` but not its route list** — **closed 2026-09-20 by
-      [ADR-179](./08-decision-log.md#adr-179--v1board-the-endpoint-v1nearby-is-meant-to-grow-into)**, at the
+      [ADR-194](./08-decision-log.md#adr-194--v1board-the-endpoint-v1nearby-is-meant-to-grow-into)**, at the
       owner's direction: a **new endpoint** (`/v1/board`) rather than a field on the old one, so existing
       clients keep their payload byte for byte and retiring `/v1/nearby` once Home ships is deleting a
       route rather than migrating a shape. `homeView` needed no change — the rule was already *"chips are
@@ -103,7 +103,7 @@ the `DataSource` interface and the UI do not change.
       service-type variants, which are one rider line, so `lines.length` would have exceeded `routeCount`.
       · Original wording ↓
 - [ ] ~~🟠 `/v1/nearby` sends a place's `routeCount` but not its route list~~ — found by
-      [ADR-177](./08-decision-log.md#adr-177--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number)
+      [ADR-192](./08-decision-log.md#adr-192--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number)
       while building Home's chip strip. A card's strip is *every route at this place, as a badge with no
       reading*, and a **saved** card can draw it in full because `StopDetail.routes` is the complete list. A
       **discovery** card cannot: `/v1/nearby` publishes the readings plus a count, so its chips are the lines
@@ -194,7 +194,7 @@ Recorded so they're not forgotten — each needs **thinking through / designing*
 Place/Stop detail with `hideWhenEmpty`, and the only way to *add* one is the route-schematic action sheet.
 
 - [x] ✅ **Move the favourite indicator onto the route badge itself** — **done 2026-09-20**
-      ([`proposals/07 §0c`](./proposals/07-home-and-a-shared-design-language.md)), and **half-done**. The mark
+      ([`proposals/08 §0c`](./proposals/08-home-and-a-shared-design-language.md)), and **half-done**. The mark
       itself is settled and extracted: `apps/web/src/components/SavedFlag.tsx`, the **two-star cut-out** the
       rail has drawn on a saved stop's node since WP6-6 — *"a slightly larger star filled with whatever the
       flag stands on, behind the accent one"* — which is exactly what the owner asked for, so this was an
@@ -796,7 +796,7 @@ written down.
       ⚠️ **No suite in this repo can see a collapse** (jsdom has no `IntersectionObserver`), so any rule
       agreed here needs its enforcement designed with it or it is prose.
 - [ ] 🟠 **Does the app need a bottom tab bar? — the owner's brainstorm, and the biggest question on this
-      list.** ▶ **Taken up 2026-09-09 in [`proposals/07`](./proposals/07-home-and-a-shared-design-language.md)**,
+      list.** ▶ **Taken up 2026-09-09 in [`proposals/08`](./proposals/08-home-and-a-shared-design-language.md)**,
       which resumes this row now that Route detail exists to be copied from, and answers the merge half of it:
       *five of the seventeen states the two specs declare are an apology the other screen could have answered*.
       The owner answered three the same day — **merge, rungs 1–3, Home gets a map** — and two remain open
@@ -907,7 +907,7 @@ written down.
       shipped build at **Mong Kok Station, Argyle Centre** — five kerbs, 32 routes — at a busy hour:
       thirteen buses inside the ten-minute window, so the zone is `13 × 44 px` ≈ **570 px tall** and is a
       second list rather than the headline ADR-187 says it is. Everything in it is correct and nothing is
-      hidden; it is simply long. `proposals/07 §7c` predicted this shape at thirty minutes and the window
+      hidden; it is simply long. `proposals/08 §7c` predicted this shape at thirty minutes and the window
       was set to ten to avoid it — at this place ten is still too many.
 
       **The option worth costing is an adaptive window**, and it is available precisely because the axis

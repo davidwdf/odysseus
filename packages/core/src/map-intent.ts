@@ -1,4 +1,4 @@
-// What a screen asks of the shared map — `proposals/07` H-7b, ADR-189.
+// What a screen asks of the shared map — `proposals/08` H-7b, ADR-189.
 //
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
 // corpus in `../spec/map-intent.spec.json`, which the Swift and Kotlin suites read from the same bytes.

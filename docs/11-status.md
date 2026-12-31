@@ -4,7 +4,7 @@
 
 ## 🟢 Snapshot 2026-09-21 (latest) — One map for the whole app, and five defects nobody could see
 
-> **Shipped:** ADR-188, ADR-189 — `proposals/07`'s **H-7b**, its last open row, at the owner's direction.
+> **Shipped:** ADR-188, ADR-189 — `proposals/08`'s **H-7b**, its last open row, at the owner's direction.
 > **Every row of that proposal is now closed.**
 >
 > ### What a rider sees now
@@ -74,7 +74,7 @@
 
 ## 🟢 Snapshot 2026-09-21 — Place detail gets the time axis: three zones, glance → decide → look up
 
-> **Shipped:** ADR-187 — `proposals/07`'s **H-10**, the last rung-4 row, taken on its own after rungs 1–3
+> **Shipped:** ADR-187 — `proposals/08`'s **H-10**, the last rung-4 row, taken on its own after rungs 1–3
 > at the owner's direction. Q5 is answered: the time axis is worth drawing, and it lives on Place detail.
 >
 > ### What a rider sees now
@@ -113,7 +113,7 @@
 >
 > ### Where to continue
 >
-> **H-7b — lift the map to a shell layer — is the last open row of `proposals/07`, and it is unchanged by
+> **H-7b — lift the map to a shell layer — is the last open row of `proposals/08`, and it is unchanged by
 > this one.** Place detail still draws `MiniMap`'s grid of `<img>` tiles beside `PlacesMap`'s real map, and
 > its header is still `collapsing` rather than `map`. §7e's argument still holds: derive `MapIntent` from
 > what **two** screens ask of it, prototype View Transitions against a persistent WebGL canvas first.
@@ -121,7 +121,7 @@
 
 ## 🟢 Snapshot 2026-09-21 — Home: Nearby and Favourites are one screen, and the tab bar is gone
 
-> **Shipped:** ADR-169, 177, 179, 181, 183, 185, 186 — eleven commits, `proposals/07` rungs 1–3.
+> **Shipped:** ADR-169, 192, 194, 196, 183, 185, 186 — eleven commits, `proposals/08` rungs 1–3.
 > The owner asked to revamp Nearby/Favourites and to carry Route detail's design language outward. Four
 > rounds of mockups settled the design; the build is done to the end of rung 3.
 >
@@ -133,7 +133,7 @@
 > A floating card says where you are; Settings and Search are floating lenses. **There is no tab bar.**
 > `/favorites` redirects. Nearby and Favourites are unreachable but still in the tree with their specs
 > and suites intact — a native porter vendors those specs, so retiring one is a contract change rather
-> than a tidy-up (ADR-181 decision 1), and that is the next thing to close once a native client has Home.
+> than a tidy-up (ADR-196 decision 1), and that is the next thing to close once a native client has Home.
 >
 > ### The finding that settled the merge, and it was not aesthetic
 >
@@ -190,7 +190,7 @@
 >
 > ### What is open, in the order I would take it
 >
-> 1. **No way to save a route from Home** (`proposals/07` H-4b) — the largest rider-facing gap left. The
+> 1. **No way to save a route from Home** (`proposals/08` H-4b) — the largest rider-facing gap left. The
 >    app shows a rider every route around them and the only save affordance is the route schematic's
 >    sheet. `docs/07` says it wants designing before code, and it is one piece of work with the "better
 >    way to favourite from the stop screen" row.

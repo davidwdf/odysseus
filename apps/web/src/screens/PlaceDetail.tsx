@@ -290,7 +290,7 @@ export function PlaceDetail() {
      *
      * `fixed inset-0` rather than a tall scrolling page: the map is a layer the shell owns, not a block in
      * this document's flow, and the only thing that scrolls is the list inside the sheet. That is the
-     * change §0c of `proposals/07` predicted — *"Place detail stops being `collapsing` and becomes
+     * change §0c of `proposals/08` predicted — *"Place detail stops being `collapsing` and becomes
      * `map`"* — and the header taxonomy entry moved with it.
      */
     /*
@@ -358,7 +358,7 @@ export function PlaceDetail() {
               <FeedNotice notice={notice} />
 
               {/*
-            **The three zones, in the order a rider reads them** (`proposals/07` Q5, ADR-187): glance,
+            **The three zones, in the order a rider reads them** (`proposals/08` Q5, ADR-187): glance,
             then decide, then look up. The axis says what is leaving here soon from any boarding point;
             the saved zone says what about the routes you actually take; the grouped list says which kerb
             to stand at and what else goes from it. None is a restatement of another, which is the test

@@ -132,7 +132,7 @@ export const CATALOGUE = {
     'zh-Hans': '附近的车站',
   },
 
-  // ── Home (proposals/07, ADR-177) ───────────────────────────────────────────────────────────────
+  // ── Home (proposals/08, ADR-192) ───────────────────────────────────────────────────────────────
   // The merged board. Nearby's and Favourites' own strings stay where they are: both screens keep
   // their published specs until the redesign retires them, and a string shared by a screen that is
   // going away and one that is arriving is a string that cannot be reworded for either.
@@ -164,7 +164,7 @@ export const CATALOGUE = {
     'zh-Hans': '附近',
   },
   /**
-   * The marker on a saved route whose bus can still be caught — but only just (ADR-177 decision 4).
+   * The marker on a saved route whose bus can still be caught — but only just (ADR-192 decision 4).
    *
    * **Words, not a number.** The band is `arrival − walk` and both inputs are approximations, so
    * printing the difference would claim a precision neither has. This says the one thing the
@@ -209,7 +209,7 @@ export const CATALOGUE = {
   /**
    * The line above the saved list when there is no position.
    *
-   * The office case (`proposals/07 §0`): a rider checking a stop they are deliberately not at. The
+   * The office case (`proposals/08 §0`): a rider checking a stop they are deliberately not at. The
    * screen is not broken and must not apologise — it simply cannot rank by distance, and says so.
    */
   /** The card's anchor line — a *stop* name, so the preposition is what keeps it honest. */
@@ -621,7 +621,7 @@ export const CATALOGUE = {
     'zh-Hans':
       '这些是巴士公司的提示，按对方原文显示，因此措辞并不固定。凡提到“原定”“预定”或“未开出”，即表示该时间根据时间表（准确度低于实时估算）；“尾班车”则标示当天最后一班车。其他提示会照原文显示。',
   },
-  // Place detail's time axis and saved zone (proposals/07 Q5, ADR-187)
+  // Place detail's time axis and saved zone (proposals/08 Q5, ADR-187)
   /**
    * The axis's own caption — what the zone above the list is.
    *

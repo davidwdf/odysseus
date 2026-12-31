@@ -1,4 +1,4 @@
-// The DOM renderer's Home conformance suite: it drives the published spec (ADR-177/180) —
+// The DOM renderer's Home conformance suite: it drives the published spec (ADR-192/195) —
 // `packages/contract/ui/home.spec.json`, eleven states, all eleven projected.
 //
 // WHAT IS DIFFERENT ABOUT THIS SCREEN
@@ -369,7 +369,7 @@ describe('apps/web conforms to Home’s published spec, state by state', () => {
       // `ComponentSpecSchema` when it is *emitted* — `pnpm test` in `packages/contract` fails on a file that
       // does not parse — so the schema is the gate and TypeScript's inference of a JSON literal is not. That
       // inference also cannot see through a discriminated node (`oneOf` with a case that draws nothing), which
-      // is a real shape in `stop-row.spec.json` since ADR-177's catchability marker.
+      // is a real shape in `stop-row.spec.json` since ADR-192's catchability marker.
       const findings = conformStates(homeSpec as ComponentSpec, harness, {
         StopRow: stopRowSpec as ComponentSpec,
       }).filter(

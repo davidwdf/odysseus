@@ -13,7 +13,7 @@ import type { BoardPlace, LatLng, OperatorId, StopDetail } from './types'
 
 /**
  * **Home's board** — the merge of Nearby and Favourites into one screen
- * (`docs/proposals/07`).
+ * (`docs/proposals/08`).
  *
  * ## Why this is a merge and not a bigger list
  *
@@ -105,7 +105,7 @@ export interface HomeCard extends StopCardView {
   /**
    * Routes at this place beyond `chips` — the honest remainder, never a silent filter.
    *
-   * **Zero on every card served by `/v1/board`** (ADR-179), which sends each place's complete line-up —
+   * **Zero on every card served by `/v1/board`** (ADR-194), which sends each place's complete line-up —
    * so the strip is whole and the "+N" badge has nothing to hide. It is non-zero only against
    * `/v1/nearby`, which publishes a place's readings and a `routeCount` but not its route list: there
    * the chips are the lines among the readings and this is everything else. Both are honest; one is
@@ -150,7 +150,7 @@ export interface HomeInput {
   /**
    * The places around the rider, in whatever order they arrived.
    *
-   * `/v1/board`'s answer (ADR-179), whose places carry their complete line-up — but typed so
+   * `/v1/board`'s answer (ADR-194), whose places carry their complete line-up — but typed so
    * `/v1/nearby`'s do too, because a `NearbyStop` **is** a `BoardPlace` with `lines` absent. That is
    * what makes the endpoint swap boring: it changes which arm of `nearbyCard` runs and nothing else.
    */

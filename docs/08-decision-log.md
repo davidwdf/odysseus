@@ -196,12 +196,6 @@ next number; we don't delete superseded ones, we mark them `Superseded by ADR-NN
 | [173](#adr-173--the-clamp-that-ate-an-animation-and-a-marquee-measured-in-speed-rather-than-in-time) | The clamp that ate an animation, and a marquee measured in speed rather than in time | Accepted |
 | [174](#adr-174--the-collapse-keeps-its-content-while-the-box-closes-over-it-and-a-marquee-that-parks) | The collapse keeps its content while the box closes over it, and a marquee that parks | Accepted |
 | [175](#adr-175--the-top-edge-travels-with-the-box-and-the-leading-fade-is-a-displacement) | The top edge travels with the box, and the leading fade is a displacement | Accepted |
-| [176](#adr-176--a-state-set-in-an-effect-is-a-frame-of-the-old-layout-and-a-fade-is-a-claim-about-what-is-hidden) | A state set in an effect is a frame of the old layout, and a fade is a claim about what is hidden | Accepted |
-| [177](#adr-177--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number) | `homeView`: the merge is a ranking rule, and "catch it" is a band rather than a number | Accepted |
-| [178](#adr-178--the-card-carries-its-own-destination-into-the-island-and-a-tap-turns-the-name-round) | The card carries its own destination into the island, and a tap turns the name round | Accepted |
-| [179](#adr-179--v1board-the-endpoint-v1nearby-is-meant-to-grow-into) | `/v1/board`: the endpoint `/v1/nearby` is meant to grow into | Accepted |
-| [180](#adr-180--a-loops-header-draws-the-turn-and-a-mask-that-assumes-home-is-wrong-wherever-the-name-has-stopped) | A loop's header draws the turn, and a mask that assumes home is wrong wherever the name has stopped | Accepted |
-| [181](#adr-181--home-replaces-nearby-and-favourites-and-the-tab-bar-retires-because-its-destinations-dissolved) | Home replaces Nearby and Favourites, and the tab bar retires because its destinations dissolved | Accepted |
 | [182](#adr-182--the-box-collapses-around-its-own-centre-and-what-moves-is-the-box) | The box collapses around its own centre, and what moves is the box | Accepted |
 | [183](#adr-183--home-becomes-map-backed-and-the-taxonomys-empty-cell-is-filled-rather-than-stretched) | Home becomes map-backed, and the taxonomy's empty cell is filled rather than stretched | Accepted |
 | [184](#adr-184--the-collapse-is-the-expand-played-backwards) | The collapse is the expand played backwards | Accepted |
@@ -211,6 +205,12 @@ next number; we don't delete superseded ones, we mark them `Superseded by ADR-NN
 | [188](#adr-188--a-saved-row-wears-the-mark-on-its-badge-and-the-control-in-one-zone) | A saved row wears the mark on its badge and the control in one zone | Accepted |
 | [189](#adr-189--one-map-for-the-whole-app-the-camera-is-a-value-and-the-screens-stopped-owning-a-map) | One map for the whole app: the camera is a value, and the screens stopped owning a map | Accepted |
 | [190](#adr-190--transparent-to-the-eye-is-not-transparent-to-a-press-and-back-restores-the-camera-you-left) | Transparent to the eye is not transparent to a press, and Back restores the camera you left | Accepted |
+| [191](#adr-191--a-state-set-in-an-effect-is-a-frame-of-the-old-layout-and-a-fade-is-a-claim-about-what-is-hidden) | A state set in an effect is a frame of the old layout, and a fade is a claim about what is hidden | Accepted |
+| [192](#adr-192--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number) | `homeView`: the merge is a ranking rule, and "catch it" is a band rather than a number | Accepted |
+| [193](#adr-193--the-card-carries-its-own-destination-into-the-island-and-a-tap-turns-the-name-round) | The card carries its own destination into the island, and a tap turns the name round | Accepted |
+| [194](#adr-194--v1board-the-endpoint-v1nearby-is-meant-to-grow-into) | `/v1/board`: the endpoint `/v1/nearby` is meant to grow into | Accepted |
+| [195](#adr-195--a-loops-header-draws-the-turn-and-a-mask-that-assumes-home-is-wrong-wherever-the-name-has-stopped) | A loop's header draws the turn, and a mask that assumes home is wrong wherever the name has stopped | Accepted |
+| [196](#adr-196--home-replaces-nearby-and-favourites-and-the-tab-bar-retires-because-its-destinations-dissolved) | Home replaces Nearby and Favourites, and the tab bar retires because its destinations dissolved | Accepted |
 
 <!-- END ADR INDEX -->
 
@@ -7578,10 +7578,10 @@ pre-existing and unaddressed; it earned its keep here.
 
 ## ADR-100 — The app's signature motion and material are identity; platform-conventional detail is idiom
 
-- **Status:** **Accepted**, **Amended by ADR-181** — **Decided by the owner 2026-08-08**, and it **amends ADR-075's invariant/idiom table, ADR-094,
+- **Status:** **Accepted**, **Amended by ADR-196** — **Decided by the owner 2026-08-08**, and it **amends ADR-075's invariant/idiom table, ADR-094,
   ADR-095 decision 8, and the `idiom` entries of five component specs.** Implementation is in progress; the
   shell chrome landed first.
-  · **ADR-181 retires the floating tab bar**, and the amendment is narrow: the material, the geometry and
+  · **ADR-196 retires the floating tab bar**, and the amendment is narrow: the material, the geometry and
   the motion this ADR put on the identity side are unchanged and still shipping, in `ShellChrome`'s two
   lenses. What went is the row of destinations, because Home absorbed them — a change to what the chrome
   *carries*, not to what it *is*.
@@ -11427,7 +11427,7 @@ pre-existing and unaddressed; it earned its keep here.
 - **Status:** **Accepted** — **2026-09-20.** Gathers [ADR-033](#adr-033--route-header-no-bar-background-title-morphs-into-a-pill-beside-the-back-lens),
   [ADR-039](#adr-039--one-back-button-everywhere-the-floating-glass-backbutton) and
   [ADR-156](#adr-156--route-detail-becomes-a-map-with-a-sheet-over-it-assembled-from-parts)
-  into one statement. First row of [`proposals/07`](../docs/proposals/07-home-and-a-shared-design-language.md)'s
+  into one statement. First row of [`proposals/08`](../docs/proposals/08-home-and-a-shared-design-language.md)'s
   rung 1 (H-1), and it closes `docs/07`'s standing row *"Header rules, written down and testable — and yes,
   this belongs in the design system"* (2026-08-12).
 - **Context.** The owner asked for the route screen's design language to be carried across the rest of the
@@ -11488,7 +11488,7 @@ a route are unreachable from a networkless shell:
 **Verified by mutation**, not just by passing: flipping Search's scroll owner to `page` and Place detail's
 kind to `root` fails exactly two assertions and no others.
 
-**What this does not decide.** Whether Home is a fifth kind or a widening of `map` — `proposals/07` rung 3
+**What this does not decide.** Whether Home is a fifth kind or a widening of `map` — `proposals/08` rung 3
 settles that when Home gets its map, and the file names the cell so the answer arrives as an edit to a
 declared set. Nor does it change any screen: this ADR is entirely a description of what eight screens
 already do, plus the gate that keeps a ninth honest.
@@ -11845,7 +11845,7 @@ already do, plus the gate that keeps a ninth honest.
   arithmetic that decides something to live in the kernel, and the honest way past a gate that fires on a
   mask width in pixels is to not write the shape it is looking for.
 
-## ADR-176 — A state set in an effect is a frame of the old layout, and a fade is a claim about what is hidden
+## ADR-191 — A state set in an effect is a frame of the old layout, and a fade is a claim about what is hidden
 
 - **Status:** **Accepted** — **2026-09-20.** Finishes
   [ADR-175](#adr-175--the-top-edge-travels-with-the-box-and-the-leading-fade-is-a-displacement)'s pass.
@@ -11889,10 +11889,10 @@ already do, plus the gate that keeps a ninth honest.
   theirs; and the *"· stop 6"* caption gone. The turn itself is not drawn: the rails run into the via node
   and out of it, which is how a schematic has always shown a line passing through a stop.
 
-## ADR-177 — `homeView`: the merge is a ranking rule, and "catch it" is a band rather than a number
+## ADR-192 — `homeView`: the merge is a ranking rule, and "catch it" is a band rather than a number
 
 - **Status:** **Accepted** — **2026-09-20.** The kernel half of
-  [`proposals/07`](../docs/proposals/07-home-and-a-shared-design-language.md) rung 2 (H-5, H-6). Composes
+  [`proposals/08`](../docs/proposals/08-home-and-a-shared-design-language.md) rung 2 (H-5, H-6). Composes
   [ADR-068/069](#adr-068--the-clients-derived-view-is-kernel-logic-so-a-second-renderer-calls-it-rather-than-reading-the-jsx)'s
   rule and builds on
   [ADR-042](#adr-042--direction-aware-same-kerb-clustering-n-member-places-supersedes-adr-022s-pair-merge--invariant)'s favourite key
@@ -11938,7 +11938,7 @@ catch. No position, or no live figure, means no band either: absence of the sect
 kerb and a walk cannot be started.
 · ⚠️ **Still open, and deliberately not decided here:** the wording for the far case. *"Leave in about three
 minutes"* is the answer the office rider actually wants and is exactly the derived number this decision
-refuses. `proposals/07 §5a` carries two candidates; what is **not** acceptable either way is a
+refuses. `proposals/08 §5a` carries two candidates; what is **not** acceptable either way is a
 live-decrementing "leave in 3:42", which is ADR-008's banned countdown wearing a hat.
 
 **Decision 5 — the collapsed chip count is the kernel's number; expanding is the view's.** "Show the first N
@@ -11966,10 +11966,10 @@ the same predicate in both directions; and `chipsMore` is never negative. Four o
 the coverage gate refused a comparator that a one-card section never calls — the ranking rule was
 unmeasured until it did.
 
-## ADR-178 — The card carries its own destination into the island, and a tap turns the name round
+## ADR-193 — The card carries its own destination into the island, and a tap turns the name round
 
 - **Status:** **Accepted** — **2026-09-20.** The last of the collapse's choreography, over
-  [ADR-176](#adr-176--a-state-set-in-an-effect-is-a-frame-of-the-old-layout-and-a-fade-is-a-claim-about-what-is-hidden).
+  [ADR-191](#adr-191--a-state-set-in-an-effect-is-a-frame-of-the-old-layout-and-a-fade-is-a-claim-about-what-is-hidden).
 - **Context.** *"I don't love it. At the moment it's feeling a bit like it's bouncing. Is it really not
   feasible to just shrink the background to the pill position around the destination position?"* And, for
   the marquee: *"can we update the tap behavior to make it change direction and move from where it is
@@ -12006,14 +12006,14 @@ unmeasured until it did.
   reverses it. There is no longer any case where a tap restarts a *wait*.
 
 - **Decision 3 — the loop sketches carry no swap control.** A circular route has no reverse in its
-  payload, so the screen passes none and (ADR-176) the card holds no column open for it. A sketch that
+  payload, so the screen passes none and (ADR-191) the card holds no column open for it. A sketch that
   draws one is a sketch of a header that cannot exist.
 
-## ADR-179 — `/v1/board`: the endpoint `/v1/nearby` is meant to grow into
+## ADR-194 — `/v1/board`: the endpoint `/v1/nearby` is meant to grow into
 
 - **Status:** **Accepted** — **2026-09-20.** Additive; `CONTRACT_VERSION` → **2.1.0**. Closes the wire gap
-  [ADR-177](#adr-177--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number)
-  filed, and serves `proposals/07`'s Home.
+  [ADR-192](#adr-192--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number)
+  filed, and serves `proposals/08`'s Home.
 - **Context.** Home's card is a place, the routes the rider saved there with readings, then **every other
   route there as a badge with no time on it** — the strip existing precisely so nothing is chosen on the
   rider's behalf. A *saved* card can draw it in full, because `StopDetail.routes` is the complete list. A
@@ -12064,13 +12064,13 @@ fixture would move `routeCount` in five other suites, so `linesOf` is exported a
 inputs that name what they are for. **The lesson is the general one: an invariant over a fixture is only as
 strong as the fixture's worst case, and mutation is the only way to find out which.**
 
-## ADR-180 — A loop's header draws the turn, and a mask that assumes home is wrong wherever the name has stopped
+## ADR-195 — A loop's header draws the turn, and a mask that assumes home is wrong wherever the name has stopped
 
 - **Status:** **Accepted** — **2026-09-20.** Ships the circular-route header sketched in
   [ADR-174](#adr-174--the-collapse-keeps-its-content-while-the-box-closes-over-it-and-a-marquee-that-parks)
   and settled in
-  [ADR-178](#adr-178--the-card-carries-its-own-destination-into-the-island-and-a-tap-turns-the-name-round);
-  fixes the mask ADR-178 left half-right.
+  [ADR-193](#adr-193--the-card-carries-its-own-destination-into-the-island-and-a-tap-turns-the-name-round);
+  fixes the mask ADR-193 left half-right.
 - **Context.** The owner picked sketch D from the lab and asked for it built. And: *"I'm seeing the mask on
   the left side for the initial scroll, but the mask disappears once the text has scrolled all the way to
   the left."*
@@ -12103,7 +12103,7 @@ strong as the fixture's worst case, and mutation is the only way to find out whi
   catalogue change and a spec change, and it can follow if the sentence now reads as redundant next to a
   rail that already says "loop".
 
-- **Decision 3 — a mask that assumes home is false wherever the name has stopped.** ADR-178 painted the
+- **Decision 3 — a mask that assumes home is false wherever the name has stopped.** ADR-193 painted the
   fades from the real displacement *while the animation was running*, and reset to the home mask when it
   was not — but a lap **rests at the far end**, where `playState` is `finished` and the name is fully
   displaced. So exactly there, at the moment a rider is reading the part that was hidden, the left fade
@@ -12119,13 +12119,13 @@ strong as the fixture's worst case, and mutation is the only way to find out whi
   the interaction, or patching `Element.prototype.animate` to set a slow `playbackRate` on everything it
   creates before interacting at all.
 
-## ADR-181 — Home replaces Nearby and Favourites, and the tab bar retires because its destinations dissolved
+## ADR-196 — Home replaces Nearby and Favourites, and the tab bar retires because its destinations dissolved
 
 - **Status:** **Accepted** — **2026-09-20.** Builds Home's screen half on
-  [ADR-177](#adr-177--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number)'s
-  kernel and [ADR-179](#adr-179--v1board-the-endpoint-v1nearby-is-meant-to-grow-into)'s endpoint.
+  [ADR-192](#adr-192--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number)'s
+  kernel and [ADR-194](#adr-194--v1board-the-endpoint-v1nearby-is-meant-to-grow-into)'s endpoint.
   **Amends [ADR-100](#adr-100--the-apps-signature-motion-and-material-are-identity-platform-conventional-detail-is-idiom)**
-  — see decision 3. `proposals/07` rung 2 (H-5b).
+  — see decision 3. `proposals/08` rung 2 (H-5b).
 - **Context.** `homeView` and `/v1/board` existed and nothing rendered them. This is the screen, its
   published spec, and the shell change the merge forces.
 
@@ -12188,14 +12188,14 @@ third band added to the kernel is a failure here rather than a silently ignored 
 ## ADR-182 — The box collapses around its own centre, and what moves is the box
 
 - **Status:** **Accepted** — **2026-09-20.** Replaces
-  [ADR-178](#adr-178--the-card-carries-its-own-destination-into-the-island-and-a-tap-turns-the-name-round)'s
+  [ADR-193](#adr-193--the-card-carries-its-own-destination-into-the-island-and-a-tap-turns-the-name-round)'s
   hand-off, which was the fourth attempt at this transition and the third to be wrong in the same way.
 - **Context.** The owner described what he saw, and every line of it was something this component was
   doing deliberately: *"card content slides up (not sure why?! can't it just stay in place) · pill text
   appears up top instantly · card background then collapses in size, sliding down and making the pill
   text appear to slide down as well."*
 
-- **Decision 1 — the content stays where it is.** The slide was ADR-178's hand-off, carrying the outgoing
+- **Decision 1 — the content stays where it is.** The slide was ADR-193's hand-off, carrying the outgoing
   destination 85 px onto the island's line so the eye could follow it. It was a defensible idea and it was
   a **second** movement: the box was already moving, and two things travelling in different directions at
   once is what a rider reads as noise. The leaving content now simply fades where it stands.
@@ -12218,7 +12218,7 @@ third band added to the kernel is a failure here rather than a silently ignored 
   sum to the morph's own 500 by construction and are declared together in the component, because that sum
   *is* the decision: a fade that outlives its box leaves a card lingering over a pill, and one that
   finishes early leaves the box closing on nothing. (A header showing nothing for even a moment is the
-  flicker ADR-176 was about, which is why they overlap rather than queue.)
+  flicker ADR-191 was about, which is why they overlap rather than queue.)
 
 - **What this removes.** `--leave-shift`, the layout effect that measured it, and the whole idea that the
   arriving or departing *text* is the subject of this animation. Four rounds of this transition tried to
@@ -12228,8 +12228,8 @@ third band added to the kernel is a failure here rather than a silently ignored 
 
 ## ADR-183 — Home becomes map-backed, and the taxonomy's empty cell is filled rather than stretched
 
-- **Status:** **Accepted** — **2026-09-20.** `proposals/07` rung 3 (H-7a), on
-  [ADR-181](#adr-181--home-replaces-nearby-and-favourites-and-the-tab-bar-retires-because-its-destinations-dissolved)'s
+- **Status:** **Accepted** — **2026-09-20.** `proposals/08` rung 3 (H-7a), on
+  [ADR-196](#adr-196--home-replaces-nearby-and-favourites-and-the-tab-bar-retires-because-its-destinations-dissolved)'s
   screen. Fills the cell [ADR-169](#adr-169--the-header-taxonomy-written-down-and-the-half-of-it-a-suite-can-see)
   left open.
 - **Context.** Home shipped as a flat list. The owner's design has it map-backed — Route detail's shape,
@@ -12307,8 +12307,8 @@ environment reproducing a real-world failure nobody had hit yet.**
   · **Five rounds failed to get there and none of them failed because of the idea.** They failed on a
   `max-width` clamping the animated width so only the height moved (ADR-173); on an exit curve borrowed
   from the entrance, which made the box snap and then drag (ADR-172); on a state set in an effect, so the
-  first frame was the old layout (ADR-176); and twice on animating the **text** — a lift, then a measured
-  hand-off — when the box was the thing that moves (ADR-178, ADR-182). The cross-fade was a cover for
+  first frame was the old layout (ADR-191); and twice on animating the **text** — a lift, then a measured
+  hand-off — when the box was the thing that moves (ADR-193, ADR-182). The cross-fade was a cover for
   those. With each one fixed the mirror stands on its own, and it is one fewer thing to time.
 
 - **What makes a reversal possible, mechanically.** For the length of the morph the expanded content stays
@@ -12373,8 +12373,8 @@ is worth running whenever a suite is deleted.
 
 ## ADR-186 — What a saved row owes a rider: it says so in words, and it does not name its kerb
 
-- **Status:** **Accepted** — **2026-09-21.** Closes `proposals/07`'s H-9 and the a11y half of the saved
-  flag ([ADR-177](#adr-177--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number)).
+- **Status:** **Accepted** — **2026-09-21.** Closes `proposals/08`'s H-9 and the a11y half of the saved
+  flag ([ADR-192](#adr-192--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number)).
   Two decisions about the same object — a row for a route the rider saved — and they pull in opposite
   directions, which is why they are recorded together.
 
@@ -12395,7 +12395,7 @@ composes, so one word would have eaten the number, the destination and the time.
 `favouritesView` declined a per-kerb label on a measurement: across five Hong Kong neighbourhoods, **not
 one** line published at two kerbs of a place had distinct printed codes, because a place's poles are
 clustered by shared name and the code is part of the name (ADR-071's own Tin Shui Wai example).
-`proposals/07 §9` re-opened it for the owner's second occasion — *"check when the next bus is coming before
+`proposals/08 §9` re-opened it for the owner's second occasion — *"check when the next bus is coming before
 leaving the office"* — on the reasoning that a rider walking out of a door cares which side of the road
 they are walking to.
 
@@ -12420,7 +12420,7 @@ interaction needs a suite, and the honest thing is to say which is which at the 
 
 ## ADR-187 — The time axis: a position is a claim, so the ruler is short, elastic, and says when it stretched
 
-- **Status:** **Amended by ADR-188** — **2026-09-21.** Closes `proposals/07`'s **H-10** and answers **Q5**.
+- **Status:** **Amended by ADR-188** — **2026-09-21.** Closes `proposals/08`'s **H-10** and answers **Q5**.
   ADR-188 moves the saved zone's mark onto the route badge; every other decision here stands. Builds
   on [ADR-008](#adr-008--etas-are-approximations-no-client-side-fake-countdown) (the objection it had to survive),
   [ADR-085](#adr-085--the-place-screens-composition-is-a-kernel-function-and-the-words-it-joins-are-injected) (the
@@ -12441,7 +12441,7 @@ normal one. And — the argument that makes it earn its space rather than decora
 view on this screen that ignores kerb boundaries.** `groups` exists precisely to respect them, so until now
 a rider at a three-kerb interchange who just wanted the next bus had to read three lists and merge them in
 their head. On Home the equivalent spine would be a rail down a list of unrelated poles, which
-`proposals/07 §7c` rejects as a line drawn between things that are not connected.
+`proposals/08 §7c` rejects as a line drawn between things that are not connected.
 
 **Decision 2 — the ADR-008 objection is real and is answered on screen, not in a comment.** Drawing a bus
 at a *position* is a continuous claim built from a value we insist is approximate, and that is why Q5 was
@@ -12513,7 +12513,7 @@ rather than decided here: it wants the owner's eye on a real screen, which is ho
 
 **What this did not do, and why it matters for the next row.** `MiniMap` is untouched, so Place detail
 still draws a hand-composited grid of `<img>` tiles beside `PlacesMap`'s real one, and the header is still
-`collapsing` rather than `map`. `proposals/07` H-7b wants the map lifted to a shell layer and argues the
+`collapsing` rather than `map`. `proposals/08` H-7b wants the map lifted to a shell layer and argues the
 `MapIntent` shape should be derived from **two** real consumers rather than guessed from one — Place detail
 being the second. That argument is unchanged and the work is unstarted; doing it inside this row would have
 meant re-laying out the screen twice in one change, and it still needs the View Transitions × persistent
@@ -12551,7 +12551,7 @@ standing row.
 
 ## ADR-189 — One map for the whole app: the camera is a value, and the screens stopped owning a map
 
-- **Status:** **Accepted** — **2026-09-21.** Closes `proposals/07`'s **H-7b**, the last open row of that
+- **Status:** **Accepted** — **2026-09-21.** Closes `proposals/08`'s **H-7b**, the last open row of that
   proposal, at the owner's direction (*"Yes please shift the map to shell layer if possible. Place detail
   should use this map as well"*). Builds on §7e's costing, which is where the model came from and which
   predicted five of the things that bit. Supersedes `MiniMap` (deleted) and retires the `collapsing` header
@@ -12674,7 +12674,7 @@ opened perfectly, and registered nothing. Favouriting a route at a stop was unre
 
 **Decision 2 — the camera is remembered against the history entry, and Back restores it.**
 
-`proposals/07 §7e` listed this as one of five things that would bite, and ADR-189 shipped without it:
+`proposals/08 §7e` listed this as one of five things that would bite, and ADR-189 shipped without it:
 *"Back re-frames from scratch and the continuity that justified the whole exercise is lost on the most
 common navigation."* Every `moveend` — ours and the rider's alike — records the camera against
 react-router's `location.key`. Arriving at an entry with one on file restores it and hands ownership to

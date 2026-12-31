@@ -2,7 +2,7 @@ import type { ComponentSpec, SlotNode } from '@nextbus/ui-spec'
 import { FEED_NOTICE } from './feed-notice'
 
 /**
- * **Home** — Nearby and Favourites as one board (`proposals/07`, ADR-177).
+ * **Home** — Nearby and Favourites as one board (`proposals/08`, ADR-192).
  *
  * ## The merge is visible in this file before it is visible on screen
  *
@@ -64,7 +64,7 @@ const cardsOf = (field: string): SlotNode =>
       {
         name: 'moreLines',
         when: 'chipsMore',
-        why: 'Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-179).',
+        why: 'Nothing hidden means no badge. On a board served by `/v1/board` this is what the cap held back; on one served by `/v1/nearby` it also carries the lines the wire never sent (ADR-194).',
         text: { message: 'homeMoreLines', args: { n: 'chipsMore' } },
       },
     ],
@@ -88,7 +88,7 @@ export const HOME_SPEC: ComponentSpec = {
   // nothing in it, never because the screen could not find out.
   slots: [
     /**
-     * **Where you are** — the floating card, before the board (`proposals/07` Q4, option A).
+     * **Where you are** — the floating card, before the board (`proposals/08` Q4, option A).
      *
      * A top-level slot rather than one repeated per state, because it is chrome: it is present in every
      * state that has a position and absent in every state that does not, which is exactly what `when`

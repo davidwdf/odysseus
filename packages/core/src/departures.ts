@@ -1,4 +1,4 @@
-// The time axis — `proposals/07` Q5, rung 4 (H-10).
+// The time axis — `proposals/08` Q5, rung 4 (H-10).
 //
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
 // corpus in `../spec/departures.spec.json`, which the Swift and Kotlin suites read from the same bytes.
@@ -17,7 +17,7 @@ import type { Locale, OperatorId } from './types'
  * How far ahead the axis looks, in minutes. **Ten, and short on purpose** — the owner's round-3 note is
  * *"keep the timeline short … so it holds four or five tokens and reads as a headline rather than a second
  * list"*. Thirty minutes at a Nathan Road interchange is forty tokens in a column, which is the objection
- * `proposals/07 §7c` raised against the axis in the first place; the window is the answer to it.
+ * `proposals/08 §7c` raised against the axis in the first place; the window is the answer to it.
  */
 export const AXIS_WINDOW_MIN = 10
 
@@ -183,7 +183,7 @@ export interface DepartureAxis {
  * *4 min*, and that looks like a discrepancy until you see the alternative: snapping to the floored minute
  * would draw three buses at 4:01, 4:30 and 4:59 on exactly the same spot, which is a *worse* claim than the
  * one it avoids. The position is the more precise of the two and it is the one that carries no numeral —
- * which is the optimistic half of `proposals/07 §11`'s argument for the axis, resolved in its favour.
+ * which is the optimistic half of `proposals/08 §11`'s argument for the axis, resolved in its favour.
  *
  * @spec departures#departureAxis
  */

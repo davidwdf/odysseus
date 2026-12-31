@@ -155,7 +155,7 @@
   against the new one. A map mounted once in the shell is *inside* that snapshot, so the default
   behaviour is to fade a picture of the map into an almost-identical picture of the map — expensive on a
   WebGL canvas, and visually exactly wrong: the element that must appear to persist is the one being
-  dissolved. This is the interaction `proposals/07 §7e` said to prototype before building anything, and
+  dissolved. This is the interaction `proposals/08 §7e` said to prototype before building anything, and
   it is real — measured, not assumed.
 
   Naming the layer lifts it out of the root snapshot into its own group; killing that group's animation
@@ -467,7 +467,7 @@
   it is revealed by the opening one, and the only change of content is the single frame at the end where
   the card's top row becomes the pill's line. The five rounds that needed a fade needed it to cover for a
   clamped width (ADR-173), an easing borrowed from the entrance (ADR-172), a state set an effect too late
-  (ADR-176) and two attempts to animate the *text* (ADR-178, ADR-182). With those fixed the mirror stands
+  (ADR-191) and two attempts to animate the *text* (ADR-193, ADR-182). With those fixed the mirror stands
   on its own, and it is one fewer thing to time.
 
   What is left of the transition is two declarations: the **box**, animated in JS because both of its

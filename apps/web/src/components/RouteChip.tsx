@@ -31,7 +31,7 @@ export function RouteChip({
         size === 'lg'
           ? 'min-w-[52px] px-2.5 py-1.5 text-title'
           : size === 'sm'
-            ? // The chip strip's badge (ADR-177): the same shape at the density a whole line-up needs.
+            ? // The chip strip's badge (ADR-192): the same shape at the density a whole line-up needs.
               // Small enough that a 26-route interchange is four lines rather than nine, and still the
               // route number in its own livery, which is the only thing that makes a strip scannable.
               'min-w-[34px] px-1.5 py-0.5 text-caption'

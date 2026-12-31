@@ -178,8 +178,8 @@ export function RouteContextCard({
    * **Five attempts failed to get there, and none of them failed because of this idea.** They failed on a
    * `max-width` that clamped the animated width so only the height moved (ADR-173), on an exit curve
    * borrowed from the entrance (ADR-172), on a state set in an effect so the first frame was the old
-   * layout (ADR-176), and twice on trying to animate the *text* — a lift, then a measured hand-off — when
-   * the box was the thing that moves (ADR-178, ADR-182). The cross-fade those rounds ended on was a way
+   * layout (ADR-191), and twice on trying to animate the *text* — a lift, then a measured hand-off — when
+   * the box was the thing that moves (ADR-193, ADR-182). The cross-fade those rounds ended on was a way
    * of covering for the parts that were still wrong. With them fixed, the cover is not needed: the mirror
    * works, and it is one fewer thing to time.
    *

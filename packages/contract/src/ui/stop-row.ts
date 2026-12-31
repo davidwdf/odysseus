@@ -116,7 +116,7 @@ export const STOP_ROW_SPEC: ComponentSpec = {
         },
         {
           /**
-           * The catchability marker (ADR-177) — on Home, and only on the band that earns it.
+           * The catchability marker (ADR-192) — on Home, and only on the band that earns it.
            *
            * **A `oneOf` rather than a `when`, and the difference is the whole point.** `catch` has two
            * values and only one of them is drawn: a marker on every catchable row is a marker that says

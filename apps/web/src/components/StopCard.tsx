@@ -20,7 +20,7 @@ import { StopName } from './StopName'
 /**
  * What each catchability band says, and the answer for one of them is **nothing**.
  *
- * The client half of ADR-177 decision 4, and the same shape as `EtaBadge`'s `TONE`: the kernel names the
+ * The client half of ADR-192 decision 4, and the same shape as `EtaBadge`'s `TONE`: the kernel names the
  * band, this maps the name to what this platform shows for it. What must never live here is the
  * arithmetic that picks the band — that is `arrival − walk`, it happens once, in `homeView`.
  *

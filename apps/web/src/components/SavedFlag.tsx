@@ -19,7 +19,7 @@ const MARK = 11
  * The treatment already existed, written inline in `RouteStopRow` for the saved stop on the schematic —
  * *"Two stars, not one: a slightly larger `--surface` one behind the accent one, which is what gives the
  * flag its outline"* — and the RN overlay does the same with `BADGE = 15`. It is here as a component
- * because the owner's Home design (`proposals/07`) puts the same flag on a **route chip**, and two
+ * because the owner's Home design (`proposals/08`) puts the same flag on a **route chip**, and two
  * hand-written copies of a two-layer mark is exactly the shape that drifts: one of them gets retuned, the
  * other does not, and a rider sees two different "saved" marks on two screens.
  *

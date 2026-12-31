@@ -45,7 +45,7 @@ export function Settings() {
 
   return (
     <main className="min-h-dvh bg-bg">
-      {/* Settings stopped being a tab when the bar retired (ADR-181): it is pushed from a lens now, so it
+      {/* Settings stopped being a tab when the bar retired (ADR-196): it is pushed from a lens now, so it
           owes the rider a way back — and on an installed PWA there is no browser chrome to fall back on.
           `header-taxonomy.test.tsx` caught the omission the moment the destination moved, which is the
           whole reason that taxonomy is data. */}

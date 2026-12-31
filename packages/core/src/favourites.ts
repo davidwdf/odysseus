@@ -418,7 +418,7 @@ export function favouritesView(input: FavouritesInput, opts: StopCardOptions): S
     // What a rider gets is both buses instead of one, and Place detail — which has room for ADR-080's
     // compass side, pole name and "check the sign" ladder — is one tap away.
     //
-    // **Re-examined for Home's "before leaving the office" case and left alone** (`proposals/07` H-9,
+    // **Re-examined for Home's "before leaving the office" case and left alone** (`proposals/08` H-9,
     // ADR-186). The worry was that a rider deciding when to walk out of the door cares which side of the
     // road they are walking to, and a card that says nothing about the kerb leaves them to find out on
     // arrival. It does not apply, and the reason is one level down: **ADR-042's clustering is

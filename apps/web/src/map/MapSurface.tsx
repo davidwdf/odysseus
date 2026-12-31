@@ -19,7 +19,7 @@ import { useLocale } from '../providers/LocaleProvider'
 import { MapAttribution } from './MapCredit'
 
 /**
- * **One map for the whole app** — `proposals/07` §7e and H-7b, ADR-189.
+ * **One map for the whole app** — `proposals/08` §7e and H-7b, ADR-189.
  *
  * ## What changed, and why it is not just tidying
  *

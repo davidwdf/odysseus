@@ -205,7 +205,7 @@ const MID = JOURNEY_SLOT.height / 2
 const SEQ_FONT = 11
 
 /**
- * **A loop, drawn as what it is: out and back through one turning point** (ADR-180).
+ * **A loop, drawn as what it is: out and back through one turning point** (ADR-195).
  *
  * The straight rail says *from here to there*, and on a circular route there is no there — the last row is
  * the pole the first row left, and the place the route is named after is somewhere in the middle. So the

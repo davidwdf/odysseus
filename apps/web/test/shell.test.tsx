@@ -143,7 +143,7 @@ afterEach(() => {
 describe('every declared destination opens, and none of them is blank', () => {
   it('has destinations at all', () => {
     // The anti-vacuous control: an empty table would make the loop below assert nothing. Seven since
-    // ADR-181 — Nearby and Favourites merged into one Home, and Settings moved from a tab to a pushed
+    // ADR-196 — Nearby and Favourites merged into one Home, and Settings moved from a tab to a pushed
     // destination without leaving the set.
     expect(DESTINATIONS.length).toBeGreaterThanOrEqual(7)
   })
@@ -200,7 +200,7 @@ describe('every declared destination opens, and none of them is blank', () => {
   })
 })
 
-describe('the shell chrome, now that the tab bar has gone (ADR-181)', () => {
+describe('the shell chrome, now that the tab bar has gone (ADR-196)', () => {
   // The bar retired because its destinations dissolved, not because the chrome was disliked — so what
   // these assert is that the two lenses it left behind still do the three jobs the bar did: reach Search,
   // reach Settings, and stay off a screen that has its own back control.
@@ -241,7 +241,7 @@ describe('the shell chrome, now that the tab bar has gone (ADR-181)', () => {
 
   it('forwards `/favorites` to Home rather than 404ing on it', () => {
     // A URL a rider bookmarked or installed to. The tab is gone and its content is a section of Home;
-    // the address outlives the screen (ADR-181), which is ADR-127's rule one layer out.
+    // the address outlives the screen (ADR-196), which is ADR-127's rule one layer out.
     remount('/favorites')
     expect(renderedText(container)).toContain(t('en', 'homeTitle'))
   })

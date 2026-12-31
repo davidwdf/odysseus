@@ -62,7 +62,7 @@ export interface StopCardName {
  *  Extends `EtaReadout` so the Place screen's row and this one are the same three fields derived by
  *  the same function — they had been two hand-written copies. */
 /**
- * How comfortably a saved route can still be caught: the arrival, minus the walk (ADR-177).
+ * How comfortably a saved route can still be caught: the arrival, minus the walk (ADR-192).
  *
  * **Three outcomes and no derived number.** A walk estimate is straight-line over a snapped position and
  * an arrival is an approximation by ADR-008's own insistence, so printing the difference would claim a

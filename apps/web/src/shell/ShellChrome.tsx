@@ -7,7 +7,7 @@ import { SEARCH, SETTINGS } from './destinations'
 import { BAR_BOTTOM, CONTENT_INSET_TOP, LENS_SIZE, TAB_BAR_GAP } from './layout'
 
 /**
- * **The shell's chrome, now that there is no tab bar** (ADR-181): two floating glass lenses, and
+ * **The shell's chrome, now that there is no tab bar** (ADR-196): two floating glass lenses, and
  * nothing else.
  *
  * ## Why the bar went, and what it is not

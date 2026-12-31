@@ -24,7 +24,7 @@ import { RouteChip } from './RouteChip'
  *
  * ## `chipsMore` is the wire's shortfall, not this component's
  *
- * Zero on a card served by `/v1/board`, which sends a place's complete line-up (ADR-179) — so the badge
+ * Zero on a card served by `/v1/board`, which sends a place's complete line-up (ADR-194) — so the badge
  * that appears there expands *in place* and reveals everything. Non-zero only against `/v1/nearby`,
  * which sends a count and not a list; there the remainder is honest and a tap on the place resolves it.
  * Both are true statements, and the component draws whichever it was handed rather than deciding which.

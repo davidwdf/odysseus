@@ -25,7 +25,7 @@ import {
  *
  * ## The taxonomy falls out of two questions, which is why there are four kinds and not three
  *
- * The first draft of this (proposals/07 §7a) proposed three, by lumping the pushed screens together. The
+ * The first draft of this (proposals/08 §7a) proposed three, by lumping the pushed screens together. The
  * code disagreed, and the code was right: *"a static page"* is one thing when it is a tab root that owes
  * the rider no way back, and a different thing when it is pushed and must offer one at any scroll offset.
  * So:
@@ -142,7 +142,7 @@ export const HEADER_RULES: Record<HeaderKind, HeaderRule> = {
 export const HEADER_KIND = {
   // Home, map-backed since ADR-183 — the `mapRoot` cell.
   [NEARBY_PATH]: 'mapRoot',
-  // Settings stopped being a tab when the bar retired (ADR-181) and is pushed from a lens now, so it
+  // Settings stopped being a tab when the bar retired (ADR-196) and is pushed from a lens now, so it
   // owes the rider a way back. The taxonomy caught this the moment the destination moved: a screen that
   // changes how it is reached changes what it owes, and nothing else in the codebase says so.
   [SETTINGS_PATH]: 'pushed',
@@ -150,7 +150,7 @@ export const HEADER_KIND = {
   [ABOUT_PATH]: 'pushed',
   [FAQ_PATH]: 'pushed',
   // Place detail joined Route detail in the `map` cell when the map moved to the shell (ADR-189). It had
-  // been the taxonomy's only `collapsing` screen, and `proposals/07 §0c` predicted the move a round
+  // been the taxonomy's only `collapsing` screen, and `proposals/08 §0c` predicted the move a round
   // before it happened: *"the map is the shell's, not the screen's … Place detail stops being
   // `collapsing` and becomes `map`"*. **`collapsing` now has no screen at all** — kept in the vocabulary
   // rather than deleted, because it is the right answer for a tall header over a scrolling page and the

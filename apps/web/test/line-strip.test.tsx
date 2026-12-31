@@ -99,7 +99,7 @@ describe('the chip strip', () => {
   })
 
   it('keeps counting what the wire never sent, even expanded', () => {
-    // The `/v1/nearby` case (ADR-179): six drawn, none held back by the cap, and twenty the endpoint
+    // The `/v1/nearby` case (ADR-194): six drawn, none held back by the cap, and twenty the endpoint
     // could not name. Expanding reveals nothing, so the badge must stay — and must still say twenty.
     render(<LineStrip chips={chips(1, 7)} moreChips={[]} more={20} locale="en" />)
     const badge = t('en', 'homeMoreLines', { n: 20 })
