@@ -38,7 +38,7 @@ the `DataSource` interface and the UI do not change.
       phone asks once per pole for all of them (`batch/stop-eta`); do the same in the Worker before deploying. That
       answer is in one language, so remarks need a plan. Seen at Westlands Gardens, 2026-12-29.
 - [ ] **`inferBusMarkers` cannot tell "unknown" from "no bus".** Android leaves failed stops out before calling it.
-      Give the rule a third value, and export the token placement that `BusRail.kt` repeats.
+      Give the rule a third value, and export the token placement that `BusTokens.kt` repeats.
 - [ ] **Stop detail:** several kerbs can share the heading "KMB", and night routes show a frequency by day.
 - [ ] **Android:** offline with no earlier times still says "showing the last times we had"; listen through
       TalkBack; check the LWB chip's contrast; the bundled dataset only updates with the app;
@@ -272,17 +272,6 @@ built on approximated data must respect the [honesty principle](./01-vision-and-
       guess: a tap scrolls to the first, and the list is where the rider reads which is which. If the map
       ever becomes interactive (below), the honest treatment is a small fan or a two-row callout rather
       than picking one.
-- [ ] **A dot labelled with a raw operator stop id names something no sign shows** — and it disagrees with
-      the heading beside it. `PlaceDetailView.pins` labels a dot with `poleFlagCode(name, locale) ?? rawId`
-      while the heading prints the operator *and* the code only when there is one, so at Tin Shui Wai Park
-      the Citybus dot reads **`001992`** and its heading reads **`Citybus`**, and a rider matching one to
-      the other does it by elimination. True since ADR-042 shipped the labels; found by writing the
-      property down in WP6-3b ([ADR-087](./08-decision-log.md#adr-087--the-maps-pins-are-content-and-the-dots-label-is-the-headings-own-code)),
-      which now asserts the disagreement in both directions so it cannot be fixed unnoticed. Three
-      options, none taken: drop the fallback and leave such a dot unlabelled (honest, loses the only thing
-      telling two Citybus dots apart); put the raw id in the heading too (consistent, prints an id at
-      size); or label the dot with the **operator's name** where there is no code, which is what the
-      heading already says. The third is probably right and is a one-line change plus corpus rows.
 - [ ] **A dot for a kerb with no rows left scrolls nowhere.** `pins` covers every member pole while
       `groups` covers only the poles that still have rows after `dedupeRoutes`, so a place can draw a dot
       whose tap asks the list for a section that does not exist — and it fails silently. Deliberate as far

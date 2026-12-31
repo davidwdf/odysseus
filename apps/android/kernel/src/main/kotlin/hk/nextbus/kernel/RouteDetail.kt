@@ -46,22 +46,22 @@ data class RouteHeaderNames(val origin: String, val destination: RouteTerminus)
 
 private fun cleanStopName(name: String): String = titleCaseName(splitStopCode(name).label)
 
-/** Names the ends after the first and last stops, falling back to the route's own. */
+/** The route's own names for its ends, or the first and last stops' where the operator left one blank. */
 fun routeTerminusNames(
     stopNames: List<I18nText>,
     route: RouteEnds?,
     locale: Locale,
 ): RouteHeaderNames {
-    val origin = stopNames.firstOrNull()?.let { cleanStopName(it[locale]) }
-        ?: route?.let { titleCaseName(it.origin[locale]) }
-    val destination = if (route != null && isCircular(route.destination.en)) {
-        RouteTerminus.Circular(titleCaseName(stripCircular(route.destination[locale])))
-    } else {
-        val name = stopNames.lastOrNull()?.let { cleanStopName(it[locale]) }
-            ?: route?.let { titleCaseName(it.destination[locale]) }
-        RouteTerminus.Terminus(name.orEmpty())
-    }
-    return RouteHeaderNames(origin.orEmpty(), destination)
+    fun named(own: I18nText?, stop: I18nText?) =
+        own?.get(locale)?.ifEmpty { null }?.let(::titleCaseName) ?: stop?.let { cleanStopName(it[locale]) }.orEmpty()
+    return RouteHeaderNames(
+        named(route?.origin, stopNames.firstOrNull()),
+        if (route != null && isCircular(route.destination.en)) {
+            RouteTerminus.Circular(titleCaseName(stripCircular(route.destination[locale])))
+        } else {
+            RouteTerminus.Terminus(named(route?.destination, stopNames.lastOrNull()))
+        },
+    )
 }
 
 /** Which fact, and which sheet it opens. */

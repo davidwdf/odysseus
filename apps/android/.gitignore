@@ -4,5 +4,6 @@
 build/
 local.properties
 *.apk
-# Emitted by `pnpm dataset:sqlite`; rebuilt, never committed.
+# Emitted by `pnpm dataset:sqlite` and `pnpm map:build`; rebuilt, never committed.
 app/src/main/assets/nextbus.db
+app/src/main/assets/map.db

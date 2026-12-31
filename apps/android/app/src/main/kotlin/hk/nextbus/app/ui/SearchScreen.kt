@@ -172,7 +172,7 @@ private fun FieldBox(empty: Boolean, onClear: () -> Unit, content: @Composable (
     Arrangement.spacedBy(12.dp),
     Alignment.CenterVertically,
 ) {
-    Glyph(R.drawable.ic_search, palette.subtle)
+    Glyph(R.drawable.ic_search, colorScheme.onSurfaceVariant)
     content(Modifier.weight(1f))
     if (!empty) {
         val label = stringResource(R.string.searchClearRecent)
@@ -227,7 +227,7 @@ private fun Chips(chips: List<SearchChip>, onToggle: (key: String) -> Unit) = Ro
             Modifier
                 .minimumInteractiveComponentSize()
                 .clip(RoundedCornerShape(Radius.full))
-                .background(if (chip.active) colorScheme.primary else palette.raised)
+                .background(if (chip.active) colorScheme.primary else colorScheme.surfaceContainerHigh)
                 .toggleable(chip.active, role = Role.Checkbox) { onToggle(chip.key) }
                 .padding(horizontal = 14.dp, vertical = 7.dp),
             color = if (chip.active) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
@@ -395,7 +395,7 @@ private fun Key(
         modifier
             .alpha(if (enabled) 1f else 0.35f)
             .clip(RoundedCornerShape(corner.coerceAtLeast(0.dp)))
-            .background(palette.raised)
+            .background(colorScheme.surfaceContainerHigh)
             .combinedClickable(
                 touch, ripple(), enabled, role = Role.Button, onLongClick = onHold,
             ) {

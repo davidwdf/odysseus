@@ -22,6 +22,9 @@ not have to scrape anything.**
 - Endpoints: **Route**, **Route-Stop**, **Stop**, **ETA** (by stop+route+service type), **Route-ETA** (all stops on a route).
 - ETA refreshed **~every 1 minute** upstream. JSON. Names in EN / 繁中 / 简中.
 - Spec: `https://data.etabus.gov.hk/datagovhk/kmb_eta_api_specification.pdf`
+- **Stop codes stopped in November 2026.** Names used to end in the code on the stop's flag, `BELAIR GARDEN (ST513)`.
+  `pnpm kmb:codes:emit` reads the last copy that had them (hkbus, 9 November) into `kmb-codes.generated.ts`, and the
+  normalizer puts them back: 5,860 stops. A stop newer than that has no code, and neither do about 900 that never had one.
 
 ### Citybus — `rt.data.gov.hk/v2/transport/citybus` (in our v1 scope)
 - Endpoints: route, route-stop list, stop, ETA (e.g. `/v2/transport/citybus/eta/CTB/{stopId}/{route}`).

@@ -5,14 +5,11 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
@@ -26,21 +23,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import hk.nextbus.kernel.EtaLabelParts
 import hk.nextbus.kernel.EtaUrgency
 import hk.nextbus.tokens.NextBusTokens.Motion
-import hk.nextbus.tokens.NextBusTokens.Radius
 
 private const val ROLL_MS = 260
 private const val DUE_MS = 420
@@ -77,8 +71,7 @@ private class Roll(first: EtaLabelParts) {
 
 /**
  * A time as the kernel worded it. A new reading rolls in over the old one, and only the digits that
- * changed move. [quiet] is for the buses after the next: no colour, no pill. [flush] lines a plain time up
- * with the text above it; without it, a plain time lines up with those in pills.
+ * changed move. [quiet] is for the buses after the next: no colour.
  */
 @Composable
 fun EtaText(
@@ -86,7 +79,6 @@ fun EtaText(
     urgency: EtaUrgency,
     figure: TextStyle,
     quiet: Boolean = false,
-    flush: Boolean = false,
 ) {
     when (label) {
         is EtaLabelParts.Mins, is EtaLabelParts.Due -> {
@@ -101,7 +93,7 @@ fun EtaText(
             if (quiet) Box(Modifier.spoken(label)) {
                 Rolling(roll, colorScheme.onSurfaceVariant, colorScheme.onSurfaceVariant, figure)
             }
-            else Pill(urgency, flush, Modifier.spoken(label)) { color, unit -> Rolling(roll, color, unit, figure) }
+            else Hero(urgency, Modifier.spoken(label)) { color, unit -> Rolling(roll, color, unit, figure) }
         }
         is EtaLabelParts.Headway -> HeadwayText(label.text)
         EtaLabelParts.Departed, EtaLabelParts.None -> NoTime()
@@ -119,24 +111,19 @@ private fun Modifier.spoken(label: EtaLabelParts) = clearAndSetSemantics {
     )
 }
 
-/** Tinted when the bus is nearly due. When it is due, the colour rises to fill it and it gives a small bounce. */
+/** Coloured once the bus is close. When it is due, the word gives a small bounce. */
 @Composable
-private fun Pill(
+private fun Hero(
     urgency: EtaUrgency,
-    flush: Boolean,
     modifier: Modifier,
     content: @Composable (color: Color, unit: Color) -> Unit,
 ) {
     val due = urgency == EtaUrgency.DUE
-    val filled = due || urgency == EtaUrgency.SOON
-    val rise by animateFloatAsState(if (due) 1f else 0f, tween(DUE_MS, easing = RollEasing), label = "rise")
-    val tint by animateFloatAsState(if (filled) 1f else 0f, tween(Motion.slow), label = "tint")
-    val corner by animateDpAsState(if (due) 20.dp else Radius.md, tween(DUE_MS), label = "corner")
-    val inset by animateDpAsState(if (filled || !flush) 10.dp else 0.dp, tween(Motion.slow), label = "inset")
+    val close = due || urgency == EtaUrgency.SOON
     val color by animateColorAsState(
         when {
-            due -> palette.dueContrast
-            filled -> palette.soonContrast
+            due -> colorScheme.primary
+            close -> colorScheme.secondary
             else -> colorScheme.onSurface
         },
         tween(Motion.slow),
@@ -160,23 +147,15 @@ private fun Pill(
         }
         seen[0] = due
     }
-    val soonFill = palette.soon
-    val dueFill = palette.due
     Box(
         modifier
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
             }
-            .clip(RoundedCornerShape(corner))
-            .drawBehind {
-                drawRect(soonFill, alpha = tint)
-                drawRect(dueFill, Offset(0f, size.height * (1 - rise)))
-            }
-            .animateContentSize(tween(ROLL_MS, easing = RollEasing), Alignment.CenterEnd)
-            .padding(horizontal = inset, vertical = 1.dp),
+            .animateContentSize(tween(ROLL_MS, easing = RollEasing), Alignment.CenterEnd),
     ) {
-        content(color, if (filled) color else colorScheme.onSurfaceVariant)
+        content(color, if (close) color else colorScheme.onSurfaceVariant)
     }
 }
 
@@ -230,7 +209,8 @@ private fun Whole(label: EtaLabelParts, color: Color, unit: Color, figure: TextS
             Figure("${label.value}", color, figure, Modifier.alignByBaseline())
             UnitText(label.unit, unit, Modifier.alignByBaseline())
         }
-        is EtaLabelParts.Due -> Figure(label.label, color, figure, Modifier.alignByBaseline())
+        is EtaLabelParts.Due ->
+            Figure(label.label, color, figure.copy(fontWeight = FontWeight.ExtraBold), Modifier.alignByBaseline())
         else -> Unit
     }
 }

@@ -12,6 +12,7 @@ import {
   type ServiceRun,
 } from '@nextbus/core'
 import { GMB_REGION_BY_ROUTE_ID } from './gmb-regions.generated'
+import { KMB_CODE_BY_STOP_ID } from './kmb-codes.generated'
 import { haversineM } from './kmb-static'
 import { canonicalRouteId, i18nText, toBound } from './normalize'
 
@@ -191,6 +192,13 @@ export interface StaticIndex {
 function datasetText(t: { en?: string; zh?: string }): I18nText {
   const zh = t.zh ?? ''
   return i18nText(t.en ?? '', zh, zh)
+}
+
+/** KMB used to send "BELAIR GARDEN (ST513)" and now sends only the name. A code it does send wins. */
+function withFlagCode(name: I18nText, code: string | undefined): I18nText {
+  if (!code || /\([A-Z]{2}\d{3}[a-z]?\)$/.test(name.en)) return name
+  const add = (text: string) => `${text} (${code})`
+  return i18nText(add(name.en), add(name['zh-Hant']), add(name['zh-Hans']))
 }
 
 /** "HHMM" minutes-of-day number → "HH:mm", wrapping past-midnight bands (2535 → 01:35). */
@@ -409,7 +417,7 @@ function namesMatch(a: I18nText, b: I18nText): boolean {
 
 // Minibus names lead with the road ("Tai Chung Kiu Road, outside Belair Gardens"), bus names with the
 // landmark, so their heads never match. These read every part of both names.
-const STOP_CODE = /\s*\([A-Z]{0,3}\d{1,4}\)/gi
+const STOP_CODE = /\s*\([A-Z]{0,3}\d{1,4}[a-z]?\)/gi
 const POSITION_EN =
   /\b(outside|o\/s|opposite to|opposite|opp\.?|near|next to|adjacent to|in front of|beside|behind)\s+/i
 const POSITION_ZH = /(對面|對出|附近|外|旁|側)$/
@@ -1050,7 +1058,7 @@ export async function fetchConsolidatedIndex(
       id,
       operator,
       stopId: rawId,
-      name: datasetText(raw.name ?? {}),
+      name: withFlagCode(datasetText(raw.name ?? {}), KMB_CODE_BY_STOP_ID[rawId]),
       lat: raw.location.lat,
       lng: raw.location.lng,
     }

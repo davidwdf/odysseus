@@ -177,9 +177,8 @@ A monochrome **"ink & paper"** system: the accent is the *ink* on light and inve
 - `eta-imminent` → uses `danger`/`accent` weight + **"Due/Arriving"** label (sub-minute).
 - `eta-soon` (≈1–5 min) → `warning`.
 - `eta-later` (>5 min) → `text` (neutral).
-- **Android says it by shape as well as colour:** `due` fills a pill, `soon` tints one, anything later is
-  plain text. Each has a `-contrast` for the text on it. The values are Material's tonal scheme for a violet,
-  a hue no operator uses.
+- **Android uses its Material colours instead:** "Due" in `primary` and extra bold, the next few minutes in
+  `secondary`, anything later plain ([`docs/12`](./12-android.md)).
 - `eta-stale` → **nothing at the readout.** This line specified `opacity.etaStale` (a 45 % dim) until
   2026-08-11 and a muted `~` for a day after that; **both were withdrawn**
   ([ADR-123](./08-decision-log.md#adr-123--staleness-is-a-board-level-fact-so-a-per-reading-cue-is-the-wrong-unit)),

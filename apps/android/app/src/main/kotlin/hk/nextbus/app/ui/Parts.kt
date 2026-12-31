@@ -46,6 +46,7 @@ import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -55,12 +56,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -183,7 +190,7 @@ fun StartsText(starts: PlaceRowReadout.Starts) =
 fun HeadwayText(text: String) = Text(
     text,
     Modifier.widthIn(max = 140.dp),
-    color = palette.subtle,
+    color = colorScheme.onSurfaceVariant,
     style = typography.bodySmall,
     textAlign = TextAlign.End,
 )
@@ -194,7 +201,7 @@ fun NoTime() {
     Text(
         "—",
         Modifier.clearAndSetSemantics { contentDescription = meaning },
-        color = palette.subtle,
+        color = colorScheme.onSurfaceVariant,
         style = typography.titleMedium,
     )
 }
@@ -208,7 +215,7 @@ fun TimeOnItsWay(width: Dp = 44.dp) {
         Modifier
             .size(width, height)
             .clip(RoundedCornerShape(Radius.sm))
-            .background(palette.raised)
+            .background(colorScheme.surfaceContainerHigh)
             .semantics { contentDescription = meaning },
     )
 }
@@ -237,10 +244,10 @@ fun Notice(notice: FeedNotice) {
     }
 }
 
-/** Room for the last item to clear the navigation bar. */
+/** Room for the last item to clear the navigation bar, and [below] of whatever floats over it. */
 @Composable
-fun listPadding() =
-    PaddingValues(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp)
+fun listPadding(below: Dp = 16.dp) =
+    PaddingValues(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + below)
 
 @Composable
 fun QuietLine(text: String, modifier: Modifier = Modifier) = Text(
@@ -256,7 +263,7 @@ fun QuietLine(text: String, modifier: Modifier = Modifier) = Text(
  */
 @Composable
 fun StopName(name: StopCodeSplit, style: TextStyle, modifier: Modifier = Modifier) {
-    val quiet = SpanStyle(palette.subtle, typography.bodySmall.fontSize, FontWeight.Normal)
+    val quiet = SpanStyle(colorScheme.onSurfaceVariant, typography.bodySmall.fontSize, FontWeight.Normal)
     Text(
         buildAnnotatedString {
             append(name.label)
@@ -267,25 +274,38 @@ fun StopName(name: StopCodeSplit, style: TextStyle, modifier: Modifier = Modifie
     )
 }
 
-/** Marks a saved route. It pops when the rider saves it, and is simply there otherwise. */
+private val STAR = PathParser().parsePathString(
+    "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 " +
+        "3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 " +
+        "21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755" +
+        "a2.122 2.122 0 0 0 1.597-1.16z",
+).toPath()
+
+/** How wide the mark of a favourite is, on a stop's number or a route's. */
+val StarSize = 13.dp
+
+/** The mark of a favourite, cut clear of what is under it by a rim of [rim]. */
+fun DrawScope.star(centre: Offset, scale: Float, color: Color, rim: Color) {
+    if (scale <= 0f) return
+    val unit = StarSize.toPx() * scale / 22
+    translate(centre.x - 12 * unit, centre.y - 12 * unit) {
+        scale(unit, Offset.Zero) {
+            drawPath(STAR, rim, style = Stroke(8f, join = StrokeJoin.Round))
+            drawPath(STAR, color, style = Stroke(2f, join = StrokeJoin.Round))
+            drawPath(STAR, color)
+        }
+    }
+}
+
+/** 1 for a favourite, 0 otherwise. It pops when the rider saves it, and is simply there on arrival. */
 @Composable
-fun SavedStar(saved: Boolean, modifier: Modifier = Modifier) {
+fun starScale(saved: Boolean): State<Float> {
     val size = remember { Animatable(if (saved) 1f else 0f) }
     LaunchedEffect(saved) {
         if (saved) size.animateTo(1f, spring(0.4f, Spring.StiffnessMediumLow))
         else size.animateTo(0f, tween(Motion.fast))
     }
-    if (!saved && size.value == 0f) return
-    val label = stringResource(R.string.saved)
-    Glyph(
-        R.drawable.ic_star_filled, colorScheme.primary, 16.dp,
-        modifier
-            .graphicsLayer {
-                scaleX = size.value
-                scaleY = size.value
-            }
-            .semantics { contentDescription = label },
-    )
+    return size.asState()
 }
 
 /** One piece of a rounded group: round where the group ends, nearly square where it goes on. */
@@ -311,7 +331,7 @@ fun RouteLine(
     last: Boolean,
     service: ServiceMark? = null,
     outline: Boolean = false,
-    trailing: @Composable () -> Unit = {},
+    saved: Boolean = false,
     time: @Composable () -> Unit,
 ) = Row(
     Modifier
@@ -323,7 +343,19 @@ fun RouteLine(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    RouteChip(operator, routeNo, Modifier.travels(chip), outline = outline)
+    val star by starScale(saved)
+    val (gold, rim) = colorScheme.primary to colorScheme.surfaceContainer
+    val favourite = stringResource(R.string.saved)
+    Box(
+        Modifier
+            .drawWithContent {
+                drawContent()
+                star(Offset(size.width - 1.dp.toPx(), 1.dp.toPx()), star, gold, rim)
+            }
+            .then(if (saved) Modifier.semantics { contentDescription = favourite } else Modifier),
+    ) {
+        RouteChip(operator, routeNo, Modifier.travels(chip), outline = outline)
+    }
     Column(Modifier.weight(1f)) {
         if (destination != null) {
             Text(destination, style = typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -332,13 +364,12 @@ fun RouteLine(
         if (service != null) ServiceNote(service)
     }
     time()
-    trailing()
 }
 
 @Composable
 fun Bearing(deg: Double?) {
-    if (deg == null) Glyph(R.drawable.ic_pin, palette.subtle, 13.dp)
-    else Glyph(R.drawable.ic_heading, palette.subtle, 13.dp, Modifier.rotate(bearingOctantDeg(deg).toFloat()))
+    if (deg == null) Glyph(R.drawable.ic_pin, colorScheme.onSurfaceVariant, 13.dp)
+    else Glyph(R.drawable.ic_heading, colorScheme.onSurfaceVariant, 13.dp, Modifier.rotate(bearingOctantDeg(deg).toFloat()))
 }
 
 /**
@@ -371,11 +402,11 @@ fun StopCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Bearing(view.bearingDeg)
-                    Text(view.caption, color = palette.subtle, style = typography.bodySmall)
+                    Text(view.caption, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
                 }
             }
         }
-        Glyph(R.drawable.ic_chevron, palette.subtle, modifier = Modifier.padding(start = 8.dp))
+        Glyph(R.drawable.ic_chevron, colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
     }
     val status: (@Composable () -> Unit)? = when {
         view.incomplete && !covered -> ({ GroupText(stringResource(R.string.etasUnavailable)) })
@@ -447,7 +478,7 @@ fun Switch(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifie
     Row(
         modifier
             .clip(RoundedCornerShape(Radius.full))
-            .background(palette.raised)
+            .background(colorScheme.surfaceContainerHigh)
             .drawBehind {
                 val half = Size(size.width / labels.size, size.height)
                 drawRoundRect(thumb, Offset(at * half.width, 0f), half, CornerRadius(size.height / 2))
@@ -482,7 +513,7 @@ fun Switch(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifie
 }
 
 @Composable
-fun Hairline(modifier: Modifier = Modifier) = HorizontalDivider(modifier, 1.dp, colorScheme.outline)
+fun Hairline(modifier: Modifier = Modifier) = HorizontalDivider(modifier, 1.dp, colorScheme.outlineVariant)
 
 /** A whole-screen message, with what the rider can do about it. */
 @Composable

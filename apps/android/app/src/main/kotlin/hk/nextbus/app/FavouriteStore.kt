@@ -36,6 +36,10 @@ class FavouriteStore(context: Context) {
         }
     }
 
+    suspend fun clear() {
+        data.edit { it -= ROUTES }
+    }
+
     private fun Preferences.saved(): List<String> = strings(ROUTES)
 
     private companion object {

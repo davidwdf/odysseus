@@ -169,7 +169,7 @@ private fun GroupHeading(group: PlaceGroup, unavailable: Boolean) = Column {
                 Text(it, color = colorScheme.onSurfaceVariant, style = typography.bodyMedium)
             }
         }
-        group.walk?.let { Text(it, color = palette.subtle, style = typography.bodySmall) }
+        group.walk?.let { Text(it, color = colorScheme.onSurfaceVariant, style = typography.bodySmall) }
     }
 }
 
@@ -186,9 +186,7 @@ private fun PlaceRow(
         row.operator, row.routeNo, row.destination, row.remark, ChipKey(row.stopId, row.routeId), onClick, first, last,
         service = row.service,
         outline = row.readout is PlaceRowReadout.Starts,
-        trailing = {
-            SavedStar(saved)
-        },
+        saved = saved,
     ) {
         val readout = row.readout
         when {

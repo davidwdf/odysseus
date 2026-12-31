@@ -139,12 +139,9 @@ function cleanStopName(name: string): string {
 /**
  * The two ends of a route, for the header card.
  *
- * Prefers the **stop list's** first and last names over the route's own `origin`/`destination`
- * labels: upstream abbreviates those to fit an LED sign ("CENTRAL (EXCHANGE SQ)" becomes "CENTRAL"),
- * so the stop names are the richer, truer answer whenever the sequence has loaded. The route labels
- * are the fallback that keeps the header from flashing empty on the way there — and both are
- * title-cased, but only a *stop* name has a code to split off, which is why they are cleaned
- * differently.
+ * Prefers the route's own names, the ones a list of routes shows, so the header repeats the row the
+ * rider tapped. They are also far shorter: a terminus stop is often named after its whole address. The
+ * first and last stops are only the fallback for a name the operator left blank.
  *
  * Circular routes loop back to where they started, so the first and last stops are the same place
  * and a faithful "A → A" tells the rider nothing. The loop is flagged in the destination name
@@ -162,13 +159,11 @@ export function routeTerminusNames(
   route: RouteEnds | undefined,
   locale: Locale,
 ): RouteHeaderNames {
-  const first = stopNames[0]
-  const last = stopNames[stopNames.length - 1]
-  const origin = first
-    ? cleanStopName(first[locale])
-    : route
-      ? titleCaseName(route.origin[locale])
-      : ''
+  const named = (own: I18nText | undefined, stop: I18nText | undefined): string => {
+    if (own?.[locale]) return titleCaseName(own[locale])
+    return stop ? cleanStopName(stop[locale]) : ''
+  }
+  const origin = named(route?.origin, stopNames[0])
   if (route && isCircular(route.destination.en))
     return {
       origin,
@@ -177,11 +172,7 @@ export function routeTerminusNames(
         via: titleCaseName(stripCircular(route.destination[locale])),
       },
     }
-  const name = last
-    ? cleanStopName(last[locale])
-    : route
-      ? titleCaseName(route.destination[locale])
-      : ''
+  const name = named(route?.destination, stopNames[stopNames.length - 1])
   return { origin, destination: { kind: 'terminus', name } }
 }
 

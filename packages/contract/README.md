@@ -34,9 +34,9 @@ One framing to start with, because it decides how you spend your first week:
 | `packages/contract/ui/` | **12 component spec(s)** — AboutData, Faq, Favourites, Nearby, PlaceDetail, PlaceRow, RouteDetail, Search, Settings, StopRow, WatchCard, WatchPill; each declares its slots and their order, all five states with what each must *not* look like, its interaction targets and its a11y role (4 state(s) marked `knownDefect`) | The **view** half of the port, and the newest thing here — read §7 before you rely on it. Two renderers drive these today; yours would be the third and the first independent one. |
 | `packages/contract/native/ios/CorpusConformanceTests.swift` | **Template — never compiled, never run** | Copy into your test target on day one and make it build. See §6. |
 | `packages/contract/native/android/CorpusConformanceTest.kt` | **Superseded** by the working suite in `apps/android/kernel/src/test` | Read the working suite instead. |
-| `packages/ui/generated/NextBusTokens.swift` | 147 design tokens — **never compiled** | Compile it. A compile error here is a bug in the emitter, not something to patch in place. |
-| `packages/ui/generated/NextBusTokens.kt` | 147 design tokens — compiled by `apps/android` | In use. |
-| `packages/i18n/generated/ios/` | 3 locales × 179 strings + 5 plural messages | `.lproj` bundles — drop in as-is; do not retype a string. |
+| `packages/ui/generated/NextBusTokens.swift` | 144 design tokens — **never compiled** | Compile it. A compile error here is a bug in the emitter, not something to patch in place. |
+| `packages/ui/generated/NextBusTokens.kt` | 144 design tokens — compiled by `apps/android` | In use. |
+| `packages/i18n/generated/ios/` | 3 locales × 197 strings + 5 plural messages | `.lproj` bundles — drop in as-is; do not retype a string. |
 | `packages/i18n/generated/android/` | 3 resource folders | `values*/strings.xml` — drop in as-is. |
 <!-- END GENERATED: artefacts -->
 

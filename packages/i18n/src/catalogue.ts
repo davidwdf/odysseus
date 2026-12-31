@@ -330,6 +330,45 @@ export const CATALOGUE = {
     'zh-Hant': '自動',
     'zh-Hans': '自动',
   },
+  settingsLocation: { en: 'Location', 'zh-Hant': '定位', 'zh-Hans': '定位' },
+  locationPrecise: { en: 'Precise', 'zh-Hant': '精確位置', 'zh-Hans': '精确位置' },
+  locationApproximate: {
+    en: 'Approximate: distances and walking times are left out',
+    'zh-Hant': '大概位置：不顯示距離和步行時間',
+    'zh-Hans': '大致位置：不显示距离和步行时间',
+  },
+  locationNotAllowed: {
+    en: 'Off: stops near you cannot be shown',
+    'zh-Hant': '已關閉：無法顯示附近車站',
+    'zh-Hans': '已关闭：无法显示附近车站',
+  },
+  settingsColor: { en: 'Colour', 'zh-Hant': '顏色', 'zh-Hans': '颜色' },
+  colorWallpaper: { en: 'From your wallpaper', 'zh-Hant': '跟隨桌布', 'zh-Hans': '跟随壁纸' },
+  colorViolet: { en: 'Violet', 'zh-Hant': '紫色', 'zh-Hans': '紫色' },
+  colorBlue: { en: 'Blue', 'zh-Hant': '藍色', 'zh-Hans': '蓝色' },
+  colorTeal: { en: 'Teal', 'zh-Hant': '青色', 'zh-Hans': '青色' },
+  colorGreen: { en: 'Green', 'zh-Hant': '綠色', 'zh-Hans': '绿色' },
+  colorPink: { en: 'Pink', 'zh-Hant': '粉紅色', 'zh-Hans': '粉红色' },
+  settingsData: { en: 'Your data', 'zh-Hant': '你的資料', 'zh-Hans': '你的数据' },
+  clearData: { en: 'Clear your data', 'zh-Hant': '清除你的資料', 'zh-Hans': '清除你的数据' },
+  /** What `clearData` removes, under its button and again in the question it asks. */
+  clearDataWhat: {
+    en: 'Favourites, recent searches and the stop you are watching',
+    'zh-Hant': '收藏、最近搜尋和追蹤中的車站',
+    'zh-Hans': '收藏、最近搜索和追踪中的车站',
+  },
+  clearDataAsk: {
+    en: 'This removes your favourites, recent searches and the stop you are watching. It cannot be undone.',
+    'zh-Hant': '這會刪除你的收藏、最近搜尋和追蹤中的車站，而且無法還原。',
+    'zh-Hans': '这会删除你的收藏、最近搜索和追踪中的车站，而且无法恢复。',
+  },
+  clearDataConfirm: { en: 'Clear', 'zh-Hant': '清除', 'zh-Hans': '清除' },
+  clearDataDone: {
+    en: 'Your data has been cleared',
+    'zh-Hant': '已清除你的資料',
+    'zh-Hans': '已清除你的数据',
+  },
+  cancel: { en: 'Cancel', 'zh-Hant': '取消', 'zh-Hans': '取消' },
   // Settings — about / data attribution (P10, ADR-038)
   settingsAbout: {
     en: 'About',
@@ -1000,10 +1039,10 @@ export const CATALOGUE = {
     'zh-Hans': '由此起',
   },
   /** Over a map whose tiles did not come. Its route and stops still draw. */
-  mapBackgroundUnavailable: {
-    en: 'The background map is not loading',
-    'zh-Hant': '背景地圖未能載入',
-    'zh-Hans': '背景地图未能加载',
+  mapCredit: {
+    en: '© OpenStreetMap, Protomaps, HKSAR Government',
+    'zh-Hant': '© OpenStreetMap、Protomaps、香港特區政府',
+    'zh-Hans': '© OpenStreetMap、Protomaps、香港特区政府',
   },
   /**
    * The map's "take me to my position" control.

@@ -320,7 +320,7 @@ class StaticStore(
 }
 
 /** Reads one row's columns left to right. */
-private class Row(private val statement: SQLiteStatement) {
+internal class Row(private val statement: SQLiteStatement) {
     private var column = 0
 
     fun next(): Boolean {
@@ -329,6 +329,7 @@ private class Row(private val statement: SQLiteStatement) {
     }
 
     fun text(): String = statement.getText(column++)
+    fun bytes(): ByteArray = statement.getBlob(column++)
     fun long(): Long = statement.getLong(column++)
     fun int(): Int = long().toInt()
     fun real(): Double = statement.getDouble(column++)
@@ -383,7 +384,7 @@ private fun Row.routeSummary() = RouteSummary(
         ?.takeIf { it != RouteServiceSummary() },
 )
 
-private fun <T> SQLiteConnection.rows(
+internal fun <T> SQLiteConnection.rows(
     sql: String,
     args: List<Any> = emptyList(),
     map: (Row) -> T,

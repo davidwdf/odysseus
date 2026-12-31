@@ -81,26 +81,67 @@ chip on Android 16 and later, an ordinary ongoing notification before that. `Wat
 - It asks every 30 s, or 60 s with the screen off, holding a wake lock so the time is right when the phone comes out of
   a pocket. One missed round keeps the last times; after 90 s of silence it says it could not ask.
 
-## Maps
+## The map
 
-`TileMap.kt` draws the Lands Department's tiles itself, with the kernel's Mercator: pan, pinch, fling and double tap,
-in about 300 lines and with no map library. Move to MapLibre if we ever want vector tiles or rotation.
+Our own, bundled as `map.db` (12.6 MB), so it needs no network and takes the app's colours.
 
-- `MapSource` (in `:data`) asks the Lands Department and the Transport Department directly and keeps 60 MB on disk, so a
-  map seen once still draws offline. Tiles are fetched only for what is on screen; their terms ask for that, and for the
-  logo and credit on the face of every map.
-- With no tiles, the route and stops still draw and the map says its background is not loading.
-- A route's line is the survey's, matched by `survey_id`; failing that a dashed guess that says so, or nothing
-  (`routePathView`). Buses are not drawn on it: we know which stops a bus is between, not where on the road it is.
+`pnpm map:build` makes it in about two minutes; the build date is in its `meta`. Rebuild when you want a fresher map.
+It joins three sources, and `MapCredit` names them on the face of every map, which their licences ask for:
+
+- **OpenStreetMap**, from Protomaps' daily build: land, water, woods, buildings, roads and railways.
+- **Transport Department** road network: official street names in English and Chinese.
+- **Lands Department**: official place names, and every footbridge and subway from the 3D Pedestrian Network.
+
+The government names are English and Traditional Chinese only, so Simplified Chinese shows the Traditional, as stop
+names do.
+
+```sql
+-- PRAGMA user_version is the schema's version
+meta(key, value)
+tile(z, x, y, shapes)                               -- zooms 10, 12, 14 and 15; packed lines and areas by MapKind
+place(...), street(...), street_line(street_pk, line)   -- names, laid out on screen, never painted into a tile
+```
+
+`apps/edge/scripts/build-map.mts` writes it and `MapStore.kt` reads it. The list of kinds is in both, in the same order.
+
+- `Tiles.kt` paints 512 px squares with `MapPaint.kt`, in colours taken from the Material scheme. `MapWords.kt` lays
+  out the names, and `TileMap.kt` is the map itself: pan, pinch, fling and double tap. There is no map library.
+- A route's line is the Transport Department's survey, matched by `survey_id` and fetched when the route opens;
+  failing that a dashed guess that says so, or nothing (`routePathView`).
+
+## The route page is one drawing
+
+The channel down the list and the line on the map are the same thing, `RouteLine.kt`, laid out two ways. `RouteShape`
+cuts the road at the stops, so a place on it is told in stops: 3.5 is halfway from the fourth to the fifth.
+
+- In the list a bus moves down the channel, and takes the stop's shape when it is there.
+- On the map it fills the whole stretch between two stops, because that is all we know of where it is.
+- A double-decker stands for every bus: the data does not say which are. A minibus has its own drawing.
+- A favourite wears a star on its stop's number, in the list and on the map, and on its route's chip on a stop's page.
+
+The map opens on the whole route while the line unrolls, then closes in on the rider's stop. A name too long for the
+header slides to its end and back once; a tap shows it again (`Marquee.kt`).
+
+**What floats:** over the map, the header comes apart into pieces and the rider's stop sits in a card at the foot. In
+the list that card appears only while the rider's own stop is off the screen, at the edge it went off. On the home
+page the search button floats, within a thumb's reach.
+
+## Colours
+
+Material 3 throughout. The rider picks the colours in Settings: their wallpaper's (the default from Android 12), or one
+of ours. Ours are grown from the `color.seed` tokens by Material's "vibrant" recipe, and violet is the default on
+Android 11. Light or dark follows the phone unless they choose.
+Operators' colours stay fixed. Times say how near they are by colour and weight, and the word "Due".
 
 ## The app module
 
 One `Activity`; a `ViewModel` per screen in `ViewModels.kt`; live polling in `Live.kt`; location and connectivity in
-`Device.kt`; favourites in DataStore (`FavouriteStore.kt`); screens under `ui/`. Android 11 is the minimum, because
+`Device.kt`; favourites and the look in DataStore (`FavouriteStore.kt`, `Look.kt`); screens under `ui/`. Android 11 is the minimum, because
 Android 10 does not trust the root certificate KMB's API uses.
 
 ```bash
 pnpm dataset:sqlite                              # refresh the bundled data
+pnpm map:build                                   # and the bundled map
 cd apps/android && ./gradlew :app:assembleRelease   # → app/build/outputs/apk/release/app-release.apk
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```

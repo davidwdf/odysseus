@@ -10,10 +10,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
@@ -59,6 +62,9 @@ import hk.nextbus.kernel.nearbyView
 import hk.nextbus.kernel.stopCardView
 import kotlinx.coroutines.flow.StateFlow
 
+/** What the search button covers at the end of a list. */
+private val SearchRoom = 88.dp
+
 private enum class Tab(val label: Int) {
     NEARBY(R.string.tabNearby),
     FAVOURITES(R.string.tabFavorites),
@@ -70,6 +76,7 @@ fun HomeScreen(
     favourites: FavouritesViewModel,
     online: StateFlow<Boolean>,
     onSearch: () -> Unit,
+    onSettings: () -> Unit,
     onStop: (poleId: String) -> Unit,
     onRoute: (RouteTap) -> Unit,
 ) {
@@ -78,24 +85,31 @@ fun HomeScreen(
     val favouritesList = rememberLazyListState()
     val connected by online.collectAsStateWithLifecycle()
     val openRoute = { row: StopCardRow -> onRoute(RouteTap(row.routeId, row.stopId, row.operator, row.routeNo)) }
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = Gutter, end = 8.dp).padding(vertical = 8.dp),
-            Arrangement.spacedBy(4.dp),
-            Alignment.CenterVertically,
-        ) {
-            Switch(
-                Tab.entries.map { stringResource(it.label) }, tab.ordinal, { tab = Tab.entries[it] }, Modifier.weight(1f),
-            )
-            val search = stringResource(R.string.tabSearch)
-            IconButton(onSearch, Modifier.semantics { contentDescription = search }) {
-                Glyph(R.drawable.ic_search, colorScheme.onSurface, 22.dp)
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = Gutter, end = 8.dp).padding(vertical = 8.dp),
+                Arrangement.spacedBy(4.dp),
+                Alignment.CenterVertically,
+            ) {
+                Switch(
+                    Tab.entries.map { stringResource(it.label) }, tab.ordinal, { tab = Tab.entries[it] }, Modifier.weight(1f),
+                )
+                val settings = stringResource(R.string.tabSettings)
+                IconButton(onSettings, Modifier.semantics { contentDescription = settings }) {
+                    Glyph(R.drawable.ic_settings, colorScheme.onSurface, 22.dp)
+                }
+            }
+            when (tab) {
+                Tab.NEARBY -> Nearby(nearby, nearbyList, connected, onStop, openRoute)
+                Tab.FAVOURITES -> Favourites(favourites, favouritesList, connected, onStop, openRoute)
             }
         }
-        when (tab) {
-            Tab.NEARBY -> Nearby(nearby, nearbyList, connected, onStop, openRoute)
-            Tab.FAVOURITES -> Favourites(favourites, favouritesList, connected, onStop, openRoute)
-        }
+        val search = stringResource(R.string.tabSearch)
+        FloatingActionButton(
+            onSearch,
+            Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(Gutter).semantics { contentDescription = search },
+        ) { Glyph(R.drawable.ic_search, colorScheme.onPrimaryContainer, 24.dp) }
     }
 }
 
@@ -236,7 +250,7 @@ private fun Cards(
     above: LazyListScope.() -> Unit = {},
 ) = Column {
     Notice(notice)
-    LazyColumn(Modifier.fillMaxSize(), list, listPadding()) {
+    LazyColumn(Modifier.fillMaxSize(), list, listPadding(SearchRoom)) {
         above()
         items(cards, key = { it.stopId }) { card ->
             // Opaque, because one card slides past another as its rows arrive.

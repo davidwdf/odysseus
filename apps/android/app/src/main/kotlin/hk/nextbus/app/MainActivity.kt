@@ -1,8 +1,10 @@
 package hk.nextbus.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.ContentTransform
@@ -31,6 +33,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -49,7 +52,9 @@ import hk.nextbus.app.ui.NextBusTheme
 import hk.nextbus.app.ui.RouteScreen
 import hk.nextbus.app.ui.RouteTap
 import hk.nextbus.app.ui.SearchScreen
+import hk.nextbus.app.ui.SettingsScreen
 import hk.nextbus.app.ui.StopScreen
+import hk.nextbus.app.ui.isDark
 import hk.nextbus.tokens.NextBusTokens.Motion
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
@@ -61,7 +66,6 @@ import kotlinx.serialization.json.Json
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         val container = (application as NextBusApp).container
         // After a rotation the route is already on the stack.
         if (savedInstanceState == null) asked.value = intent.route()
@@ -71,7 +75,15 @@ class MainActivity : ComponentActivity() {
                 container.watch.record.first()?.let { container.watch.start(it) }
             }
         }
-        setContent { NextBusTheme { NextBus(container, asked) } }
+        setContent {
+            val look = container.look.look.collectAsStateWithLifecycle().value ?: return@setContent
+            val dark = look.appearance.isDark()
+            LaunchedEffect(dark) {
+                val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(bars, bars)
+            }
+            NextBusTheme(look) { NextBus(container, asked) }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -94,6 +106,9 @@ private data object Home : NavKey
 
 @Serializable
 private data object Search : NavKey
+
+@Serializable
+private data object Preferences : NavKey
 
 /** [from] is the pole the rider tapped, when they tapped one rather than the place. */
 @Serializable
@@ -136,6 +151,7 @@ private fun NextBus(container: Container, asked: MutableState<RouteTap?>) {
                                 favourites = viewModel { container.favouritesModel() },
                                 online = container.online,
                                 onSearch = { stack.add(Search) },
+                                onSettings = { stack.add(Preferences) },
                                 onStop = { stack.add(Stop(it)) },
                                 onRoute = { stack.add(Route(it)) },
                             )
@@ -147,6 +163,9 @@ private fun NextBus(container: Container, asked: MutableState<RouteTap?>) {
                                 onStop = { stack.add(Stop(it)) },
                                 onRoute = { stack.add(Route(it)) },
                             )
+                        }
+                        entry<Preferences> {
+                            SettingsScreen(container.look, container.location, container::clearRider, back)
                         }
                         entry<Stop> { key ->
                             StopScreen(
@@ -220,7 +239,7 @@ private fun Container.routeModel(routeId: String, from: String?, saved: androidx
         route = { data.await().store.route(it) },
         poleAt = { data.await().store.poles(listOf(it))[it]?.location },
         watch = { route -> flow { emitAll(data.await().etas.watchRoute(route)) } },
-        line = { maps.routeLine(it, data.await().store.surveyId(it.route.id)) },
+        line = { lines.routeLine(it, data.await().store.surveyId(it.route.id)) },
         favourites = favourites.keys,
         toggle = favourites::toggle,
         watched = watch.record,

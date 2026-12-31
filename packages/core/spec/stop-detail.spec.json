@@ -3501,8 +3501,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -3797,8 +3796,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -4100,8 +4098,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -4631,8 +4628,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -4935,8 +4931,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -5143,8 +5138,7 @@
                   "lat": 22.28187,
                   "lng": 114.16153
                 },
-                "operator": "CTB",
-                "label": "001031"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:CDA6257743B1D479"],
@@ -5152,8 +5146,7 @@
                   "lat": 22.28188,
                   "lng": 114.16165
                 },
-                "operator": "KMB",
-                "label": "CDA6257743B1D479"
+                "operator": "KMB"
               },
               {
                 "ids": ["KMB:E499DA804188827F"],
@@ -5161,8 +5154,7 @@
                   "lat": 22.28193,
                   "lng": 114.16148
                 },
-                "operator": "KMB",
-                "label": "E499DA804188827F"
+                "operator": "KMB"
               },
               {
                 "ids": ["KMB:EFFD42714E298795"],
@@ -5170,8 +5162,7 @@
                   "lat": 22.28194,
                   "lng": 114.1612
                 },
-                "operator": "KMB",
-                "label": "EFFD42714E298795"
+                "operator": "KMB"
               }
             ],
             "incomplete": false
@@ -5343,8 +5334,7 @@
                   "lat": 22.26987,
                   "lng": 114.13046
                 },
-                "operator": "CTB",
-                "label": "002236"
+                "operator": "CTB"
               },
               {
                 "ids": ["GMB:20004547"],
@@ -5352,8 +5342,7 @@
                   "lat": 22.26969,
                   "lng": 114.13057
                 },
-                "operator": "GMB",
-                "label": "20004547"
+                "operator": "GMB"
               },
               {
                 "ids": ["GMB:20014891"],
@@ -5361,8 +5350,7 @@
                   "lat": 22.26963,
                   "lng": 114.1306
                 },
-                "operator": "GMB",
-                "label": "20014891"
+                "operator": "GMB"
               }
             ],
             "incomplete": false
@@ -5532,8 +5520,7 @@
                   "lat": 22.28648,
                   "lng": 114.15404
                 },
-                "operator": "CTB",
-                "label": "001037"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:A8CD8C1198907526"],
@@ -5541,8 +5528,7 @@
                   "lat": 22.28647,
                   "lng": 114.15402
                 },
-                "operator": "KMB",
-                "label": "A8CD8C1198907526"
+                "operator": "KMB"
               },
               {
                 "ids": ["KMB:F0B6112380784741"],
@@ -5550,8 +5536,7 @@
                   "lat": 22.28645,
                   "lng": 114.15406
                 },
-                "operator": "KMB",
-                "label": "F0B6112380784741"
+                "operator": "KMB"
               }
             ],
             "incomplete": false
@@ -5958,8 +5943,7 @@
                   "lat": 22.3,
                   "lng": 114.1
                 },
-                "operator": "MTR",
-                "label": "LAK"
+                "operator": "MTR"
               },
               {
                 "ids": ["MTR:TUC"],
@@ -5967,8 +5951,7 @@
                   "lat": 22.301,
                   "lng": 114.101
                 },
-                "operator": "MTR",
-                "label": "TUC"
+                "operator": "MTR"
               }
             ],
             "incomplete": false
@@ -6922,8 +6905,7 @@
                   "lat": 22.3787,
                   "lng": 114.2036
                 },
-                "operator": "CTB",
-                "label": "BELAIR"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:BELAIR"],
@@ -6931,8 +6913,7 @@
                   "lat": 22.3786,
                   "lng": 114.2036
                 },
-                "operator": "KMB",
-                "label": "BELAIR"
+                "operator": "KMB"
               }
             ],
             "incomplete": false

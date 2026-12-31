@@ -2,11 +2,11 @@ package hk.nextbus.app.ui
 
 import android.content.Intent
 import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.EaseInOutCubic
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDecay
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.background
@@ -18,11 +18,8 @@ import androidx.compose.foundation.gestures.calculateCentroidSize
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
@@ -35,22 +32,24 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -58,30 +57,26 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import androidx.core.net.toUri
 import hk.nextbus.app.R
 import hk.nextbus.app.TileKey
 import hk.nextbus.app.Tiles
-import hk.nextbus.data.MAP_ZOOMS
 import hk.nextbus.data.TileId
 import hk.nextbus.kernel.LatLng
-import hk.nextbus.kernel.Locale
 import hk.nextbus.kernel.TILE_SIZE
+import hk.nextbus.kernel.ZoomRange
 import hk.nextbus.kernel.boundsOf
 import hk.nextbus.kernel.centreOf
 import hk.nextbus.kernel.clampZoom
 import hk.nextbus.kernel.latToWorldY
 import hk.nextbus.kernel.lngToWorldX
-import hk.nextbus.kernel.tileZoomPlan
 import hk.nextbus.kernel.worldScale
 import hk.nextbus.tokens.NextBusTokens.Motion
 import hk.nextbus.tokens.NextBusTokens.Radius
@@ -91,9 +86,21 @@ import kotlin.math.log2
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 val LocalTiles = staticCompositionLocalOf<Tiles> { error("no tiles") }
+
+/** How far out and in the map goes. */
+val MAP_ZOOMS = ZoomRange(minZoom = 10.0, maxZoom = 19.0)
+
+/** There is no map to see beyond Hong Kong. */
+private val WEST = lngToWorldX(113.82, 1.0)
+private val EAST = lngToWorldX(114.45, 1.0)
+private val NORTH = latToWorldY(22.57, 1.0)
+private val SOUTH = latToWorldY(22.14, 1.0)
 
 /** Where a map is looking. [x] and [y] are its centre, as fractions of the whole Mercator square. */
 @Stable
@@ -108,6 +115,16 @@ class MapCamera(private val density: Float) {
         internal set
 
     private val moves = MutatorMutex()
+
+    /** Keeps the view through a turn of the phone. */
+    class Keep(private val density: Float) : Saver<MapCamera, DoubleArray> {
+        override fun SaverScope.save(value: MapCamera) = doubleArrayOf(value.x, value.y, value.zoom)
+        override fun restore(value: DoubleArray) = MapCamera(density).apply {
+            x = value[0]
+            y = value[1]
+            zoom = value[2]
+        }
+    }
 
     /** The width of the whole square in pixels. */
     internal fun span(zoom: Double = this.zoom) = worldScale(zoom) * density
@@ -125,18 +142,18 @@ class MapCamera(private val density: Float) {
         this.zoom = clampZoom(zoom, MAP_ZOOMS)
     }
 
-    /** Everything in [places] at once, with [margin] pixels to spare on each side. */
-    fun frame(places: List<LatLng>, margin: Float) {
+    /** Everything in [places] at once, with [margin] pixels to spare on each side, clear of the [above] and [below] that are covered. */
+    fun frame(places: List<LatLng>, margin: Float, above: Float, below: Float) {
         val bounds = boundsOf(places) ?: return
         val across = lngToWorldX(bounds.east, 1.0) - lngToWorldX(bounds.west, 1.0)
         val down = latToWorldY(bounds.south, 1.0) - latToWorldY(bounds.north, 1.0)
         val zoom = min(
             log2((size.width - 2 * margin) / (across * TILE_SIZE * density)),
-            log2((size.height - 2 * margin) / (down * TILE_SIZE * density)),
+            log2((size.height - above - below - 2 * margin) / (down * TILE_SIZE * density)),
         )
         look(centreOf(bounds), min(zoom, 17.0))
         // The middle of the latitudes is not quite the middle of the map.
-        y = (latToWorldY(bounds.south, 1.0) + latToWorldY(bounds.north, 1.0)) / 2
+        y = (latToWorldY(bounds.south, 1.0) + latToWorldY(bounds.north, 1.0)) / 2 + (below - above) / 2 / span()
     }
 
     internal fun move(about: Offset, pan: Offset, scale: Double) {
@@ -144,20 +161,31 @@ class MapCamera(private val density: Float) {
         // What was under the fingers stays under them.
         val dx = (about.x - size.width / 2).toDouble()
         val dy = (about.y - size.height / 2).toDouble()
-        x = (x + dx / span() - (dx + pan.x) / span(next)).coerceIn(0.0, 1.0)
-        y = (y + dy / span() - (dy + pan.y) / span(next)).coerceIn(0.0, 1.0)
+        x = (x + dx / span() - (dx + pan.x) / span(next)).coerceIn(WEST, EAST)
+        y = (y + dy / span() - (dy + pan.y) / span(next)).coerceIn(NORTH, SOUTH)
         zoom = next
     }
 
-    suspend fun glide(place: LatLng, zoom: Double) = moves.mutate {
-        val (x0, y0, z0) = Triple(x, y, this.zoom)
-        val x1 = lngToWorldX(place.lng, 1.0)
-        val y1 = latToWorldY(place.lat, 1.0)
+    /** As [look], but [place] goes in the middle of what [above] and [below] leave uncovered. */
+    fun look(place: LatLng, zoom: Double, above: Float, below: Float) {
+        look(place, zoom)
+        y += (below - above) / 2 / span()
+    }
+
+    /** [look], with [place] crossing the screen steadily while the map grows around it. */
+    suspend fun glide(place: LatLng, zoom: Double, above: Float = 0f, below: Float = 0f) = moves.mutate {
+        val placeX = lngToWorldX(place.lng, 1.0)
+        val placeY = latToWorldY(place.lat, 1.0)
+        val from = at(place) - Offset(size.width / 2, size.height / 2)
+        val to = Offset(0f, (above - below) / 2)
+        val z0 = this.zoom
         val z1 = clampZoom(zoom, MAP_ZOOMS)
-        animate(0f, 1f, animationSpec = tween(Motion.slow * 2)) { at, _ ->
-            x = x0 + (x1 - x0) * at
-            y = y0 + (y1 - y0) * at
+        val time = Motion.slow * 2 + (abs(z1 - z0) * 150).toInt()
+        animate(0f, 1f, animationSpec = tween(time, easing = EaseInOutCubic)) { at, _ ->
             this.zoom = z0 + (z1 - z0) * at
+            val now = lerp(from, to, at)
+            x = placeX - now.x / span()
+            y = placeY - now.y / span()
         }
     }
 
@@ -182,9 +210,12 @@ class MapCamera(private val density: Float) {
     internal suspend fun hold() = moves.mutate(MutatePriority.UserInput) {}
 }
 
-/** The tiles over [camera]'s view at zoom [z], nearest the middle first. */
-private fun MapCamera.tiles(z: Int, words: Locale?): List<TileKey> {
-    if (size == Size.Zero) return emptyList()
+/** The zoom of the painted squares nearest the screen's own size. */
+private fun MapCamera.squares(density: Float) = (zoom + log2(density / 2)).roundToInt().coerceIn(10, 20)
+
+/** The squares over the camera's view at zoom [z], nearest the middle first. */
+private fun MapCamera.tiles(z: Int, style: MapStyle): List<TileKey> {
+    if (size == Size.Zero || x == 0.0) return emptyList()
     val count = 1 shl z
     val side = span() / count
     fun over(middle: Double, length: Float): IntRange {
@@ -195,33 +226,62 @@ private fun MapCamera.tiles(z: Int, words: Locale?): List<TileKey> {
     val down = over(y, size.height)
     val middleX = (across.first + across.last) / 2f
     val middleY = (down.first + down.last) / 2f
-    return across.flatMap { x -> down.map { y -> TileKey(TileId(z, x, y), words) } }
+    return across.flatMap { x -> down.map { y -> TileKey(TileId(z, x, y), style) } }
         .sortedBy { abs(it.id.x - middleX) + abs(it.id.y - middleY) }
 }
 
+/** Has the squares under [camera] painted. For a map not on show yet, so that it opens whole. */
+@Composable
+fun PaintAhead(camera: MapCamera) {
+    val tiles = LocalTiles.current
+    val density = LocalDensity.current.density
+    val style = mapStyle()
+    LaunchedEffect(tiles, camera, style) {
+        tiles.follow(snapshotFlow { camera.tiles(camera.squares(density), style) })
+    }
+}
+
+/** What names are laid out for: a quarter zoom, and a third of a screen, at a time. */
+private data class Reading(val zoom: Int, val column: Int, val row: Int, val size: Size)
+
+private fun MapCamera.reading(): Reading? {
+    if (size == Size.Zero || x == 0.0) return null
+    val step = (zoom * 4).roundToInt()
+    val span = span(step / 4.0)
+    return Reading(step, (x * span / (size.width / 3)).roundToInt(), (y * span / (size.height / 3)).roundToInt(), size)
+}
+
 /**
- * The Lands Department's map with [over] drawn on it. Where tiles have not come, or cannot, [over] still
- * draws. Without [onTap] the map does not move and takes no touches.
+ * Hong Kong, in the app's colours, with [over] drawn on it. Without [onTap] the map does not move and
+ * takes no touches.
  */
 @Composable
 fun TileMap(
     camera: MapCamera,
     modifier: Modifier = Modifier,
     onTap: ((Offset) -> Unit)? = null,
-    over: DrawScope.() -> Unit,
+    over: DrawScope.() -> Unit = {},
 ) {
     val tiles = LocalTiles.current
-    val words = appLocale()
-    val density = LocalDensity.current.density.toDouble()
-    val dark = colorScheme.background.luminance() < 0.5f
+    val locale = appLocale()
+    val density = LocalDensity.current.density
+    val style = mapStyle()
     val scope = rememberCoroutineScope()
-    LaunchedEffect(tiles, camera, words) {
-        tiles.follow(
-            snapshotFlow {
-                val plan = tileZoomPlan(camera.zoom, density, MAP_ZOOMS)
-                camera.tiles(plan.base.toInt(), null) + camera.tiles(plan.label.toInt(), words)
-            },
-        )
+    val brush = remember(style) { WordBrush(style) }
+    var words by remember { mutableStateOf(emptyList<Word>()) }
+    PaintAhead(camera)
+    LaunchedEffect(tiles, camera, locale, density) {
+        snapshotFlow { camera.reading() }.collectLatest { reading ->
+            if (reading == null) return@collectLatest
+            val zoom = reading.zoom / 4.0
+            val span = worldScale(zoom) * density
+            val (width, height) = reading.size
+            val x = reading.column * (width / 3) / span
+            val y = reading.row * (height / 3) / span
+            val view = MapView(x - width / span, y - height / span, x + width / span, y + height / span)
+            val all = tiles.words()
+            words = withContext(Dispatchers.Default) { all.lay(view, zoom, density, locale) }
+        }
     }
     val gestures = if (onTap == null) Modifier else Modifier
         .pointerInput(camera) {
@@ -233,23 +293,27 @@ fun TileMap(
         .pointerInput(camera) { panAndZoom(camera, scope) }
     Spacer(
         modifier
-            .background(colorScheme.surfaceContainerHighest)
+            .background(Color(style.land))
             .clipToBounds()
             .onSizeChanged { camera.size = it.toSize() }
             .then(gestures)
             .drawBehind {
                 tiles.arrivals
-                val filter = if (dark) NIGHT else null
-                val plan = tileZoomPlan(camera.zoom, density, MAP_ZOOMS)
-                camera.tiles(plan.base.toInt(), null).forEach { tile(camera, tiles, it, filter) }
-                camera.tiles(plan.label.toInt(), words).forEach { tile(camera, tiles, it, filter) }
+                camera.tiles(camera.squares(density), style).forEach { tile(camera, tiles, it) }
+                drawIntoCanvas { canvas ->
+                    for (word in words) {
+                        val at = camera.at(word.x, word.y)
+                        if (at.x < -200 || at.y < -200 || at.x > size.width + 200 || at.y > size.height + 200) continue
+                        brush.draw(canvas.nativeCanvas, word, at.x, at.y)
+                    }
+                }
                 over()
             },
     )
 }
 
-/** One tile; until it comes, whatever we hold of the same ground, larger or smaller. */
-private fun DrawScope.tile(camera: MapCamera, tiles: Tiles, key: TileKey, filter: ColorFilter?) {
+/** One square; until it is painted, whatever we hold of the same ground, larger or smaller. */
+private fun DrawScope.tile(camera: MapCamera, tiles: Tiles, key: TileKey) {
     val (z, x, y) = key.id
     val count = (1 shl z).toDouble()
     // Whole pixels, taken from both edges, so neighbours meet with no seam.
@@ -258,20 +322,18 @@ private fun DrawScope.tile(camera: MapCamera, tiles: Tiles, key: TileKey, filter
     fun put(image: ImageBitmap, from: IntOffset, side: Int, a: IntOffset, b: IntOffset) =
         drawImage(
             image, from, IntSize(side, side), a, IntSize(b.x - a.x, b.y - a.y),
-            colorFilter = filter, filterQuality = FilterQuality.Medium,
+            filterQuality = FilterQuality.Medium,
         )
     val a = corner(x, y, count)
     val b = corner(x + 1, y + 1, count)
     tiles[key]?.let { return put(it, IntOffset.Zero, it.width, a, b) }
-    // Words at another size would collide with the right ones next door.
-    if (key.words != null) return
     val finer = (0..3).mapNotNull { i ->
         val id = TileId(z + 1, x * 2 + i % 2, y * 2 + i / 2)
-        tiles[TileKey(id, null)]?.let { id to it }
+        tiles[TileKey(id, key.style)]?.let { id to it }
     }
     if (finer.size < 4) {
         for (up in 1..4) {
-            val image = tiles[TileKey(TileId(z - up, x shr up, y shr up), null)] ?: continue
+            val image = tiles[TileKey(TileId(z - up, x shr up, y shr up), key.style)] ?: continue
             val side = image.width shr up
             val mask = (1 shl up) - 1
             put(image, IntOffset((x and mask) * side, (y and mask) * side), side, a, b)
@@ -322,38 +384,22 @@ private suspend fun PointerInputScope.panAndZoom(camera: MapCamera, scope: Corou
     if (velocity.getDistance() > 200.dp.toPx()) scope.launch { camera.fling(velocity) }
 }
 
-/** The recipe of apps/web's `.map-tiles-invert`: inverted, its hues turned back, a little brighter. */
-private val NIGHT = ColorFilter.colorMatrix(
-    ColorMatrix(
-        floatArrayOf(
-            0.689f, -1.716f, -0.173f, 0f, 306f,
-            -0.511f, -0.516f, -0.173f, 0f, 306f,
-            -0.511f, -1.716f, 1.027f, 0f, 306f,
-            0f, 0f, 0f, 1f, 0f,
-        ),
-    ),
-)
-
-/** The licence asks for the logo and this line on the face of every map, linked to its terms. */
+/** The licences ask for this line on the face of every map, linked to OpenStreetMap's own. */
 @Composable
 fun MapCredit(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val action = stringResource(R.string.mapAttributionAction)
-    Row(
+    Text(
+        stringResource(R.string.mapCredit),
         modifier
-            .clip(RoundedCornerShape(topStart = Radius.sm))
-            .background(colorScheme.background.copy(alpha = 0.85f))
+            .clip(RoundedCornerShape(Radius.sm))
+            .background(Color(mapStyle().land).copy(alpha = 0.75f))
             .clickable(role = Role.Button) {
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, DISCLAIMER.toUri())) }
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, OPENSTREETMAP.toUri())) }
             }
-            .semantics(mergeDescendants = true) { contentDescription = action }
-            .padding(horizontal = 6.dp, vertical = 3.dp),
-        Arrangement.spacedBy(4.dp),
-        Alignment.CenterVertically,
-    ) {
-        Image(painterResource(R.drawable.landsd_logo), null, Modifier.size(16.dp))
-        Text(stringResource(R.string.mapAttribution), color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
-    }
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        color = colorScheme.onSurfaceVariant,
+        style = typography.bodySmall.copy(fontSize = 10.sp),
+    )
 }
 
-private const val DISCLAIMER = "https://api.portal.hkmapservice.gov.hk/disclaimer"
+private const val OPENSTREETMAP = "https://www.openstreetmap.org/copyright"

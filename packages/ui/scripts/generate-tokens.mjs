@@ -20,11 +20,14 @@
  * whose npm allowlist is closed and empty (`layers.json`), so nothing inside it may be tooling.
  * The same constraint is why there is no Style Dictionary here — for ~40 tokens a dependency
  * would buy nothing but a `layers.json` edit another work package owns.
+ *
+ * It runs under tsx because Google's colour library imports its own files without extensions.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import * as material from '@material/material-color-utilities'
 
 const PKG = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const ROOT = path.join(PKG, '..', '..')
@@ -744,6 +747,50 @@ function kotlin() {
   return `${L.join('\n')}\n`
 }
 
+/** Compose Material's colour roles, as parameters of its `ColorScheme`. */
+const MATERIAL_ROLES = [
+  ...['primary', 'secondary', 'tertiary', 'error'].flatMap((name) => [
+    name,
+    `on${pascal(name)}`,
+    `${name}Container`,
+    `on${pascal(name)}Container`,
+  ]),
+  ...['background', 'onBackground', 'surface', 'onSurface', 'surfaceVariant', 'onSurfaceVariant'],
+  ...['surfaceTint', 'inverseSurface', 'inverseOnSurface', 'inversePrimary'],
+  ...['outline', 'outlineVariant', 'scrim', 'surfaceBright', 'surfaceDim'],
+  ...['Lowest', 'Low', '', 'High', 'Highest'].map((step) => `surfaceContainer${step}`),
+]
+
+/** Android's own colours, for a rider who does not want the wallpaper's or a phone that offers none. */
+function kotlinMaterial() {
+  const L = [...banner('//'), '', 'package hk.nextbus.tokens', '']
+  L.push('import androidx.compose.material3.ColorScheme')
+  L.push('import androidx.compose.material3.darkColorScheme')
+  L.push('import androidx.compose.material3.lightColorScheme')
+  L.push('import androidx.compose.ui.graphics.Color', '')
+  L.push(...block(`Material's "Vibrant" schemes, one grown from each color.seed.`))
+  L.push('object NextBusMaterial {')
+  L.push('    class Look(val light: ColorScheme, val dark: ColorScheme)')
+  for (const name of names('color.seed')) {
+    const seed = material.Hct.fromInt(material.argbFromHex(at(`color.seed.${name}`)))
+    L.push('', `    val ${name} by lazy {`, '        Look(')
+    for (const mode of MODES) {
+      const scheme = new material.SchemeVibrant(seed, mode === 'dark', 0)
+      L.push(`            ${mode} = ${mode}ColorScheme(`)
+      for (const role of MATERIAL_ROLES) {
+        const color = material.MaterialDynamicColors[role].getArgb(scheme)
+        L.push(
+          `                ${role} = Color(${argb(material.hexFromArgb(color).toUpperCase())}),`,
+        )
+      }
+      L.push('            ),')
+    }
+    L.push('        )', '    }')
+  }
+  L.push('}')
+  return `${L.join('\n')}\n`
+}
+
 // ---------------------------------------------------------------------------
 // Emit
 // ---------------------------------------------------------------------------
@@ -768,6 +815,7 @@ export function generate() {
     { file: 'packages/ui/generated/tokens.json', text: resolvedJson() },
     { file: 'packages/ui/generated/NextBusTokens.swift', text: swift() },
     { file: 'packages/ui/generated/NextBusTokens.kt', text: kotlin() },
+    { file: 'packages/ui/generated/NextBusMaterial.kt', text: kotlinMaterial() },
   ].map(({ file, text }) => ({ file, text: format(text, file) }))
 }
 

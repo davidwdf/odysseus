@@ -274,8 +274,8 @@
       "doc": "The two ends of a route as the header announces them: the stop list's first and last names when it has loaded, the route's own abbreviated labels until then, and a 'circular via' turnaround place instead of a second terminus when the route loops (ADR-046).",
       "cases": [
         {
-          "name": "stop-names-beat-the-route-labels",
-          "why": "The stop sequence has loaded, so the header uses the full stop names with their operator codes split off — richer than the LED-sign abbreviations the route carries. This is the ordinary case and it is also the one that proves the two sources are cleaned differently: a stop name loses its trailing code, a route label does not.",
+          "name": "the-route-names-beat-the-stop-names",
+          "why": "The header says what the row the rider tapped said. A terminus stop's own name is on average nearly twice as long, and for a minibus is often a whole address. The two sources are cleaned differently: a stop name loses its trailing code, a route name does not.",
           "args": {
             "stopNames": [
               {
@@ -309,10 +309,10 @@
             "locale": "en"
           },
           "expect": {
-            "origin": "City One Station",
+            "origin": "Sha Tin (City One)",
             "destination": {
               "kind": "terminus",
-              "name": "Choi Hung Estate"
+              "name": "Choi Hung"
             }
           }
         },
@@ -347,10 +347,10 @@
             "locale": "zh-Hans"
           },
           "expect": {
-            "origin": "第一城站",
+            "origin": "沙田(第一城)",
             "destination": {
               "kind": "terminus",
-              "name": "彩虹邨"
+              "name": "彩虹"
             }
           }
         },
@@ -377,9 +377,9 @@
             ],
             "route": {
               "origin": {
-                "en": "TAI KOK TSUI (CIRCULAR)",
-                "zh-Hant": "大角咀(循環線)",
-                "zh-Hans": "大角咀(循环线)"
+                "en": "FUK TSUN STREET",
+                "zh-Hant": "福全街",
+                "zh-Hans": "福全街"
               },
               "destination": {
                 "en": "TAI KOK TSUI (CIRCULAR)",
@@ -415,9 +415,9 @@
             ],
             "route": {
               "origin": {
-                "en": "TAI KOK TSUI (CIRCULAR)",
-                "zh-Hant": "大角咀(循環線)",
-                "zh-Hans": "大角咀(循环线)"
+                "en": "FUK TSUN STREET",
+                "zh-Hant": "福全街",
+                "zh-Hans": "福全街"
               },
               "destination": {
                 "en": "TAI KOK TSUI (CIRCULAR)",
@@ -438,7 +438,7 @@
         {
           "name": "a-blank-english-destination-hides-the-loop",
           "knownDefect": true,
-          "why": "WRONG, and recorded so all three platforms are wrong in the same way. Upstream really ships GMB circulars with a blank `en` while the Chinese reads '大角咀(循環線)' — the same blank the search corpus pins. The marker is looked for in `en`, so the loop goes undetected and the header falls back to the last stop, reading '福全街 -> 福全街': exactly the uselessness the circular rule exists to prevent, for the rider most likely to be on this route. Fixing it means detecting the marker in whichever name is present rather than in `en` alone, at which point `expect` becomes an origin of '福全街' and a destination of { kind: circular, via: '大角咀' }. Left as-is here because the fix belongs with the stop-name rules, not with the header.",
+          "why": "WRONG, and recorded so all three platforms are wrong in the same way. Upstream really ships GMB circulars with a blank `en` while the Chinese reads '大角咀(循環線)' — the same blank the search corpus pins. The marker is looked for in `en`, so the loop goes undetected and the header names the far end with its marker still on it, reading '福全街 -> 大角咀(循環線)'. Fixing it means detecting the marker in whichever name is present rather than in `en` alone, at which point `expect` becomes an origin of '福全街' and a destination of { kind: circular, via: '大角咀' }. Left as-is here because the fix belongs with the stop-name rules, not with the header.",
           "args": {
             "stopNames": [
               {
@@ -455,8 +455,8 @@
             "route": {
               "origin": {
                 "en": "",
-                "zh-Hant": "大角咀(循環線)",
-                "zh-Hans": "大角咀(循环线)"
+                "zh-Hant": "福全街",
+                "zh-Hans": "福全街"
               },
               "destination": {
                 "en": "",
@@ -470,7 +470,7 @@
             "origin": "福全街",
             "destination": {
               "kind": "terminus",
-              "name": "福全街"
+              "name": "大角咀(循環線)"
             }
           }
         },
@@ -775,10 +775,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -1082,10 +1082,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -1365,10 +1365,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central",
               "reverseId": "KMB:264X:inbound:1"
             },
@@ -1643,10 +1643,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -1937,10 +1937,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -2234,10 +2234,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -2555,10 +2555,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -2833,7 +2833,7 @@
             "header": {
               "operator": "GMB",
               "routeNo": "78",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Circular via Tin Shui Wai",
               "circular": true,
               "label": "Circular via Tin Shui Wai",
@@ -3100,10 +3100,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central",
               "reverseId": "KMB:264X:inbound:1"
             },
@@ -3369,11 +3369,11 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "天水圍站",
-              "destination": "中環（交易廣場）",
+              "origin": "天水圍",
+              "destination": "中環",
               "circular": false,
-              "label": "天水圍站 → 中環（交易廣場）",
-              "collapsedLabel": "→ 中環（交易廣場）"
+              "label": "天水圍 → 中環",
+              "collapsedLabel": "→ 中環"
             },
             "facts": [
               {
@@ -3702,10 +3702,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -3959,10 +3959,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -4204,10 +4204,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [],
@@ -4460,10 +4460,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -4778,10 +4778,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -5114,10 +5114,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -5404,10 +5404,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -5686,10 +5686,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -5935,11 +5935,11 @@
             "header": {
               "operator": "CTB",
               "routeNo": "962",
-              "origin": "Tin Shui Wai Station",
-              "destination": "Central",
+              "origin": "Tin Shui Wai",
+              "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Causeway Bay",
+              "collapsedLabel": "→ Causeway Bay"
             },
             "facts": [
               {
@@ -6204,10 +6204,10 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central"
             },
             "facts": [
@@ -6526,11 +6526,11 @@
             "header": {
               "operator": "CTB",
               "routeNo": "962",
-              "origin": "Tin Shui Wai Station",
-              "destination": "Central",
+              "origin": "Tin Shui Wai",
+              "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Causeway Bay",
+              "collapsedLabel": "→ Causeway Bay"
             },
             "facts": [
               {
@@ -6899,11 +6899,11 @@
             "header": {
               "operator": "CTB",
               "routeNo": "962",
-              "origin": "Tin Shui Wai Station",
-              "destination": "Central",
+              "origin": "Tin Shui Wai",
+              "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Causeway Bay",
+              "collapsedLabel": "→ Causeway Bay"
             },
             "facts": [
               {
@@ -7262,11 +7262,11 @@
             "header": {
               "operator": "CTB",
               "routeNo": "962",
-              "origin": "Tin Shui Wai Station",
-              "destination": "Central",
+              "origin": "Tin Shui Wai",
+              "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Causeway Bay",
+              "collapsedLabel": "→ Causeway Bay"
             },
             "facts": [
               {
@@ -7388,7 +7388,13 @@
                   "zh-Hant": "中環",
                   "zh-Hans": "中環"
                 },
-                "service": { "fareFull": "11.7", "hours": { "start": "20:00", "end": "20:00" } }
+                "service": {
+                  "fareFull": "11.7",
+                  "hours": {
+                    "start": "20:00",
+                    "end": "20:00"
+                  }
+                }
               },
               "stops": []
             },
@@ -7406,9 +7412,18 @@
               "collapsedLabel": "→ Central"
             },
             "facts": [
-              { "key": "fare", "value": "$11.7" },
-              { "key": "freq", "value": "Fixed times" },
-              { "key": "hours", "value": "20:00" }
+              {
+                "key": "fare",
+                "value": "$11.7"
+              },
+              {
+                "key": "freq",
+                "value": "Fixed times"
+              },
+              {
+                "key": "hours",
+                "value": "20:00"
+              }
             ],
             "stops": [],
             "buses": [],
@@ -10400,15 +10415,29 @@
                 },
                 "service": {
                   "fareFull": "9.5",
-                  "headway": { "min": 20, "max": 20 },
-                  "hours": { "start": "05:40", "end": "21:30" },
+                  "headway": {
+                    "min": 20,
+                    "max": 20
+                  },
+                  "hours": {
+                    "start": "05:40",
+                    "end": "21:30"
+                  },
                   "patterns": [
                     {
                       "dayType": "weekday",
                       "days": [false, true, true, true, true, true, false],
                       "bands": [
-                        { "start": "05:40", "end": "05:40", "headwayMin": 1 },
-                        { "start": "06:50", "end": "21:30", "headwayMin": 20 }
+                        {
+                          "start": "05:40",
+                          "end": "05:40",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "06:50",
+                          "end": "21:30",
+                          "headwayMin": 20
+                        }
                       ],
                       "first": "05:40",
                       "last": "21:30"
@@ -10547,8 +10576,13 @@
               {
                 "day": "Mon – Fri",
                 "bands": [
-                  { "hours": "05:40" },
-                  { "hours": "06:50 – 21:30", "headway": "every 20 min" }
+                  {
+                    "hours": "05:40"
+                  },
+                  {
+                    "hours": "06:50 – 21:30",
+                    "headway": "every 20 min"
+                  }
                 ]
               }
             ]

@@ -299,7 +299,7 @@ private fun placePins(detail: StopDetail, locale: Locale): List<MapPin> {
     }
     return mergeCoincidentPins(
         members.map {
-            MapPoint(it.id, it.location, it.operator, poleFlagCode(it.name, locale) ?: it.operatorStopId)
+            MapPoint(it.id, it.location, it.operator, poleFlagCode(it.name, locale))
         },
     )
 }

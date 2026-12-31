@@ -20,6 +20,7 @@ Current state and next steps: [`docs/11`](./docs/11-status.md). Everything else:
 pnpm dev                 # edge :8787 + web :8082   (dev:edge / dev:web for one)
 pnpm typecheck && pnpm lint && pnpm test            # all must pass; test includes the boundary gates
 pnpm dataset:sqlite      # build the Android app's bundled database
+pnpm map:build           # and its bundled map
 cd apps/android && ./gradlew :kernel:test :data:test :app:assembleDebug
 ```
 

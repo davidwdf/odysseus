@@ -198,6 +198,7 @@ same Miniflare state, so `/v1/health` should report `"dataset":"kv"`.
 ### The one upstream fact the build does *not* fetch — GMB regions ([ADR-176](./08-decision-log.md#adr-176--a-green-minibus-route-number-needs-its-region-and-the-region-is-a-committed-table))
 
 ```bash
+pnpm kmb:codes:emit     # KMB's stop codes, from the last open data that had them (docs/02)
 pnpm gmb:regions:emit   # crawl data.etagmb.gov.hk → packages/data-normalize/src/gmb-regions.generated.ts
 ```
 A green minibus route number is only unique within its region, and learning which region costs **572

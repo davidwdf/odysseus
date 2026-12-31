@@ -3,7 +3,6 @@ package hk.nextbus.data
 import hk.nextbus.kernel.Bound
 import hk.nextbus.kernel.I18nText
 import hk.nextbus.kernel.LatLng
-import hk.nextbus.kernel.Locale
 import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.PathPoint
 import hk.nextbus.kernel.Route
@@ -18,16 +17,15 @@ import mockwebserver3.MockWebServer
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 
-class MapSourceTest {
+class RouteLinesTest {
     @TempDir lateinit var dir: File
     private val server = MockWebServer()
-    private val source by lazy { server.url("/xyz").toString().let { MapSource(dir, it, it) } }
+    private val source by lazy { RouteLines(dir, server.url("/survey").toString()) }
     private val name = I18nText("a", "a", "a")
 
     /** Three stops going north along one road. */
@@ -69,15 +67,14 @@ class MapSourceTest {
     }
 
     @Test
-    fun `a tile seen once is not asked for again, and survives the network going`() = runBlocking {
-        answer("tile")
-        val id = TileId(16, 1, 2)
-        assertEquals("tile", source.labels(id, Locale.ZH_HANT).decodeToString())
-        assertEquals("tile", source.labels(id, Locale.ZH_HANT).decodeToString())
+    fun `a line seen once is not asked for again, and survives the network going`() = runBlocking {
+        lines("[[[114.1,22.30],[114.1,22.32]]]")
+        val line = source.routeLine(route, "7")
+        assertEquals(line, source.routeLine(route, "7"))
         assertEquals(1, server.requestCount)
-        assertEquals("/xyz/label/hk/tc/WGS84/16/1/2.png", server.takeRequest().url.encodedPath)
         server.close()
-        assertEquals("tile", source.labels(id, Locale.ZH_HANT).decodeToString())
-        assertTrue(assertThrows<IOException> { runBlocking { source.base(id) } }.message != null)
+        assertEquals(line, source.routeLine(route, "7"))
+        assertThrows<IOException> { runBlocking { source.routeLine(route, "8") } }
+        Unit
     }
 }

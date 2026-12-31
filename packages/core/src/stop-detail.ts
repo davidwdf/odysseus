@@ -614,10 +614,8 @@ export interface PlaceDetailView {
    * On the identity/idiom line this is the identity half of a map. *How* a pin is drawn — a dot, a
    * teardrop, an `MKAnnotationView` — is idiom; **which spots exist, what each is called, and which
    * poles each stands for** is a rule, and it was being decided in a renderer until WP6-3b. Two
-   * decisions in particular: the printed code a pin is labelled with falls back to the raw pole id
-   * (`poleFlagCode(name, locale) ?? rawId`), which is the *same* fallback `heading` uses — change one
-   * and at Prince Edward the heading reads `KMB · MK356` while the dot reads the raw id — and poles at
-   * one coordinate fold into a single pin (ADR-086). Neither is something a second renderer should
+   * decisions in particular: a pin is labelled with the printed code its `heading` carries, or with
+   * nothing, because an operator's internal number is on no pole and in no heading — and poles at one coordinate fold into a single pin (ADR-086). Neither is something a second renderer should
    * have to arrive at independently.
    */
   pins: MapPin[]
@@ -839,9 +837,8 @@ function poleHeading(member: StopDetailPole, locale: Locale, labels: PlaceDetail
  *
  * The three decisions it takes out of the renderers:
  *
- *  · **the label falls back to the operator's own stop id** where the operator published no flag-shaped code, and it
- *    is `poleFlagCode`'s answer — the *same* call `poleHeading` makes. Two copies of that is how the dot
- *    at Prince Edward would come to read the raw id while the heading above it read `KMB · MK356`;
+ *  · **the label is `poleFlagCode`'s answer**, the *same* call `poleHeading` makes, so a dot and its heading
+ *    always agree. With no code there is no label;
  *  · **the colour is the pole's own operator**, never the place's, which may have several;
  *  · **poles at one coordinate fold into one pin** (ADR-086) — not "close enough at this zoom", which is a
  *    different answer per viewport, but published at the same point, which every renderer agrees on.
@@ -862,7 +859,7 @@ function placePins(
           id: member.id,
           location: member.location,
           operator: member.operator,
-          label: poleFlagCode(member.name, locale) ?? member.operatorStopId,
+          label: poleFlagCode(member.name, locale),
         }))
       : // A lone stop is one pin at the **place's** own coordinate, carrying **no label**: a single dot
         // needs no code beside it to be told from a neighbour it does not have, and the code is already in

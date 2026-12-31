@@ -76,9 +76,9 @@ class StaticStoreTest {
 
     @Test
     fun `installing replaces the old dataset whole`() = runBlocking<Unit> {
-        val first = installDataset(dir, "1") { "one".byteInputStream() }
-        assertEquals(first, installDataset(dir, "1") { error("already installed") })
-        val second = installDataset(dir, "2") { "two".byteInputStream() }
+        val first = installDataset(dir, "nextbus", "1") { "one".byteInputStream() }
+        assertEquals(first, installDataset(dir, "nextbus", "1") { error("already installed") })
+        val second = installDataset(dir, "nextbus", "2") { "two".byteInputStream() }
         assertEquals(listOf(second.name), dir.list()!!.toList())
         assertEquals("two", second.readText())
     }

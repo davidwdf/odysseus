@@ -111,7 +111,7 @@ fun StopSheet(
                 header.routeNo,
                 Modifier
                     .clip(RoundedCornerShape(Radius.sm))
-                    .background(palette.raised)
+                    .background(colorScheme.surfaceContainerHigh)
                     .padding(horizontal = 6.dp, vertical = 2.dp),
                 color = colorScheme.onSurfaceVariant,
                 style = typography.bodySmall,
@@ -208,7 +208,7 @@ private fun Quiet(text: String) =
 
 @Composable
 private fun Note(text: String) =
-    Text(text, color = palette.subtle, style = typography.bodySmall)
+    Text(text, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
 
 private val ConcessionClass.glyph
     get() = if (this == ConcessionClass.CHILD) R.drawable.ic_child else R.drawable.ic_joyyou
