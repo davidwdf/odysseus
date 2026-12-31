@@ -78,9 +78,9 @@ function positions(key: MessageKey): Map<string, number> {
   return new Map(argumentNames(message(key, 'en')).map((name, i) => [name, i + 1]))
 }
 
-/** `{place}` → `%1$@` / `%1$s`, and a plural branch's `#` → the number specifier. */
-function toPositional(text: string, at: Map<string, number>, spec: '@' | 's', numberSpec: string) {
-  let out = text.replaceAll('#', numberSpec)
+/** `{place}` → `%1$@` / `%1$s`. A `#` is the number only inside a plural; here it is a hash. */
+function toPositional(text: string, at: Map<string, number>, spec: '@' | 's') {
+  let out = text
   for (const [name, i] of at) out = out.replaceAll(`{${name}}`, `%${i}$${spec}`)
   return out
 }
@@ -127,7 +127,7 @@ function iosStrings(locale: Locale): string {
     }
     const comment = argComment(key, '@')
     if (comment) lines.push(`/* ${comment} */`)
-    lines.push(`"${key}" = "${iosEscape(toPositional(text, positions(key), '@', '%d'))}";`)
+    lines.push(`"${key}" = "${iosEscape(toPositional(text, positions(key), '@'))}";`)
   }
   return `${lines.join('\n')}\n`
 }
@@ -200,7 +200,7 @@ function androidStrings(locale: Locale): string {
     const comment = argComment(key, 's')
     if (comment) lines.push(`\t<!-- ${comment} -->`)
     lines.push(
-      `\t<string name="${key}">${androidEscape(toPositional(text, positions(key), 's', '%1$d'))}</string>`,
+      `\t<string name="${key}">${androidEscape(toPositional(text, positions(key), 's'))}</string>`,
     )
   }
   lines.push('</resources>')

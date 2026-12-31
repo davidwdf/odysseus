@@ -63,6 +63,8 @@ class Container(context: Context) {
     val tiles = Tiles(map)
     val online = online(context, scope)
 
+    fun toggleTag(favourite: String, tag: String) = scope.launch { favourites.toggleTag(favourite, tag) }.let {}
+
     /** Forgets everything the rider has told the app. How it looks stays. */
     fun clearRider() = scope.launch {
         watch.stop()

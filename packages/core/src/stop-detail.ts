@@ -660,6 +660,8 @@ export interface PlaceGroup {
    * Composed here rather than in a renderer because the separators are the composition (ADR-080).
    */
   heading: string
+  /** The mark on its pin. See `MapPin.mark`. */
+  mark?: number
   /** The pole's own name, where *that* is what tells this kerb from its sibling (ADR-080 tier 2). */
   distinctName?: string
   /** Set where nothing can tell two adjacent poles apart, so the app says so rather than staying silent. */
@@ -829,6 +831,7 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
       if (code !== undefined) kerbCode.set(member.id, code)
     }
 
+  const pins = placePins(detail, members, locale)
   const axis = departureAxis(
     running.map(({ poleId, arrivalIso, row }): DepartureInput => {
       const code = kerbCode.get(poleId)
@@ -866,11 +869,13 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
           const cue = cues.get(member.id)
           const side = cue?.octant === undefined ? '' : ` · ${labels.side(cue.octant)}`
           const walk = poleDistance.get(member.id)
+          const mark = pins.find((pin) => pin.ids.includes(member.id))?.mark
           return {
             poleId: member.id,
             // The side is **appended, never substituted**: it earns its place only where two poles print
             // the same heading, so most places read exactly as they always have.
             heading: `${poleHeading(member, locale, labels)}${side}`,
+            ...(mark === undefined ? {} : { mark }),
             ...(cue?.name === undefined ? {} : { distinctName: cue.name }),
             crowded: cue?.crowded === true,
             ...(walk === undefined ? {} : { walk: formatWalk(walk, locale) }),
@@ -892,7 +897,7 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
         const code = kerbCode.get(poleId)
         return code === undefined ? row : { ...row, kerb: code }
       }),
-    pins: placePins(detail, members, locale),
+    pins,
     // Presence, not length — the same argument `stopCardView` makes: a rider cannot act on the difference
     // between one refusing kerb and four.
     incomplete: (detail.failed ?? []).length > 0,
@@ -989,7 +994,7 @@ function placePins(
             operator: members[0]?.operator,
           },
         ]
-  return mergeCoincidentPins(points)
+  return markPins(mergeCoincidentPins(points))
 }
 
 /**
@@ -1097,6 +1102,21 @@ export interface MapPin {
   operator?: OperatorId
   /** The folded poles' labels, joined — "TN511 · TN510". Absent when none of them had one. */
   label?: string
+  /**
+   * Which of its company's pins this is, from 1 in the order of their codes, so the heading and the map
+   * can carry one mark. Absent where the company has only one: the livery already tells it apart.
+   */
+  mark?: number
+}
+
+/** Numbers each company's pins where it has more than one. The order never depends on the rider. */
+function markPins(pins: MapPin[]): MapPin[] {
+  const order = (pin: MapPin) => `${pin.label ?? ''}|${pin.ids[0]}`
+  return pins.map((pin) => {
+    const alike = pins.filter((other) => other.operator === pin.operator).map(order)
+    if (alike.length < 2) return pin
+    return { ...pin, mark: alike.sort().indexOf(order(pin)) + 1 }
+  })
 }
 
 /**

@@ -88,6 +88,10 @@ export interface StopCardRow extends EtaReadout {
    * knows the answer by construction, because it is the function that did the intersecting.
    */
   saved?: boolean
+  /** The saved key a `saved` row came from. A minibus row may show a variant other than the one saved. */
+  favourite?: string
+  /** The hashtags on it. Only on Home, and only where there are some. */
+  tags?: string[]
   routeId: string
   /** The pole this reading belongs to: with `routeId`, what opens the route anchored at the right stop.
    *  The card's own `stopId` names the place and may be a pole this route never calls at. */

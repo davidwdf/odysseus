@@ -39,6 +39,19 @@
 	<string name="homeHereNow">刚刚更新</string>
 	<string name="homeRecentre">定位到我的位置</string>
 	<string name="homeNoPosition">显示你收藏的车站。开启定位即可查看附近。</string>
+	<string name="tagEverything">全部</string>
+	<string name="tagTitle">标签</string>
+	<string name="tagEdit">编辑标签</string>
+	<string name="tagNew">新标签</string>
+	<string name="tagAdd">加入</string>
+	<string name="tagHint">长按已收藏的路线，可加上标签，例如 #上班。</string>
+	<string name="tagNone">没有路线使用此标签</string>
+	<string name="tagIdeaHome">回家</string>
+	<string name="tagIdeaWork">上班</string>
+	<string name="tagIdeaSchool">上学</string>
+	<string name="sheetShowList">显示列表</string>
+	<string name="sheetShowMap">显示地图</string>
+	<string name="mapLabel">地图</string>
 	<string name="nothingDue">暂未有到站时间</string>
 	<string name="noLongerListed">此车站或路线已不再提供</string>
 	<!-- {s} → %1$s -->

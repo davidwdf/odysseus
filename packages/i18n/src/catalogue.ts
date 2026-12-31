@@ -262,6 +262,73 @@ export const CATALOGUE = {
     'zh-Hans': '显示你收藏的车站。开启定位即可查看附近。',
   },
   /** The operator answered and nothing is on its way. The route may still be running. */
+  // ── Hashtags on saved lines (ADR-197).
+  tagEverything: {
+    en: 'Everything',
+    'zh-Hant': '全部',
+    'zh-Hans': '全部',
+  },
+  tagTitle: {
+    en: 'Hashtags',
+    'zh-Hant': '標籤',
+    'zh-Hans': '标签',
+  },
+  tagEdit: {
+    en: 'Edit hashtags',
+    'zh-Hant': '編輯標籤',
+    'zh-Hans': '编辑标签',
+  },
+  tagNew: {
+    en: 'New hashtag',
+    'zh-Hant': '新標籤',
+    'zh-Hans': '新标签',
+  },
+  tagAdd: {
+    en: 'Add',
+    'zh-Hant': '加入',
+    'zh-Hans': '加入',
+  },
+  tagHint: {
+    en: 'Hold a saved route to give it a hashtag, like #work.',
+    'zh-Hant': '長按已收藏的路線，可加上標籤，例如 #上班。',
+    'zh-Hans': '长按已收藏的路线，可加上标签，例如 #上班。',
+  },
+  tagNone: {
+    en: 'Nothing has this hashtag',
+    'zh-Hant': '沒有路線使用此標籤',
+    'zh-Hans': '没有路线使用此标签',
+  },
+  tagIdeaHome: {
+    en: 'home',
+    'zh-Hant': '回家',
+    'zh-Hans': '回家',
+  },
+  tagIdeaWork: {
+    en: 'work',
+    'zh-Hant': '上班',
+    'zh-Hans': '上班',
+  },
+  tagIdeaSchool: {
+    en: 'school',
+    'zh-Hant': '上學',
+    'zh-Hans': '上学',
+  },
+  // ── The sheet over the map, on Android.
+  sheetShowList: {
+    en: 'Show the list',
+    'zh-Hant': '顯示列表',
+    'zh-Hans': '显示列表',
+  },
+  sheetShowMap: {
+    en: 'Show the map',
+    'zh-Hant': '顯示地圖',
+    'zh-Hans': '显示地图',
+  },
+  mapLabel: {
+    en: 'Map',
+    'zh-Hant': '地圖',
+    'zh-Hans': '地图',
+  },
   nothingDue: {
     en: 'No arrivals due',
     'zh-Hant': '暫未有到站時間',

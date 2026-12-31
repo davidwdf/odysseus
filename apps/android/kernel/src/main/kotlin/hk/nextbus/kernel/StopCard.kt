@@ -25,8 +25,12 @@ data class StopCardRow(
     val urgency: EtaUrgency,
     val stale: Boolean,
     val saved: Boolean? = null,
+    /** The saved key a saved row came from. A minibus row may show a variant other than the one saved. */
+    val favourite: String? = null,
     /** Only on Home, and only when the bus can be caught. */
     val catch: CatchBand? = null,
+    /** Its hashtags. Only on Home, and only where there are some. */
+    val tags: List<String>? = null,
 )
 
 /** [remaining] is how many lines are not shown; [incomplete] means some pole did not answer. */

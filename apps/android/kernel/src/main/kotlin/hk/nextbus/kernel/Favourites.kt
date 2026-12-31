@@ -87,13 +87,13 @@ fun savedRows(
     saved: Set<String>,
     opts: StopCardOptions,
 ): List<StopCardRow> {
-    fun isSaved(row: StopDetailRoute, routeId: String) =
-        formatFavoriteRouteKey(row.stopId, routeId) in saved
+    fun savedAs(row: StopDetailRoute, ids: List<String>) =
+        ids.map { formatFavoriteRouteKey(row.stopId, it) }.find { it in saved }?.let { row to it }
     // A minibus favourite is the line, so it covers every route that shares its row on the stop screen.
     val (minibuses, buses) = routes.partition { it.route.operator == OperatorId.GMB }
-    val lines = dedupeRoutes(minibuses).filter { line -> line.routeIds.any { isSaved(line.row, it) } }
-    return (buses.filter { isSaved(it, it.route.id) } + lines.map { it.row })
-        .map { nextArrival(it.eta, opts).orEmpty() to favouriteRow(it, opts) }
+    return (buses.mapNotNull { savedAs(it, listOf(it.route.id)) } +
+        dedupeRoutes(minibuses).mapNotNull { savedAs(it.row, it.routeIds) })
+        .map { (row, key) -> nextArrival(row.eta, opts).orEmpty() to favouriteRow(row, opts).copy(favourite = key) }
         .sortedWith(compareBy({ (_, row) -> readoutRank(row) }, { (due, _) -> due }))
         .map { (_, row) -> row.copy(saved = true) }
 }
@@ -123,3 +123,35 @@ private fun favouriteRow(row: StopDetailRoute, opts: StopCardOptions): StopCardR
             ?: EtaReadout(timetable, EtaUrgency.NONE, stale = false),
     )
 }
+
+// Hashtags: labels on saved lines, each kept as `<saved key>#<tag>` in the order they were added.
+
+/** In characters as a reader counts them. */
+private const val TAG_MAX = 20
+
+/** What the rider typed, as a tag. Null when nothing is left of it. */
+fun cleanTag(typed: String): String? {
+    val words = typed.replace(HASH, " ").trim().split(SPACES).joinToString(" ")
+    val end = if (words.codePointCount(0, words.length) > TAG_MAX) words.offsetByCodePoints(0, TAG_MAX) else words.length
+    return words.substring(0, end).trim().ifEmpty { null }
+}
+
+private val HASH = Regex("[#＃]")
+private val SPACES = Regex("\\s+")
+
+/** Every tag, in the order they were first used. */
+fun tagsInUse(tags: List<String>): List<String> = tags.map { it.substringAfterLast('#') }.distinct()
+
+/** One saved line's tags. */
+fun tagsOf(tags: List<String>, key: String): List<String> =
+    tags.filter { it.substringBeforeLast('#') == key }.map { it.substringAfterLast('#') }
+
+/** Puts a tag on a saved line, or takes it off. "School" is the same tag as a "school" already in use. */
+fun toggleTag(tags: List<String>, key: String, typed: String): List<String> {
+    val clean = cleanTag(typed) ?: return tags
+    val entry = "$key#${tagsInUse(tags).find { it.equals(clean, ignoreCase = true) } ?: clean}"
+    return if (entry in tags) tags - entry else tags + entry
+}
+
+/** Without the tags of a line that is no longer saved. */
+fun untag(tags: List<String>, key: String): List<String> = tags.filter { it.substringBeforeLast('#') != key }

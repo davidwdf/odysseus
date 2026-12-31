@@ -996,6 +996,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                   "saved": true
                 },
                 {
@@ -1011,6 +1012,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "CTB:001992|CTB:969:outbound:1",
                   "saved": true
                 }
               ],
@@ -1219,6 +1221,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                   "saved": true
                 }
               ],
@@ -1350,6 +1353,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "CTB:001775|CTB:104:inbound:1",
                   "saved": true
                 }
               ],
@@ -1521,6 +1525,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "GMB:20012871|GMB:52:outbound:2005220",
                   "saved": true
                 }
               ],
@@ -1695,6 +1700,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "GMB:20012871|GMB:52:outbound:2005220",
                   "saved": true
                 }
               ],
@@ -1903,6 +1909,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "CTB:001992|CTB:969:outbound:1",
                   "saved": true
                 }
               ],
@@ -2241,6 +2248,7 @@
                   },
                   "urgency": "none",
                   "stale": false,
+                  "favourite": "CTB:001992|CTB:969C:outbound:1",
                   "saved": true
                 }
               ],
@@ -2443,6 +2451,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "KMB:AFB9321F7CD2C2E4|KMB:269D:outbound:1",
                   "saved": true
                 },
                 {
@@ -2457,6 +2466,7 @@
                   },
                   "urgency": "none",
                   "stale": false,
+                  "favourite": "KMB:DC5B5F4350685442|KMB:269D:outbound:3",
                   "saved": true
                 }
               ],
@@ -2614,6 +2624,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                   "saved": true
                 },
                 {
@@ -2629,6 +2640,7 @@
                   },
                   "urgency": "normal",
                   "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
                   "saved": true
                 },
                 {
@@ -2642,6 +2654,7 @@
                   },
                   "urgency": "none",
                   "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                   "saved": true
                 }
               ],
@@ -2747,6 +2760,7 @@
                   },
                   "urgency": "none",
                   "stale": false,
+                  "favourite": "CTB:001775|CTB:104:inbound:1",
                   "saved": true
                 }
               ],
@@ -2861,6 +2875,7 @@
               },
               "urgency": "normal",
               "stale": false,
+              "favourite": "KMB:AFB9321F7CD2C2E4|KMB:269D:outbound:1",
               "saved": true
             }
           ]
@@ -2969,6 +2984,7 @@
               },
               "urgency": "normal",
               "stale": false,
+              "favourite": "KMB:AFB9321F7CD2C2E4|KMB:269D:outbound:1",
               "saved": true
             },
             {
@@ -2983,6 +2999,7 @@
               },
               "urgency": "none",
               "stale": false,
+              "favourite": "KMB:DC5B5F4350685442|KMB:269D:outbound:3",
               "saved": true
             }
           ]
@@ -3104,6 +3121,7 @@
               },
               "urgency": "normal",
               "stale": false,
+              "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
               "saved": true
             },
             {
@@ -3119,6 +3137,7 @@
               },
               "urgency": "normal",
               "stale": false,
+              "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
               "saved": true
             }
           ]
@@ -3240,6 +3259,7 @@
               },
               "urgency": "normal",
               "stale": false,
+              "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
               "saved": true
             },
             {
@@ -3253,6 +3273,7 @@
               },
               "urgency": "none",
               "stale": false,
+              "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
               "saved": true
             }
           ]
@@ -3357,6 +3378,7 @@
               },
               "urgency": "none",
               "stale": false,
+              "favourite": "KMB:DC5B5F4350685442|KMB:269D:outbound:3",
               "saved": true
             }
           ]
@@ -3449,6 +3471,133 @@
             "now": "2026-08-05T00:30:00+08:00"
           },
           "expect": []
+        }
+      ]
+    },
+    "cleanTag": {
+      "doc": "What a rider typed, as a tag. No hash, single spaces, at most 20 characters; null when nothing is left.",
+      "cases": [
+        {
+          "name": "a-plain-word-is-kept",
+          "args": {
+            "typed": "school"
+          },
+          "expect": "school"
+        },
+        {
+          "name": "the-hash-is-ours-to-draw",
+          "args": {
+            "typed": " #work "
+          },
+          "expect": "work"
+        },
+        {
+          "name": "a-full-width-hash-is-a-hash",
+          "args": {
+            "typed": "＃返工"
+          },
+          "expect": "返工"
+        },
+        {
+          "name": "two-words-are-one-tag",
+          "args": {
+            "typed": "kung   fu"
+          },
+          "expect": "kung fu"
+        },
+        {
+          "name": "only-a-hash-is-nothing",
+          "args": {
+            "typed": " # "
+          },
+          "expect": null
+        },
+        {
+          "name": "a-long-one-is-cut-at-twenty",
+          "args": {
+            "typed": "the very long way back home"
+          },
+          "expect": "the very long way ba"
+        },
+        {
+          "name": "an-emoji-is-one-character",
+          "args": {
+            "typed": "🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌"
+          },
+          "expect": "🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌"
+        }
+      ]
+    },
+    "tagsInUse": {
+      "doc": "Every tag, once, in the order they were first used.",
+      "cases": [
+        {
+          "name": "none",
+          "args": {
+            "tags": []
+          },
+          "expect": []
+        },
+        {
+          "name": "each-once-in-first-use-order",
+          "args": {
+            "tags": ["KMB:A|KMB:1:O:1#work", "CTB:B|CTB:8X:O:1#home", "CTB:B|CTB:8X:O:1#work"]
+          },
+          "expect": ["work", "home"]
+        }
+      ]
+    },
+    "toggleTag": {
+      "doc": "Puts a tag on a saved line, or takes it off.",
+      "cases": [
+        {
+          "name": "adds-at-the-end",
+          "args": {
+            "tags": ["CTB:B|CTB:8X:O:1#home"],
+            "key": "KMB:A|KMB:1:O:1",
+            "typed": "work"
+          },
+          "expect": ["CTB:B|CTB:8X:O:1#home", "KMB:A|KMB:1:O:1#work"]
+        },
+        {
+          "name": "a-second-time-takes-it-off",
+          "args": {
+            "tags": ["KMB:A|KMB:1:O:1#work", "CTB:B|CTB:8X:O:1#work"],
+            "key": "KMB:A|KMB:1:O:1",
+            "typed": "work"
+          },
+          "expect": ["CTB:B|CTB:8X:O:1#work"]
+        },
+        {
+          "name": "another-case-is-the-same-tag",
+          "args": {
+            "tags": ["CTB:B|CTB:8X:O:1#school"],
+            "key": "KMB:A|KMB:1:O:1",
+            "typed": "#School"
+          },
+          "expect": ["CTB:B|CTB:8X:O:1#school", "KMB:A|KMB:1:O:1#school"]
+        },
+        {
+          "name": "nothing-typed-changes-nothing",
+          "args": {
+            "tags": ["KMB:A|KMB:1:O:1#work"],
+            "key": "KMB:A|KMB:1:O:1",
+            "typed": "#"
+          },
+          "expect": ["KMB:A|KMB:1:O:1#work"]
+        }
+      ]
+    },
+    "untag": {
+      "doc": "Without the tags of a line that is no longer saved.",
+      "cases": [
+        {
+          "name": "only-that-line-loses-its-tags",
+          "args": {
+            "tags": ["KMB:A|KMB:1:O:1#work", "CTB:B|CTB:8X:O:1#work", "KMB:A|KMB:1:O:1#home"],
+            "key": "KMB:A|KMB:1:O:1"
+          },
+          "expect": ["CTB:B|CTB:8X:O:1#work"]
         }
       ]
     }

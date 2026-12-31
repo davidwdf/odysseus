@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -115,6 +117,9 @@ fun RouteLine(
     list: LazyListState,
     /** The list index of the first stop. */
     firstStop: Int,
+    /** Where the list starts, down the screen, and the sheet that holds it. */
+    listTop: () -> Float,
+    sheet: SheetState,
     camera: MapCamera,
     mapped: () -> Float,
     words: List<StopWord>,
@@ -134,15 +139,27 @@ fun RouteLine(
     Spacer(
         modifier.clipToBounds().drawBehind {
             val m = ease(mapped())
-            val laid = Laid(this, shape, rows(list, firstStop, kinds.size), camera, mapped())
-            line(laid, m, known(), guessed, ink, style)
-            chevrons(laid, m, known(), tokens, ink)
-            buses(laid, m, known(), tokens, ink, style, painter, kinds, numbers, here)
-            val out = lerp(ListRadius.toPx(), laid.mapRadius(this), m) * 0.78f
-            stars.forEachIndexed { i, star ->
-                if (star.value > 0f) star(laid.at(i.toFloat()) + Offset(out, -out), star.value, ink.bus, lerp(ink.node, Color(style.land), m))
+            val laid = Laid(this, shape, rows(list, firstStop, kinds.size, listTop()), camera, mapped())
+            fun route() {
+                line(laid, m, known(), guessed, ink, style)
+                chevrons(laid, m, known(), tokens, ink)
+                buses(laid, m, known(), tokens, ink, style, painter, kinds, numbers, here)
+                val out = lerp(ListRadius.toPx(), laid.mapRadius(this), m) * 0.78f
+                stars.forEachIndexed { i, star ->
+                    if (star.value > 0f) star(laid.at(i.toFloat()) + Offset(out, -out), star.value, ink.bus, lerp(ink.node, Color(style.land), m))
+                }
+                if (m > 0.5f) names(laid, names, (m - 0.5f) * 2, ink, style)
             }
-            if (m > 0.5f) names(laid, names, (m - 0.5f) * 2, ink, style)
+            // On the map it is behind the sheet, and on its way there it lets go of the list.
+            if (mapped() > 0f) clipRect(bottom = sheet.y) { route() }
+            val held = 1 - ramp(0.5f, 0.92f, mapped())
+            if (held > 0f) {
+                val top = lerp(listTop(), sheet.y, (mapped() / 0.05f).coerceIn(0f, 1f))
+                val canvas = drawContext.canvas
+                if (held < 1f) canvas.saveLayer(Rect(0f, top, size.width, size.height), Paint().apply { alpha = held })
+                clipRect(top = top) { route() }
+                if (held < 1f) canvas.restore()
+            }
         },
     )
 }
@@ -150,23 +167,23 @@ fun RouteLine(
 private fun ease(x: Float) = if (x < 0.5f) 4 * x * x * x else 1 - (2 - 2 * x).let { it * it * it } / 2
 
 /** 0 up to [a], 1 from [b], and smooth between. [a] may be the larger. */
-private fun ramp(a: Float, b: Float, x: Float) = ((x - a) / (b - a)).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+fun ramp(a: Float, b: Float, x: Float) = ((x - a) / (b - a)).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
 
 /** How far down the screen each stop is, those off it included. */
-private fun DrawScope.rows(list: LazyListState, firstStop: Int, count: Int): FloatArray {
+private fun DrawScope.rows(list: LazyListState, firstStop: Int, count: Int, top: Float): FloatArray {
     val seen = list.layoutInfo.visibleItemsInfo.filter { it.index - firstStop in 0 until count }
-    // The list's own offsets start below the header.
-    val node = NodeCentreY.toPx() + list.layoutInfo.beforeContentPadding
+    // The list's own offsets start below what is over it.
+    val node = NodeCentreY.toPx() + list.layoutInfo.beforeContentPadding + top
     val usual = 60.dp.toPx()
     if (seen.isEmpty()) return FloatArray(count) { node + it * usual }
-    val top = seen.first()
-    val bottom = seen.last()
+    val first = seen.first()
+    val last = seen.last()
     return FloatArray(count) { i ->
         val item = i + firstStop
         when {
-            item < top.index -> top.offset + node - (top.index - item) * usual
-            item > bottom.index -> bottom.offset + bottom.size + node + (item - bottom.index - 1) * usual
-            else -> seen[item - top.index].offset + node
+            item < first.index -> first.offset + node - (first.index - item) * usual
+            item > last.index -> last.offset + last.size + node + (item - last.index - 1) * usual
+            else -> seen[item - first.index].offset + node
         }
     }
 }
@@ -427,5 +444,26 @@ private fun DrawScope.names(laid: Laid, words: List<Pair<StopWord, TextLayoutRes
         drawText(text, Color(style.land), corner, alpha, drawStyle = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
         // Said outright, or the outline above is kept for this one too.
         drawText(text, ink.text, corner, alpha, drawStyle = Fill)
+    }
+}
+
+/** What is left in the list once its line is on the map: the stops' numbers on a thread. */
+@Composable
+fun Modifier.thread(index: Int, count: Int, here: Boolean, mapped: () -> Float): Modifier {
+    val measurer = rememberTextMeasurer(cacheSize = 1)
+    val style = typography.bodySmall.copy(fontSize = 11.sp / LocalDensity.current.fontScale, fontWeight = FontWeight.Bold)
+    val number = remember(index, style) { measurer.measure("${index + 1}", style) }
+    val (line, ink) = colorScheme.outlineVariant to colorScheme.onSurfaceVariant
+    val (full, paper) = colorScheme.onSurface to colorScheme.background
+    return drawBehind {
+        val alpha = ramp(0.55f, 1f, mapped())
+        if (alpha == 0f) return@drawBehind
+        val at = Offset(RailCentreX.toPx(), NodeCentreY.toPx())
+        val radius = 11.dp.toPx()
+        val width = 1.5.dp.toPx()
+        if (index > 0) drawLine(line, Offset(at.x, 0f), at - Offset(0f, radius), width, alpha = alpha)
+        if (index < count - 1) drawLine(line, at + Offset(0f, radius), Offset(at.x, size.height), width, alpha = alpha)
+        if (here) drawCircle(full, radius, at, alpha) else drawCircle(line, radius, at, alpha, Stroke(width))
+        drawText(number, if (here) paper else ink, at - Offset(number.size.width / 2f, number.size.height / 2f), alpha)
     }
 }

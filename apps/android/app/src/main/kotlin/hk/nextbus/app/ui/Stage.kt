@@ -1,0 +1,192 @@
+// The one map, behind every screen that has a map.
+package hk.nextbus.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import hk.nextbus.app.Fix
+import hk.nextbus.app.R
+import hk.nextbus.kernel.focusZoom
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+
+/** The map behind the screens. The one on top says where it looks and what a tap on it does. */
+@Stable
+class MapStage(val camera: MapCamera) {
+    var fix by mutableStateOf<Fix?>(null)
+        internal set
+    internal var onTap by mutableStateOf<((Offset) -> Unit)?>(null)
+
+    /** A list is all the way up, so there is no map to draw. */
+    internal var covered by mutableStateOf<() -> Boolean>({ false })
+}
+
+val LocalStage = staticCompositionLocalOf<MapStage> { error("no map") }
+
+/** Whether this screen is the one on top, and not one on its way out. */
+val LocalOnTop = compositionLocalOf { true }
+
+@Composable
+fun rememberStage(): MapStage {
+    val density = LocalDensity.current.density
+    val camera = rememberSaveable(saver = MapCamera.Keep(density)) { MapCamera(density) }
+    return remember(camera) { MapStage(camera) }
+}
+
+@Composable
+fun Backdrop(stage: MapStage, rider: Flow<Fix>) {
+    // Asked again after a permission dialog, which pauses the app without stopping it.
+    var looks by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        looks++
+        onPauseOrDispose {}
+    }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(looks, rider) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { rider.collect { stage.fix = it } }
+    }
+    val label = stringResource(R.string.mapLabel)
+    TileMap(
+        stage.camera,
+        Modifier.fillMaxSize().semantics { contentDescription = label },
+        onTap = { stage.onTap?.invoke(it) },
+        hidden = { stage.covered() },
+    ) { stage.fix?.let { rider(stage.camera, it) } }
+}
+
+/**
+ * Aims the map for this screen, whenever [key] changes and on the way in. Coming back to a screen brings back
+ * the view the rider left there. [view] is null while there is nothing to look at.
+ */
+@Composable
+fun AimMap(key: Any?, covered: () -> Boolean = { false }, onTap: (Offset) -> Unit, view: (MapCamera) -> MapCamera.View?) {
+    val stage = LocalStage.current
+    val camera = stage.camera
+    val top = LocalOnTop.current
+    val tap by rememberUpdatedState(onTap)
+    val hidden by rememberUpdatedState(covered)
+    var left by rememberSaveable { mutableStateOf<DoubleArray?>(null) }
+    var aimed by rememberSaveable { mutableStateOf("") }
+    if (top) {
+        SideEffect {
+            stage.onTap = { tap(it) }
+            stage.covered = { hidden() }
+        }
+    }
+    DisposableEffect(top) {
+        onDispose { if (top) left = camera.view.toArray() }
+    }
+    LaunchedEffect(top, key, camera.size) {
+        if (!top || camera.size == Size.Zero) return@LaunchedEffect
+        val back = left?.takeIf { aimed == key.toString() }
+        left = null
+        if (back == null && aimed == key.toString()) return@LaunchedEffect
+        val to = back?.let(MapCamera::View) ?: view(camera) ?: return@LaunchedEffect
+        aimed = key.toString()
+        if (hidden()) camera.cut(to) else camera.glide(to)
+    }
+}
+
+/** What the map says about itself, and the way back to the rider. Over the sheet's edge. */
+@Composable
+fun BoxScope.MapFoot(sheet: SheetState, above: () -> Float) {
+    val stage = LocalStage.current
+    val scope = rememberCoroutineScope()
+    OverSheet(sheet) {
+        Column(Modifier.padding(end = 12.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.End) {
+            stage.fix?.let { fix ->
+                val label = stringResource(R.string.mapShowMyLocation)
+                Surface(
+                    {
+                        scope.launch {
+                            val camera = stage.camera
+                            camera.glide(camera.looking(fix.at, focusZoom(camera.zoom, MAP_ZOOMS), above(), camera.size.height - sheet.y))
+                        }
+                    },
+                    Modifier.size(48.dp).semantics { contentDescription = label },
+                    shape = RoundedCornerShape(16.dp),
+                    color = colorScheme.surface,
+                    shadowElevation = 3.dp,
+                ) {
+                    Box(Modifier.fillMaxSize(), Alignment.Center) {
+                        Glyph(R.drawable.ic_locate, colorScheme.onSurface, 22.dp)
+                    }
+                }
+            }
+            MapCredit()
+        }
+    }
+}
+
+/** Lays [header] over [content], which is told how much of it the header covers. */
+@Composable
+fun UnderHeader(header: @Composable () -> Unit, content: @Composable (head: Dp) -> Unit) =
+    SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
+        val top = subcompose(0, header).map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val height = top.maxOfOrNull { it.height } ?: 0
+        val body = subcompose(1) { content(height.toDp()) }.map { it.measure(constraints) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            body.forEach { it.place(0, 0) }
+            top.forEach { it.place(0, 0) }
+        }
+    }
+
+/** Enough of a shade over the map for the clock to be read. */
+@Composable
+fun ClockShade() {
+    val paper = colorScheme.background
+    val clock = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Box(
+        Modifier.fillMaxWidth().height(clock * 1.5f)
+            .background(Brush.verticalGradient(listOf(paper.copy(alpha = 0.85f), paper.copy(alpha = 0f)))),
+    )
+}
+
+@Composable
+fun navigationBar(): Dp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()

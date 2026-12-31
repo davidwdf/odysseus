@@ -205,6 +205,8 @@ private data class SavedRowsArgs(
     val now: String,
 )
 
+@Serializable private data class TagArgs(val tags: List<String> = emptyList(), val key: String = "", val typed: String = "")
+
 val favouritesSpec = spec("favourites") {
     group("migrateFavouriteKeys") { a: MigrateArgs ->
         val saved = a.saved.map { if (it is JsonPrimitive && it.isString) it.content else it }
@@ -216,6 +218,10 @@ val favouritesSpec = spec("favourites") {
     group("mergePreferences") { a: MergePreferencesArgs ->
         mergePreferences(a.base, a.mine, a.theirs)
     }
+    group("cleanTag") { a: TagArgs -> cleanTag(a.typed) }
+    group("tagsInUse") { a: TagArgs -> tagsInUse(a.tags) }
+    group("toggleTag") { a: TagArgs -> toggleTag(a.tags, a.key, a.typed) }
+    group("untag") { a: TagArgs -> untag(a.tags, a.key) }
     group("favouritePoleIds") { a: SavedArgs -> favouritePoleIds(a.saved) }
     group("savedRows") { a: SavedRowsArgs ->
         savedRows(a.routes, a.saved.toSet(), StopCardOptions(a.locale, at(a.now)))

@@ -39,6 +39,19 @@
 "homeHereNow" = "剛剛更新";
 "homeRecentre" = "定位到我的位置";
 "homeNoPosition" = "顯示你收藏的車站。開啟定位即可查看附近。";
+"tagEverything" = "全部";
+"tagTitle" = "標籤";
+"tagEdit" = "編輯標籤";
+"tagNew" = "新標籤";
+"tagAdd" = "加入";
+"tagHint" = "長按已收藏的路線，可加上標籤，例如 #上班。";
+"tagNone" = "沒有路線使用此標籤";
+"tagIdeaHome" = "回家";
+"tagIdeaWork" = "上班";
+"tagIdeaSchool" = "上學";
+"sheetShowList" = "顯示列表";
+"sheetShowMap" = "顯示地圖";
+"mapLabel" = "地圖";
 "nothingDue" = "暫未有到站時間";
 "noLongerListed" = "此車站或路線已不再提供";
 /* {s} → %1$@ */

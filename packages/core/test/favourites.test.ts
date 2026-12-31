@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import corpus from '../spec/favourites.spec.json'
 import {
+  cleanTag,
   FAVOURITE_KEY_VERSION,
   favouritePoleIds,
   favouritesView,
@@ -9,6 +10,9 @@ import {
   migrateFavouriteKeys,
   migrateRecentStops,
   savedRows,
+  tagsInUse,
+  toggleTag,
+  untag,
 } from '../src/favourites'
 import { expandLegacyFavoriteKey, formatFavoriteRouteKey, parseFavoriteRouteKey } from '../src/ids'
 import type { StopCardOptions, StopCardRow, StopCardView } from '../src/stop-card'
@@ -581,4 +585,36 @@ describe('favourites#mergePreferences', () => {
       expect(mergePreferences(once, once, once), `${c.name}: a second pass moved`).toBe(once)
     }
   })
+})
+
+describe('favourites#cleanTag', () => {
+  for (const c of cases<{ typed: string }, string | null>('cleanTag')) {
+    it(c.name, () => {
+      expect(cleanTag(c.args.typed)).toEqual(c.expect)
+    })
+  }
+})
+
+describe('favourites#tagsInUse', () => {
+  for (const c of cases<{ tags: string[] }, string[]>('tagsInUse')) {
+    it(c.name, () => {
+      expect(tagsInUse(c.args.tags)).toEqual(c.expect)
+    })
+  }
+})
+
+describe('favourites#toggleTag', () => {
+  for (const c of cases<{ tags: string[]; key: string; typed: string }, string[]>('toggleTag')) {
+    it(c.name, () => {
+      expect(toggleTag(c.args.tags, c.args.key, c.args.typed)).toEqual(c.expect)
+    })
+  }
+})
+
+describe('favourites#untag', () => {
+  for (const c of cases<{ tags: string[]; key: string }, string[]>('untag')) {
+    it(c.name, () => {
+      expect(untag(c.args.tags, c.args.key)).toEqual(c.expect)
+    })
+  }
 })

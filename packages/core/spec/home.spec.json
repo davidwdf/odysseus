@@ -1390,6 +1390,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true
                   },
                   {
@@ -1405,6 +1406,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
                     "saved": true
                   },
                   {
@@ -1418,6 +1420,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -2489,6 +2492,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true
                   },
                   {
@@ -2504,6 +2508,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
                     "saved": true
                   },
                   {
@@ -2517,6 +2522,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -3027,6 +3033,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:AFB9321F7CD2C2E4|KMB:269D:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -3042,6 +3049,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:DC5B5F4350685442|KMB:269D:outbound:3",
                     "saved": true
                   }
                 ],
@@ -4137,6 +4145,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -4153,6 +4162,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -4167,6 +4177,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -4843,6 +4854,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   }
@@ -5045,6 +5057,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true,
                     "catch": "tight"
                   },
@@ -5061,6 +5074,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -5075,6 +5089,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -5264,6 +5279,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true
                   },
                   {
@@ -5279,6 +5295,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
                     "saved": true
                   },
                   {
@@ -5292,6 +5309,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -5611,6 +5629,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true,
                     "catch": "tight"
                   },
@@ -5627,6 +5646,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -5641,6 +5661,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -5674,6 +5695,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:69M:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -5690,6 +5712,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -5704,6 +5727,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -6024,6 +6048,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:69M:outbound:1",
                     "saved": true
                   },
                   {
@@ -6039,6 +6064,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -6053,6 +6079,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -6086,6 +6113,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -6102,6 +6130,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -6116,6 +6145,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -6535,6 +6565,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true,
                     "catch": "tight"
                   },
@@ -6551,6 +6582,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   },
@@ -6565,6 +6597,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                     "saved": true
                   }
                 ],
@@ -6599,6 +6632,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:CCCCCCCCCCCCCCCC|KMB:E37:outbound:1",
                     "saved": true
                   },
                   {
@@ -6613,6 +6647,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:CCCCCCCCCCCCCCCC|KMB:69M:outbound:1",
                     "saved": true
                   },
                   {
@@ -6627,6 +6662,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:CCCCCCCCCCCCCCCC|KMB:269B:outbound:1",
                     "saved": true
                   }
                 ],
@@ -6658,6 +6694,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:DDDDDDDDDDDDDDDD|KMB:E37:outbound:1",
                     "saved": true
                   },
                   {
@@ -6671,6 +6708,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:DDDDDDDDDDDDDDDD|KMB:69M:outbound:1",
                     "saved": true
                   },
                   {
@@ -6684,6 +6722,7 @@
                     },
                     "urgency": "none",
                     "stale": false,
+                    "favourite": "KMB:DDDDDDDDDDDDDDDD|KMB:269B:outbound:1",
                     "saved": true
                   }
                 ],
@@ -7598,6 +7637,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
                     "saved": true,
                     "catch": "tight"
                   },
@@ -7614,6 +7654,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "CTB:001992|CTB:969:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   }
@@ -8257,6 +8298,7 @@
                     },
                     "urgency": "due",
                     "stale": false,
+                    "favourite": "KMB:FFFFFFFFFFFFFFFF|KMB:E37:outbound:1",
                     "saved": true
                   },
                   {
@@ -8271,6 +8313,7 @@
                     },
                     "urgency": "due",
                     "stale": false,
+                    "favourite": "KMB:FFFFFFFFFFFFFFFF|KMB:69M:outbound:1",
                     "saved": true
                   },
                   {
@@ -8285,6 +8328,7 @@
                     },
                     "urgency": "due",
                     "stale": false,
+                    "favourite": "KMB:FFFFFFFFFFFFFFFF|KMB:269B:outbound:1",
                     "saved": true
                   }
                 ],
@@ -8831,6 +8875,7 @@
                     },
                     "urgency": "normal",
                     "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
                     "saved": true,
                     "catch": "comfortable"
                   }
@@ -8870,6 +8915,2882 @@
             "saved": [],
             "nearby": []
           }
+        },
+        {
+          "name": "without-a-measured-position-nothing-says-how-far",
+          "why": "Exclusivity. The nearby response includes a place the rider has saved; it must not be drawn twice, because a card in two sections is a rider wondering what the difference is.",
+          "args": {
+            "saved": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1",
+              "KMB:775642281FBFE336|KMB:69M:outbound:1",
+              "KMB:775642281FBFE336|KMB:269B:outbound:1"
+            ],
+            "places": [
+              {
+                "stop": {
+                  "id": "KMB:775642281FBFE336",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.4545,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:775642281FBFE336"]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "KMB:E37:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "E37",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                        "zh-Hant": "機場(地面運輸中心)",
+                        "zh-Hans": "机场(地面运输中心)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:E37:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": [],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "E37",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:69M:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "69M",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "KWAI FONG STATION",
+                        "zh-Hant": "葵芳站",
+                        "zh-Hans": "葵芳站"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:69M:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:35:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "69M",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:269B:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "269B",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "HUNG HOM (HUNG LUEN ROAD)",
+                        "zh-Hant": "紅磡(紅鸞道)",
+                        "zh-Hans": "红磡(红鸾道)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:269B:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:42:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "269B",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
+                    "name": {
+                      "en": "Tin Shui Wai Park, Tin Shui Road",
+                      "zh-Hant": "天水圍公園, 天瑞路",
+                      "zh-Hans": "天水圍公園, 天瑞路"
+                    },
+                    "location": {
+                      "lat": 22.4545,
+                      "lng": 114.003
+                    }
+                  }
+                ]
+              }
+            ],
+            "nearby": [
+              {
+                "stop": {
+                  "id": "GMB:20001553",
+                  "name": {
+                    "en": "Tai Chung Kiu Road, outside Belair Gardens",
+                    "zh-Hant": "大涌橋路, 富豪花園外",
+                    "zh-Hans": "大涌橋路, 富豪花園外"
+                  },
+                  "location": {
+                    "lat": 22.38497,
+                    "lng": 114.19844
+                  },
+                  "sources": [
+                    {
+                      "operator": "GMB",
+                      "operatorStopId": "20001553"
+                    }
+                  ],
+                  "poleIds": ["GMB:20001553"]
+                },
+                "distanceM": 44,
+                "etas": [
+                  {
+                    "routeId": "GMB:804:outbound:2010275",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T11:51:52.634+08:00",
+                      "2026-07-29T12:01:33.746+08:00",
+                      "2026-07-29T12:07:29.708+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.807+08:00",
+                    "observedAt": "2026-07-29T03:50:29.479Z",
+                    "destination": {
+                      "en": "Hin Keng",
+                      "zh-Hant": "顯徑",
+                      "zh-Hans": "顯徑"
+                    },
+                    "routeNo": "804",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "GMB:65A:outbound:2009082",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T11:51:53.269+08:00",
+                      "2026-07-29T11:56:49.501+08:00",
+                      "2026-07-29T12:02:11.973+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.807+08:00",
+                    "observedAt": "2026-07-29T03:50:29.479Z",
+                    "destination": {
+                      "en": "Sha Tin Central",
+                      "zh-Hant": "沙田市中心",
+                      "zh-Hans": "沙田市中心"
+                    },
+                    "routeNo": "65A",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "GMB:67A:outbound:2009119",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T11:53:02.788+08:00",
+                      "2026-07-29T11:59:16.455+08:00",
+                      "2026-07-29T12:11:16.455+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.807+08:00",
+                    "observedAt": "2026-07-29T03:50:29.479Z",
+                    "destination": {
+                      "en": "Sha Tin Station",
+                      "zh-Hant": "沙田站",
+                      "zh-Hans": "沙田站"
+                    },
+                    "routeNo": "67A",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "GMB:803:inbound:2010269",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T11:54:05.256+08:00",
+                      "2026-07-29T11:55:46.470+08:00",
+                      "2026-07-29T11:56:27.044+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.807+08:00",
+                    "observedAt": "2026-07-29T03:50:29.479Z",
+                    "destination": {
+                      "en": "Hin Keng",
+                      "zh-Hant": "顯徑",
+                      "zh-Hans": "顯徑"
+                    },
+                    "routeNo": "803",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "GMB:67K:outbound:2009118",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T12:11:47.157+08:00",
+                      "2026-07-29T12:26:47.157+08:00",
+                      "2026-07-29T12:41:47.157+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.807+08:00",
+                    "observedAt": "2026-07-29T03:50:29.479Z",
+                    "remark": {
+                      "en": "Scheduled",
+                      "zh-Hant": "未開出",
+                      "zh-Hans": "未开出"
+                    },
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "Sha Tin  Station",
+                      "zh-Hant": "沙田站",
+                      "zh-Hans": "沙田站"
+                    },
+                    "routeNo": "67K",
+                    "bound": "outbound"
+                  }
+                ],
+                "routeCount": 6
+              },
+              {
+                "stop": {
+                  "id": "GMB:20001557",
+                  "name": {
+                    "en": "Tai Chung Kiu Road, opposite Belair Gardens",
+                    "zh-Hant": "大涌橋路, 富豪花園對面",
+                    "zh-Hans": "大涌橋路, 富豪花園對面"
+                  },
+                  "location": {
+                    "lat": 22.38507,
+                    "lng": 114.19813
+                  },
+                  "sources": [
+                    {
+                      "operator": "GMB",
+                      "operatorStopId": "20001557"
+                    }
+                  ],
+                  "poleIds": ["GMB:20001557"]
+                },
+                "distanceM": 42,
+                "etas": [
+                  {
+                    "routeId": "GMB:804:inbound:2010275",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T11:50:26.100+08:00",
+                      "2026-07-29T11:58:33.891+08:00",
+                      "2026-07-29T12:03:04.810+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.672+08:00",
+                    "observedAt": "2026-07-29T03:50:29.501Z",
+                    "destination": {
+                      "en": "Kwong Yuen",
+                      "zh-Hant": "廣源",
+                      "zh-Hans": "廣源"
+                    },
+                    "routeNo": "804",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "GMB:67A:inbound:2009119",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T11:50:27.151+08:00",
+                      "2026-07-29T11:58:37.445+08:00",
+                      "2026-07-29T12:10:37.445+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.672+08:00",
+                    "observedAt": "2026-07-29T03:50:29.501Z",
+                    "destination": {
+                      "en": "Shek Mun Estate",
+                      "zh-Hant": "碩門邨",
+                      "zh-Hans": "碩門邨"
+                    },
+                    "routeNo": "67A",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "GMB:67K:inbound:2009118",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T11:51:28.899+08:00",
+                      "2026-07-29T12:04:37.445+08:00",
+                      "2026-07-29T12:19:37.445+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.672+08:00",
+                    "observedAt": "2026-07-29T03:50:29.501Z",
+                    "destination": {
+                      "en": "A Kung Kok",
+                      "zh-Hant": "亞公角",
+                      "zh-Hans": "亞公角"
+                    },
+                    "routeNo": "67K",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "GMB:65A:inbound:2009082",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T11:54:29.174+08:00",
+                      "2026-07-29T11:59:14.824+08:00",
+                      "2026-07-29T12:04:14.824+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.672+08:00",
+                    "observedAt": "2026-07-29T03:50:29.501Z",
+                    "remark": {
+                      "en": "Scheduled",
+                      "zh-Hant": "未開出",
+                      "zh-Hans": "未开出"
+                    },
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "Wong Nai Tau",
+                      "zh-Hant": "黃泥頭",
+                      "zh-Hans": "黃泥頭"
+                    },
+                    "routeNo": "65A",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "GMB:803:outbound:2010269",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "arrivals": [
+                      "2026-07-29T12:07:01.913+08:00",
+                      "2026-07-29T12:15:01.913+08:00",
+                      "2026-07-29T12:23:01.913+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:26.672+08:00",
+                    "observedAt": "2026-07-29T03:50:29.501Z",
+                    "remark": {
+                      "en": "Scheduled",
+                      "zh-Hant": "未開出",
+                      "zh-Hans": "未开出"
+                    },
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "Lee On",
+                      "zh-Hant": "利安",
+                      "zh-Hans": "利安"
+                    },
+                    "routeNo": "803",
+                    "bound": "outbound"
+                  }
+                ],
+                "routeCount": 6
+              },
+              {
+                "stop": {
+                  "id": "CTB:001968",
+                  "name": {
+                    "en": "Belair Garden, Tai Chung Kiu Road",
+                    "zh-Hant": "富豪花園, 大涌橋路",
+                    "zh-Hans": "富豪花園, 大涌橋路"
+                  },
+                  "location": {
+                    "lat": 22.385022499999998,
+                    "lng": 114.1981075
+                  },
+                  "sources": [
+                    {
+                      "operator": "CTB",
+                      "operatorStopId": "001968"
+                    },
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "179D40F1BB78ACDC"
+                    },
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "A67E402790581309"
+                    },
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "C0D515CA78A56B65"
+                    }
+                  ],
+                  "bearingDeg": 54,
+                  "poleIds": [
+                    "CTB:001968",
+                    "KMB:179D40F1BB78ACDC",
+                    "KMB:A67E402790581309",
+                    "KMB:C0D515CA78A56B65"
+                  ]
+                },
+                "distanceM": 26,
+                "etas": [
+                  {
+                    "routeId": "KMB:85A:inbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:49:21+08:00",
+                      "2026-07-29T12:17:48+08:00",
+                      "2026-07-29T12:47:19+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:30.634Z",
+                    "destination": {
+                      "en": "KWONG YUEN",
+                      "zh-Hant": "廣源",
+                      "zh-Hans": "廣源"
+                    },
+                    "fare": "6.7",
+                    "routeNo": "85A",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "KMB:182:inbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T11:50:56+08:00", "2026-07-29T12:21:28+08:00"],
+                    "dataTimestamp": "2026-07-29T11:50:18+08:00",
+                    "observedAt": "2026-07-29T03:50:30.634Z",
+                    "destination": {
+                      "en": "YU CHUI COURT",
+                      "zh-Hant": "愉翠苑",
+                      "zh-Hans": "愉翠苑"
+                    },
+                    "fare": "8",
+                    "routeNo": "182",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "KMB:49X:inbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:53:28+08:00",
+                      "2026-07-29T11:57:46+08:00",
+                      "2026-07-29T12:13:37+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:30.634Z",
+                    "destination": {
+                      "en": "KWONG YUEN",
+                      "zh-Hant": "廣源",
+                      "zh-Hans": "廣源"
+                    },
+                    "fare": "5.2",
+                    "routeNo": "49X",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "KMB:86K:inbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:54:53+08:00",
+                      "2026-07-29T12:15:08+08:00",
+                      "2026-07-29T12:35:08+08:00"
+                    ],
+                    "remark": {
+                      "en": "Scheduled Bus",
+                      "zh-Hant": "原定班次",
+                      "zh-Hans": "原定班次"
+                    },
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.600Z",
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "KAM YING COURT",
+                      "zh-Hant": "錦英苑",
+                      "zh-Hans": "錦英苑"
+                    },
+                    "fare": "7.1",
+                    "routeNo": "86K",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "KMB:81C:inbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:57:25+08:00",
+                      "2026-07-29T12:20:51+08:00",
+                      "2026-07-29T12:45:28+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.600Z",
+                    "destination": {
+                      "en": "YIU ON",
+                      "zh-Hant": "耀安",
+                      "zh-Hans": "耀安"
+                    },
+                    "fare": "7.4",
+                    "routeNo": "81C",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "CTB:B8:outbound:1",
+                    "stopId": "CTB:001968",
+                    "operator": "CTB",
+                    "arrivals": [
+                      "2026-07-29T11:58:23+08:00",
+                      "2026-07-29T12:08:20+08:00",
+                      "2026-07-29T12:20:20+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:12+08:00",
+                    "observedAt": "2026-07-29T03:50:29.505Z",
+                    "destination": {
+                      "en": "Heung Yuen Wai Port (via Tai Po)",
+                      "zh-Hant": "香園圍口岸 (經大埔)",
+                      "zh-Hans": "香園圍口岸 (經大埔)"
+                    },
+                    "fare": "18.1",
+                    "routeNo": "B8",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:284:outbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T12:00:34+08:00", "2026-07-29T12:25:57+08:00"],
+                    "remark": {
+                      "en": "Scheduled Bus",
+                      "zh-Hant": "原定班次",
+                      "zh-Hans": "原定班次"
+                    },
+                    "dataTimestamp": "2026-07-29T11:50:18+08:00",
+                    "observedAt": "2026-07-29T03:50:29.600Z",
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "RAVANA GARDEN (CIRCULAR)",
+                      "zh-Hant": "濱景花園(循環線)",
+                      "zh-Hans": "濱景花園(循環線)"
+                    },
+                    "fare": "4.6",
+                    "routeNo": "284",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:A41:inbound:1",
+                    "stopId": "KMB:179D40F1BB78ACDC",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T12:02:05+08:00", "2026-07-29T12:28:40+08:00"],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.605Z",
+                    "destination": {
+                      "en": "SHEK MUN ESTATE",
+                      "zh-Hant": "碩門邨",
+                      "zh-Hans": "碩門邨"
+                    },
+                    "fare": "6.4",
+                    "routeNo": "A41",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "KMB:299X:outbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T12:04:40+08:00",
+                      "2026-07-29T12:24:40+08:00",
+                      "2026-07-29T12:44:40+08:00"
+                    ],
+                    "remark": {
+                      "en": "Scheduled Bus",
+                      "zh-Hant": "原定班次",
+                      "zh-Hans": "原定班次"
+                    },
+                    "dataTimestamp": "2026-07-29T11:50:18+08:00",
+                    "observedAt": "2026-07-29T03:50:29.600Z",
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "SAI KUNG",
+                      "zh-Hant": "西貢",
+                      "zh-Hans": "西貢"
+                    },
+                    "fare": "11.7",
+                    "routeNo": "299X",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:89X:outbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T12:05:10+08:00",
+                      "2026-07-29T12:25:10+08:00",
+                      "2026-07-29T12:45:10+08:00"
+                    ],
+                    "remark": {
+                      "en": "Scheduled Bus",
+                      "zh-Hant": "原定班次",
+                      "zh-Hans": "原定班次"
+                    },
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:30.634Z",
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "KWUN TONG (TSUI PING ROAD)",
+                      "zh-Hant": "觀塘(翠屏道)",
+                      "zh-Hans": "觀塘(翠屏道)"
+                    },
+                    "fare": "8.6",
+                    "routeNo": "89X",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:74A:inbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T12:05:56+08:00"],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:30.634Z",
+                    "destination": {
+                      "en": "TAI PO (TAI WO)",
+                      "zh-Hant": "大埔(太和)",
+                      "zh-Hans": "大埔(太和)"
+                    },
+                    "fare": "11",
+                    "routeNo": "74A",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "KMB:86C:inbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T12:13:38+08:00", "2026-07-29T12:42:53+08:00"],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.600Z",
+                    "destination": {
+                      "en": "LEE ON",
+                      "zh-Hant": "利安",
+                      "zh-Hans": "利安"
+                    },
+                    "fare": "7.4",
+                    "routeNo": "86C",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "CTB:182:outbound:1",
+                    "stopId": "CTB:001968",
+                    "operator": "CTB",
+                    "arrivals": ["2026-07-29T12:47:47+08:00"],
+                    "remark": {
+                      "en": "KMB Cycle",
+                      "zh-Hant": "九巴時段",
+                      "zh-Hans": "九巴时段"
+                    },
+                    "dataTimestamp": "2026-07-29T11:50:02+08:00",
+                    "observedAt": "2026-07-29T03:50:29.498Z",
+                    "remarkKind": "info",
+                    "destination": {
+                      "en": "YU CHUI COURT",
+                      "zh-Hant": "愉翠苑",
+                      "zh-Hans": "愉翠苑"
+                    },
+                    "fare": "8",
+                    "routeNo": "182",
+                    "bound": "outbound"
+                  }
+                ],
+                "routeCount": 20
+              },
+              {
+                "stop": {
+                  "id": "CTB:001965",
+                  "name": {
+                    "en": "Belair Garden, Tai Chung Kiu Road",
+                    "zh-Hant": "富豪花園, 大涌橋路",
+                    "zh-Hans": "富豪花園, 大涌橋路"
+                  },
+                  "location": {
+                    "lat": 22.38469,
+                    "lng": 114.198138
+                  },
+                  "sources": [
+                    {
+                      "operator": "CTB",
+                      "operatorStopId": "001965"
+                    },
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "4039C75BB85BF238"
+                    },
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "548DAB3A4F71EB68"
+                    },
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "66BF94751BD28BAD"
+                    },
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "A401ECF82924D465"
+                    }
+                  ],
+                  "bearingDeg": 225,
+                  "poleIds": [
+                    "CTB:001965",
+                    "KMB:4039C75BB85BF238",
+                    "KMB:548DAB3A4F71EB68",
+                    "KMB:66BF94751BD28BAD",
+                    "KMB:A401ECF82924D465"
+                  ]
+                },
+                "distanceM": 1,
+                "etas": [
+                  {
+                    "routeId": "KMB:86K:outbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:49:31+08:00",
+                      "2026-07-29T12:00:22+08:00",
+                      "2026-07-29T12:16:17+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.622Z",
+                    "destination": {
+                      "en": "SHATIN STATION",
+                      "zh-Hant": "沙田站",
+                      "zh-Hans": "沙田站"
+                    },
+                    "fare": "7.1",
+                    "routeNo": "86K",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:49X:outbound:1",
+                    "stopId": "KMB:66BF94751BD28BAD",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:49:52+08:00",
+                      "2026-07-29T11:59:22+08:00",
+                      "2026-07-29T12:09:10+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.601Z",
+                    "destination": {
+                      "en": "TSING YI FERRY",
+                      "zh-Hant": "青衣碼頭",
+                      "zh-Hans": "青衣碼頭"
+                    },
+                    "fare": "10.4",
+                    "routeNo": "49X",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:86C:outbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T11:52:57+08:00", "2026-07-29T12:26:03+08:00"],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.622Z",
+                    "destination": {
+                      "en": "CHEUNG SHA WAN",
+                      "zh-Hant": "長沙灣",
+                      "zh-Hans": "長沙灣"
+                    },
+                    "fare": "9",
+                    "routeNo": "86C",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:299X:inbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:53:20+08:00",
+                      "2026-07-29T12:12:29+08:00",
+                      "2026-07-29T12:32:00+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:18+08:00",
+                    "observedAt": "2026-07-29T03:50:29.622Z",
+                    "destination": {
+                      "en": "SHATIN CENTRAL",
+                      "zh-Hant": "沙田巿中心",
+                      "zh-Hans": "沙田巿中心"
+                    },
+                    "fare": "4.6",
+                    "routeNo": "299X",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "KMB:284:outbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:53:43+08:00",
+                      "2026-07-29T12:13:49+08:00",
+                      "2026-07-29T12:39:54+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:18+08:00",
+                    "observedAt": "2026-07-29T03:50:29.622Z",
+                    "destination": {
+                      "en": "RAVANA GARDEN (CIRCULAR)",
+                      "zh-Hant": "濱景花園(循環線)",
+                      "zh-Hans": "濱景花園(循環線)"
+                    },
+                    "fare": "4.6",
+                    "routeNo": "284",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:83K:outbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:55:15+08:00",
+                      "2026-07-29T12:11:08+08:00",
+                      "2026-07-29T12:26:18+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.622Z",
+                    "destination": {
+                      "en": "SHA TIN CENTRAL (CIRCULAR)",
+                      "zh-Hant": "沙田市中心(循環線)",
+                      "zh-Hans": "沙田市中心(循環線)"
+                    },
+                    "fare": "5.2",
+                    "routeNo": "83K",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "CTB:B8:inbound:1",
+                    "stopId": "CTB:001965",
+                    "operator": "CTB",
+                    "arrivals": [
+                      "2026-07-29T11:56:27+08:00",
+                      "2026-07-29T12:17:09+08:00",
+                      "2026-07-29T12:38:43+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:49:12+08:00",
+                    "observedAt": "2026-07-29T03:50:29.500Z",
+                    "destination": {
+                      "en": "Tai Wai Station (via Tai Po)",
+                      "zh-Hant": "大圍站 (經大埔)",
+                      "zh-Hans": "大圍站 (經大埔)"
+                    },
+                    "fare": "7.6",
+                    "routeNo": "B8",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "KMB:81C:outbound:1",
+                    "stopId": "KMB:A401ECF82924D465",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:56:47+08:00",
+                      "2026-07-29T12:10:46+08:00",
+                      "2026-07-29T12:26:29+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.609Z",
+                    "destination": {
+                      "en": "TSIM SHA TSUI EAST (MODY ROAD)",
+                      "zh-Hant": "尖沙咀東(麼地道)",
+                      "zh-Hans": "尖沙咀東(麼地道)"
+                    },
+                    "fare": "9",
+                    "routeNo": "81C",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:89X:inbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "arrivals": [
+                      "2026-07-29T11:57:38+08:00",
+                      "2026-07-29T12:11:19+08:00",
+                      "2026-07-29T12:31:36+08:00"
+                    ],
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.622Z",
+                    "destination": {
+                      "en": "SHATIN STATION",
+                      "zh-Hant": "沙田站",
+                      "zh-Hans": "沙田站"
+                    },
+                    "fare": "6.3",
+                    "routeNo": "89X",
+                    "bound": "inbound"
+                  },
+                  {
+                    "routeId": "KMB:A41:outbound:1",
+                    "stopId": "KMB:4039C75BB85BF238",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T12:09:22+08:00", "2026-07-29T12:38:54+08:00"],
+                    "remark": {
+                      "en": "Scheduled Bus",
+                      "zh-Hant": "原定班次",
+                      "zh-Hans": "原定班次"
+                    },
+                    "dataTimestamp": "2026-07-29T11:49:48+08:00",
+                    "observedAt": "2026-07-29T03:50:29.578Z",
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                      "zh-Hant": "機場(地面運輸中心)",
+                      "zh-Hans": "機場(地面運輸中心)"
+                    },
+                    "fare": "23.4",
+                    "routeNo": "A41",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:182:outbound:1",
+                    "stopId": "KMB:66BF94751BD28BAD",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T12:09:38+08:00", "2026-07-29T12:34:38+08:00"],
+                    "remark": {
+                      "en": "Scheduled Bus",
+                      "zh-Hant": "原定班次",
+                      "zh-Hans": "原定班次"
+                    },
+                    "dataTimestamp": "2026-07-29T11:50:18+08:00",
+                    "observedAt": "2026-07-29T03:50:29.601Z",
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "CENTRAL (MACAO FERRY)",
+                      "zh-Hant": "中環(港澳碼頭)",
+                      "zh-Hans": "中環(港澳碼頭)"
+                    },
+                    "fare": "20.8",
+                    "routeNo": "182",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:85A:outbound:1",
+                    "stopId": "KMB:66BF94751BD28BAD",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T12:12:04+08:00", "2026-07-29T12:43:37+08:00"],
+                    "remark": {
+                      "en": "Scheduled Bus",
+                      "zh-Hant": "原定班次",
+                      "zh-Hans": "原定班次"
+                    },
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.601Z",
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "KOWLOON CITY FERRY",
+                      "zh-Hant": "九龍城碼頭",
+                      "zh-Hans": "九龍城碼頭"
+                    },
+                    "fare": "7.8",
+                    "routeNo": "85A",
+                    "bound": "outbound"
+                  },
+                  {
+                    "routeId": "KMB:74A:outbound:1",
+                    "stopId": "KMB:A401ECF82924D465",
+                    "operator": "KMB",
+                    "arrivals": ["2026-07-29T12:39:55+08:00"],
+                    "remark": {
+                      "en": "Scheduled Bus",
+                      "zh-Hant": "原定班次",
+                      "zh-Hans": "原定班次"
+                    },
+                    "dataTimestamp": "2026-07-29T11:50:19+08:00",
+                    "observedAt": "2026-07-29T03:50:29.609Z",
+                    "remarkKind": "scheduled",
+                    "destination": {
+                      "en": "KAI YIP",
+                      "zh-Hant": "啟業",
+                      "zh-Hans": "啟業"
+                    },
+                    "fare": "7.8",
+                    "routeNo": "74A",
+                    "bound": "outbound"
+                  }
+                ],
+                "routeCount": 26
+              },
+              {
+                "stop": {
+                  "id": "KMB:775642281FBFE336",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.4545,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:775642281FBFE336"]
+                },
+                "distanceM": 40,
+                "etas": [],
+                "routeCount": 9
+              }
+            ],
+            "locale": "en",
+            "now": "2026-08-04T16:30:00Z"
+          },
+          "expect": {
+            "catch": [],
+            "saved": [
+              {
+                "stopId": "KMB:775642281FBFE336",
+                "location": {
+                  "lat": 22.4545,
+                  "lng": 114.003
+                },
+                "name": {
+                  "label": "Tin Shui Wai Park, Tin Shui Road"
+                },
+                "caption": "",
+                "rows": [
+                  {
+                    "routeId": "KMB:69M:outbound:1",
+                    "stopId": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "routeNo": "69M",
+                    "headline": "Kwai Fong Station",
+                    "label": {
+                      "kind": "mins",
+                      "value": 5,
+                      "unit": "min"
+                    },
+                    "urgency": "normal",
+                    "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
+                    "saved": true
+                  },
+                  {
+                    "routeId": "KMB:269B:outbound:1",
+                    "stopId": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "routeNo": "269B",
+                    "headline": "Hung Hom (Hung Luen Road)",
+                    "label": {
+                      "kind": "mins",
+                      "value": 12,
+                      "unit": "min"
+                    },
+                    "urgency": "normal",
+                    "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
+                    "saved": true
+                  },
+                  {
+                    "routeId": "KMB:E37:outbound:1",
+                    "stopId": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "routeNo": "E37",
+                    "headline": "Airport (Ground Transportation Centre)",
+                    "label": {
+                      "kind": "departed"
+                    },
+                    "urgency": "none",
+                    "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
+                    "saved": true
+                  }
+                ],
+                "remaining": 0,
+                "chips": [],
+                "moreChips": [],
+                "chipsMore": 0,
+                "incomplete": false
+              }
+            ],
+            "nearby": [
+              {
+                "stopId": "CTB:001965",
+                "location": {
+                  "lat": 22.38469,
+                  "lng": 114.198138
+                },
+                "name": {
+                  "label": "Belair Garden, Tai Chung Kiu Road"
+                },
+                "caption": "Southwest-bound",
+                "bearingDeg": 225,
+                "rows": [],
+                "remaining": 0,
+                "chips": [
+                  {
+                    "routeId": "KMB:86K:outbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "routeNo": "86K"
+                  },
+                  {
+                    "routeId": "KMB:49X:outbound:1",
+                    "stopId": "KMB:66BF94751BD28BAD",
+                    "operator": "KMB",
+                    "routeNo": "49X"
+                  },
+                  {
+                    "routeId": "KMB:86C:outbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "routeNo": "86C"
+                  },
+                  {
+                    "routeId": "KMB:299X:inbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "routeNo": "299X"
+                  },
+                  {
+                    "routeId": "KMB:284:outbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "routeNo": "284"
+                  },
+                  {
+                    "routeId": "KMB:83K:outbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "routeNo": "83K"
+                  }
+                ],
+                "moreChips": [
+                  {
+                    "routeId": "CTB:B8:inbound:1",
+                    "stopId": "CTB:001965",
+                    "operator": "CTB",
+                    "routeNo": "B8"
+                  },
+                  {
+                    "routeId": "KMB:81C:outbound:1",
+                    "stopId": "KMB:A401ECF82924D465",
+                    "operator": "KMB",
+                    "routeNo": "81C"
+                  },
+                  {
+                    "routeId": "KMB:89X:inbound:1",
+                    "stopId": "KMB:548DAB3A4F71EB68",
+                    "operator": "KMB",
+                    "routeNo": "89X"
+                  },
+                  {
+                    "routeId": "KMB:A41:outbound:1",
+                    "stopId": "KMB:4039C75BB85BF238",
+                    "operator": "KMB",
+                    "routeNo": "A41"
+                  },
+                  {
+                    "routeId": "KMB:182:outbound:1",
+                    "stopId": "KMB:66BF94751BD28BAD",
+                    "operator": "KMB",
+                    "routeNo": "182"
+                  },
+                  {
+                    "routeId": "KMB:85A:outbound:1",
+                    "stopId": "KMB:66BF94751BD28BAD",
+                    "operator": "KMB",
+                    "routeNo": "85A"
+                  },
+                  {
+                    "routeId": "KMB:74A:outbound:1",
+                    "stopId": "KMB:A401ECF82924D465",
+                    "operator": "KMB",
+                    "routeNo": "74A"
+                  }
+                ],
+                "chipsMore": 20,
+                "incomplete": false
+              },
+              {
+                "stopId": "CTB:001968",
+                "location": {
+                  "lat": 22.385022499999998,
+                  "lng": 114.1981075
+                },
+                "name": {
+                  "label": "Belair Garden, Tai Chung Kiu Road"
+                },
+                "caption": "Northeast-bound",
+                "bearingDeg": 54,
+                "rows": [],
+                "remaining": 0,
+                "chips": [
+                  {
+                    "routeId": "KMB:85A:inbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "routeNo": "85A"
+                  },
+                  {
+                    "routeId": "KMB:182:inbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "routeNo": "182"
+                  },
+                  {
+                    "routeId": "KMB:49X:inbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "routeNo": "49X"
+                  },
+                  {
+                    "routeId": "KMB:86K:inbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "routeNo": "86K"
+                  },
+                  {
+                    "routeId": "KMB:81C:inbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "routeNo": "81C"
+                  },
+                  {
+                    "routeId": "CTB:B8:outbound:1",
+                    "stopId": "CTB:001968",
+                    "operator": "CTB",
+                    "routeNo": "B8"
+                  }
+                ],
+                "moreChips": [
+                  {
+                    "routeId": "KMB:284:outbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "routeNo": "284"
+                  },
+                  {
+                    "routeId": "KMB:A41:inbound:1",
+                    "stopId": "KMB:179D40F1BB78ACDC",
+                    "operator": "KMB",
+                    "routeNo": "A41"
+                  },
+                  {
+                    "routeId": "KMB:299X:outbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "routeNo": "299X"
+                  },
+                  {
+                    "routeId": "KMB:89X:outbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "routeNo": "89X"
+                  },
+                  {
+                    "routeId": "KMB:74A:inbound:1",
+                    "stopId": "KMB:C0D515CA78A56B65",
+                    "operator": "KMB",
+                    "routeNo": "74A"
+                  },
+                  {
+                    "routeId": "KMB:86C:inbound:1",
+                    "stopId": "KMB:A67E402790581309",
+                    "operator": "KMB",
+                    "routeNo": "86C"
+                  },
+                  {
+                    "routeId": "CTB:182:outbound:1",
+                    "stopId": "CTB:001968",
+                    "operator": "CTB",
+                    "routeNo": "182"
+                  }
+                ],
+                "chipsMore": 14,
+                "incomplete": false
+              },
+              {
+                "stopId": "GMB:20001557",
+                "location": {
+                  "lat": 22.38507,
+                  "lng": 114.19813
+                },
+                "name": {
+                  "label": "Tai Chung Kiu Road, opposite Belair Gardens"
+                },
+                "caption": "",
+                "rows": [],
+                "remaining": 0,
+                "chips": [
+                  {
+                    "routeId": "GMB:804:inbound:2010275",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "routeNo": "804"
+                  },
+                  {
+                    "routeId": "GMB:67A:inbound:2009119",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "routeNo": "67A"
+                  },
+                  {
+                    "routeId": "GMB:67K:inbound:2009118",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "routeNo": "67K"
+                  },
+                  {
+                    "routeId": "GMB:65A:inbound:2009082",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "routeNo": "65A"
+                  },
+                  {
+                    "routeId": "GMB:803:outbound:2010269",
+                    "stopId": "GMB:20001557",
+                    "operator": "GMB",
+                    "routeNo": "803"
+                  }
+                ],
+                "moreChips": [],
+                "chipsMore": 1,
+                "incomplete": false
+              },
+              {
+                "stopId": "GMB:20001553",
+                "location": {
+                  "lat": 22.38497,
+                  "lng": 114.19844
+                },
+                "name": {
+                  "label": "Tai Chung Kiu Road, outside Belair Gardens"
+                },
+                "caption": "",
+                "rows": [],
+                "remaining": 0,
+                "chips": [
+                  {
+                    "routeId": "GMB:804:outbound:2010275",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "routeNo": "804"
+                  },
+                  {
+                    "routeId": "GMB:65A:outbound:2009082",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "routeNo": "65A"
+                  },
+                  {
+                    "routeId": "GMB:67A:outbound:2009119",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "routeNo": "67A"
+                  },
+                  {
+                    "routeId": "GMB:803:inbound:2010269",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "routeNo": "803"
+                  },
+                  {
+                    "routeId": "GMB:67K:outbound:2009118",
+                    "stopId": "GMB:20001553",
+                    "operator": "GMB",
+                    "routeNo": "67K"
+                  }
+                ],
+                "moreChips": [],
+                "chipsMore": 1,
+                "incomplete": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "a-saved-row-carries-its-hashtags",
+          "why": "Due-soon outranks far, the second half of the ranking. The nearer place's soonest bus is 5 minutes out and the further one's is 18, so the nearer leads — but it leads because of the bus, not the distance, which is what the next case shows.",
+          "args": {
+            "saved": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1",
+              "KMB:775642281FBFE336|KMB:69M:outbound:1",
+              "KMB:775642281FBFE336|KMB:269B:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:E37:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:69M:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1"
+            ],
+            "places": [
+              {
+                "stop": {
+                  "id": "KMB:775642281FBFE336",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.4545,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:775642281FBFE336"]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "KMB:E37:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "E37",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                        "zh-Hant": "機場(地面運輸中心)",
+                        "zh-Hans": "机场(地面运输中心)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:E37:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": [],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "E37",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:69M:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "69M",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "KWAI FONG STATION",
+                        "zh-Hant": "葵芳站",
+                        "zh-Hans": "葵芳站"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:69M:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:35:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "69M",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:269B:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "269B",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "HUNG HOM (HUNG LUEN ROAD)",
+                        "zh-Hant": "紅磡(紅鸞道)",
+                        "zh-Hans": "红磡(红鸾道)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:269B:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:42:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "269B",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
+                    "name": {
+                      "en": "Tin Shui Wai Park, Tin Shui Road",
+                      "zh-Hant": "天水圍公園, 天瑞路",
+                      "zh-Hans": "天水圍公園, 天瑞路"
+                    },
+                    "location": {
+                      "lat": 22.4545,
+                      "lng": 114.003
+                    }
+                  }
+                ]
+              },
+              {
+                "stop": {
+                  "id": "KMB:B0B0B0B0B0B0B0B0",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road North",
+                    "zh-Hant": "天水圍公園, 天瑞路 North",
+                    "zh-Hans": "天水圍公園, 天瑞路 North"
+                  },
+                  "location": {
+                    "lat": 22.4626,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:B0B0B0B0B0B0B0B0"]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "KMB:E37:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "E37",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                        "zh-Hant": "機場(地面運輸中心)",
+                        "zh-Hans": "机场(地面运输中心)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:E37:outbound:1",
+                      "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                      "operator": "KMB",
+                      "arrivals": [],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "E37",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:69M:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "69M",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "KWAI FONG STATION",
+                        "zh-Hant": "葵芳站",
+                        "zh-Hans": "葵芳站"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:69M:outbound:1",
+                      "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:48:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "69M",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:269B:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "269B",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "HUNG HOM (HUNG LUEN ROAD)",
+                        "zh-Hant": "紅磡(紅鸞道)",
+                        "zh-Hans": "红磡(红鸾道)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:269B:outbound:1",
+                      "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:55:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "269B",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "KMB:B0B0B0B0B0B0B0B0",
+                    "operator": "KMB",
+                    "operatorStopId": "B0B0B0B0B0B0B0B0",
+                    "name": {
+                      "en": "Tin Shui Wai Park, Tin Shui Road North",
+                      "zh-Hant": "天水圍公園, 天瑞路 North",
+                      "zh-Hans": "天水圍公園, 天瑞路 North"
+                    },
+                    "location": {
+                      "lat": 22.4626,
+                      "lng": 114.003
+                    }
+                  }
+                ]
+              }
+            ],
+            "nearby": [],
+            "locale": "en",
+            "now": "2026-08-04T16:30:00Z",
+            "at": {
+              "lat": 22.4516254,
+              "lng": 114.003
+            },
+            "tags": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1#work",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1#work",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1#home"
+            ]
+          },
+          "expect": {
+            "catch": [
+              {
+                "stopId": "KMB:775642281FBFE336",
+                "location": {
+                  "lat": 22.4545,
+                  "lng": 114.003
+                },
+                "name": {
+                  "label": "Tin Shui Wai Park, Tin Shui Road"
+                },
+                "caption": "320m · 4 min walk",
+                "rows": [
+                  {
+                    "routeId": "KMB:69M:outbound:1",
+                    "stopId": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "routeNo": "69M",
+                    "headline": "Kwai Fong Station",
+                    "label": {
+                      "kind": "mins",
+                      "value": 5,
+                      "unit": "min"
+                    },
+                    "urgency": "normal",
+                    "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
+                    "saved": true,
+                    "catch": "tight"
+                  },
+                  {
+                    "routeId": "KMB:269B:outbound:1",
+                    "stopId": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "routeNo": "269B",
+                    "headline": "Hung Hom (Hung Luen Road)",
+                    "label": {
+                      "kind": "mins",
+                      "value": 12,
+                      "unit": "min"
+                    },
+                    "urgency": "normal",
+                    "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
+                    "saved": true,
+                    "catch": "comfortable"
+                  },
+                  {
+                    "routeId": "KMB:E37:outbound:1",
+                    "stopId": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "routeNo": "E37",
+                    "headline": "Airport (Ground Transportation Centre)",
+                    "label": {
+                      "kind": "departed"
+                    },
+                    "urgency": "none",
+                    "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
+                    "saved": true,
+                    "tags": ["work"]
+                  }
+                ],
+                "remaining": 0,
+                "chips": [],
+                "moreChips": [],
+                "chipsMore": 0,
+                "incomplete": false
+              },
+              {
+                "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                "location": {
+                  "lat": 22.4626,
+                  "lng": 114.003
+                },
+                "name": {
+                  "label": "Tin Shui Wai Park, Tin Shui Road North"
+                },
+                "caption": "1.2km · 15 min walk",
+                "rows": [
+                  {
+                    "routeId": "KMB:69M:outbound:1",
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                    "operator": "KMB",
+                    "routeNo": "69M",
+                    "headline": "Kwai Fong Station",
+                    "label": {
+                      "kind": "mins",
+                      "value": 18,
+                      "unit": "min"
+                    },
+                    "urgency": "normal",
+                    "stale": false,
+                    "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:69M:outbound:1",
+                    "saved": true,
+                    "catch": "comfortable"
+                  },
+                  {
+                    "routeId": "KMB:269B:outbound:1",
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                    "operator": "KMB",
+                    "routeNo": "269B",
+                    "headline": "Hung Hom (Hung Luen Road)",
+                    "label": {
+                      "kind": "mins",
+                      "value": 25,
+                      "unit": "min"
+                    },
+                    "urgency": "normal",
+                    "stale": false,
+                    "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1",
+                    "saved": true,
+                    "catch": "comfortable",
+                    "tags": ["work", "home"]
+                  },
+                  {
+                    "routeId": "KMB:E37:outbound:1",
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                    "operator": "KMB",
+                    "routeNo": "E37",
+                    "headline": "Airport (Ground Transportation Centre)",
+                    "label": {
+                      "kind": "departed"
+                    },
+                    "urgency": "none",
+                    "stale": false,
+                    "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:E37:outbound:1",
+                    "saved": true
+                  }
+                ],
+                "remaining": 0,
+                "chips": [],
+                "moreChips": [],
+                "chipsMore": 0,
+                "incomplete": false
+              }
+            ],
+            "saved": [],
+            "nearby": []
+          }
+        },
+        {
+          "name": "the-nearest-place-names-the-spot-even-when-it-is-saved",
+          "why": "Exclusivity. The nearby response includes a place the rider has saved; it must not be drawn twice, because a card in two sections is a rider wondering what the difference is.",
+          "args": {
+            "saved": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1",
+              "KMB:775642281FBFE336|KMB:69M:outbound:1",
+              "KMB:775642281FBFE336|KMB:269B:outbound:1"
+            ],
+            "places": [
+              {
+                "stop": {
+                  "id": "KMB:775642281FBFE336",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.4545,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:775642281FBFE336"]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "KMB:E37:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "E37",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                        "zh-Hant": "機場(地面運輸中心)",
+                        "zh-Hans": "机场(地面运输中心)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:E37:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": [],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "E37",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:69M:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "69M",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "KWAI FONG STATION",
+                        "zh-Hant": "葵芳站",
+                        "zh-Hans": "葵芳站"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:69M:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:35:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "69M",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:269B:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "269B",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "HUNG HOM (HUNG LUEN ROAD)",
+                        "zh-Hant": "紅磡(紅鸞道)",
+                        "zh-Hans": "红磡(红鸾道)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:269B:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:42:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "269B",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
+                    "name": {
+                      "en": "Tin Shui Wai Park, Tin Shui Road",
+                      "zh-Hant": "天水圍公園, 天瑞路",
+                      "zh-Hans": "天水圍公園, 天瑞路"
+                    },
+                    "location": {
+                      "lat": 22.4545,
+                      "lng": 114.003
+                    }
+                  }
+                ]
+              }
+            ],
+            "nearby": [
+              {
+                "stop": {
+                  "id": "KMB:775642281FBFE336",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.4545,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:775642281FBFE336"]
+                },
+                "distanceM": 40,
+                "etas": [],
+                "routeCount": 9
+              }
+            ],
+            "locale": "en",
+            "now": "2026-08-04T16:30:00Z",
+            "at": {
+              "lat": 22.454496666666667,
+              "lng": 114.00296333333334
+            }
+          },
+          "expect": {
+            "anchor": {
+              "label": "Tin Shui Wai Park, Tin Shui Road"
+            },
+            "catch": [
+              {
+                "stopId": "KMB:775642281FBFE336",
+                "location": {
+                  "lat": 22.4545,
+                  "lng": 114.003
+                },
+                "name": {
+                  "label": "Tin Shui Wai Park, Tin Shui Road"
+                },
+                "caption": "0m · 1 min walk",
+                "rows": [
+                  {
+                    "routeId": "KMB:69M:outbound:1",
+                    "stopId": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "routeNo": "69M",
+                    "headline": "Kwai Fong Station",
+                    "label": {
+                      "kind": "mins",
+                      "value": 5,
+                      "unit": "min"
+                    },
+                    "urgency": "normal",
+                    "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
+                    "saved": true,
+                    "catch": "comfortable"
+                  },
+                  {
+                    "routeId": "KMB:269B:outbound:1",
+                    "stopId": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "routeNo": "269B",
+                    "headline": "Hung Hom (Hung Luen Road)",
+                    "label": {
+                      "kind": "mins",
+                      "value": 12,
+                      "unit": "min"
+                    },
+                    "urgency": "normal",
+                    "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
+                    "saved": true,
+                    "catch": "comfortable"
+                  },
+                  {
+                    "routeId": "KMB:E37:outbound:1",
+                    "stopId": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "routeNo": "E37",
+                    "headline": "Airport (Ground Transportation Centre)",
+                    "label": {
+                      "kind": "departed"
+                    },
+                    "urgency": "none",
+                    "stale": false,
+                    "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
+                    "saved": true
+                  }
+                ],
+                "remaining": 0,
+                "chips": [],
+                "moreChips": [],
+                "chipsMore": 0,
+                "incomplete": false
+              }
+            ],
+            "saved": [],
+            "nearby": []
+          }
+        }
+      ]
+    },
+    "tagView": {
+      "doc": "Everything the rider gave one hashtag, soonest first, whatever place it is at.",
+      "cases": [
+        {
+          "name": "a-tag-cuts-across-places-soonest-first",
+          "why": "Due-soon outranks far, the second half of the ranking. The nearer place's soonest bus is 5 minutes out and the further one's is 18, so the nearer leads — but it leads because of the bus, not the distance, which is what the next case shows.",
+          "args": {
+            "saved": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1",
+              "KMB:775642281FBFE336|KMB:69M:outbound:1",
+              "KMB:775642281FBFE336|KMB:269B:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:E37:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:69M:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1"
+            ],
+            "places": [
+              {
+                "stop": {
+                  "id": "KMB:775642281FBFE336",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.4545,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:775642281FBFE336"]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "KMB:E37:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "E37",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                        "zh-Hant": "機場(地面運輸中心)",
+                        "zh-Hans": "机场(地面运输中心)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:E37:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": [],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "E37",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:69M:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "69M",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "KWAI FONG STATION",
+                        "zh-Hant": "葵芳站",
+                        "zh-Hans": "葵芳站"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:69M:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:35:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "69M",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:269B:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "269B",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "HUNG HOM (HUNG LUEN ROAD)",
+                        "zh-Hant": "紅磡(紅鸞道)",
+                        "zh-Hans": "红磡(红鸾道)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:269B:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:42:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "269B",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
+                    "name": {
+                      "en": "Tin Shui Wai Park, Tin Shui Road",
+                      "zh-Hant": "天水圍公園, 天瑞路",
+                      "zh-Hans": "天水圍公園, 天瑞路"
+                    },
+                    "location": {
+                      "lat": 22.4545,
+                      "lng": 114.003
+                    }
+                  }
+                ]
+              },
+              {
+                "stop": {
+                  "id": "KMB:B0B0B0B0B0B0B0B0",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road North",
+                    "zh-Hant": "天水圍公園, 天瑞路 North",
+                    "zh-Hans": "天水圍公園, 天瑞路 North"
+                  },
+                  "location": {
+                    "lat": 22.4626,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:B0B0B0B0B0B0B0B0"]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "KMB:E37:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "E37",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                        "zh-Hant": "機場(地面運輸中心)",
+                        "zh-Hans": "机场(地面运输中心)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:E37:outbound:1",
+                      "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                      "operator": "KMB",
+                      "arrivals": [],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "E37",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:69M:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "69M",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "KWAI FONG STATION",
+                        "zh-Hant": "葵芳站",
+                        "zh-Hans": "葵芳站"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:69M:outbound:1",
+                      "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:48:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "69M",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:269B:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "269B",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "HUNG HOM (HUNG LUEN ROAD)",
+                        "zh-Hant": "紅磡(紅鸞道)",
+                        "zh-Hans": "红磡(红鸾道)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:269B:outbound:1",
+                      "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:55:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "269B",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "KMB:B0B0B0B0B0B0B0B0",
+                    "operator": "KMB",
+                    "operatorStopId": "B0B0B0B0B0B0B0B0",
+                    "name": {
+                      "en": "Tin Shui Wai Park, Tin Shui Road North",
+                      "zh-Hant": "天水圍公園, 天瑞路 North",
+                      "zh-Hans": "天水圍公園, 天瑞路 North"
+                    },
+                    "location": {
+                      "lat": 22.4626,
+                      "lng": 114.003
+                    }
+                  }
+                ]
+              }
+            ],
+            "nearby": [],
+            "locale": "en",
+            "now": "2026-08-04T16:30:00Z",
+            "at": {
+              "lat": 22.4516254,
+              "lng": 114.003
+            },
+            "tags": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1#work",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1#work",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1#home"
+            ],
+            "tag": "work"
+          },
+          "expect": [
+            {
+              "row": {
+                "routeId": "KMB:269B:outbound:1",
+                "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                "operator": "KMB",
+                "routeNo": "269B",
+                "headline": "Hung Hom (Hung Luen Road)",
+                "label": {
+                  "kind": "mins",
+                  "value": 25,
+                  "unit": "min"
+                },
+                "urgency": "normal",
+                "stale": false,
+                "favourite": "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1",
+                "saved": true,
+                "catch": "comfortable",
+                "tags": ["work", "home"]
+              },
+              "stop": {
+                "label": "Tin Shui Wai Park, Tin Shui Road North"
+              },
+              "caption": "1.2km · 15 min walk",
+              "location": {
+                "lat": 22.4626,
+                "lng": 114.003
+              }
+            },
+            {
+              "row": {
+                "routeId": "KMB:E37:outbound:1",
+                "stopId": "KMB:775642281FBFE336",
+                "operator": "KMB",
+                "routeNo": "E37",
+                "headline": "Airport (Ground Transportation Centre)",
+                "label": {
+                  "kind": "departed"
+                },
+                "urgency": "none",
+                "stale": false,
+                "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
+                "saved": true,
+                "tags": ["work"]
+              },
+              "stop": {
+                "label": "Tin Shui Wai Park, Tin Shui Road"
+              },
+              "caption": "320m · 4 min walk",
+              "location": {
+                "lat": 22.4545,
+                "lng": 114.003
+              }
+            }
+          ]
+        },
+        {
+          "name": "a-tag-nobody-has-is-empty",
+          "why": "Due-soon outranks far, the second half of the ranking. The nearer place's soonest bus is 5 minutes out and the further one's is 18, so the nearer leads — but it leads because of the bus, not the distance, which is what the next case shows.",
+          "args": {
+            "saved": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1",
+              "KMB:775642281FBFE336|KMB:69M:outbound:1",
+              "KMB:775642281FBFE336|KMB:269B:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:E37:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:69M:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1"
+            ],
+            "places": [
+              {
+                "stop": {
+                  "id": "KMB:775642281FBFE336",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.4545,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:775642281FBFE336"]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "KMB:E37:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "E37",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                        "zh-Hant": "機場(地面運輸中心)",
+                        "zh-Hans": "机场(地面运输中心)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:E37:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": [],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "E37",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:69M:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "69M",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "KWAI FONG STATION",
+                        "zh-Hant": "葵芳站",
+                        "zh-Hans": "葵芳站"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:69M:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:35:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "69M",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:269B:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "269B",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "HUNG HOM (HUNG LUEN ROAD)",
+                        "zh-Hant": "紅磡(紅鸞道)",
+                        "zh-Hans": "红磡(红鸾道)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:269B:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:42:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "269B",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
+                    "name": {
+                      "en": "Tin Shui Wai Park, Tin Shui Road",
+                      "zh-Hant": "天水圍公園, 天瑞路",
+                      "zh-Hans": "天水圍公園, 天瑞路"
+                    },
+                    "location": {
+                      "lat": 22.4545,
+                      "lng": 114.003
+                    }
+                  }
+                ]
+              },
+              {
+                "stop": {
+                  "id": "KMB:B0B0B0B0B0B0B0B0",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road North",
+                    "zh-Hant": "天水圍公園, 天瑞路 North",
+                    "zh-Hans": "天水圍公園, 天瑞路 North"
+                  },
+                  "location": {
+                    "lat": 22.4626,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:B0B0B0B0B0B0B0B0"]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "KMB:E37:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "E37",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                        "zh-Hant": "機場(地面運輸中心)",
+                        "zh-Hans": "机场(地面运输中心)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:E37:outbound:1",
+                      "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                      "operator": "KMB",
+                      "arrivals": [],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "E37",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:69M:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "69M",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "KWAI FONG STATION",
+                        "zh-Hant": "葵芳站",
+                        "zh-Hans": "葵芳站"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:69M:outbound:1",
+                      "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:48:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "69M",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:269B:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "269B",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "HUNG HOM (HUNG LUEN ROAD)",
+                        "zh-Hant": "紅磡(紅鸞道)",
+                        "zh-Hans": "红磡(红鸾道)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:269B:outbound:1",
+                      "stopId": "KMB:B0B0B0B0B0B0B0B0",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:55:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "269B",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:B0B0B0B0B0B0B0B0"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "KMB:B0B0B0B0B0B0B0B0",
+                    "operator": "KMB",
+                    "operatorStopId": "B0B0B0B0B0B0B0B0",
+                    "name": {
+                      "en": "Tin Shui Wai Park, Tin Shui Road North",
+                      "zh-Hant": "天水圍公園, 天瑞路 North",
+                      "zh-Hans": "天水圍公園, 天瑞路 North"
+                    },
+                    "location": {
+                      "lat": 22.4626,
+                      "lng": 114.003
+                    }
+                  }
+                ]
+              }
+            ],
+            "nearby": [],
+            "locale": "en",
+            "now": "2026-08-04T16:30:00Z",
+            "at": {
+              "lat": 22.4516254,
+              "lng": 114.003
+            },
+            "tags": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1#work",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1#work",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1#home"
+            ],
+            "tag": "school"
+          },
+          "expect": []
+        },
+        {
+          "name": "no-tags-at-all-is-an-empty-list",
+          "why": "A reader that sends no hashtags has none in use, so nothing can match: an empty list, never every saved line.",
+          "args": {
+            "saved": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1",
+              "KMB:775642281FBFE336|KMB:69M:outbound:1",
+              "KMB:775642281FBFE336|KMB:269B:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:E37:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:69M:outbound:1",
+              "KMB:B0B0B0B0B0B0B0B0|KMB:269B:outbound:1"
+            ],
+            "places": [
+              {
+                "stop": {
+                  "id": "KMB:775642281FBFE336",
+                  "name": {
+                    "en": "Tin Shui Wai Park, Tin Shui Road",
+                    "zh-Hant": "天水圍公園, 天瑞路",
+                    "zh-Hans": "天水圍公園, 天瑞路"
+                  },
+                  "location": {
+                    "lat": 22.4545,
+                    "lng": 114.003
+                  },
+                  "sources": [
+                    {
+                      "operator": "KMB",
+                      "operatorStopId": "775642281FBFE336"
+                    }
+                  ],
+                  "poleIds": ["KMB:775642281FBFE336"]
+                },
+                "routes": [
+                  {
+                    "route": {
+                      "id": "KMB:E37:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "E37",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                        "zh-Hant": "機場(地面運輸中心)",
+                        "zh-Hans": "机场(地面运输中心)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:E37:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": [],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "E37",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:69M:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "69M",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "KWAI FONG STATION",
+                        "zh-Hant": "葵芳站",
+                        "zh-Hans": "葵芳站"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:69M:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:35:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "69M",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  },
+                  {
+                    "route": {
+                      "id": "KMB:269B:outbound:1",
+                      "operator": "KMB",
+                      "routeNo": "269B",
+                      "bound": "outbound",
+                      "serviceType": "1",
+                      "destination": {
+                        "en": "HUNG HOM (HUNG LUEN ROAD)",
+                        "zh-Hant": "紅磡(紅鸞道)",
+                        "zh-Hans": "红磡(红鸾道)"
+                      },
+                      "origin": {
+                        "en": "Tin Shui Wai",
+                        "zh-Hant": "天水圍",
+                        "zh-Hans": "天水围"
+                      }
+                    },
+                    "eta": {
+                      "routeId": "KMB:269B:outbound:1",
+                      "stopId": "KMB:775642281FBFE336",
+                      "operator": "KMB",
+                      "arrivals": ["2026-08-04T16:42:00Z"],
+                      "dataTimestamp": "2026-08-04T16:29:40Z",
+                      "observedAt": "2026-08-04T16:29:55Z",
+                      "routeNo": "269B",
+                      "bound": "outbound"
+                    },
+                    "stopId": "KMB:775642281FBFE336"
+                  }
+                ],
+                "members": [
+                  {
+                    "id": "KMB:775642281FBFE336",
+                    "operator": "KMB",
+                    "operatorStopId": "775642281FBFE336",
+                    "name": {
+                      "en": "Tin Shui Wai Park, Tin Shui Road",
+                      "zh-Hant": "天水圍公園, 天瑞路",
+                      "zh-Hans": "天水圍公園, 天瑞路"
+                    },
+                    "location": {
+                      "lat": 22.4545,
+                      "lng": 114.003
+                    }
+                  }
+                ]
+              }
+            ],
+            "nearby": [],
+            "locale": "en",
+            "now": "2026-08-04T16:30:00Z",
+            "at": {
+              "lat": 22.4516254,
+              "lng": 114.003
+            },
+            "tag": "work"
+          },
+          "expect": []
         }
       ]
     }

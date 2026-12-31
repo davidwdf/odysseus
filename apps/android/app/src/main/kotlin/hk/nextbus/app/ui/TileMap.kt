@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.setValue
@@ -43,7 +44,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -73,7 +73,6 @@ import hk.nextbus.kernel.LatLng
 import hk.nextbus.kernel.TILE_SIZE
 import hk.nextbus.kernel.ZoomRange
 import hk.nextbus.kernel.boundsOf
-import hk.nextbus.kernel.centreOf
 import hk.nextbus.kernel.clampZoom
 import hk.nextbus.kernel.latToWorldY
 import hk.nextbus.kernel.lngToWorldX
@@ -83,7 +82,6 @@ import hk.nextbus.tokens.NextBusTokens.Radius
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.log2
-import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -102,12 +100,15 @@ private val EAST = lngToWorldX(114.45, 1.0)
 private val NORTH = latToWorldY(22.57, 1.0)
 private val SOUTH = latToWorldY(22.14, 1.0)
 
-/** Where a map is looking. [x] and [y] are its centre, as fractions of the whole Mercator square. */
+/**
+ * Where a map is looking. [x] and [y] are its centre, as fractions of the whole Mercator square: all of
+ * Hong Kong until something better is known.
+ */
 @Stable
 class MapCamera(private val density: Float) {
-    var x by mutableDoubleStateOf(0.0)
+    var x by mutableDoubleStateOf((WEST + EAST) / 2)
         private set
-    var y by mutableDoubleStateOf(0.0)
+    var y by mutableDoubleStateOf((NORTH + SOUTH) / 2)
         private set
     var zoom by mutableDoubleStateOf(MAP_ZOOMS.minZoom)
         private set
@@ -118,12 +119,8 @@ class MapCamera(private val density: Float) {
 
     /** Keeps the view through a turn of the phone. */
     class Keep(private val density: Float) : Saver<MapCamera, DoubleArray> {
-        override fun SaverScope.save(value: MapCamera) = doubleArrayOf(value.x, value.y, value.zoom)
-        override fun restore(value: DoubleArray) = MapCamera(density).apply {
-            x = value[0]
-            y = value[1]
-            zoom = value[2]
-        }
+        override fun SaverScope.save(value: MapCamera) = value.view.toArray()
+        override fun restore(value: DoubleArray) = MapCamera(density).apply { cut(View(value)) }
     }
 
     /** The width of the whole square in pixels. */
@@ -136,24 +133,44 @@ class MapCamera(private val density: Float) {
         ((y - this.y) * span() + size.height / 2).toFloat(),
     )
 
-    fun look(place: LatLng, zoom: Double) {
-        x = lngToWorldX(place.lng, 1.0)
-        y = latToWorldY(place.lat, 1.0)
-        this.zoom = clampZoom(zoom, MAP_ZOOMS)
+    /** A place to look from. [x] and [y] are its centre. */
+    class View(val x: Double, val y: Double, val zoom: Double) {
+        constructor(kept: DoubleArray) : this(kept[0], kept[1], kept[2])
+
+        fun toArray() = doubleArrayOf(x, y, zoom)
     }
 
-    /** Everything in [places] at once, with [margin] pixels to spare on each side, clear of the [above] and [below] that are covered. */
-    fun frame(places: List<LatLng>, margin: Float, above: Float, below: Float) {
-        val bounds = boundsOf(places) ?: return
-        val across = lngToWorldX(bounds.east, 1.0) - lngToWorldX(bounds.west, 1.0)
-        val down = latToWorldY(bounds.south, 1.0) - latToWorldY(bounds.north, 1.0)
-        val zoom = min(
-            log2((size.width - 2 * margin) / (across * TILE_SIZE * density)),
-            log2((size.height - above - below - 2 * margin) / (down * TILE_SIZE * density)),
+    val view get() = View(x, y, zoom)
+
+    /** [place] in the middle of what [above] and [below] leave uncovered. */
+    fun looking(place: LatLng, zoom: Double, above: Float, below: Float): View {
+        val near = clampZoom(zoom, MAP_ZOOMS)
+        return View(lngToWorldX(place.lng, 1.0), latToWorldY(place.lat, 1.0) + (below - above) / 2 / span(near), near)
+    }
+
+    /**
+     * Everything in [places] at once, with [margin] pixels to spare on each side, clear of the [above] and
+     * [below] that are covered. Null for no places.
+     */
+    fun framing(places: List<LatLng>, margin: Float, above: Float, below: Float, closest: Double = 17.0): View? {
+        val bounds = boundsOf(places) ?: return null
+        val west = lngToWorldX(bounds.west, 1.0)
+        val east = lngToWorldX(bounds.east, 1.0)
+        val north = latToWorldY(bounds.north, 1.0)
+        val south = latToWorldY(bounds.south, 1.0)
+        val zoom = minOf(
+            log2((size.width - 2 * margin) / ((east - west) * TILE_SIZE * density)),
+            log2((size.height - above - below - 2 * margin).coerceAtLeast(1f) / ((south - north) * TILE_SIZE * density)),
+            closest,
         )
-        look(centreOf(bounds), min(zoom, 17.0))
-        // The middle of the latitudes is not quite the middle of the map.
-        y = (latToWorldY(bounds.south, 1.0) + latToWorldY(bounds.north, 1.0)) / 2 + (below - above) / 2 / span()
+        val near = clampZoom(zoom, MAP_ZOOMS)
+        return View((west + east) / 2, (north + south) / 2 + (below - above) / 2 / span(near), near)
+    }
+
+    fun cut(to: View) {
+        x = to.x
+        y = to.y
+        zoom = to.zoom
     }
 
     internal fun move(about: Offset, pan: Offset, scale: Double) {
@@ -166,26 +183,18 @@ class MapCamera(private val density: Float) {
         zoom = next
     }
 
-    /** As [look], but [place] goes in the middle of what [above] and [below] leave uncovered. */
-    fun look(place: LatLng, zoom: Double, above: Float, below: Float) {
-        look(place, zoom)
-        y += (below - above) / 2 / span()
-    }
-
-    /** [look], with [place] crossing the screen steadily while the map grows around it. */
-    suspend fun glide(place: LatLng, zoom: Double, above: Float = 0f, below: Float = 0f) = moves.mutate {
-        val placeX = lngToWorldX(place.lng, 1.0)
-        val placeY = latToWorldY(place.lat, 1.0)
-        val from = at(place) - Offset(size.width / 2, size.height / 2)
-        val to = Offset(0f, (above - below) / 2)
-        val z0 = this.zoom
-        val z1 = clampZoom(zoom, MAP_ZOOMS)
-        val time = Motion.slow * 2 + (abs(z1 - z0) * 150).toInt()
+    /** To another view, its middle crossing the screen steadily while the map grows around it. */
+    suspend fun glide(to: View) = moves.mutate {
+        val from = at(to.x, to.y) - Offset(size.width / 2, size.height / 2)
+        val z0 = zoom
+        // Too far to be followed by eye, and it would all have to be painted on the way.
+        if (from.getDistance() / Math.pow(2.0, (z0 - to.zoom).coerceAtLeast(0.0)) > 4 * size.height) return@mutate cut(to)
+        val time = Motion.slow * 2 + (abs(to.zoom - z0) * 150).toInt()
         animate(0f, 1f, animationSpec = tween(time, easing = EaseInOutCubic)) { at, _ ->
-            this.zoom = z0 + (z1 - z0) * at
-            val now = lerp(from, to, at)
-            x = placeX - now.x / span()
-            y = placeY - now.y / span()
+            zoom = z0 + (to.zoom - z0) * at
+            val now = from * (1 - at)
+            x = to.x - now.x / span()
+            y = to.y - now.y / span()
         }
     }
 
@@ -215,7 +224,7 @@ private fun MapCamera.squares(density: Float) = (zoom + log2(density / 2)).round
 
 /** The squares over the camera's view at zoom [z], nearest the middle first. */
 private fun MapCamera.tiles(z: Int, style: MapStyle): List<TileKey> {
-    if (size == Size.Zero || x == 0.0) return emptyList()
+    if (size == Size.Zero) return emptyList()
     val count = 1 shl z
     val side = span() / count
     fun over(middle: Double, length: Float): IntRange {
@@ -245,21 +254,20 @@ fun PaintAhead(camera: MapCamera) {
 private data class Reading(val zoom: Int, val column: Int, val row: Int, val size: Size)
 
 private fun MapCamera.reading(): Reading? {
-    if (size == Size.Zero || x == 0.0) return null
+    if (size == Size.Zero) return null
     val step = (zoom * 4).roundToInt()
     val span = span(step / 4.0)
     return Reading(step, (x * span / (size.width / 3)).roundToInt(), (y * span / (size.height / 3)).roundToInt(), size)
 }
 
-/**
- * Hong Kong, in the app's colours, with [over] drawn on it. Without [onTap] the map does not move and
- * takes no touches.
- */
+/** Hong Kong, in the app's colours, with [over] drawn on it. */
 @Composable
 fun TileMap(
     camera: MapCamera,
     modifier: Modifier = Modifier,
-    onTap: ((Offset) -> Unit)? = null,
+    onTap: (Offset) -> Unit,
+    /** Nothing of it can be seen, so nothing is drawn. */
+    hidden: () -> Boolean = { false },
     over: DrawScope.() -> Unit = {},
 ) {
     val tiles = LocalTiles.current
@@ -283,11 +291,12 @@ fun TileMap(
             words = withContext(Dispatchers.Default) { all.lay(view, zoom, density, locale) }
         }
     }
-    val gestures = if (onTap == null) Modifier else Modifier
+    val tap by rememberUpdatedState(onTap)
+    val gestures = Modifier
         .pointerInput(camera) {
             detectTapGestures(
                 onDoubleTap = { scope.launch { camera.zoomIn(it) } },
-                onTap = onTap,
+                onTap = { tap(it) },
             )
         }
         .pointerInput(camera) { panAndZoom(camera, scope) }
@@ -298,6 +307,7 @@ fun TileMap(
             .onSizeChanged { camera.size = it.toSize() }
             .then(gestures)
             .drawBehind {
+                if (hidden()) return@drawBehind
                 tiles.arrivals
                 camera.tiles(camera.squares(density), style).forEach { tile(camera, tiles, it) }
                 drawIntoCanvas { canvas ->

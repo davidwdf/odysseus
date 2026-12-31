@@ -502,21 +502,28 @@ export function savedRows(
   routes: readonly StopDetailRoute[],
   saved: ReadonlySet<string> | readonly string[],
   opts: StopCardOptions,
-): StopCardRow[] {
+): (StopCardRow & { favourite: string })[] {
   const keys = saved instanceof Set ? saved : new Set(saved)
   const policy = opts.policy ?? CLIENT_POLICY_DEFAULTS
-  const isSaved = (stopId: string, routeId: string) =>
-    keys.has(formatFavoriteRouteKey(stopId, routeId))
+  const savedAs = (route: StopDetailRoute, ids: readonly string[]) => {
+    const favourite = ids
+      .map((id) => formatFavoriteRouteKey(route.stopId, id))
+      .find((key) => keys.has(key))
+    return favourite === undefined ? [] : [{ route, favourite }]
+  }
   // A minibus favourite is the line, so it covers every route that shares its row on the stop screen.
   const chosen = [
-    ...routes.filter((r) => r.route.operator !== 'GMB' && isSaved(r.stopId, r.route.id)),
-    ...dedupeRoutes(routes.filter((r) => r.route.operator === 'GMB')).filter((line) =>
-      line.routeIds.some((id) => isSaved(line.stopId, id)),
+    ...routes.flatMap((r) => (r.route.operator === 'GMB' ? [] : savedAs(r, [r.route.id]))),
+    ...dedupeRoutes(routes.filter((r) => r.route.operator === 'GMB')).flatMap((line) =>
+      savedAs(line, line.routeIds),
     ),
   ]
   return (
     chosen
-      .map((route) => favouriteRow(route, opts.locale, opts.now, policy))
+      .map(({ route, favourite }) => ({
+        ...favouriteRow(route, opts.locale, opts.now, policy),
+        favourite,
+      }))
       .sort((a, b) => readoutRank(a) - readoutRank(b) || compareDue(a.due, b.due))
       // `saved: true` by construction — every row here survived the intersection above. Stamped rather
       // than left implicit so a renderer can flag the badge without asking the preferences store, which
@@ -603,4 +610,63 @@ function favouriteRow(
     }),
     ...(due ? { due } : {}),
   }
+}
+
+// ── Hashtags (ADR-197) ───────────────────────────────────────────────────────────────────────────
+//
+// A tag is a label on a saved line: stored as `<saved key>#<tag>`, one string per pair, in the order
+// they were added. The list merges between two writers exactly as the saved keys do (`mergeSavedKeys`).
+
+/** In characters as a reader counts them. */
+const TAG_MAX = 20
+
+/**
+ * What the rider typed, as a tag; `null` when nothing is left of it.
+ *
+ * @spec favourites#cleanTag
+ */
+export function cleanTag(typed: string): string | null {
+  const words = typed.replace(/[#＃]/g, ' ').trim().split(/\s+/).join(' ')
+  return [...words].slice(0, TAG_MAX).join('').trim() || null
+}
+
+function readTag(entry: string): { key: string; tag: string } {
+  const at = entry.lastIndexOf('#')
+  return { key: entry.slice(0, at), tag: entry.slice(at + 1) }
+}
+
+/**
+ * Every tag in use, in the order they were first used.
+ *
+ * @spec favourites#tagsInUse
+ */
+export function tagsInUse(tags: readonly string[]): string[] {
+  return [...new Set(tags.map((entry) => readTag(entry).tag))]
+}
+
+/** One saved line's tags. */
+export function tagsOf(tags: readonly string[], key: string): string[] {
+  return tags.map(readTag).flatMap((entry) => (entry.key === key ? [entry.tag] : []))
+}
+
+/**
+ * Puts a tag on a saved line, or takes it off. "School" is the same tag as a "school" already in use.
+ *
+ * @spec favourites#toggleTag
+ */
+export function toggleTag(tags: readonly string[], key: string, typed: string): string[] {
+  const clean = cleanTag(typed)
+  if (clean === null) return [...tags]
+  const known = tagsInUse(tags).find((tag) => tag.toLowerCase() === clean.toLowerCase())
+  const entry = `${key}#${known ?? clean}`
+  return tags.includes(entry) ? tags.filter((other) => other !== entry) : [...tags, entry]
+}
+
+/**
+ * Without the tags of a line that is no longer saved.
+ *
+ * @spec favourites#untag
+ */
+export function untag(tags: readonly string[], key: string): string[] {
+  return tags.filter((entry) => readTag(entry).key !== key)
 }

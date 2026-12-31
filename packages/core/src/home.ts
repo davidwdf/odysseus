@@ -1,5 +1,5 @@
 import { etaLineKey } from './eta'
-import { savedRows } from './favourites'
+import { savedRows, tagsOf } from './favourites'
 import { haversineMeters, walkMinutes } from './geo'
 import {
   displayName,
@@ -163,9 +163,20 @@ export interface HomeInput {
    * **Home measures a saved place and Favourites does not**, and the difference is real rather than an
    * inconsistency: `favouritesView` drops the distance half of its caption because a list opened from
    * anywhere has nothing to measure from, and Home — which is anchored on a fix — does. Absent, every
-   * saved card loses its distance and `catch` is empty.
+   * card loses its distance, there is no `anchor` and `catch` is empty: a client with only a blurred
+   * position leaves it out, because a distance measured from one would be invented.
    */
   at?: LatLng
+  /** The rider's hashtags, as `toggleTag` keeps them. */
+  tags?: readonly string[]
+}
+
+/** A saved line under a hashtag, which cuts across places, so each row says where it is. */
+export interface TaggedRow {
+  row: StopCardRow
+  stop: StopCardName
+  caption: string
+  location: LatLng
 }
 
 /**
@@ -201,16 +212,18 @@ export function homeView(input: HomeInput, opts: StopCardOptions): HomeSections 
     const placeId = detail.stop.id
     if (seen.has(placeId)) continue
     seen.add(placeId)
-    savedCards.push(savedCard(detail, savedKeys, input.at, opts))
+    savedCards.push(savedCard(detail, savedKeys, input.tags ?? [], input.at, opts))
   }
 
   // Nearest first, which is `nearbyView`'s rule: the wire promises no sequence, so iterating the response
   // as received produces a different list — and only sometimes, which is the failure a byte-identity
   // check exists for. Sorted on a copy; the response belongs to the query cache.
-  const nearbyCards = [...input.nearby]
-    .sort((a, b) => a.distanceM - b.distanceM)
+  const around = [...input.nearby].sort((a, b) => a.distanceM - b.distanceM)
+  const nearbyCards = around
     .filter((n) => !seen.has(n.stop.id))
-    .map((n) => nearbyCard(n, opts))
+    .map((n) => nearbyCard(n, input.at !== undefined, opts))
+  // The nearest of all, a saved place included: it is where the rider is, not what the section shows.
+  const nearest = input.at === undefined ? undefined : around[0]
 
   // **Exclusive, and the split is by the card rather than by the row.** A place with one catchable route
   // and two that have already gone is still a place worth walking to, so the whole card moves up and each
@@ -219,19 +232,35 @@ export function homeView(input: HomeInput, opts: StopCardOptions): HomeSections 
   const rest = savedCards.filter((c) => !c.rows.some((r) => r.catch !== undefined))
 
   return {
-    // The nearest place, read off the list this function has just ordered — so the chrome and the board
-    // cannot disagree about which one it is.
-    ...(nearbyCards[0] === undefined ? {} : { anchor: nearbyCards[0].name }),
+    ...(nearest === undefined ? {} : { anchor: displayName(nearest.stop.name[opts.locale]) }),
     catch: [...catchCards].sort(compareBySoonest),
     saved: [...rest].sort(compareBySoonest),
     nearby: nearbyCards,
   }
 }
 
+/**
+ * Everything the rider gave one hashtag, soonest first, whatever place it is at.
+ *
+ * @spec home#tagView
+ */
+export function tagView(input: HomeInput, tag: string, opts: StopCardOptions): TaggedRow[] {
+  const tags = input.tags ?? []
+  const keys = new Set(input.saved.filter((key) => tagsOf(tags, key).includes(tag)))
+  const places = new Map(input.places.map((detail) => [detail.stop.id, detail]))
+  return [...places.values()]
+    .map((detail) => savedCard(detail, keys, tags, input.at, opts))
+    .flatMap(({ rows, name, caption, location }) =>
+      rows.map((row) => ({ row, stop: name, caption, location })),
+    )
+    .sort((a, b) => minutesOf(a.row) - minutesOf(b.row))
+}
+
 /** A saved place: the rider's routes here with readings, then the rest of the place as chips. */
 function savedCard(
   detail: StopDetail,
   savedKeys: ReadonlySet<string>,
+  tags: readonly string[],
   at: LatLng | undefined,
   opts: StopCardOptions,
 ): HomeCard {
@@ -252,7 +281,7 @@ function savedCard(
     name: displayName(detail.stop.name[opts.locale]),
     caption: stopCardCaption(distanceM, detail.stop.bearingDeg, opts.locale),
     ...(detail.stop.bearingDeg === undefined ? {} : { bearingDeg: detail.stop.bearingDeg }),
-    rows: rows.map((row) => withCatch(row, walk)),
+    rows: rows.map((row) => withCatch(withTags(row, tags), walk)),
     // Always zero: the rows are the rider's own choices at this place and Home does not cap those.
     // Everything that is not a saved row is a chip, and `chipsMore` is that half's honest remainder.
     remaining: 0,
@@ -285,7 +314,7 @@ function savedCard(
  * `chipsMore` is everything else* — which is why moving Home onto the new endpoint needed no change
  * to it, and why a client still on the old one degrades rather than breaks.
  */
-function nearbyCard(n: BoardPlace, opts: StopCardOptions): HomeCard {
+function nearbyCard(n: BoardPlace, measured: boolean, opts: StopCardOptions): HomeCard {
   const all = chipsOf(
     n.lines?.map((line) => ({ ...line, line: line.routeId })) ??
       n.etas.map((eta) => ({ ...eta, line: etaLineKey(eta) })),
@@ -295,7 +324,7 @@ function nearbyCard(n: BoardPlace, opts: StopCardOptions): HomeCard {
     stopId: n.stop.id,
     location: n.stop.location,
     name: displayName(n.stop.name[opts.locale]),
-    caption: stopCardCaption(n.distanceM, n.stop.bearingDeg, opts.locale),
+    caption: stopCardCaption(measured ? n.distanceM : undefined, n.stop.bearingDeg, opts.locale),
     ...(n.stop.bearingDeg === undefined ? {} : { bearingDeg: n.stop.bearingDeg }),
     rows: [],
     remaining: 0,
@@ -373,6 +402,11 @@ function withCatch(row: StopCardRow, walk: number | undefined): StopCardRow {
   return { ...row, catch: slack < CATCH_TIGHT_UNDER_MIN ? 'tight' : 'comfortable' }
 }
 
+function withTags(row: StopCardRow & { favourite: string }, tags: readonly string[]): StopCardRow {
+  const mine = tagsOf(tags, row.favourite)
+  return mine.length === 0 ? row : { ...row, tags: mine }
+}
+
 /**
  * Cards by their soonest saved row.
  *
@@ -386,8 +420,10 @@ function compareBySoonest(a: HomeCard, b: HomeCard): number {
 }
 
 function soonestMinutes(card: HomeCard): number {
-  const row = card.rows[0]
-  if (row === undefined) return Number.MAX_SAFE_INTEGER
+  return card.rows[0] === undefined ? Number.MAX_SAFE_INTEGER : minutesOf(card.rows[0])
+}
+
+function minutesOf(row: StopCardRow): number {
   if (row.label.kind === 'due') return 0
   if (row.label.kind === 'mins') return row.label.value
   // A timetable outranks a dash, and both outrank an empty card — the same three tiers `savedRows`

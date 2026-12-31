@@ -47,32 +47,50 @@ data class HomeSections(
     val nearby: List<HomeCard>,
 )
 
-/** [saved] are favourite keys and [places] the places they resolve to; [at] is the rider, if known. */
+/** A saved line under a hashtag, which cuts across places, so each row says where it is. */
+@Serializable
+data class TaggedRow(val row: StopCardRow, val stop: StopCodeSplit, val caption: String, val location: LatLng)
+
+/**
+ * [saved] are favourite keys and [places] the places they resolve to. [at] is the rider, only where it was
+ * measured: without it nothing says how far. [tags] are hashtags as [toggleTag] keeps them.
+ */
 data class HomeInput(
     val saved: Collection<String>,
     val places: List<StopDetail>,
     val nearby: List<BoardPlace>,
     val at: LatLng? = null,
+    val tags: List<String> = emptyList(),
 )
 
 fun homeView(input: HomeInput, opts: StopCardOptions): HomeSections {
     val keys = input.saved.toSet()
     val places = input.places.distinctBy { it.stop.id }
     val (catchable, rest) = places
-        .map { savedCard(it, keys, input.at, opts) }
+        .map { savedCard(it, keys, input.tags, input.at, opts) }
         .sortedBy(::soonest)
         .partition { card -> card.rows.any { it.catch != null } }
     val mine = places.map { it.stop.id }.toSet()
-    val nearby = input.nearby
-        .sortedBy { it.distanceM }
-        .filter { it.stop.id !in mine }
-        .map { nearbyCard(it, opts) }
-    return HomeSections(nearby.firstOrNull()?.name, catchable, rest, nearby)
+    val around = input.nearby.sortedBy { it.distanceM }
+    val nearby = around.filter { it.stop.id !in mine }.map { nearbyCard(it, measured = input.at != null, opts) }
+    // A saved place included: this is where the rider is, not what a section shows.
+    val anchor = around.firstOrNull()?.takeIf { input.at != null }
+    return HomeSections(anchor?.let { displayName(it.stop.name[opts.locale]) }, catchable, rest, nearby)
+}
+
+/** Everything the rider gave one hashtag, soonest first, whatever place it is at. */
+fun tagView(input: HomeInput, tag: String, opts: StopCardOptions): List<TaggedRow> {
+    val keys = input.saved.filter { tag in tagsOf(input.tags, it) }.toSet()
+    return input.places.distinctBy { it.stop.id }
+        .map { savedCard(it, keys, input.tags, input.at, opts) }
+        .flatMap { card -> card.rows.map { TaggedRow(it, card.name, card.caption, card.location) } }
+        .sortedBy { soonest(it.row) }
 }
 
 private fun savedCard(
     detail: StopDetail,
     keys: Set<String>,
+    tags: List<String>,
     at: LatLng?,
     opts: StopCardOptions,
 ): HomeCard {
@@ -84,7 +102,12 @@ private fun savedCard(
     return homeCard(
         stop = detail.stop,
         distanceM = distanceM,
-        rows = rows.map { it.copy(catch = catchBand(it, walk)) },
+        rows = rows.map { row ->
+            row.copy(
+                catch = catchBand(row, walk),
+                tags = row.favourite?.let { tagsOf(tags, it) }.orEmpty().ifEmpty { null },
+            )
+        },
         chips = detail.routes
             .distinctBy { etaLineKey(it.route) }
             .filter { etaLineKey(it.route) !in savedLines }
@@ -95,9 +118,9 @@ private fun savedCard(
     )
 }
 
-private fun nearbyCard(place: BoardPlace, opts: StopCardOptions): HomeCard = homeCard(
+private fun nearbyCard(place: BoardPlace, measured: Boolean, opts: StopCardOptions): HomeCard = homeCard(
     stop = place.stop,
-    distanceM = place.distanceM,
+    distanceM = place.distanceM.takeIf { measured },
     rows = emptyList(),
     chips = place.lines?.distinctBy { it.routeId }?.map { HomeChip(it.routeId, it.stopId, it.operator, it.routeNo) }
         ?: place.etas.distinctBy(::etaLineKey).map { HomeChip(it.routeId, it.stopId, it.operator, it.routeNo) },
@@ -142,8 +165,9 @@ private fun catchBand(row: StopCardRow, walk: Int?): CatchBand? {
 }
 
 /** The first row is the soonest. After the live ones: a timetable, a dash, then nothing saved. */
-private fun soonest(card: HomeCard): Long = when (val label = card.rows.firstOrNull()?.label) {
-    null -> Long.MAX_VALUE
+private fun soonest(card: HomeCard): Long = card.rows.firstOrNull()?.let(::soonest) ?: Long.MAX_VALUE
+
+private fun soonest(row: StopCardRow): Long = when (val label = row.label) {
     is EtaLabelParts.Due -> 0
     is EtaLabelParts.Mins -> label.value.toLong()
     is EtaLabelParts.Headway -> Long.MAX_VALUE - 2

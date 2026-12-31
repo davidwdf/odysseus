@@ -2,6 +2,16 @@
 package hk.nextbus.app.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -92,15 +102,16 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import hk.nextbus.app.R
 import hk.nextbus.app.Silence
+import hk.nextbus.kernel.CatchBand
 import hk.nextbus.kernel.EtaLabelParts
 import hk.nextbus.kernel.FeedNotice
 import hk.nextbus.kernel.FeedNoticeKind
+import hk.nextbus.kernel.HomeCard
 import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.PlaceRowReadout
 import hk.nextbus.kernel.RemarkView
 import hk.nextbus.kernel.ServiceMark
 import hk.nextbus.kernel.StopCardRow
-import hk.nextbus.kernel.StopCardView
 import hk.nextbus.kernel.StopCodeSplit
 import hk.nextbus.kernel.bearingOctantDeg
 import hk.nextbus.tokens.NextBusTokens.Motion
@@ -121,16 +132,17 @@ fun RouteChip(
     style: TextStyle = typography.labelLarge,
     /** For a line that is not running now: the livery as a border, at full contrast. */
     outline: Boolean = false,
+    small: Boolean = false,
 ) {
     val livery = livery(operator)
-    val shape = RoundedCornerShape(Radius.md)
+    val shape = RoundedCornerShape(if (small) Radius.sm else Radius.md)
     Text(
         routeNo,
         modifier
             .clip(shape)
             .then(if (outline) Modifier.border(2.dp, livery.fill, shape) else Modifier.background(livery.fill))
-            .widthIn(min = 48.dp)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .widthIn(min = if (small) 36.dp else 48.dp)
+            .padding(horizontal = if (small) 7.dp else 8.dp, vertical = if (small) 3.dp else 4.dp),
         color = if (outline) colorScheme.onSurface else livery.text,
         style = style.copy(fontWeight = FontWeight.Bold),
         textAlign = TextAlign.Center,
@@ -310,10 +322,10 @@ fun starScale(saved: Boolean): State<Float> {
 
 /** One piece of a rounded group: round where the group ends, nearly square where it goes on. */
 @Composable
-fun Modifier.grouped(first: Boolean, last: Boolean): Modifier {
+fun Modifier.grouped(first: Boolean, last: Boolean, inset: Dp = Gutter): Modifier {
     val top = if (first) 20.dp else 4.dp
     val bottom = if (last) 20.dp else 4.dp
-    return padding(horizontal = Gutter, vertical = 1.dp)
+    return padding(horizontal = inset, vertical = 1.dp)
         .clip(RoundedCornerShape(top, top, bottom, bottom))
         .background(colorScheme.surfaceContainer)
 }
@@ -332,12 +344,15 @@ fun RouteLine(
     service: ServiceMark? = null,
     outline: Boolean = false,
     saved: Boolean = false,
+    /** What holding it down does, said for screen readers. */
+    held: Pair<String, () -> Unit>? = null,
+    note: @Composable () -> Unit = {},
     time: @Composable () -> Unit,
 ) = Row(
     Modifier
         .grouped(first, last)
         .fillMaxWidth()
-        .clickable(role = Role.Button, onClick = onClick)
+        .combinedClickable(role = Role.Button, onLongClickLabel = held?.first, onLongClick = held?.second, onClick = onClick)
         .heightIn(min = 54.dp)
         .padding(horizontal = 12.dp, vertical = 6.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -362,6 +377,7 @@ fun RouteLine(
         }
         if (remark != null) Remark(remark)
         if (service != null) ServiceNote(service)
+        note()
     }
     time()
 }
@@ -372,103 +388,160 @@ fun Bearing(deg: Double?) {
     else Glyph(R.drawable.ic_heading, colorScheme.onSurfaceVariant, 13.dp, Modifier.rotate(bearingOctantDeg(deg).toFloat()))
 }
 
-/**
- * A stop and its next buses, on Nearby and Favourites. [silence] says why there are no rows, and
- * [covered] that the screen has already said it cannot reach anyone.
- */
+/** A piece of what floats over the map. */
 @Composable
-fun StopCard(
-    view: StopCardView,
+fun Modifier.floating(shape: Shape): Modifier = shadow(3.dp, shape).background(colorScheme.surface, shape)
+
+val HeaderRow = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp, vertical = 6.dp)
+
+/** A screen's header over the map: a way back, what this is, and what else can be done. */
+@Composable
+fun FloatingHeader(
+    onBack: (() -> Unit)?,
+    action: Triple<Int, String, () -> Unit>?,
+    title: @Composable RowScope.() -> Unit,
+) = Box {
+    ClockShade()
+    Row(HeaderRow.statusBarsPadding(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        if (onBack != null) Box(Modifier.floating(CircleShape)) { BackButton(onBack) }
+        Row(
+            Modifier.weight(1f).floating(RoundedCornerShape(24.dp)).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 5.dp),
+            Arrangement.spacedBy(10.dp),
+            Alignment.CenterVertically,
+            title,
+        )
+        if (action != null) {
+            val (glyph, label, onClick) = action
+            Box(Modifier.floating(CircleShape)) {
+                IconButton(onClick, Modifier.semantics { contentDescription = label }) { Glyph(glyph, colorScheme.onSurface, 22.dp) }
+            }
+        }
+    }
+}
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier) = Text(
+    text,
+    modifier.semantics { heading() }.padding(horizontal = Gutter).padding(top = 16.dp, bottom = 4.dp),
+    color = colorScheme.onSurfaceVariant,
+    style = typography.labelLarge,
+)
+
+/** A place on Home: the rider's own routes there with times, and every other route as a badge. */
+@Composable
+fun PlaceCard(
+    card: HomeCard,
     silence: Silence,
     covered: Boolean,
     onStop: () -> Unit,
-    onRoute: (StopCardRow) -> Unit,
-) = Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    onRoute: (RouteTap) -> Unit,
+    onHold: (StopCardRow) -> Unit,
+) = Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
     Row(
         Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onStop)
             .semantics(mergeDescendants = true) { heading() }
             .heightIn(min = 48.dp)
-            .padding(horizontal = Gutter, vertical = 6.dp),
+            .padding(horizontal = Gutter, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            StopName(view.name, typography.titleMedium)
-            if (view.caption.isNotEmpty()) {
+            StopName(card.name, typography.titleMedium)
+            if (card.caption.isNotEmpty()) {
                 Row(
                     Modifier.padding(top = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Bearing(view.bearingDeg)
-                    Text(view.caption, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+                    Bearing(card.bearingDeg)
+                    Text(card.caption, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
                 }
             }
         }
         Glyph(R.drawable.ic_chevron, colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
     }
-    val status: (@Composable () -> Unit)? = when {
-        view.incomplete && !covered -> ({ GroupText(stringResource(R.string.etasUnavailable)) })
-        view.rows.isNotEmpty() || silence == Silence.COULD_NOT_ASK -> null
-        silence == Silence.WAITING -> ({
-            TimeOnItsWay(160.dp)
-            TimeOnItsWay()
-        })
-        else -> ({ GroupText(stringResource(R.string.nothingDue)) })
-    }
-    val more = view.remaining > 0
-    view.rows.forEachIndexed { i, row ->
+    card.rows.forEachIndexed { i, row ->
         // A bus keeps its own time as the rows change places, so only its own countdown rolls.
         key(row.stopId, row.routeId) {
-            RouteLine(
-                row.operator, row.routeNo, row.headline, row.remark, ChipKey(row.stopId, row.routeId), { onRoute(row) },
-                first = i == 0,
-                last = i == view.rows.lastIndex && status == null && !more,
-            ) {
-                val unasked = row.label is EtaLabelParts.None || row.label is EtaLabelParts.Headway
-                if (unasked && silence == Silence.WAITING) TimeOnItsWay()
-                else EtaText(row.label, row.urgency, typography.headlineMedium)
-            }
+            SavedLine(row, null, silence, i == 0, i == card.rows.lastIndex, onRoute, { onHold(row) })
         }
     }
-    if (status != null) {
-        Row(
-            Modifier
-                .grouped(first = view.rows.isEmpty(), last = !more)
-                .fillMaxWidth()
-                .heightIn(min = 54.dp)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            Arrangement.SpaceBetween,
-            Alignment.CenterVertically,
-        ) { status() }
-    }
-    if (more) {
-        Box(
-            Modifier
-                .grouped(first = view.rows.isEmpty() && status == null, last = true)
-                .fillMaxWidth()
-                .clickable(role = Role.Button, onClick = onStop)
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 12.dp),
-            Alignment.CenterStart,
-        ) {
+    if (card.incomplete && !covered) QuietLine(stringResource(R.string.etasUnavailable))
+    Badges(card, onRoute)
+}
+
+/** One of the rider's own routes. [stop] says where, on a list that is not kept by place. */
+@Composable
+fun SavedLine(
+    row: StopCardRow,
+    stop: StopCodeSplit?,
+    silence: Silence,
+    first: Boolean,
+    last: Boolean,
+    onRoute: (RouteTap) -> Unit,
+    onHold: () -> Unit,
+) = RouteLine(
+    row.operator, row.routeNo, row.headline, row.remark, ChipKey(row.stopId, row.routeId),
+    { onRoute(RouteTap(row.routeId, row.stopId, row.operator, row.routeNo)) },
+    first, last,
+    saved = true,
+    held = stringResource(R.string.tagEdit) to onHold,
+    note = {
+        val leave = stringResource(R.string.homeLeaveNow).takeIf { row.catch == CatchBand.TIGHT }
+        if (leave != null) {
             Text(
-                pluralStringResource(
-                    if (view.rows.isEmpty()) R.plurals.routeCount else R.plurals.moreRoutes,
-                    view.remaining,
-                    view.remaining,
-                ),
-                color = colorScheme.onSurfaceVariant,
-                style = typography.labelLarge,
+                leave.replaceFirstChar(Char::uppercase),
+                color = colorScheme.primary,
+                style = typography.bodySmall.copy(fontWeight = FontWeight.Bold),
             )
+        }
+        val more = stop?.label ?: row.tags?.joinToString("  ") { "#$it" }
+        if (more != null) Text(more, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+    },
+) {
+    val unasked = row.label is EtaLabelParts.None || row.label is EtaLabelParts.Headway
+    if (unasked && silence == Silence.WAITING) TimeOnItsWay()
+    else EtaText(row.label, row.urgency, typography.headlineMedium)
+}
+
+/** Routes by number alone, a few of them until the rider asks for the rest. */
+@Composable
+private fun Badges(card: HomeCard, onRoute: (RouteTap) -> Unit) {
+    if (card.chips.isEmpty()) return
+    var open by rememberSaveable(card.stopId) { mutableStateOf(false) }
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = Gutter), Arrangement.spacedBy(6.dp)) {
+        (if (open) card.chips + card.moreChips else card.chips).forEach { chip ->
+            key(chip.stopId, chip.routeId) {
+                Badge({ onRoute(RouteTap(chip.routeId, chip.stopId, chip.operator, chip.routeNo)) }) {
+                    RouteChip(chip.operator, chip.routeNo, Modifier.travels(ChipKey(chip.stopId, chip.routeId)), typography.labelMedium, small = true)
+                }
+            }
+        }
+        if (card.moreChips.isNotEmpty()) {
+            val fewer = stringResource(R.string.homeFewerLines)
+            val more = pluralStringResource(R.plurals.moreRoutes, card.chipsMore, card.chipsMore)
+            Badge({ open = !open }, Modifier.semantics { contentDescription = if (open) fewer else more }) {
+                Text(
+                    if (open) "–" else stringResource(R.string.homeMoreLines, "${card.chipsMore}"),
+                    Modifier
+                        .clip(RoundedCornerShape(Radius.sm))
+                        .background(colorScheme.surfaceContainerHighest)
+                        .widthIn(min = 36.dp)
+                        .padding(horizontal = 7.dp, vertical = 3.dp),
+                    color = colorScheme.onSurfaceVariant,
+                    style = typography.labelMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }
 
+/** Taller to a finger than it looks. */
 @Composable
-private fun GroupText(text: String) =
-    Text(text, color = colorScheme.onSurfaceVariant, style = typography.bodyMedium)
+private fun Badge(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) =
+    Box(modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 38.dp), Alignment.Center) { content() }
 
 /** One of two or three views. */
 @Composable

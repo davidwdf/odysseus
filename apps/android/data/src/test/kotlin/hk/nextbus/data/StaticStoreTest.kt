@@ -100,6 +100,7 @@ class StaticStoreTest {
             assertTrue(expected.size > 10)
             assertEquals(expected.take(10), store.nearby(at, limit = 10).map { it.stop.id to it.distanceM })
             assertEquals(expected, store.nearby(at, limit = 1000).map { it.stop.id to it.distanceM })
+            assertTrue(store.nearby(at, limit = 1000).all { it.lines!!.isNotEmpty() })
         }
     }
 

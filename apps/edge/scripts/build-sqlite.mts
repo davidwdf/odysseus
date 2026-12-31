@@ -24,7 +24,7 @@ import {
 import { buildSearchIndex } from '../src/search-index'
 
 /** Bump on any change to the tables; `StaticStore` refuses a file whose version it does not know. */
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 const OUT = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -36,7 +36,7 @@ CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE place(
   pk INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE,
   name_en TEXT NOT NULL, name_tc TEXT NOT NULL, name_sc TEXT NOT NULL,
-  lat REAL NOT NULL, lng REAL NOT NULL, bearing_deg REAL, route_count INTEGER NOT NULL);
+  lat REAL NOT NULL, lng REAL NOT NULL, bearing_deg REAL);
 CREATE TABLE pole(
   pk INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE,
   operator TEXT NOT NULL, operator_stop_id TEXT NOT NULL,
@@ -89,10 +89,7 @@ async function rowsOf(index: StaticIndex): Promise<Rows> {
     const doc = placeDocFor(index, id)
     if (!doc) throw new Error(`no document for place ${id}`)
     const pk = i + 1
-    rows.place.push([
-      ...[pk, doc.id, ...text(doc.name), doc.lat, doc.lng],
-      ...[doc.bearingDeg ?? null, doc.routeCount],
-    ])
+    rows.place.push([...[pk, doc.id, ...text(doc.name), doc.lat, doc.lng], doc.bearingDeg ?? null])
     for (const m of doc.members) {
       for (const poleId of [m.id, ...(m.aliasIds ?? [])]) {
         poles.push({ id: poleId, memberId: m.id, placePk: pk })

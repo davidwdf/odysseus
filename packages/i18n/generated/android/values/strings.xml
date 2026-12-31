@@ -39,6 +39,19 @@
 	<string name="homeHereNow">Updated just now</string>
 	<string name="homeRecentre">Centre on my location</string>
 	<string name="homeNoPosition">Showing your saved stops. Turn on location to see what is around you.</string>
+	<string name="tagEverything">Everything</string>
+	<string name="tagTitle">Hashtags</string>
+	<string name="tagEdit">Edit hashtags</string>
+	<string name="tagNew">New hashtag</string>
+	<string name="tagAdd">Add</string>
+	<string name="tagHint">Hold a saved route to give it a hashtag, like #work.</string>
+	<string name="tagNone">Nothing has this hashtag</string>
+	<string name="tagIdeaHome">home</string>
+	<string name="tagIdeaWork">work</string>
+	<string name="tagIdeaSchool">school</string>
+	<string name="sheetShowList">Show the list</string>
+	<string name="sheetShowMap">Show the map</string>
+	<string name="mapLabel">Map</string>
 	<string name="nothingDue">No arrivals due</string>
 	<string name="noLongerListed">This stop or route is no longer listed</string>
 	<!-- {s} → %1$s -->

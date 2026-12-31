@@ -173,6 +173,8 @@ data class PlaceDetailView(
 data class PlaceGroup(
     val poleId: String,
     val heading: String,
+    /** The mark on its pin: see [MapPin.mark]. */
+    val mark: Int? = null,
     val distinctName: String? = null,
     val crowded: Boolean,
     val walk: String? = null,
@@ -273,6 +275,7 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
         },
     )
     val codes = if (!grouped) emptyMap() else members.associate { it.id to poleFlagCode(it.name, locale) }
+    val pins = placePins(detail, locale)
     return PlaceDetailView(
         name = displayName(detail.stop.name[locale]),
         summary = placeSummary(detail.stop, routes.map { it.row }, poleDistance.values, opts),
@@ -284,6 +287,7 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
             PlaceGroup(
                 poleId = member.id,
                 heading = poleHeading(member, locale, labels) + side,
+                mark = pins.find { member.id in it.ids }?.mark,
                 distinctName = cue?.name,
                 crowded = cue?.crowded == true,
                 walk = poleDistance[member.id]?.let { formatWalk(it, locale) },
@@ -294,7 +298,7 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
         notRunning = idle.sortedBy { it.starts }.map { it.view },
         axis = departureAxis(running.map { it.departure(codes[it.poleId]) }, opts.now, locale),
         saved = lines.filter { it.view.saved == true }.sortedWith(SOONEST).map { it.view.copy(kerb = codes[it.poleId]) },
-        pins = placePins(detail, locale),
+        pins = pins,
         incomplete = !detail.failed.isNullOrEmpty(),
     )
 }
@@ -311,10 +315,8 @@ private fun placePins(detail: StopDetail, locale: Locale): List<MapPin> {
         val pin = MapPoint(detail.stop.id, detail.stop.location, members.firstOrNull()?.operator)
         return mergeCoincidentPins(listOf(pin))
     }
-    return mergeCoincidentPins(
-        members.map {
-            MapPoint(it.id, it.location, it.operator, poleFlagCode(it.name, locale))
-        },
+    return markPins(
+        mergeCoincidentPins(members.map { MapPoint(it.id, it.location, it.operator, poleFlagCode(it.name, locale)) }),
     )
 }
 
@@ -421,7 +423,18 @@ data class MapPin(
     val location: LatLng,
     val operator: OperatorId? = null,
     val label: String? = null,
+    /** Which of its company's pins this is, from 1 by code. Absent where the livery alone tells it apart. */
+    val mark: Int? = null,
 )
+
+/** Numbers each company's pins where it has more than one. The order never depends on the rider. */
+private fun markPins(pins: List<MapPin>): List<MapPin> {
+    val order = compareBy<MapPin>({ it.label.orEmpty() }, { it.ids.first() })
+    return pins.map { pin ->
+        val alike = pins.filter { it.operator == pin.operator }.sortedWith(order)
+        if (alike.size < 2) pin else pin.copy(mark = alike.indexOf(pin) + 1)
+    }
+}
 
 /** Poles published at one coordinate share a pin. */
 fun mergeCoincidentPins(points: List<MapPoint>): List<MapPin> =

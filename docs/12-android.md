@@ -1,7 +1,7 @@
 # 12 — The Android app
 
-Kotlin and Jetpack Compose, in this repo at `apps/android`. First version: **Nearby, Favourites, Search,
-Stop detail, Route detail with approximate bus positions, maps, and a watched stop**. It works without any server of ours.
+Kotlin and Jetpack Compose, in this repo at `apps/android`. **Home, Search, Stop detail,
+Route detail with approximate bus positions, Settings, and a watched stop**. It works without any server of ours.
 
 ## Shape
 
@@ -27,7 +27,7 @@ the public identity. A newer file replaces the old one whole; nothing a rider sa
 ```sql
 meta(key TEXT PRIMARY KEY, value TEXT)              -- schema_version, build_hash, source_hash, built_at, holidays
 place(pk INTEGER PRIMARY KEY, id TEXT UNIQUE,       -- id = anchor pole id, see below
-      name_en, name_tc, name_sc, lat REAL, lng REAL, bearing_deg REAL NULL, route_count INTEGER)
+      name_en, name_tc, name_sc, lat REAL, lng REAL, bearing_deg REAL NULL)
 pole(pk INTEGER PRIMARY KEY, id TEXT UNIQUE, operator TEXT, operator_stop_id TEXT,
      name_en, name_tc, name_sc, lat REAL, lng REAL,
      place_pk INTEGER, member_pk INTEGER)           -- member_pk = own pk, unless folded onto another pole
@@ -109,6 +109,21 @@ place(...), street(...), street_line(street_pk, line)   -- names, laid out on sc
 - A route's line is the Transport Department's survey, matched by `survey_id` and fetched when the route opens;
   failing that a dashed guess that says so, or nothing (`routePathView`).
 
+## One map under every sheet
+
+Home, Stop and Route share one map, which stays put while they come and go. `MainActivity` draws it behind the
+navigation, and each screen lays a sheet over it (`Sheet.kt`): full, half, or low with a card left. There are no tabs.
+
+- `Stage.kt` holds the map's camera. A screen says what to look at with `AimMap`; Back returns to the view the rider
+  left. Home aims again when the rider reaches another part of town, not at every step.
+- Material's `Scaffold` and `Surface` swallow touches, so these screens use `UnderHeader` instead and the map
+  beneath still pans.
+- A stop's page marks each pole in its company's colour. Where a company has several there, dots like a die's tell them
+  apart, in the order of the poles' codes, and the same mark stands by the heading in the list
+  (`stop-detail#placeDetailView`). Not numerals: on a route a number already means the order of the stops.
+- Pins that would overlap are spread apart, so a pin can stand a little off its pole when zoomed out.
+- The star saves a route at a stop; hashtags sort what is saved (ADR-197). Hold a saved route on Home to tag it.
+
 ## The route page is one drawing
 
 The channel down the list and the line on the map are the same thing, `RouteLine.kt`, laid out two ways. `RouteShape`
@@ -119,7 +134,8 @@ cuts the road at the stops, so a place on it is told in stops: 3.5 is halfway fr
 - A double-decker stands for every bus: the data does not say which are. A minibus has its own drawing.
 - A favourite wears a star on its stop's number, in the list and on the map, and on its route's chip on a stop's page.
 
-The map opens on the whole route while the line unrolls, then closes in on the rider's stop. A name too long for the
+Dragging the sheet down unrolls the line, as far as the finger goes. The map opens on the whole route, then closes in on
+the rider's stop. A name too long for the
 header slides to its end and back once; a tap shows it again (`Marquee.kt`).
 
 **What floats:** over the map, the header comes apart into pieces and the rider's stop sits in a card at the foot. In

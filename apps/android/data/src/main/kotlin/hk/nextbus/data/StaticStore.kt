@@ -3,12 +3,13 @@ package hk.nextbus.data
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.SQLiteStatement
+import hk.nextbus.kernel.BoardLine
+import hk.nextbus.kernel.BoardPlace
 import hk.nextbus.kernel.Bound
 import hk.nextbus.kernel.GmbRegion
 import hk.nextbus.kernel.I18nText
 import hk.nextbus.kernel.KernelJson
 import hk.nextbus.kernel.LatLng
-import hk.nextbus.kernel.NearbyStop
 import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.Route
 import hk.nextbus.kernel.RouteDetail
@@ -24,6 +25,7 @@ import hk.nextbus.kernel.StopDetailRoute
 import hk.nextbus.kernel.StopLite
 import hk.nextbus.kernel.StopMember
 import hk.nextbus.kernel.StopSource
+import hk.nextbus.kernel.etaLineKey
 import hk.nextbus.kernel.haversineMeters
 import java.io.File
 import kotlin.math.cos
@@ -49,7 +51,7 @@ class StaticStore(
     private var connection: SQLiteConnection? = null
 
     /** Places with a pole within [radiusM], nearest pole first. */
-    suspend fun nearby(at: LatLng, radiusM: Double = 500.0, limit: Int = 6): List<NearbyStop> = read {
+    suspend fun nearby(at: LatLng, radiusM: Double = 500.0, limit: Int = 6): List<BoardPlace> = read {
         val dLat = radiusM / METERS_PER_DEG
         val dLng = radiusM / (METERS_PER_DEG * max(0.05, cos(Math.toRadians(at.lat))))
         val nearest = HashMap<Long, Double>()
@@ -64,10 +66,16 @@ class StaticStore(
         // Ties break on the id, so only places inside the cut-off distance need loading.
         val rounded = nearest.mapValues { it.value.roundToLong() }
         val cutoff = rounded.values.sorted().getOrNull(limit - 1) ?: Long.MAX_VALUE
-        places(rounded.filterValues { it <= cutoff }.keys)
-            .map { NearbyStop(it.stop, rounded.getValue(it.pk).toDouble(), emptyList(), it.routeCount) }
-            .sortedWith(compareBy({ it.distanceM }, { it.stop.id }))
+        val near = places(rounded.filterValues { it <= cutoff }.keys)
+            .sortedWith(compareBy({ rounded.getValue(it.pk) }, { it.stop.id }))
             .take(limit)
+        val routes = routesAt(near.map { it.pk })
+        near.map { place ->
+            // A line at two kerbs, or with a variant, is one.
+            val lines = routes[place.pk].orEmpty().distinctBy { etaLineKey(it.route) }
+                .map { BoardLine(it.route.id, it.stopId, it.route.operator, it.route.routeNo) }
+            BoardPlace(place.stop, rounded.getValue(place.pk).toDouble(), emptyList(), lines.size, lines = lines)
+        }
     }
 
     /** The place that holds this pole, with every route serving it. Null if the pole is gone. */
@@ -79,13 +87,7 @@ class StaticStore(
             it.text() to it.long()
         }.toMap()
         val order = poleIds.mapNotNull { placeOf[it] }.distinct()
-        val routes = select(order, PLACE_ROUTES) {
-            it.long() to StopDetailRoute(
-                stopId = it.text(),
-                fare = it.textOrNull(),
-                route = it.routeSummary(),
-            )
-        }.groupBy({ it.first }, { it.second })
+        val routes = routesAt(order)
         val byPk = places(order).associateBy { it.pk }
         val holidays = meta()["holidays"]?.split(',')
         order.map { pk ->
@@ -222,11 +224,19 @@ class StaticStore(
         poles.map { Board(it.id, it.operator, it.stopId, lines[it.place].orEmpty()) }
     }
 
+    private fun SQLiteConnection.routesAt(places: Collection<Long>): Map<Long, List<StopDetailRoute>> =
+        select(places, PLACE_ROUTES) {
+            it.long() to StopDetailRoute(
+                stopId = it.text(),
+                fare = it.textOrNull(),
+                route = it.routeSummary(),
+            )
+        }.groupBy({ it.first }, { it.second })
+
     private class PlaceRow(
         val pk: Long,
         val stop: Stop,
         val members: List<StopMember>,
-        val routeCount: Int,
     )
 
     private fun SQLiteConnection.places(pks: Collection<Long>): List<PlaceRow> {
@@ -240,11 +250,10 @@ class StaticStore(
             .groupBy { it.place }
         return select(
             pks,
-            """SELECT pk, route_count, id, name_en, name_tc, name_sc, lat, lng, bearing_deg
+            """SELECT pk, id, name_en, name_tc, name_sc, lat, lng, bearing_deg
                FROM place WHERE pk IN (?)""",
         ) {
             val pk = it.long()
-            val routeCount = it.int()
             val mine = poles.getValue(pk)
             val members = mine.filter { m -> m.pk == m.memberPk }
             val stop = Stop(
@@ -261,7 +270,7 @@ class StaticStore(
                     StopMember(id, operator, operatorStopId, name, location, aliases.ifEmpty { null })
                 }
             }
-            PlaceRow(pk, stop, rows, routeCount)
+            PlaceRow(pk, stop, rows)
         }
     }
 
@@ -286,7 +295,7 @@ class StaticStore(
 
     private companion object {
         /** `SCHEMA_VERSION` in apps/edge/scripts/build-sqlite.mts. */
-        const val SCHEMA_VERSION = 2
+        const val SCHEMA_VERSION = 3
 
         /** Below the true value everywhere, so the box always contains the circle. */
         const val METERS_PER_DEG = 111_000.0

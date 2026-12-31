@@ -39,6 +39,19 @@
 "homeHereNow" = "Updated just now";
 "homeRecentre" = "Centre on my location";
 "homeNoPosition" = "Showing your saved stops. Turn on location to see what is around you.";
+"tagEverything" = "Everything";
+"tagTitle" = "Hashtags";
+"tagEdit" = "Edit hashtags";
+"tagNew" = "New hashtag";
+"tagAdd" = "Add";
+"tagHint" = "Hold a saved route to give it a hashtag, like #work.";
+"tagNone" = "Nothing has this hashtag";
+"tagIdeaHome" = "home";
+"tagIdeaWork" = "work";
+"tagIdeaSchool" = "school";
+"sheetShowList" = "Show the list";
+"sheetShowMap" = "Show the map";
+"mapLabel" = "Map";
 "nothingDue" = "No arrivals due";
 "noLongerListed" = "This stop or route is no longer listed";
 /* {s} → %1$@ */

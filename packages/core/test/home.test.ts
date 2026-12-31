@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import corpus from '../spec/home.spec.json'
-import { type HomeCard, type HomeSections, homeView } from '../src/home'
+import {
+  type HomeCard,
+  type HomeInput,
+  type HomeSections,
+  homeView,
+  type TaggedRow,
+  tagView,
+} from '../src/home'
 import type { StopCardOptions } from '../src/stop-card'
 import type { LatLng, Locale, NearbyStop, StopDetail } from '../src/types'
 import { specCases } from './corpus'
@@ -14,15 +21,20 @@ type Args = {
   locale: Locale
   now: string
   at?: LatLng
+  tags?: string[]
 }
 
 const cases = () => specCases<Args, HomeSections>(corpus, 'homeView')
 
-const run = (a: Args): HomeSections =>
-  homeView({ saved: a.saved, places: a.places, nearby: a.nearby, ...(a.at ? { at: a.at } : {}) }, {
-    locale: a.locale,
-    now: Date.parse(a.now),
-  } satisfies StopCardOptions)
+const input = (a: Args): HomeInput => ({
+  saved: a.saved,
+  places: a.places,
+  nearby: a.nearby,
+  ...(a.at ? { at: a.at } : {}),
+  ...(a.tags ? { tags: a.tags } : {}),
+})
+const options = (a: Args): StopCardOptions => ({ locale: a.locale, now: Date.parse(a.now) })
+const run = (a: Args): HomeSections => homeView(input(a), options(a))
 
 const every = (s: HomeSections): HomeCard[] => [...s.catch, ...s.saved, ...s.nearby]
 
@@ -100,4 +112,12 @@ describe('home#homeView', () => {
         expect(card.chipsMore, `${c.name}/${card.stopId}`).toBeGreaterThanOrEqual(0)
     }
   })
+})
+
+describe('home#tagView', () => {
+  for (const c of specCases<Args & { tag: string }, TaggedRow[]>(corpus, 'tagView')) {
+    it(c.name, () => {
+      expect(tagView(input(c.args), c.args.tag, options(c.args))).toEqual(c.expect)
+    })
+  }
 })

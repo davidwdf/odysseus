@@ -11,12 +11,16 @@ private data class HomeArgs(
     val locale: Locale,
     val now: String,
     val at: LatLng? = null,
-)
+    val tags: List<String> = emptyList(),
+    val tag: String = "",
+) {
+    val input get() = HomeInput(saved, places, nearby, at, tags)
+    val options get() = StopCardOptions(locale, at(now))
+}
 
 val homeSpec = spec("home") {
-    group("homeView") { a: HomeArgs ->
-        homeView(HomeInput(a.saved, a.places, a.nearby, a.at), StopCardOptions(a.locale, at(a.now)))
-    }
+    group("homeView") { a: HomeArgs -> homeView(a.input, a.options) }
+    group("tagView") { a: HomeArgs -> tagView(a.input, a.tag, a.options) }
 }
 
 @Serializable

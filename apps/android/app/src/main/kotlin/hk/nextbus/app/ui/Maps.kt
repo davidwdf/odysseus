@@ -1,122 +1,43 @@
-// The two maps: a route's, and a stop's.
+// What the screens draw on the map: a stop's poles, and Home's places. A route draws its own line.
 package hk.nextbus.app.ui
 
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hk.nextbus.app.Fix
-import hk.nextbus.app.R
+import hk.nextbus.kernel.LatLng
 import hk.nextbus.kernel.MapPin
+import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.accuracyRadiusM
-import hk.nextbus.kernel.boundsOf
-import hk.nextbus.kernel.centreOf
-import hk.nextbus.kernel.fitZoom
-import hk.nextbus.kernel.focusZoom
 import hk.nextbus.kernel.metresPerPixel
 import hk.nextbus.tokens.NextBusTokens.MapColor
-import hk.nextbus.tokens.NextBusTokens.Radius
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.launch
+import kotlin.math.cos
+import kotlin.math.sin
 
-/**
- * The ground under a route, with the rider on it. [RouteLine] draws the route itself over this, and moves
- * it here from the list. [head] and [foot] are what is covered at the top and the bottom.
- */
-@Composable
-fun RouteMap(
-    camera: MapCamera,
-    rider: Flow<Fix>,
-    note: String?,
-    head: Dp,
-    foot: Dp,
-    onTap: (Offset) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val scope = rememberCoroutineScope()
-    val fix by rider.collectAsStateWithLifecycle(null)
-    val description = stringResource(R.string.routePathLabel)
-    Box(modifier) {
-        TileMap(camera, Modifier.fillMaxSize().semantics { contentDescription = description }, onTap) {
-            fix?.let { rider(camera, it) }
-        }
-        if (note != null) {
-            Surface(
-                Modifier.align(Alignment.TopCenter).padding(top = head + 8.dp),
-                shape = CircleShape,
-                color = colorScheme.surface.copy(alpha = 0.9f),
-            ) {
-                Text(
-                    note,
-                    Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    colorScheme.onSurfaceVariant,
-                    style = typography.bodySmall,
-                )
-            }
-        }
-        Column(
-            Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = foot + 6.dp),
-            Arrangement.spacedBy(10.dp),
-            Alignment.End,
-        ) {
-            fix?.let {
-                val label = stringResource(R.string.mapShowMyLocation)
-                Surface(
-                    { scope.launch { camera.glide(it.at, focusZoom(camera.zoom, MAP_ZOOMS)) } },
-                    Modifier.size(48.dp).semantics { contentDescription = label },
-                    shape = RoundedCornerShape(16.dp),
-                    color = colorScheme.primaryContainer,
-                    shadowElevation = 3.dp,
-                ) {
-                    Box(Modifier.fillMaxSize(), Alignment.Center) {
-                        Glyph(R.drawable.ic_locate, colorScheme.onPrimaryContainer, 22.dp)
-                    }
-                }
-            }
-            MapCredit()
-        }
-    }
-}
-
-private fun DrawScope.rider(camera: MapCamera, fix: Fix) {
+fun DrawScope.rider(camera: MapCamera, fix: Fix) {
     val at = camera.at(fix.at)
     accuracyRadiusM(fix.accuracyM.toDouble())?.let {
         val radius = it / metresPerPixel(fix.at.lat, camera.zoom) * density
@@ -126,60 +47,150 @@ private fun DrawScope.rider(camera: MapCamera, fix: Fix) {
     drawCircle(MapColor.rider, 6.5.dp.toPx(), at)
 }
 
-/** Where a stop's poles are. It stays still; a tap opens the phone's own maps app there. */
+/** The most dots that can be told apart: a domino's nine. */
+private const val DOTS = 9
+
+/** Where the dots of each count go on a grid of nine, read left to right and down. */
+private val FACES = listOf(
+    listOf(4), listOf(2, 6), listOf(2, 4, 6), listOf(0, 2, 6, 8), listOf(0, 2, 4, 6, 8), listOf(0, 2, 3, 5, 6, 8),
+    listOf(0, 2, 3, 4, 5, 6, 8), listOf(0, 1, 2, 3, 5, 6, 7, 8), (0..8).toList(),
+)
+
+/**
+ * A pole in its company's colour. Where a company has several here, each has its own count of dots, as on a
+ * die: numbers already mean a stop's place along a route.
+ */
+private fun DrawScope.pole(at: Offset, radius: Float, fill: Color, ink: Color, mark: Int?) {
+    drawCircle(fill, radius, at)
+    if (mark == null || mark > DOTS) return
+    val gap = radius * 0.46f
+    FACES[mark - 1].forEach { drawCircle(ink, radius * 0.17f, at + Offset((it % 3 - 1) * gap, (it / 3 - 1) * gap)) }
+}
+
+/** The same mark, beside the pole's heading in a list. */
 @Composable
-fun StopMap(pins: List<MapPin>, name: String, modifier: Modifier = Modifier) {
-    val density = LocalDensity.current.density
-    val context = LocalContext.current
-    val camera = remember(pins) { MapCamera(density) }
-    val places = pins.map { it.location }
-    val middle = centreOf(boundsOf(places) ?: return)
-    val measurer = rememberTextMeasurer()
-    val style = typography.bodySmall
-    val fills = pins.map { pin -> pin.operator?.let { livery(it).fill } ?: MapColor.pin }
-    val paper = colorScheme.background.copy(alpha = 0.85f)
-    val words = colorScheme.onSurface
-    val open = stringResource(R.string.openInMaps)
-    LaunchedEffect(camera, camera.size) {
-        val (width, height) = camera.size
-        if (width > 0) camera.look(middle, fitZoom(places, width / density.toDouble(), height / density.toDouble(), MAP_ZOOMS))
-    }
-    Box(modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(Radius.lg))) {
-        TileMap(
-            camera,
-            Modifier
-                .fillMaxSize()
-                .clickable(role = Role.Button) {
-                    val at = "${middle.lat},${middle.lng}"
-                    val place = "geo:$at?q=$at(${Uri.encode(name)})".toUri()
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, place)) }
-                }
-                .semantics { contentDescription = open },
-        ) {
-            val radius = (if (pins.size > 1) 7.dp else 9.dp).toPx()
-            val spots = pins.map { camera.at(it.location) }
-            spots.forEachIndexed { i, at ->
-                drawCircle(MapColor.pinBorder, radius, at)
-                drawCircle(fills[i], radius * 0.7f, at)
-            }
-            val taken = spots.map { Rect(it, radius) }.toMutableList()
-            pins.forEachIndexed { i, pin ->
-                val text = measurer.measure(pin.label ?: return@forEachIndexed, style)
-                val label = Size(text.size.width + 8.dp.toPx(), text.size.height.toFloat())
-                val away = radius + 2.dp.toPx()
-                val (x, y) = spots[i]
-                // Poles can stand a few metres apart. A code with no room is still in its heading below.
-                val room = listOf(
-                    Offset(x - label.width / 2, y + away),
-                    Offset(x - label.width / 2, y - away - label.height),
-                    Offset(x + away, y - label.height / 2),
-                    Offset(x - away - label.width, y - label.height / 2),
-                ).map { Rect(it, label) }.firstOrNull { spot -> taken.none(spot::overlaps) } ?: return@forEachIndexed
-                taken += room
-                drawRoundRect(paper, room.topLeft, label, CornerRadius(4.dp.toPx()))
-                drawText(text, words, room.topLeft + Offset(4.dp.toPx(), 0f))
-            }
+fun PoleMark(operator: OperatorId, mark: Int?, modifier: Modifier = Modifier) {
+    val livery = livery(operator)
+    Canvas(modifier.size(22.dp)) { pole(center, size.minDimension / 2, livery.fill, livery.text, mark) }
+}
+
+private val PoleRadius = 11.dp
+
+/** Moves [spots] that are closer than [apart] away from each other, as little as will do. */
+fun spread(spots: List<Offset>, apart: Float): List<Offset> {
+    val out = spots.toMutableList()
+    repeat(40) {
+        var still = true
+        for (i in out.indices) for (j in i + 1..out.lastIndex) {
+            val gap = out[j] - out[i]
+            val distance = gap.getDistance()
+            if (distance >= apart - 0.5f) continue
+            still = false
+            // Two on one spot part in a direction of their own.
+            val way = if (distance > 0.01f) gap / distance else (i * 2.4f + j).let { Offset(cos(it), sin(it)) }
+            val step = way * ((apart - distance) / 2)
+            out[i] -= step
+            out[j] += step
         }
-        MapCredit(Modifier.align(Alignment.BottomEnd).padding(4.dp))
+        if (still) return out
     }
+    return out
+}
+
+private fun MapCamera.poles(pins: List<MapPin>, density: Density) =
+    spread(pins.map { at(it.location) }, with(density) { (PoleRadius * 2 + 3.dp).toPx() })
+
+/** The pole under a tap, if there is one near it. */
+fun MapCamera.poleAt(pins: List<MapPin>, tap: Offset, density: Density): MapPin? =
+    poles(pins, density).withIndex().minByOrNull { (it.value - tap).getDistance() }
+        ?.takeIf { (it.value - tap).getDistance() < with(density) { 26.dp.toPx() } }
+        ?.let { pins[it.index] }
+
+/** A stop's poles. Those too close together for this zoom stand apart, each on a line to its true spot. */
+@Composable
+fun PolePins(pins: List<MapPin>, focus: String?) {
+    val camera = LocalStage.current.camera
+    val measurer = rememberTextMeasurer()
+    val label = typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
+    val names = remember(pins, label) { pins.map { pin -> pin.label?.let { measurer.measure(it, label) } } }
+    val liveries = pins.map { pin -> pin.operator?.let { livery(it) } }
+    val land = Color(mapStyle().land)
+    val ink = colorScheme.onSurface
+    Spacer(
+        Modifier.fillMaxSize().clipToBounds().drawBehind {
+            val spots = camera.poles(pins, this)
+            pins.forEachIndexed { i, pin ->
+                val true_ = camera.at(pin.location)
+                if ((spots[i] - true_).getDistance() < 2.dp.toPx()) return@forEachIndexed
+                drawLine(ink, true_, spots[i], 1.5.dp.toPx())
+                drawCircle(ink, 2.5.dp.toPx(), true_)
+            }
+            val taken = spots.map { Rect(it, PoleRadius.toPx()) }.toMutableList()
+            pins.indices.sortedBy { pins[it].ids.contains(focus) }.forEach { i ->
+                val chosen = focus != null && focus in pins[i].ids
+                val radius = PoleRadius.toPx() * if (chosen) 1.35f else 1f
+                drawCircle(land, radius + 2.dp.toPx(), spots[i])
+                pole(spots[i], radius, liveries[i]?.fill ?: MapColor.pin, liveries[i]?.text ?: land, pins[i].mark)
+            }
+            names.forEachIndexed { i, name -> if (name != null) word(name, spots[i], PoleRadius.toPx() + 3.dp.toPx(), ink, land, taken) }
+        },
+    )
+}
+
+/** [text] beside [at], where nothing in [taken] is in the way: or else not at all. */
+private fun DrawScope.word(
+    text: TextLayoutResult, at: Offset, away: Float, ink: Color, land: Color, taken: MutableList<Rect>, alpha: Float = 1f,
+) {
+    val room = Size(text.size.width.toFloat(), text.size.height.toFloat())
+    val spot = listOf(
+        Offset(-room.width / 2, away),
+        Offset(-room.width / 2, -away - room.height),
+        Offset(away, -room.height / 2),
+        Offset(-away - room.width, -room.height / 2),
+    ).map { Rect(at + it, room) }.firstOrNull { spot ->
+        spot.left >= 0 && spot.right <= size.width && taken.none(spot::overlaps)
+    } ?: return
+    taken += spot
+    drawText(text, land, spot.topLeft, alpha, drawStyle = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
+    drawText(text, ink, spot.topLeft, alpha, drawStyle = Fill)
+}
+
+/** A place on Home's map. [quiet] is one the chosen hashtag leaves out. */
+data class PlacePin(val id: String, val at: LatLng, val name: String, val saved: Boolean, val quiet: Boolean = false)
+
+fun MapCamera.placeAt(pins: List<PlacePin>, tap: Offset, density: Density): PlacePin? =
+    pins.minByOrNull { (at(it.at) - tap).getDistance() }
+        ?.takeIf { (at(it.at) - tap).getDistance() < with(density) { 28.dp.toPx() } }
+
+@Composable
+fun PlacePins(pins: List<PlacePin>) {
+    val camera = LocalStage.current.camera
+    val measurer = rememberTextMeasurer(cacheSize = 32)
+    val label = typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
+    val names = remember(pins, label) { pins.map { measurer.measure(it.name, label, maxLines = 1) } }
+    val land = Color(mapStyle().land)
+    val (gold, onGold) = colorScheme.primary to colorScheme.onPrimary
+    val (dot, ink) = colorScheme.secondary to colorScheme.onSurface
+    Spacer(
+        Modifier.fillMaxSize().clipToBounds().drawBehind {
+            // The rider's own places last, over the rest, and first to be named.
+            val order = pins.indices.sortedBy { (if (pins[it].saved) 2 else 0) - (if (pins[it].quiet) 1 else 0) }
+            val taken = ArrayList<Rect>()
+            for (i in order) {
+                val pin = pins[i]
+                val at = camera.at(pin.at)
+                val radius = (if (pin.saved) 11.dp else 6.dp).toPx()
+                taken += Rect(at, radius)
+                val alpha = if (pin.quiet) 0.4f else 1f
+                drawCircle(land, radius + 2.dp.toPx(), at, alpha)
+                drawCircle(if (pin.saved) gold else dot, radius, at, alpha)
+                if (pin.saved) star(at, 1f, onGold.copy(alpha = alpha), Color.Transparent)
+            }
+            for (i in order.asReversed()) {
+                val pin = pins[i]
+                val away = (if (pin.saved) 13.dp else 8.dp).toPx()
+                if (!pin.quiet) word(names[i], camera.at(pin.at), away, ink, land, taken)
+            }
+        },
+    )
 }
