@@ -161,6 +161,10 @@ data class PlaceDetailView(
     val groups: List<PlaceGroup>,
     val rows: List<PlaceRouteRow>,
     val notRunning: List<PlaceRouteRow>,
+    /** What is leaving soon from any pole. Absent when there is too little to draw. */
+    val axis: DepartureAxis? = null,
+    /** The rider's own lines here, soonest first. They are in the lists below too. */
+    val saved: List<PlaceRouteRow>,
     val pins: List<MapPin>,
     val incomplete: Boolean,
 )
@@ -187,6 +191,10 @@ data class PlaceRouteRow(
     val destination: String,
     val remark: RemarkView? = null,
     val service: ServiceMark? = null,
+    /** Absent when the caller did not say what is saved. */
+    val saved: Boolean? = null,
+    /** The code on its pole: only in [PlaceDetailView.saved], which has no headings to say it. */
+    val kerb: String? = null,
     val readout: PlaceRowReadout,
 )
 
@@ -234,6 +242,8 @@ data class PlaceDetailOptions(
     val policy: ResolvedClientPolicy = CLIENT_POLICY_DEFAULTS,
     val here: LatLng? = null,
     val arrivedFromPole: String? = null,
+    /** Favourite keys. Null means not known yet, not that there are none. */
+    val saved: Collection<String>? = null,
 )
 
 fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailView {
@@ -244,8 +254,9 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
         ?.let { here -> members.associate { it.id to haversineMeters(here, it.location) } }
         .orEmpty()
     val grouped = members.size > 1
-    val (running, idle) = routes.map { it to startOf(it, detail.holidays, opts) }.partition { it.second == null }
-    val byPole = running.groupBy({ boardingPoleId(it.first.row.stopId, members) }) { placeRouteRow(it.first, null, opts) }
+    val lines = routes.map { placeLine(it, detail, opts) }
+    val (running, idle) = lines.partition { it.starts == null }
+    val byPole = running.groupBy({ it.poleId }, { it.view })
     val shown = orderPoles(
         members,
         opts.arrivedFromPole?.let { boardingPoleId(it, members) },
@@ -261,6 +272,7 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
             )
         },
     )
+    val codes = if (!grouped) emptyMap() else members.associate { it.id to poleFlagCode(it.name, locale) }
     return PlaceDetailView(
         name = displayName(detail.stop.name[locale]),
         summary = placeSummary(detail.stop, routes.map { it.row }, poleDistance.values, opts),
@@ -278,8 +290,10 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
                 rows = byPole.getValue(member.id),
             )
         },
-        rows = if (grouped) emptyList() else running.map { placeRouteRow(it.first, null, opts) },
-        notRunning = idle.sortedBy { it.second }.map { (line, starts) -> placeRouteRow(line, starts, opts) },
+        rows = if (grouped) emptyList() else running.map { it.view },
+        notRunning = idle.sortedBy { it.starts }.map { it.view },
+        axis = departureAxis(running.map { it.departure(codes[it.poleId]) }, opts.now, locale),
+        saved = lines.filter { it.view.saved == true }.sortedWith(SOONEST).map { it.view.copy(kerb = codes[it.poleId]) },
         pins = placePins(detail, locale),
         incomplete = !detail.failed.isNullOrEmpty(),
     )
@@ -326,11 +340,42 @@ private fun placeSummary(
     ).joinToString("  ·  ")
 }
 
-/** When a line that is not running next sets off. A bus on its way always wins over the timetable. */
-private fun startOf(line: StopDetailLine, holidays: List<String>?, opts: PlaceDetailOptions): Long? {
-    val onItsWay = line.row.eta?.arrivals.orEmpty()
-        .any { !etaView(it, opts.now, opts.policy.dueUnderSec).hasDeparted }
-    return if (onItsWay) null else nextServiceStart(line.services, opts.now, holidays.orEmpty())
+/** A row, and what orders it: [starts] is when a line that is not running next sets off. */
+private class PlaceLine(
+    val poleId: String,
+    val arrivalIso: String?,
+    val starts: Long?,
+    val view: PlaceRouteRow,
+) {
+    val rank: Int = when {
+        arrivalIso != null -> 0
+        view.readout is PlaceRowReadout.Headway -> 1
+        starts != null -> 2
+        else -> 3
+    }
+
+    fun departure(kerb: String?) = DepartureInput(
+        routeId = view.routeId,
+        stopId = view.stopId,
+        operator = view.operator,
+        routeNo = view.routeNo,
+        destination = view.destination,
+        kerb = kerb,
+        arrivalIso = arrivalIso,
+        saved = view.saved,
+    )
+}
+
+private val SOONEST = compareBy<PlaceLine>({ it.rank }, { it.arrivalIso.orEmpty() }, { it.starts ?: 0 })
+
+/** A bus on its way always wins over the timetable. */
+private fun placeLine(line: StopDetailLine, detail: StopDetail, opts: PlaceDetailOptions): PlaceLine {
+    val arrivalIso = nextArrival(line.row.eta, opts.now, opts.policy.dueUnderSec)
+    val starts =
+        if (arrivalIso != null) null
+        else nextServiceStart(line.services, opts.now, detail.holidays.orEmpty())
+    val poleId = boardingPoleId(line.row.stopId, detail.members)
+    return PlaceLine(poleId, arrivalIso, starts, placeRouteRow(line, starts, opts))
 }
 
 private fun placeRouteRow(line: StopDetailLine, starts: Long?, opts: PlaceDetailOptions): PlaceRouteRow {
@@ -347,6 +392,9 @@ private fun placeRouteRow(line: StopDetailLine, starts: Long?, opts: PlaceDetail
         remark = remarkView(row.eta?.remark, opts.locale, row.eta?.remarkKind),
         service = servicePattern(route.routeNo, line.services)
             ?.let { ServiceMark(it.night, serviceNote(it, opts.labels.service)) },
+        saved = opts.saved?.let { saved ->
+            line.routeIds.any { formatFavoriteRouteKey(row.stopId, it) in saved }
+        },
         readout = when {
             starts != null -> serviceStartText(starts, opts.now, opts.labels.service)
                 .let { PlaceRowReadout.Starts(it.day, it.time) }

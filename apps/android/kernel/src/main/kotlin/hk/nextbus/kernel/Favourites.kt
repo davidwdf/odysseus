@@ -65,19 +65,10 @@ fun favouritePoleIds(saved: List<String>): List<String> =
 /** [places] are the loaded places for [favouritePoleIds]; two poles may bring back the same one. */
 data class FavouritesInput(val saved: List<String>, val places: List<StopDetail>)
 
-/** One card per place, holding only the saved routes: live first, then timetabled, then silent. */
-fun favouritesView(input: FavouritesInput, opts: StopCardOptions): List<StopCardView> {
-    val saved = input.saved.toSet()
-    return input.places.distinctBy { it.stop.id }.map { detail ->
-        fun isSaved(row: StopDetailRoute, routeId: String) =
-            formatFavoriteRouteKey(row.stopId, routeId) in saved
-        // A minibus favourite is the line, so it covers every route that shares its row on the stop screen.
-        val (minibuses, buses) = detail.routes.partition { it.route.operator == OperatorId.GMB }
-        val lines = dedupeRoutes(minibuses).filter { line -> line.routeIds.any { isSaved(line.row, it) } }
-        val rows = (buses.filter { isSaved(it, it.route.id) } + lines.map { it.row })
-            .map { it.eta?.arrivals?.firstOrNull().orEmpty() to favouriteRow(it, opts) }
-            .sortedWith(compareBy({ (_, row) -> readoutRank(row) }, { (due, _) -> due }))
-            .map { (_, row) -> row }
+/** One card per place, holding only the saved routes. */
+fun favouritesView(input: FavouritesInput, opts: StopCardOptions): List<StopCardView> =
+    input.places.distinctBy { it.stop.id }.map { detail ->
+        val rows = savedRows(detail.routes, input.saved.toSet(), opts)
         val shown = rows.take(opts.policy.maxRows)
         StopCardView(
             stopId = detail.stop.id,
@@ -89,7 +80,26 @@ fun favouritesView(input: FavouritesInput, opts: StopCardOptions): List<StopCard
             incomplete = !detail.failed.isNullOrEmpty(),
         )
     }
+
+/** The saved routes at one place: live first and soonest, then timetabled, then silent. */
+fun savedRows(
+    routes: List<StopDetailRoute>,
+    saved: Set<String>,
+    opts: StopCardOptions,
+): List<StopCardRow> {
+    fun isSaved(row: StopDetailRoute, routeId: String) =
+        formatFavoriteRouteKey(row.stopId, routeId) in saved
+    // A minibus favourite is the line, so it covers every route that shares its row on the stop screen.
+    val (minibuses, buses) = routes.partition { it.route.operator == OperatorId.GMB }
+    val lines = dedupeRoutes(minibuses).filter { line -> line.routeIds.any { isSaved(line.row, it) } }
+    return (buses.filter { isSaved(it, it.route.id) } + lines.map { it.row })
+        .map { nextArrival(it.eta, opts).orEmpty() to favouriteRow(it, opts) }
+        .sortedWith(compareBy({ (_, row) -> readoutRank(row) }, { (due, _) -> due }))
+        .map { (_, row) -> row.copy(saved = true) }
 }
+
+private fun nextArrival(eta: Eta?, opts: StopCardOptions): String? =
+    nextArrival(eta, opts.now, opts.policy.dueUnderSec)
 
 private fun readoutRank(row: StopCardRow): Int = when (row.label) {
     is EtaLabelParts.Due, is EtaLabelParts.Mins -> 0

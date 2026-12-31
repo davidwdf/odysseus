@@ -320,6 +320,26 @@ data class NearbyStop(
     val failed: List<EtaFailure>? = null,
 )
 
+/** One line at a place, once however many poles it boards at. */
+@Serializable
+data class BoardLine(
+    val routeId: String,
+    val stopId: String,
+    val operator: OperatorId,
+    val routeNo: String,
+)
+
+/** A [NearbyStop] with every line at the place, when the source knows them. */
+@Serializable
+data class BoardPlace(
+    val stop: Stop,
+    val distanceM: Double,
+    val etas: List<Eta>,
+    val routeCount: Int,
+    val failed: List<EtaFailure>? = null,
+    val lines: List<BoardLine>? = null,
+)
+
 @Serializable
 data class StopDetailRoute(
     val route: RouteSummary,

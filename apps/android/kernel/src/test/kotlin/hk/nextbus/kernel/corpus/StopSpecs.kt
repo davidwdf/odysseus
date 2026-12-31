@@ -78,6 +78,7 @@ private data class PlaceArgs(
     val now: String,
     val here: LatLng? = null,
     val arrivedFromPole: String? = null,
+    val saved: List<String>? = null,
     val policy: ClientPolicy? = null,
 )
 
@@ -159,6 +160,7 @@ val stopDetailSpec = spec("stop-detail") {
                 policy = a.policy.resolved(),
                 here = a.here,
                 arrivedFromPole = a.arrivedFromPole,
+                saved = a.saved,
             ),
         )
     }
@@ -195,6 +197,14 @@ private data class FavouritesArgs(
     val now: String,
 )
 
+@Serializable
+private data class SavedRowsArgs(
+    val routes: List<StopDetailRoute>,
+    val saved: List<String>,
+    val locale: Locale,
+    val now: String,
+)
+
 val favouritesSpec = spec("favourites") {
     group("migrateFavouriteKeys") { a: MigrateArgs ->
         val saved = a.saved.map { if (it is JsonPrimitive && it.isString) it.content else it }
@@ -207,6 +217,9 @@ val favouritesSpec = spec("favourites") {
         mergePreferences(a.base, a.mine, a.theirs)
     }
     group("favouritePoleIds") { a: SavedArgs -> favouritePoleIds(a.saved) }
+    group("savedRows") { a: SavedRowsArgs ->
+        savedRows(a.routes, a.saved.toSet(), StopCardOptions(a.locale, at(a.now)))
+    }
     group("favouritesView") { a: FavouritesArgs ->
         favouritesView(FavouritesInput(a.saved, a.places), StopCardOptions(a.locale, at(a.now)))
     }

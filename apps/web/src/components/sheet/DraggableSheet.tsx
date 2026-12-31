@@ -181,18 +181,6 @@ export function DraggableSheet({
         transition: dragFraction === null ? 'height 260ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
       }}
     >
-      {label ? (
-        <h2
-          id={headingId}
-          className={
-            labelVisible
-              ? 'm-0 truncate px-4 pt-0.5 pb-1 font-semibold text-h3 text-text'
-              : 'sr-only'
-          }
-        >
-          {label}
-        </h2>
-      ) : null}
       {/*
         The handle. A `<button>` because it is operable — and operable by keyboard, which a bare drag
         target is not: arrow keys move it a detent at a time, which is the whole of this component's
@@ -217,6 +205,16 @@ export function DraggableSheet({
       >
         <span aria-hidden="true" className="block h-1 w-9 rounded-pill bg-border" />
       </button>
+      {label ? (
+        <h2
+          id={headingId}
+          className={
+            labelVisible ? 'm-0 truncate px-4 pb-1 font-semibold text-h3 text-text' : 'sr-only'
+          }
+        >
+          {label}
+        </h2>
+      ) : null}
       {/* The body fades where its content passes under the handle, and only once it has something above
           it to fade — `SheetScroll` is the scroll container, and the two are one component so that this
           sheet and the modal one cannot disagree about it. */}

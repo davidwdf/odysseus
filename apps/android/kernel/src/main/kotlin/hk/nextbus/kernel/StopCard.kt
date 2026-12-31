@@ -2,7 +2,15 @@
 package hk.nextbus.kernel
 
 import kotlin.math.max
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+
+/** Whether the rider can walk to the stop before the bus: with time to spare, or only by leaving now. */
+@Serializable
+enum class CatchBand {
+    @SerialName("comfortable") COMFORTABLE,
+    @SerialName("tight") TIGHT,
+}
 
 /** One line at a stop. [headline] is the destination, or the remark when there is none. */
 @Serializable
@@ -16,6 +24,9 @@ data class StopCardRow(
     val label: EtaLabelParts,
     val urgency: EtaUrgency,
     val stale: Boolean,
+    val saved: Boolean? = null,
+    /** Only on Home, and only when the bus can be caught. */
+    val catch: CatchBand? = null,
 )
 
 /** [remaining] is how many lines are not shown; [incomplete] means some pole did not answer. */

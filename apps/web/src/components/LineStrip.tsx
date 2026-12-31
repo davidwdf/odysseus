@@ -77,7 +77,7 @@ export function LineStrip({
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="rounded-sm border border-border bg-surface-2 px-2 py-1 text-caption font-bold text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus active:opacity-60"
+          className="rounded-md border border-border bg-surface-2 px-2 py-1 text-caption font-bold text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus active:opacity-60"
         >
           {t(locale, 'homeMoreLines', { n: hidden })}
         </button>
@@ -90,7 +90,7 @@ export function LineStrip({
           type="button"
           aria-label={t(locale, 'homeFewerLines')}
           onClick={() => setExpanded(false)}
-          className="flex h-6 w-7 items-center justify-center rounded-sm border border-border bg-surface-2 text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus active:opacity-60"
+          className="flex h-6 w-7 items-center justify-center rounded-md border border-border bg-surface-2 text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus active:opacity-60"
         >
           <ChevronUp aria-hidden width={13} height={13} />
         </button>

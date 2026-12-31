@@ -28,7 +28,8 @@ private data class TerminusArgs(
 private data class DetailArgs(
     val detail: RouteDetail,
     val locale: Locale,
-    val now: String,
+    /** Null in a fact sheet is a caller with no clock. */
+    val now: String? = null,
     val arrivedFromStop: String? = null,
     val flipped: Boolean = false,
     val savedRouteKeys: List<String> = emptyList(),
@@ -39,7 +40,7 @@ private data class DetailArgs(
         detail,
         RouteDetailOptions(
             locale = locale,
-            now = at(now),
+            now = at(now ?: "2026-07-27T12:00:00+08:00"),
             labels = DETAIL_LABELS,
             policy = policy.resolved(),
             arrivedFromStop = arrivedFromStop,
@@ -101,7 +102,7 @@ val routeDetailSpec = spec("route-detail") {
     }
     group("routeDetailView", Matching(mapOf("distanceM" to 0.5))) { a: DetailArgs -> a.view() }
     group("routeFactSheet") { a: DetailArgs ->
-        val opts = RouteFactSheetOptions(a.locale, FACT_LABELS)
+        val opts = RouteFactSheetOptions(a.locale, FACT_LABELS, a.now?.let(::at))
         routeFactSheet(a.kind!!, a.view(), a.detail.route.service, opts)
     }
     group("routeStopBoard") { a: BoardArgs ->

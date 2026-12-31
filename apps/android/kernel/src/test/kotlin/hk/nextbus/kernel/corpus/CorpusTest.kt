@@ -26,6 +26,9 @@ private val SPECS = listOf(
     searchSpec,
     routeDetailSpec,
     watchSpec,
+    homeSpec,
+    departuresSpec,
+    mapIntentSpec,
 )
 
 /** Rules with no Kotlin port yet. A new corpus group fails the build until it is ported or named here. */

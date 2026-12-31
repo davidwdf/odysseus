@@ -76,6 +76,13 @@ sealed interface EtaLabelParts {
     data object None : EtaLabelParts
 }
 
+/** The first bus that has not gone. */
+fun nextArrival(
+    eta: Eta?,
+    now: Long,
+    dueUnderSec: Double = CLIENT_POLICY_DEFAULTS.dueUnderSec,
+): String? = eta?.arrivals?.firstOrNull { !etaView(it, now, dueUnderSec).hasDeparted }
+
 fun etaLabelParts(
     arrivalIso: String,
     now: Long,
