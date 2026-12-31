@@ -75,6 +75,25 @@ export const STOP_ROW_SPEC: ComponentSpec = {
             'The whole id when it cannot be parsed, so an unreadable id still shows the rider something rather than an empty chip.',
         },
         {
+          /**
+           * **That the rider saved this route, said in words** (ADR-186).
+           *
+           * The visible mark is `SavedFlag`, which is `aria-hidden` with no text node on purpose — a
+           * word inside a shared decoration would land in every row's projection on one renderer only,
+           * which is the trap ADR-093 found in the bus token. So the *row* says it, and because a
+           * screen reader hearing it is a rider being told something, it is **content** and is declared
+           * here rather than being smuggled past the walker as chrome.
+           *
+           * Visually hidden, which the format has no vocabulary for and does not need one for: a
+           * projection is what a rider can be told, and both renderers must tell them. How each hides it
+           * — `sr-only` here, `accessibilityElementsHidden` and a label on native — is idiom.
+           */
+          name: 'savedFlag',
+          text: { message: 'saved' },
+          when: 'saved',
+          why: 'Only on a row the rider saved at this pole — `savedRows` stamps it, by construction (ADR-042). Absent on every discovery row, which is most of Home.',
+        },
+        {
           name: 'headlineArrow',
           text: {
             literal: '→',
@@ -94,6 +113,29 @@ export const STOP_ROW_SPEC: ComponentSpec = {
           text: { field: 'remark.text' },
           when: 'remark',
           why: 'Absent when the remark is already standing in as the headline, so the same words never appear twice in one row.',
+        },
+        {
+          /**
+           * The catchability marker (ADR-192) — on Home, and only on the band that earns it.
+           *
+           * **A `oneOf` rather than a `when`, and the difference is the whole point.** `catch` has two
+           * values and only one of them is drawn: a marker on every catchable row is a marker that says
+           * nothing, so `comfortable` is deliberately silent. `when` is a truthiness path with no way to
+           * say *which* value, so a `when: 'catch'` slot fired on both and failed against a correct
+           * screen — the first draft did exactly that. The discriminant says it exactly, and a third band
+           * added to the kernel becomes a **failure** here rather than a silently ignored variant.
+           *
+           * Twice conditional: `homeView` alone sets `catch`, so on every other screen this projects
+           * nothing at all.
+           */
+          name: 'catchBand',
+          when: 'catch',
+          why: 'Absent on every screen but Home, and on Home absent unless a walk could be measured against a live figure — a bus that can no longer be made carries no band, so a rider is never shown one they were told they would catch.',
+          oneOf: 'catch',
+          cases: {
+            tight: [{ name: 'leaveNow', text: { message: 'homeLeaveNow' } }],
+            comfortable: [],
+          },
         },
         {
           name: 'eta',

@@ -300,11 +300,11 @@ export const TYPE_SCALE = {
   /** The hero ETA numeral. */
   display: { fontSize: 40, lineHeight: 44, weight: 'bold' },
   /** Screen titles. */
-  h1: { fontSize: 28, lineHeight: 34, weight: 'bold' },
+  h1: { fontSize: 28, lineHeight: 34, weight: 'semibold' },
   /** Section headers. */
   h2: { fontSize: 22, lineHeight: 28, weight: 'semibold' },
   /** Card titles and route numbers. */
-  h3: { fontSize: 18, lineHeight: 24, weight: 'semibold' },
+  h3: { fontSize: 18, lineHeight: 24, weight: 'regular' },
   /** The default, and the minimum size on mobile. */
   body: { fontSize: 16, lineHeight: 24, weight: 'regular' },
   /** Secondary labels. */

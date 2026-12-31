@@ -149,6 +149,43 @@
 }
 
 /*
+  **The shared map does not cross-fade, because it is the one thing that is continuous** (ADR-189).
+
+  A View Transition snapshots the whole document as `::view-transition-old(root)` and cross-fades it
+  against the new one. A map mounted once in the shell is *inside* that snapshot, so the default
+  behaviour is to fade a picture of the map into an almost-identical picture of the map — expensive on a
+  WebGL canvas, and visually exactly wrong: the element that must appear to persist is the one being
+  dissolved. This is the interaction `proposals/08 §7e` said to prototype before building anything, and
+  it is real — measured, not assumed.
+
+  Naming the layer lifts it out of the root snapshot into its own group; killing that group's animation
+  is what makes it persist rather than animate. `mix-blend-mode: normal` matters as much as the
+  `animation: none` — the default `isolation` on the image pair composites the two snapshots, so without
+  it a "non-animating" element still flickers through a blend on every navigation.
+
+  The map keeps painting live underneath while the two page snapshots fade over it, which is the whole
+  Transit-like effect: the chrome changes and the world under it does not.
+*/
+.map-layer {
+  view-transition-name: map-layer;
+}
+
+::view-transition-group(map-layer) {
+  animation: none;
+}
+
+::view-transition-image-pair(map-layer) {
+  isolation: auto;
+}
+
+::view-transition-old(map-layer),
+::view-transition-new(map-layer) {
+  animation: none;
+  mix-blend-mode: normal;
+  display: block;
+}
+
+/*
   The top of a pushed screen, where the floating back lens sits.
 
   Declared once because five screens need the identical two numbers and a class is the only way to keep
@@ -362,6 +399,89 @@
     transition: none;
   }
 }
+
+/*
+  The context card's pane, whose **top edge moves between the two states** (ADR-175).
+
+  Open, the pane starts above the badge, because its first row is the back control's box; collapsed, it
+  starts below the badge, lapped by 6 px. That is a 35 px difference in the margin, and it used to be
+  applied in the frame the state changed — the box dropped to the pill's position and *then* animated its
+  size, which reads as a jump followed by an animation.
+
+  Only the margin is here. The width and the height are measured and animated by `useBoxFlip`, because
+  both states are content-sized and there is nothing for CSS to interpolate between; the margin is two
+  numbers this component already knows, so it is a transition and needs no measurement. The easing comes
+  in as a custom property so the same rule serves both directions.
+*/
+.card-morph {
+  transition: margin-top 500ms var(--morph-ease, ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-morph {
+    transition: none;
+  }
+}
+
+/*
+  The card's leaving content and the island's arriving line used to carry a cross-fade here. Both are gone
+  (ADR-184): the collapse is the **expand played backwards**, so the content is hidden by the closing box
+  exactly as it is revealed by the opening one, and the only change of content is the single frame at the
+  end where the card's top row becomes the pill's line. The five rounds that needed a fade needed it to
+  cover for a clamped width, a borrowed easing, a state set an effect too late, and two attempts to
+  animate the text; with those fixed the mirror stands on its own.
+
+  What is left of the transition is two rules: the box, animated in JS because both of its states are
+  content-sized (`useBoxFlip`), and the pane's own offset, below, which CSS can interpolate because it is
+  two numbers this component knows.
+*/
+
+/*
+  The context card's pane, whose **top edge moves between the two states** (ADR-175).
+
+  Open, the pane starts above the badge, because its first row is the back control's box; collapsed, it
+  starts below the badge, lapped by 6 px. That is a 35 px difference in the margin, and it used to be
+  applied in the frame the state changed — the box dropped to the pill's position and *then* animated its
+  size, which reads as a jump followed by an animation.
+
+  Only the margin is here. The width and the height are measured and animated by `useBoxFlip`, because
+  both states are content-sized and there is nothing for CSS to interpolate between; the margin is two
+  numbers this component already knows, so it is a transition and needs no measurement. The easing comes
+  in as a custom property so the same rule serves both directions.
+*/
+.card-morph {
+  transition: margin-top 500ms var(--morph-ease, ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-morph {
+    transition: none;
+  }
+}
+
+/*
+  The card's leaving content and the island's arriving line used to carry a cross-fade here, and both are
+  gone (ADR-184).
+
+  The collapse is the **expand played backwards** now: the content is hidden by the closing box exactly as
+  it is revealed by the opening one, and the only change of content is the single frame at the end where
+  the card's top row becomes the pill's line. The five rounds that needed a fade needed it to cover for a
+  clamped width (ADR-173), an easing borrowed from the entrance (ADR-172), a state set an effect too late
+  (ADR-191) and two attempts to animate the *text* (ADR-193, ADR-182). With those fixed the mirror stands
+  on its own, and it is one fewer thing to time.
+
+  What is left of the transition is two declarations: the **box**, animated in JS because both of its
+  states are content-sized (`useBoxFlip`), and the pane's own **offset**, above, which CSS can interpolate
+  because it is two numbers this component already knows.
+*/
+
+/*
+  The marquee's keyframes lived here and are gone (ADR-173). A CSS rule's offsets are literals, and this
+  animation needs two constants — a speed and a pause — whose *offsets* are arithmetic over the measured
+  distance: as percentages the pause stretched with the name, so the longest ones waited longest before
+  moving. `MarqueeText` builds the keyframes with WAAPI instead, which also lets a tap bring the travel
+  forward by setting `currentTime`.
+*/
 
 /*
   The direction flip (ADR-046, identity under ADR-100) — three moves, 380 ms, `Easing.inOut(Easing.quad)`.
@@ -590,6 +710,58 @@
   .sheet-panel,
   .sheet-scrim {
     animation: none;
+  }
+}
+
+/*
+  A scrolling sheet body fades where its content passes under the top edge — see
+  `components/sheet/SheetScroll.tsx` for when it applies, which is the only other half of this.
+
+  ## A mask, not a gradient in the sheet's colour
+
+  The app's two scrolling sheets sit on different backgrounds (`bg-bg` for the route detail's draggable
+  sheet, `bg-surface` for the fact sheet's panel), and both invert with the theme. A gradient overlay would
+  have to be told which colour it is standing on, once per host, and a fourth theme or a new sheet is then a
+  place it can be told wrong. A mask fades the content to whatever is already behind it, so there is nothing
+  to keep in sync and no colour literal to police.
+
+  ## The length is the state
+
+  `--sheet-fade` is registered, which is what makes it a *transitionable* length rather than a text
+  substitution — an unregistered custom property jumps. At rest it is 0 px: `black 0` means the mask is
+  fully opaque from the first pixel, so a sheet at the top of its content is drawn exactly as it would be
+  with no mask at all. This is deliberate — the fade is a claim that there is something above, and a fade
+  under a sheet's handle when there is nothing above it is that claim made falsely.
+
+  **14 px, and the number came down from 24.** 24 px is a little under half a stop row, and at that height
+  the fade stops reading as an edge and starts reading as a soft focus on the row's text — the owner's word
+  for it was that the shadow was too large. A tight band is also what a current sheet does: iOS's own scroll
+  edge effect is a few points of blur at the boundary, not a gradient you could measure by eye. The fade
+  should be the thing you notice you cannot read *through*, not a thing you notice.
+
+  `-webkit-mask-image` is for Safari below 15.4 — the unprefixed property landed there in March 2022, and HK
+  riders keep phones a long time. Both are listed because a browser that honours neither simply gets no
+  fade, which is the same picture as being at the top.
+*/
+@property --sheet-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.sheet-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black var(--sheet-fade, 0px));
+  mask-image: linear-gradient(to bottom, transparent 0, black var(--sheet-fade, 0px));
+  transition: --sheet-fade 160ms linear;
+}
+.sheet-scroll[data-scrolled="true"] {
+  --sheet-fade: 14px;
+}
+
+/* The fade itself stays — it is information, not decoration. Only its arrival stops being animated. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet-scroll {
+    transition: none;
   }
 }
 

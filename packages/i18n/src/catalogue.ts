@@ -157,6 +157,110 @@ export const CATALOGUE = {
     'zh-Hant': '附近的車站',
     'zh-Hans': '附近的车站',
   },
+  // ── Home (proposals/08, ADR-192) ───────────────────────────────────────────────────────────────
+  // The merged board. Nearby's and Favourites' own strings stay where they are: both screens keep
+  // their published specs until the redesign retires them, and a string shared by a screen that is
+  // going away and one that is arriving is a string that cannot be reworded for either.
+  homeTitle: {
+    en: 'Buses',
+    'zh-Hant': '巴士',
+    'zh-Hans': '巴士',
+  },
+  /**
+   * The three section headings.
+   *
+   * Each names a **job**, not a data source, which is the whole reason the merge is legible: one
+   * section is buses you can still make, one is your own list, one is what happens to be around you.
+   * A rider who cannot tell which is which is reading a ranked list with no explanation of the rank.
+   */
+  homeCatchIt: {
+    en: 'Catch it',
+    'zh-Hant': '趕得上',
+    'zh-Hans': '赶得上',
+  },
+  homeSaved: {
+    en: 'Saved',
+    'zh-Hant': '已收藏',
+    'zh-Hans': '已收藏',
+  },
+  homeAround: {
+    en: 'Around you',
+    'zh-Hant': '附近',
+    'zh-Hans': '附近',
+  },
+  /**
+   * The marker on a saved route whose bus can still be caught — but only just (ADR-192 decision 4).
+   *
+   * **Words, not a number.** The band is `arrival − walk` and both inputs are approximations, so
+   * printing the difference would claim a precision neither has. This says the one thing the
+   * arithmetic supports: go now.
+   */
+  homeLeaveNow: {
+    en: 'leave now',
+    'zh-Hant': '要出發了',
+    'zh-Hans': '要出发了',
+  },
+  /**
+   * The chip strip's overflow badge — a **tappable** count that expands the strip in place.
+   *
+   * Bare `+N` rather than `moreRoutes`' "+N more routes": the badge sits in a row of route badges
+   * where the noun is already obvious, and the row has no room for it. `moreRoutes` stays the wording
+   * for a card's *row* overflow, which is a different affordance on a different screen.
+   */
+  homeMoreLines: {
+    en: '+{n}',
+    'zh-Hant': '+{n}',
+    'zh-Hans': '+{n}',
+    untranslated:
+      'A plus sign and a numeral. There is nothing to translate, and a localized digit would disagree with every other figure on the screen — which is tabular and Latin by design (ADR-008).',
+  },
+  /** Collapses an expanded chip strip. Icon-only in both renderers; this is its accessible name. */
+  homeFewerLines: {
+    en: 'Show fewer routes',
+    'zh-Hant': '顯示較少路線',
+    'zh-Hans': '显示较少路线',
+  },
+  /**
+   * The invitation shown under the nearby half when the rider has saved nothing.
+   *
+   * Not an empty state — the screen is full of stops. It is the one place Home says what saving is
+   * *for*, which Favourites used to say by being blank.
+   */
+  homeNothingSavedYet: {
+    en: 'Save a route and it will lead this screen.',
+    'zh-Hant': '收藏路線後，它會顯示在此頁最前。',
+    'zh-Hans': '收藏路线后，它会显示在此页最前。',
+  },
+  /**
+   * The line above the saved list when there is no position.
+   *
+   * The office case (`proposals/08 §0`): a rider checking a stop they are deliberately not at. The
+   * screen is not broken and must not apologise — it simply cannot rank by distance, and says so.
+   */
+  /** The card's anchor line — a *stop* name, so the preposition is what keeps it honest. */
+  homeNear: {
+    en: 'Near {place}',
+    'zh-Hant': '{place}附近',
+    'zh-Hans': '{place}附近',
+  },
+  /** The card's freshness line when the fix is current. Deliberately not a timestamp: the position is
+   *  what is fresh, and a clock reading would invite the per-second reading ADR-008 bans. */
+  homeHereNow: {
+    en: 'Updated just now',
+    'zh-Hant': '剛剛更新',
+    'zh-Hans': '刚刚更新',
+  },
+  /** Re-anchors the board and the camera on the rider. Icon-only; this is its accessible name. */
+  homeRecentre: {
+    en: 'Centre on my location',
+    'zh-Hant': '定位到我的位置',
+    'zh-Hans': '定位到我的位置',
+  },
+  homeNoPosition: {
+    en: 'Showing your saved stops. Turn on location to see what is around you.',
+    'zh-Hant': '顯示你收藏的車站。開啟定位即可查看附近。',
+    'zh-Hans': '显示你收藏的车站。开启定位即可查看附近。',
+  },
   /** The operator answered and nothing is on its way. The route may still be running. */
   nothingDue: {
     en: 'No arrivals due',
@@ -626,6 +730,63 @@ export const CATALOGUE = {
     'zh-Hans':
       '这些是巴士公司的提示，按对方原文显示，因此措辞并不固定。凡提到“原定”“预定”或“未开出”，即表示该时间根据时间表（准确度低于实时估算）；“尾班车”则标示当天最后一班车。其他提示会照原文显示。',
   },
+  // Place detail's time axis and saved zone (proposals/08 Q5, ADR-187)
+  /**
+   * The axis's own caption — what the zone above the list is.
+   *
+   * *"Leaving soon"* and not *"Next departures"*, because the second reads as a complete list and the
+   * axis is deliberately not one: it holds a ten-minute window, and everything outside it is in the
+   * grouped list below. A caption that over-claims is the same species of problem as a silent filter.
+   */
+  placeLeavingSoon: {
+    en: 'Leaving soon',
+    'zh-Hant': '即將開出',
+    'zh-Hans': '即将开出',
+  },
+  /**
+   * The axis's subtitle, and **the sentence that makes the zone honest**: it names the window, so a
+   * rider knows the axis is not everything, and it says *any kerb*, which is the one thing the axis
+   * does that the grouped list below cannot.
+   */
+  placeAxisWindow: {
+    en: 'next {n} min · any boarding point',
+    'zh-Hant': '未來 {n} 分鐘 · 所有上車處',
+    'zh-Hans': '未来 {n} 分钟 · 所有上车处',
+  },
+  /** The same subtitle at a place with one boarding point, where "any kerb" would name nothing. */
+  placeAxisWindowFlat: {
+    en: 'next {n} min',
+    'zh-Hant': '未來 {n} 分鐘',
+    'zh-Hans': '未来 {n} 分钟',
+  },
+  /** The heading over the rider's own saved routes at this place. */
+  placeYourRoutes: {
+    en: 'Your routes here',
+    'zh-Hant': '你在此收藏的路線',
+    'zh-Hans': '你在此收藏的路线',
+  },
+  /**
+   * The ruler's origin. The app's own word for *a bus is here now* — the owner's note was *"instead of
+   * 'now' we should maybe use 'Due' to match our existing terminology"*, and it is the same word
+   * `etaLabelParts` puts on a reading under a minute rather than a second one that means the same thing.
+   */
+  placeAxisDue: {
+    en: 'Due',
+    'zh-Hant': '即將',
+    'zh-Hans': '即将',
+  },
+  /**
+   * The accessible name on a mark the layout stretched.
+   *
+   * The axis is elastic, and a screen reader gets none of the visual cue a renderer draws for that — so
+   * the one place the elasticity could go unsaid is exactly the place it must be said in words.
+   */
+  placeAxisStretched: {
+    en: 'not to scale',
+    'zh-Hant': '非等比例',
+    'zh-Hans': '非等比例',
+  },
+
   // Stop / route detail + favorites (Slice 2)
   routesAtStop: {
     en: 'Routes',
@@ -1240,6 +1401,24 @@ export const CATALOGUE = {
     en: 'How often buses run — scheduled frequencies, not live.',
     'zh-Hant': '巴士班次頻率 — 為時間表資料，並非即時。',
     'zh-Hans': '巴士班次频率 — 为时间表数据，并非实时。',
+  },
+  /**
+   * The mark on the band a rider is standing in, and on today's row — the fact sheets' answer to *"which
+   * of these lines is about me, right now"* (ADR-171).
+   *
+   * Two words rather than one, because the two sheets answer different questions: the frequency table has
+   * a band running **now**, and the service-hours table has a row that is **today**. A single "Now" on a
+   * first/last-bus row would claim the bus is running, which at 03:00 it is not.
+   */
+  now: {
+    en: 'Now',
+    'zh-Hant': '現在',
+    'zh-Hans': '现在',
+  },
+  today: {
+    en: 'Today',
+    'zh-Hant': '今日',
+    'zh-Hans': '今天',
   },
   hoursTitle: {
     en: 'Service hours',

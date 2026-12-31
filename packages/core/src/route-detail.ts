@@ -355,6 +355,37 @@ export interface RouteJourneyHeader {
   /** …and once collapsed, where one line fits. */
   collapsedLabel: string
   /**
+   * **The sequence numbers of the two ends** — the figures the schematic prints in its first and last
+   * node, so a header that draws those two nodes draws the same numerals the list does.
+   *
+   * Here rather than read off `stops[0]` and `stops[stops.length - 1]` by whoever is drawing, for the
+   * reason this interface exists at all: a renderer that indexes the list itself is a renderer that can
+   * disagree with it, and the wire's `seq` is **not** the array index (a payload whose sequence does not
+   * start at 1 is a real thing, ADR-162). Absent together when the payload carries no stop sequence —
+   * which is the same emptiness `origin` and `destination` answer by naming nothing.
+   */
+  originSeq?: number
+  /**
+   * **Absent on a loop whose turning point we can name** — see `viaSeq`. A circular route's last row is
+   * the same pole as its first, so a figure against its *far end* is a number for a place that is not one.
+   */
+  destinationSeq?: number
+  /**
+   * **Where a loop turns**, as a sequence number — the row whose name is the place the operator names the
+   * route after (KMB 284 is *"RAVANA GARDEN (CIRCULAR)"*, and Ravana Garden is its **stop 6**, not its
+   * stop 12).
+   *
+   * This is the fact a circular header was getting wrong: it printed the last row's figure, 12, beside
+   * the words *"Circular via Ravana Garden"*, so the number and the words named different places. A loop
+   * has one terminus, visited twice, and one turning point; the turning point is what a rider wants and
+   * what the schematic can point at.
+   *
+   * Absent when no row's name matches the operator's label — a real outcome, not an error, since the two
+   * come from different upstream fields and need not agree. A renderer with no `viaSeq` falls back to the
+   * two-terminus form, which is what the header did before this existed.
+   */
+  viaSeq?: number
+  /**
    * The opposite direction's route id, where the dataset carries one.
    *
    * Absent **is** the answer to "should there be a toggle" — the RN screen spelled that
@@ -679,6 +710,13 @@ export function routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): 
   // schematic. `newestBoard` is the one rule; this is only the payload adapter for it.
   const lastUpdatedIso = newestBoard(stops.map((st) => st.eta?.dataTimestamp))
 
+  // The two ends of the sequence, for the header's nodes. `at(-1)` rather than an index expression so an
+  // empty list is `undefined` rather than a lookup at -1.
+  const firstRow = rows[0]
+  const lastRow = rows.at(-1)
+  // …and, on a loop, the row it turns at — which takes the second node's place (see `viaSeq`).
+  const viaSeq = far.kind === 'circular' ? loopViaSeq(rows, far.via) : undefined
+
   return {
     lastUpdatedIso,
     vehicle: routeVehicle(route.operator),
@@ -692,6 +730,14 @@ export function routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): 
       // pointing an arrow at it would read as travelling *to* the loop rather than around it.
       label: circular ? destination : `${ends.origin} ${JOURNEY_ARROW} ${destination}`,
       collapsedLabel: circular ? destination : `${JOURNEY_ARROW} ${destination}`,
+      // The rows' own numerals, taken from the rows rather than counted here — `rows` is already the
+      // stop list this view hands over, and its `seq` is the wire's.
+      ...(firstRow === undefined ? {} : { originSeq: firstRow.seq }),
+      // **A loop that knows where it turns has no second terminus to number.** The two are mutually
+      // exclusive by construction rather than by a renderer's choice: whichever is present is the figure
+      // the second node carries.
+      ...(lastRow === undefined || viaSeq !== undefined ? {} : { destinationSeq: lastRow.seq }),
+      ...(viaSeq === undefined ? {} : { viaSeq }),
       ...(detail.reverse === undefined ? {} : { reverseId: detail.reverse.id }),
     },
     facts: routeFacts(route.service, stops, locale, labels),
@@ -870,6 +916,89 @@ export interface RouteStatRow {
   estimate: boolean
 }
 
+/**
+ * **Where Hong Kong is in its week**, from an epoch instant: the day of the week Sunday-first, and the
+ * minutes since local midnight.
+ *
+ * ## The fixed offset is a fact about the place, not a shortcut
+ *
+ * Hong Kong has observed **UTC+8 with no daylight saving since 1979**, which is why this repo's ISO
+ * strings carry a hard `+08:00` (`eta.ts`, `favourites.ts`, `route-position.ts` all lean on it for
+ * lexical ordering). So the conversion is one addition rather than a timezone database, and it is
+ * deterministic in a way an `Intl` call with a named zone would also be but a `toLocaleString` without one
+ * would not.
+ *
+ * `1970-01-01` was a **Thursday**, which is where the 4 comes from: day 0 of the epoch is index 4 in a
+ * Sunday-first week, matching `FreqPattern.days`' documented order.
+ *
+ * Absent in, absent out — a caller with no clock marks nothing.
+ */
+function hongKongClock(now: number | undefined): { day: number; minutes: number } | undefined {
+  if (now === undefined) return undefined
+  const localMinutes = Math.floor(now / 60_000) + HK_OFFSET_MIN
+  const days = Math.floor(localMinutes / MINUTES_PER_DAY)
+  return {
+    day: (((days + EPOCH_DAY_INDEX) % 7) + 7) % 7,
+    minutes: localMinutes - days * MINUTES_PER_DAY,
+  }
+}
+
+/** Does this pattern run on the day the rider is in? */
+function runsToday(pattern: FreqPattern, clock: { day: number } | undefined): boolean {
+  return clock !== undefined && pattern.days[clock.day] === true
+}
+
+/**
+ * **Is this the band a rider is standing in?**
+ *
+ * Two tests rather than one, and the second is the whole reason this is a function. A band may run past
+ * midnight — `FreqBand` documents `"25:35"` as 01:35 the next day — so at 01:00 on a Saturday the band
+ * that is actually running is **Friday's** late one, and a check against today's pattern alone would mark
+ * nothing at all on exactly the nights a rider most wants to know. So a band matches if it covers *now* on
+ * a day this pattern runs, or covers *now + 24 h* on a day it ran yesterday.
+ */
+function runningNow(
+  pattern: FreqPattern,
+  band: { start: string; end: string },
+  clock: { day: number; minutes: number } | undefined,
+): boolean {
+  if (clock === undefined) return false
+  const start = hhmmToMinutes(band.start)
+  const end = hhmmToMinutes(band.end)
+  const covers = (minute: number) => minute >= start && minute < end
+  const yesterday = (clock.day + 6) % 7
+  return (
+    (pattern.days[clock.day] === true && covers(clock.minutes)) ||
+    (pattern.days[yesterday] === true && covers(clock.minutes + MINUTES_PER_DAY))
+  )
+}
+
+/**
+ * `"07:30"` → 450, and `"25:35"` → 1535 — the wire's own convention, where a band may run past midnight.
+ *
+ * **A regex rather than a `split(':')`**, which is this file's established way of reading one of these
+ * (`wrapPastMidnight` in `eta.ts` uses the same expression) and is also what keeps `check-no-adhoc-id-parsing`
+ * honest: that gate reads a `split(':')` as somebody taking an id apart by hand, and a clock string happens
+ * to share the delimiter. Its allowlist is empty and the goal is that it stays that way, so the answer is to
+ * not write the shape rather than to excuse it.
+ *
+ * **No validation branch, deliberately.** A value that does not match yields `NaN` through the optional
+ * chain, every comparison against `NaN` is false, and the band simply never matches — the same answer a
+ * guard would produce, with no arm that only a hand-written fixture can reach.
+ */
+function hhmmToMinutes(hhmm: string): number {
+  const parts = HHMM.exec(hhmm)
+  return Number(parts?.[1]) * 60 + Number(parts?.[2])
+}
+
+/** `"HH:mm"`, with the hours allowed past 24 — `FreqBand`'s documented shape. */
+const HHMM = /^(\d{1,3}):(\d{2})$/
+
+const HK_OFFSET_MIN = 8 * 60
+const MINUTES_PER_DAY = 24 * 60
+/** 1970-01-01 was a Thursday; Sunday is 0. */
+const EPOCH_DAY_INDEX = 4
+
 /** One day's frequency bands. */
 export interface FreqDayRow {
   /** What this day is called — a named type, or the running days composed from the mask. */
@@ -879,7 +1008,14 @@ export interface FreqDayRow {
     hours: string
     /** Its headway, e.g. "every 4 min". Absent for a single departure. */
     headway?: string
+    /**
+     * **This is the band a rider is standing in.** Present only when it is true, and absent entirely
+     * when the caller passed no clock — see `nowIso` on the options.
+     */
+    now?: true
   }>
+  /** …and this is the day they are standing in. Same absence rule. */
+  today?: true
 }
 
 /** One day's first and last departure. */
@@ -887,6 +1023,8 @@ export interface HoursDayRow {
   day: string
   first: string
   last: string
+  /** Today, by the same rule `FreqDayRow.today` uses. */
+  today?: true
 }
 
 /** What a renderer needs to draw one fact sheet, with nothing left to decide. */
@@ -958,6 +1096,16 @@ export interface RouteFactLabels {
 export interface RouteFactSheetOptions {
   locale: Locale
   labels: RouteFactLabels
+  /**
+   * **The rider's clock**, in epoch milliseconds — read at the screen and handed in, never read in here.
+   * The `kernel-nondeterminism` gate forbids the kernel its own clock, and the reason is not purity: a
+   * sheet that reads the time is a sheet no corpus can pin, because every run of it is a different case.
+   *
+   * Optional, and its absence is a real answer rather than a default: a caller with no clock gets a table
+   * with nothing marked, which is exactly what the sheet showed before this existed. Every corpus case
+   * written before it is therefore still byte-identical.
+   */
+  now?: number
 }
 
 /**
@@ -979,8 +1127,8 @@ export function routeFactSheet(
 ): RouteFactSheetView {
   const { locale, labels } = opts
   if (kind === 'fare') return fareSheet(view, service, labels)
-  if (kind === 'freq') return freqSheet(service, locale, labels)
-  if (kind === 'hours') return hoursSheet(service, labels)
+  if (kind === 'freq') return freqSheet(service, locale, labels, opts.now)
+  if (kind === 'hours') return hoursSheet(service, labels, opts.now)
   return { kind: 'stops', stats: routeStats(view, service, locale) }
 }
 
@@ -1149,19 +1297,23 @@ function freqSheet(
   service: RouteServiceInfo | undefined,
   locale: Locale,
   labels: RouteFactLabels,
+  now: number | undefined,
 ): RouteFactSheetView {
+  const clock = hongKongClock(now)
   const days = (service?.patterns ?? []).map((pattern) => ({
     day: dayLabel(pattern, labels),
-    bands: pattern.bands.map((band) =>
-      band.start === band.end
+    bands: pattern.bands.map((band) => ({
+      ...(band.start === band.end
         ? { hours: formatServiceTime(band.start) }
         : {
             hours: formatServiceHours({ start: band.start, end: band.end }),
             // A band has one headway, not a range, so it is formatted as a degenerate range rather than with
             // a second rule — which keeps "every 4 min" here and "every 4 – 12 min" on the pill in one voice.
             headway: formatHeadway({ min: band.headwayMin, max: band.headwayMin }, locale),
-          },
-    ),
+          }),
+      ...(runningNow(pattern, band, clock) ? { now: true as const } : {}),
+    })),
+    ...(runsToday(pattern, clock) ? { today: true as const } : {}),
   }))
   const frequency = days.length > 0 ? undefined : formatFrequency(service, locale)
   return {
@@ -1176,11 +1328,14 @@ function freqSheet(
 function hoursSheet(
   service: RouteServiceInfo | undefined,
   labels: RouteFactLabels,
+  now: number | undefined,
 ): RouteFactSheetView {
+  const clock = hongKongClock(now)
   const days = (service?.patterns ?? []).map((pattern) => ({
     day: dayLabel(pattern, labels),
     first: pattern.first,
     last: pattern.last,
+    ...(runsToday(pattern, clock) ? { today: true as const } : {}),
   }))
   return {
     kind: 'hours',
@@ -1189,6 +1344,36 @@ function hoursSheet(
       ? {}
       : { span: formatServiceHours(service.hours) }),
   }
+}
+
+/**
+ * **Which row a loop turns at**, by matching the operator's own label against the stop list.
+ *
+ * Upstream names a circular route after the place it turns at — 284's `destination` is
+ * `"RAVANA GARDEN (CIRCULAR)"` — and that place is an ordinary row in the middle of the sequence. So the
+ * question *"which stop is the via"* has an answer in the data, and the answer is a name match rather
+ * than a guess.
+ *
+ * **Why not geometry.** The obvious alternative is the stop farthest from the origin, which is robust and
+ * needs no matching — and which would have named *Garden Vista* on 284, where the operator says Ravana
+ * Garden. A header that disagrees with the route's own name is worse than a header with no figure on its
+ * second node, so the operator's word stays authoritative and an unmatched label simply yields nothing.
+ *
+ * Normalised on both sides — case, spacing and punctuation — because one side has been through
+ * `titleCaseName` and the other through `displayName`, and *"RAVANA GARDEN"* against *"Ravana Garden"* is
+ * the same place. The **first** match wins: a loop can pass one stop twice, and the outward visit is the
+ * one a rider boarding at the terminus reaches first.
+ */
+function loopViaSeq(rows: readonly RouteStopRowView[], via: string): number | undefined {
+  const wanted = comparableName(via)
+  if (wanted === '') return undefined
+  for (const row of rows) if (comparableName(row.name.label) === wanted) return row.seq
+  return undefined
+}
+
+/** Lower-case, letters and digits only — enough to compare two spellings of one place. */
+function comparableName(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '')
 }
 
 /**

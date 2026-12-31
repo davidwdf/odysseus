@@ -6,7 +6,7 @@ import type { MapProvider as PortMapProvider } from '@nextbus/ports'
 /**
  * The **interactive** basemap seam for the DOM renderer (ADR-154).
  *
- * The twin of `adapters/tileSource.ts` and deliberately not a replacement for it: `MiniMap` still
+ * The twin of `adapters/tileSource.ts`. It was *deliberately not* a replacement for it while `MiniMap` still
  * composites tiles by hand and still consumes `TileSource`, while anything driven by a map *engine*
  * consumes this. Both describe the same LandsD service, and both take their URLs from the same
  * `/v1/tiles/` path on our own Worker — which is what makes the licence and the caching one

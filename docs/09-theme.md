@@ -202,13 +202,21 @@ WCAG-AA before shipping.
 
 ## 3. Typography
 
-> **How it's wired:** Inter is loaded as discrete weight cuts (`Inter_400Regular` … `Inter_700Bold`)
-> via `@expo-google-fonts/inter` + `expo-font` in `apps/mobile/app/_layout.tsx`, with the splash held
-> until they load. The **`<Text variant weight tabular>`** primitive (`apps/mobile/components/Text.tsx`)
-> is the only thing that sets a size/family — it maps a type role + weight to the right cut through
-> `TYPE_SCALE` / `FONT_FAMILY`, generated from tokens.json's `type` and `font.cut` groups (§1.1). On native `fontFamily` is single-valued,
-> so CJK renders in the **platform face** (PingFang HK / system Noto) — v1 bundles **no** CJK webfont by
-> decision ([ADR-019](./08-decision-log.md#adr-019--cjk-use-the-platform-font-do-not-bundle-noto-v1)).
+> **How it's wired:** Inter is loaded as discrete weight cuts (`Inter_400Regular` … `Inter_700Bold`).
+> On the web a type role is applied as a **`text-*` class from the generated preset**, which since
+> ADR-164 carries `fontSize`, `lineHeight` **and** `fontWeight` — so `text-h3` is the whole style and a
+> `font-*` utility beside it is an override written on purpose.
+>
+> *This paragraph used to describe a `<Text variant weight tabular>` primitive in
+> `apps/mobile/components/Text.tsx` as "the only thing that sets a size/family". That was true until
+> ADR-157 deleted it, and the sentence stayed present-tense for two weeks — which is exactly how the
+> weights went un-applied on the web without anyone noticing.* When the native port arrives it should
+> reintroduce that primitive and read `TYPE` / `FONT_FAMILY` from `@nextbus/ui`, because on native
+> `fontFamily` is single-valued and the *cut* carries the weight; `fontWeight` there would synthesise.
+>
+> On native, CJK renders in the **platform face** (PingFang HK / system Noto) — v1 bundles **no** CJK
+> webfont by decision
+> ([ADR-019](./08-decision-log.md#adr-019--cjk-use-the-platform-font-do-not-bundle-noto-v1)).
 
 ### Fonts (bilingual is core)
 - **Latin UI → Inter** (variable). Clean, functional, superb small-size legibility.
@@ -227,17 +235,66 @@ WCAG-AA before shipping.
 ```
 
 ### Type scale (mobile-first, 16px base)
-| Token | Size / line-height | Use |
-|---|---|---|
-| `display` | 40 / 44 | the hero ETA number |
-| `h1` | 28 / 34 | screen titles |
-| `h2` | 22 / 28 | section headers |
-| `h3` | 18 / 24 | card titles / route no. |
-| `body` | 16 / 24 | default (min on mobile) |
-| `label` | 14 / 20 | secondary labels |
-| `caption` | 12 / 16 | timestamps only — never essential info |
+| Token | Size / line-height | Weight | Use |
+|---|---|---|---|
+| `display` | 40 / 44 | 700 bold | *(declared, unused on web — see below)* |
+| `h1` | 28 / 34 | 600 semibold | screen titles |
+| `h2` | 22 / 28 | 600 semibold | section headers |
+| `h3` | 18 / 24 | **400 regular** | card titles / stop names / route no. |
+| `body` | 16 / 24 | 400 regular | default (min on mobile) |
+| `label` | 14 / 20 | 500 medium | secondary labels |
+| `caption` | 12 / 16 | 400 regular | timestamps only — never essential info |
 
-Weights: Inter 400 / 500 / 600 / 700. 600 for emphasis, 700 for hero numerals. Body line-height 1.5.
+Body line-height 1.5.
+
+### The weight rule: **size carries hierarchy, weight compensates for size**
+
+Weight and size pull in *opposite* directions, and this is the rule the scale is built on:
+
+> **The larger the type, the less weight it needs.** Size already carries presence, so a heavy weight
+> at a large size reads as shouting rather than as emphasis. Small type is the reverse — it needs weight
+> to stay solid, especially when it is enclosed or set against a rule.
+
+That is why `label` (14) is **medium** while `body` (16) is **regular**: the smaller step is the heavier
+one, deliberately. It is the same principle Material 3 applies by setting Display, Headline and Title
+all at 400 and reserving 500 for Labels, and the same reason Inter ships optical guidance for display
+sizes.
+
+**Hierarchy comes from size, not from weight.** The scale's steps (40 / 28 / 22 / 18 / 16 / 14 / 12) are
+far apart enough to do that work alone. Reach for weight only where size cannot: a numeral inside a
+ring, a first arrival against three later ones.
+
+Two consequences worth stating:
+
+- **`h3` is regular.** It sets every stop name in a 25-row list. At 600 and even at 500 the weight had
+  stopped being a signal and become texture, and the arrival times — the answer a rider came for — were
+  competing with the labels above them rather than out-ranking them (ADR-164).
+- **`h1` is 600**, so the scale is internally consistent with the rule from `h1` down.
+- **`display` is 700 and is used nowhere on the web.** Its stated job — the hero ETA number — is done by
+  `text-h2` in `EtaBadge`. It still emits to Swift, Kotlin and the TS module, so it is kept as a
+  declaration for the native port rather than deleted, but nothing renders it today and its weight is
+  therefore not evidence about anything. If the port does not want it either, it should go.
+
+**Do not add scale steps to solve a weight problem.** If 18 px feels too large for a role, the answer is
+`body`, not an `h4`: seven steps across eight screens is already generous, and a step added for one
+component is a step every other component then has to reason about.
+
+> **The weight is part of the token, and `text-h3` applies it.** It did not always: the scale was written
+> for a React Native `<Text>` primitive that read `TYPE[name].weight` and set the Inter cut itself, so the
+> Tailwind preset emitted `[size, lineHeight]` only. Deleting `apps/mobile` (ADR-157) left className-driven
+> markup as the sole consumer and it silently lost the weight — `label` was declared medium while 25 uses
+> rendered at 400, and `h2` semibold while four wrote `font-bold`. **Declared once, applied thirty times.**
+> Wired in ADR-164; `preset.js` now emits `['18px', { lineHeight, fontWeight }]`.
+>
+> A `font-*` utility still overrides, and still wins at any class order — Tailwind emits `fontWeight`
+> after `fontSize`, which was **measured in a browser rather than assumed**, because two unvariant
+> utilities of equal specificity are decided by emission order and this repo has been bitten by that
+> before. What changed is that an override now has to be written on purpose: the nine that remain differ
+> from their token deliberately, and eleven that merely restated it are gone.
+>
+> **`h3` is 500, not 600.** It sets every stop name in a 25-row list, and at 600 the weight stopped being
+> a signal and became texture — the arrival times, which are the answer a rider came for, were competing
+> with the labels above them rather than out-ranking them. Judged by rendering both, not argued.
 
 ---
 
@@ -276,6 +333,13 @@ Weights: Inter 400 / 500 / 600 / 700. 600 for emphasis, 700 for hero numerals. B
     shadow's *lift* → surface lightness, shadow's *edge/silhouette* → the hairline `border`. Drop either and
     it looks wrong. "Shadows read poorly on dark" is a *consequence* of this budget swap, not a style choice.
   - **Glass is a separate channel, not an `ELEVATION` level** — see §"Glass legibility" below and ADR-035.
+- **Scroll edges (sheets):** a sheet's scrolling body **fades where its content passes under its top
+  edge**, and only once there is something above to fade — at the top the fade is 0 px and the first row is
+  drawn whole ([ADR-165](./08-decision-log.md#adr-165--a-sheets-scroll-edge-fades-and-the-fade-is-a-mask-rather-than-a-colour)).
+  It is a 14 px `mask-image` on the scroller (`.sheet-scroll` + `components/sheet/SheetScroll.tsx`), **not**
+  a gradient in the panel's colour: the app's two scrolling sheets sit on `bg-bg` and `bg-surface` and both
+  invert with the theme, so a colour would be two declarations that can disagree, while a mask fades the
+  content to whatever is behind it. This is the elevation-adjacent case where the answer is *not* a shadow.
 - **Floating chrome:** the tab bar is a `position:absolute` rounded **pill** (`radius` 24) with side +
   bottom margins lifted clear of the safe-area inset; content **scrolls underneath** it (§1). Geometry is
   centralized in `apps/mobile/lib/tabBarLayout.ts` (`useTabBarLayout()` → `bottom` offset + `contentInset`
@@ -328,6 +392,19 @@ Weights: Inter 400 / 500 / 600 / 700. 600 for emphasis, 700 for hero numerals. B
   collapse to an instant cut under reduced motion. **Two-step reveal:** a page appears *first*, then runs entrance
   work (e.g. the route page's auto-scroll to the originating stop) as a deliberate second beat via
   `usePageRevealReady()`.
+- **A name that does not fit travels; everything else truncates**
+  ([ADR-171](./08-decision-log.md#adr-171--the-headers-second-pass-one-rail-glyph-a-name-that-scrolls-a-bubble-that-morphs-and-a-table-that-knows-the-time)).
+  `MarqueeText` measures its own overflow and animates only when there is some, at a **constant speed** so
+  the duration follows the distance, alternating rather than looping — a destination is a name, not a
+  ticker. Reduced motion restores the ellipsis rather than freezing a clipped name. Reserved for the one
+  line whose job is to say where a bus goes; a list row still truncates.
+- **A box whose two states have different children is a FLIP, not a transition**
+  ([ADR-167](./08-decision-log.md#adr-167--the-context-cards-collapse-animates-its-height-and-the-route-headers-open-questions-get-a-lab)):
+  the route context card's collapse moves its left edge with a CSS transition and its badge with
+  `useFlip`, and its **height** with `useHeightFlip` — measured on both sides of the change, because both
+  states are `height: auto` and `auto`→`auto` is a cut. The general rule: a cut is least visible on its own
+  and most visible beside a transition, so a state change either animates every property that moves or
+  none of them. `apps/web/src/hooks/useFlip.ts` holds both hooks and the one duration.
 - **ETA update:** per-digit **number-flip** (or crossfade) + a one-shot **freshness pulse** dot when
   new data lands. **No per-second decrement** ([ADR-008](./08-decision-log.md)). Reduced-motion → plain
   text swap with a brief highlight.
@@ -387,6 +464,21 @@ instant swap; the rendered text stays exposed to screen readers.
 ---
 
 ## 8. Iconography & accessibility
+
+- **A square is a terminus, everywhere**
+  ([ADR-170](./08-decision-log.md#adr-170--the-route-header-ships-one-enclosing-card-a-numbered-rail-and-an-island-for-the-collapse)).
+  Four places draw one from the same `routeMarkers` answer: the map marker, the schematic's node, the route
+  header's from/to rail and the swap glyph's two nodes. The header's rail carries the **sequence numbers**
+  too, so the figure a rider reads beside the destination is the figure in that stop's node in the list and
+  on the focused marker. A circular service keeps both numbered nodes and swaps the chevron between them
+  for the loop glyph — the ends are the list's, the mark between them is the journey's.
+- **The direction-swap glyph is lucide's `git-compare-arrows` with square nodes**
+  ([ADR-167](./08-decision-log.md#adr-167--the-context-cards-collapse-animates-its-height-and-the-route-headers-open-questions-get-a-lab)).
+  A square is this app's terminus — the map marker, the schematic's node and the route header all draw one
+  from the same `routeMarkers` answer — and the nodes that control swaps *are* the two termini, so a pair
+  of circles was the last place an end of the line was round. lucide's arms are untouched; only the nodes
+  change, with round joins rather than the rail node's mitre, because every other arm in that drawing is
+  round-joined.
 - **Lucide** icons (consistent 24px line set; RN + Web). **No emoji as icons.** **Implemented**
   ([ADR-025](./08-decision-log.md#adr-025--iconography-lucide-via-an-icon-primitive-on-the-token-system)):
   `lucide-react-native` (+ SDK-pinned `react-native-svg`) behind one primitive, **`<Icon icon tone>`**
@@ -520,3 +612,85 @@ default HTML omits. (Installing over HTTPS + the standalone status bar are pendi
 
 **Deferred (needs the app name):** the **巴士 / 香港巴士 wordmark** + splash lockup — see
 [`docs/07`](./07-backlog.md). The splash currently shows just the bus mark on ink.
+
+## 10. Screen chrome — which header a screen gets ([ADR-169](./08-decision-log.md#adr-169--the-header-taxonomy-written-down-and-the-half-of-it-a-suite-can-see))
+
+The design system had colour, type, spacing, motion and glass, and **no statement of which kind of screen
+gets which header**. Eight screens had four different answers and nothing said whether that was design or
+drift. It is design; this is it. The declaration itself is
+[`apps/web/src/shell/headers.ts`](../apps/web/src/shell/headers.ts) — as data, so the parts a suite can see
+are checked rather than described.
+
+**Two independent questions, not one.** Whether a screen offers a way back, and what its title does:
+
+|             | title sits in flow | title collapses | title floats over a map |
+|-------------|--------------------|-----------------|-------------------------|
+| **no back** | `root`             | —               | `mapRoot`               |
+| **back**    | `pushed`           | `collapsing`    | `map`                   |
+
+| Kind | Screens | Chrome |
+|---|---|---|
+| `root` | Nearby · Favourites · Settings | An `<h1>` first in flow. **No back control** — a tab is switched to, not pushed, so there is nothing to go back *from*. The title is content, and it scrolls away with the content. |
+| `pushed` | Search · About the data · FAQ | The floating back lens ([ADR-039](./08-decision-log.md#adr-039--one-back-button-everywhere-the-floating-glass-backbutton)) plus a static `<h1>`. The title is short and known; a morph would be motion for its own sake. |
+| `collapsing` | Place detail | The back lens plus `CollapsingHeader` — the title morphs into a pill beside the lens ([ADR-033](./08-decision-log.md)). Earned by a title that is **bus data**: long, bilingual, and worth reclaiming the height of. |
+| `mapRoot` | Home | A **context card** over a full-bleed map, a sheet that owns the scroll, and **no back control** — a root is switched to, never pushed ([ADR-183](./08-decision-log.md#adr-183--home-becomes-map-backed-and-the-taxonomys-empty-cell-is-filled-rather-than-stretched)). Its own kind rather than a widened `map`, because `map`'s card *encloses* the back control (ADR-170) and a kind whose defining feature is absent is a kind that has been stretched. This card does not collapse: two lines and a control have nothing to reclaim. |
+| `map` | Route detail | A **context card** floating over a full-bleed map ([ADR-156](./08-decision-log.md)). Since [ADR-170](./08-decision-log.md#adr-170--the-route-header-ships-one-enclosing-card-a-numbered-rail-and-an-island-for-the-collapse) the expanded card **encloses** the back control rather than sitting beside it — one `BackButton`, wearing a `flat` prop while it stands on the card's pane — and the collapsed state is a **centred island**, a separate element rather than the same one transitioned. The map is the screen; everything else floats over it. |
+
+**The two remaining empty cells are not gaps to fill.** A collapse exists to keep a back control reachable
+while the title gets out of the way, so a root screen has nothing to collapse *for*.
+
+> 🟢 **`mapRoot` is the cell this section said was worth revisiting, filled** (ADR-183). It arrived exactly
+> as the note asked — a deliberate edit to a declared set rather than a fifth undeclared answer — and
+> `header-taxonomy.test.tsx` failed the moment Home changed shape and before the taxonomy caught up, which
+> is the whole reason it is data.
+
+**A header carries no actions.** Back is not an action, it is how you leave. Anything else — a save, a
+filter, a share — belongs in the content or in a sheet, where it can be labelled and reached at any scroll
+offset. Route detail's facts strip is *inside* the context card rather than beside its title for this
+reason.
+
+**Scroll ownership is a separate axis, and writing this table down is what proved it.** The first draft made
+it a property of the kind — pushed screens scroll the page, map screens hand the gesture to a sheet — and
+Search disproves it: it is `pushed`, and it is viewport-height with an inner scroller, because the query
+field must not scroll away under a typing thumb and [ADR-109](./08-decision-log.md) restores that inner
+offset against the history key. So `SCROLL_OWNER` is its own declaration: `page` (the document scrolls),
+`inner` (a child scrolls), `sheet` (a child scrolls **and** the rider can drag it between detents).
+
+> ⚠️ **No suite in this repo can watch a header collapse.** jsdom has no `IntersectionObserver`. What
+> `apps/web/test/header-taxonomy.test.tsx` does check: that every destination declares a kind and a scroll
+> owner (and that nothing declares one for a destination that does not exist), that a back control is
+> present exactly where the kind says, and that each screen's root element matches its declared scroll
+> owner. The two **moving** titles carry `unenforced` in their own rule, and a test asserts that they still
+> say so — so the day someone teaches a suite to see a collapse, the wording has to be updated with it.
+
+## 11. Waiting — a placeholder is the shape of what is coming
+
+A skeleton that is merely *grey and roughly the right size* still moves the layout when it is replaced,
+which is the defect it was drawn to prevent. So the rule, applied on every screen that waits:
+
+1. **Every bar is the line box of the thing it stands in for.** `text-h3` for a stop name is 24 px, so the
+   name bar is 24 px; `text-h2` for an arrival figure is 28 px, so the readout bar is 28 px. The one that
+   matters most is the **readout**, because it is what settles the right-hand column's x-position before any
+   number exists — the finding from Route detail's `arrivalsPending` (`docs/07`, the owner's list,
+   2026-08-12) and the reason `StopCardSkeleton` exists for Nearby and Favourites.
+2. **A placeholder is wordless and `aria-hidden`.** The conformance walker reads *presence*, not visibility,
+   so a labelled placeholder projects into every state that mounts before its data. What tells a screen
+   reader the screen is busy is the screen's own copy ("Locating…"), which is content and lives outside the
+   placeholder.
+3. **It is never drawn for an answer of "nothing".** *"No bus due"* and *"we have not asked yet"* are
+   different facts, and one placeholder for both is the conflation [ADR-073](./08-decision-log.md) spent a
+   wave separating and [ADR-124](./08-decision-log.md) fixed twice. Mount a skeleton in the `isPending` arm
+   only — **`isPending`, never `isLoading`**, which is the narrower claim that excludes a *parked* fetch and
+   is exactly when a rider waits longest.
+4. **Vary the widths down a column.** A stack of identical bars reads as a loading *graphic*; varied ones
+   read as the list that is coming.
+
+Rules 1 and 2 are enforced (`apps/web/test/stop-card-skeleton.test.tsx` holds the skeleton's box against
+`StopCard`'s own, and asserts it projects no text); the per-bar sizes in rule 1 are not, and the component
+says so. See the **`pending`** panel in `/lab/#gallery`, beside the card it stands in for.
+
+> 🟢 **Adding that panel found a rule in the gallery's own gate.** It asserted that a sample "drew
+> something", measured in projected text — right for every panel with words, wrong for a placeholder whose
+> contract is to have none. The fix was not an exemption: a sample now declares `wordless`, and the gate
+> asserts the *stronger* pair — elements on the page **and** no text. The alternative would have been to
+> make the wait announce itself in order to pass its own gallery panel, which is the defect it stands in for.

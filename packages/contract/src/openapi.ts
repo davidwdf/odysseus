@@ -32,7 +32,7 @@ import { ERROR_CODES, WIRE_ENDPOINTS } from './wire/responses'
  * `StopDetail.members[].operator`/`operatorStopId` are new **required** fields. The deprecation window
  * is empty for 2.0.0's reason: nothing has been deployed.
  */
-export const CONTRACT_VERSION = '3.0.0'
+export const CONTRACT_VERSION = '3.1.0'
 
 /**
  * The documented failure statuses, derived from `ERROR_CODES` so the OpenAPI document cannot list

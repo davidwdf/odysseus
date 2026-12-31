@@ -74,6 +74,11 @@ const POLICED = [
   // "hoist it into a hook" becomes the way past the check. It joined with **no new allowlist entries** —
   // none of the six shape rules fires on any of the seven files already here.
   'apps/web/src/hooks/',
+  // Added with the shared map layer (ADR-189), for the same standing reason as `hooks/` above: the map's
+  // overlays moved out of three screen-owned components into painters here, and a rule that walked out
+  // of the gate's sight by changing directory would make "put it in `map/`" the way past the check.
+  // It joined with **one** allowlist entry, for a marker's pixel size — geometry, named below.
+  'apps/web/src/map/',
 ]
 
 const RULES = [
@@ -114,7 +119,13 @@ const RULES = [
 /** Shapes that match a rule's regex but are not derivations. Each needs a reason, not a name. */
 const EXEMPT = [
   {
-    re: /\.length\s*[<>]=?\s*0|[<>]=?\s*0\b/,
+    // **`0` and not `0.something`.** This read `[<>]=?\s*0\b` and a word boundary sits between the `0`
+    // and the `.` of `0.01`, so every comparison against a small fraction was exempt as an "emptiness
+    // guard" — `useFlip`'s `Math.abs(scale - 1) < 0.01` passed the gate for that reason alone, and a
+    // literal threshold of `< 0.5` anywhere in a policed file would have too. Found while adding the
+    // sibling guard in `useHeightFlip`, which has no fraction in it and therefore fired: the same
+    // expression, caught or not according to a digit that had nothing to do with the rule.
+    re: /\.length\s*[<>]=?\s*0(?![.\d])|[<>]=?\s*0(?![.\d])\b/,
     why: 'a zero comparison is an emptiness guard ("is there anything to draw"), which is presentation',
   },
   {
@@ -228,15 +239,6 @@ const ALLOWLIST = [
       'a finding here, and either would mean this had stopped being a drawing.',
   },
   {
-    file: 'apps/web/src/components/MiniMap.tsx',
-    rule: 'arithmetic',
-    why:
-      'The DOM twin of the RN map’s exemption, and the same argument line for line: which tiles cover the ' +
-      'viewport, where each dot lands, how thick its ring is. Every *rule* it could have held is already in ' +
-      '`packages/core` — `fitZoom`, `clampZoom`, `lngToWorldX`, `latToWorldY`, `mergeCoincidentPins` — which ' +
-      'is what made writing this component a rendering exercise rather than a second derivation.',
-  },
-  {
     file: 'apps/web/src/components/RouteStopRow.tsx',
     rule: 'arithmetic',
     snippet: 'animationDelay',
@@ -258,6 +260,30 @@ const ALLOWLIST = [
       'of number in this file — what the sheet *offers* is `RouteStopSheet`’s two actions and ' +
       '`routeFactSheet`’s content, neither of which this container reads. The other site the hole was ' +
       'hiding, and it had been invisible since the day the component was written.',
+  },
+  {
+    file: 'apps/web/src/hooks/useFlip.ts',
+    rule: 'arithmetic',
+    snippet: 'Math.abs(',
+    why:
+      'The sub-pixel guard in both FLIP hooks: **a move or a resize smaller than a pixel is a reflow, not ' +
+      'a transition**, and animating it would be a flicker with a duration. Every number in the ' +
+      'expression is a measured `DOMRect` of an element that is already on the screen — a position, a ' +
+      'width, a height — which is the same kind of quantity `BottomSheet`’s scrim fraction is exempted ' +
+      'for. Nothing here reads a stop, an arrival or a fare; the hooks are handed a `key` and told *that ' +
+      'is the change worth showing*, and who decides the key is the caller. It was invisible to this gate ' +
+      'until the zero-guard above was tightened — `Math.abs(scale - 1) < 0.01` was exempt because `0.01` ' +
+      'starts with a zero.',
+  },
+  {
+    file: 'apps/web/src/hooks/useFlip.ts',
+    rule: 'threshold',
+    snippet: 'Math.abs(',
+    why:
+      'The same two lines under the other rule that fires on them. A threshold “belongs to the served ' +
+      '`ClientPolicy` or to a kernel rule” where it is a **domain** number — minutes, metres, rows. One ' +
+      'CSS pixel of travel is neither: it is the resolution of the thing being animated, and a renderer ' +
+      'that animated a half-pixel move would be showing motion that is not there.',
   },
   {
     file: 'apps/web/src/components/RouteKeypad.tsx',
@@ -282,10 +308,17 @@ const ALLOWLIST = [
       'in `packages/core`, both corpus-pinned, and both are called rather than reimplemented.',
   },
   {
-    file: 'apps/web/src/components/MiniMap.tsx',
+    file: 'apps/web/src/components/railGlyphs.ts',
     rule: 'string-composition',
-    snippet: 'pin.ids.join(',
-    why: 'A React key for a folded pin, as in the RN twin. Not a caption; it never reaches a screen.',
+    snippet: '</g></svg>',
+    why:
+      'Assembling an **SVG data-URI** out of the two path strings above it — a drawing, in the same class ' +
+      'as `routeChevronImage`\u2019s canvas and exempted for the same reason: a sprite is not a rule. The ' +
+      'rule this fires for is about a *caption* (`stopCardCaption` composes separators and all, and two ' +
+      'renderers joining their own get a plausible sentence with the wrong rhythm); nothing here reaches a ' +
+      'rider as words. The join exists precisely so the shape is declared once and both rails cut the same ' +
+      'hole — writing the two `<path>`s out twice to avoid it would be the drift this file was extracted ' +
+      'to prevent.',
   },
 ]
 

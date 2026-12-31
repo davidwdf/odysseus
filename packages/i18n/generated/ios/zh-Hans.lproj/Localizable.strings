@@ -25,6 +25,20 @@
 "regionKln" = "九龙";
 "regionNt" = "新界";
 "nearbyTitle" = "附近的车站";
+"homeTitle" = "巴士";
+"homeCatchIt" = "赶得上";
+"homeSaved" = "已收藏";
+"homeAround" = "附近";
+"homeLeaveNow" = "要出发了";
+/* {n} → %1$@ */
+"homeMoreLines" = "+%1$@";
+"homeFewerLines" = "显示较少路线";
+"homeNothingSavedYet" = "收藏路线后，它会显示在此页最前。";
+/* {place} → %1$@ */
+"homeNear" = "%1$@附近";
+"homeHereNow" = "刚刚更新";
+"homeRecentre" = "定位到我的位置";
+"homeNoPosition" = "显示你收藏的车站。开启定位即可查看附近。";
 "nothingDue" = "暂未有到站时间";
 "noLongerListed" = "此车站或路线已不再提供";
 /* {s} → %1$@ */
@@ -112,6 +126,14 @@
 "faqMapA" = "路线本身的走线是真实的 — 由运输署实地测绘并公开发布，地图上画的就是它。香港的开放数据没有提供的，是实时车辆位置：数据只有逐站到站时间估算，因此我们无法如实显示巴士在走线上移动。我们能做的，是根据各站的到站时间，把巴士标示在路线的车站列表上、它应在的两站之间。";
 "faqRemarksQ" = "“预定班次”和“尾班车”是什么意思？";
 "faqRemarksA" = "这些是巴士公司的提示，按对方原文显示，因此措辞并不固定。凡提到“原定”“预定”或“未开出”，即表示该时间根据时间表（准确度低于实时估算）；“尾班车”则标示当天最后一班车。其他提示会照原文显示。";
+"placeLeavingSoon" = "即将开出";
+/* {n} → %1$@ */
+"placeAxisWindow" = "未来 %1$@ 分钟 · 所有上车处";
+/* {n} → %1$@ */
+"placeAxisWindowFlat" = "未来 %1$@ 分钟";
+"placeYourRoutes" = "你在此收藏的路线";
+"placeAxisDue" = "即将";
+"placeAxisStretched" = "非等比例";
 "routesAtStop" = "路线";
 "stopsOnRoute" = "车站";
 "servedBy" = "服务公司";
@@ -191,6 +213,8 @@
 "fareElderlyNote" = "车费 $10 或以下划一收 $2，超过则收两成。须使用「乐悠咭」或合资格八达通，不适用于现金。";
 "freqTitle" = "班次";
 "freqNote" = "巴士班次频率 — 为时间表数据，并非实时。";
+"now" = "现在";
+"today" = "今天";
 "hoursTitle" = "服务时间";
 "firstBus" = "首班";
 "lastBus" = "尾班";

@@ -127,9 +127,11 @@ export function useLiveNearby(
     const subscription = source.watch(
       targets,
       (etas, failed) => {
-        queryClient.setQueryData<NearbyStop[]>(['nearby', lat, lng], (previous) =>
-          previous === undefined ? previous : applyLiveEtasToNearby(previous, etas, failed),
-        )
+        // Home's board and Nearby's list are the same places under two keys.
+        for (const list of ['board', 'nearby'])
+          queryClient.setQueryData<NearbyStop[]>([list, lat, lng], (previous) =>
+            previous === undefined ? previous : applyLiveEtasToNearby(previous, etas, failed),
+          )
       },
       { refreshAfterMs },
     )
