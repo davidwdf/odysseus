@@ -47,6 +47,7 @@ interface Blob {
   appearance: Appearance
   localeOverride: Locale | null
   favoriteRoutes: string[]
+  favouriteTags: string[]
   recentRoutes: string[]
   recentStops: string[]
 }
@@ -55,6 +56,7 @@ const DEFAULTS: Blob = {
   appearance: 'auto',
   localeOverride: null,
   favoriteRoutes: [],
+  favouriteTags: [],
   recentRoutes: [],
   recentStops: [],
 }
@@ -95,9 +97,9 @@ function onDisk(): Blob {
 
 /** What this tab holds now, in the same shape. */
 function inMemory(): Blob {
-  const { appearance, localeOverride, favoriteRoutes, recentRoutes, recentStops } =
+  const { appearance, localeOverride, favoriteRoutes, favouriteTags, recentRoutes, recentStops } =
     usePreferences.getState()
-  return { appearance, localeOverride, favoriteRoutes, recentRoutes, recentStops }
+  return { appearance, localeOverride, favoriteRoutes, favouriteTags, recentRoutes, recentStops }
 }
 
 beforeEach(() => {
@@ -360,6 +362,7 @@ describe('the blob stays the one the Expo PWA can read', () => {
     expect(Object.keys(parsed.state).sort()).toEqual([
       'appearance',
       'favoriteRoutes',
+      'favouriteTags',
       'localeOverride',
       'recentRoutes',
       'recentStops',
@@ -499,5 +502,51 @@ describe('the two ways the first fix could still lose a favourite (found by adve
     // …and the next write puts the rider's list back rather than persisting the erasure.
     usePreferences.getState().toggleFavoriteRoute(POLE_B, ROUTE_720)
     expect(onDisk().favoriteRoutes).toEqual([FAV_A, FAV_C, FAV_B])
+  })
+})
+
+describe('hashtags are kept beside the saved routes (ADR-197)', () => {
+  const save = () => usePreferences.getState().toggleFavoriteRoute(POLE_A, ROUTE_6)
+  const tag = (typed: string) => usePreferences.getState().toggleTag(FAV_A, typed)
+
+  it('keeps both tabs’ hashtags, and the other tab’s removals', () => {
+    save()
+    tag('work')
+    otherWriterSaves({
+      favoriteRoutes: [FAV_A],
+      favouriteTags: [`${FAV_A}#work`, `${FAV_A}#rain`],
+    })
+    tag('home')
+    expect(onDisk().favouriteTags).toEqual([`${FAV_A}#work`, `${FAV_A}#rain`, `${FAV_A}#home`])
+
+    otherWriterSaves({ favoriteRoutes: [FAV_A], favouriteTags: [`${FAV_A}#home`] })
+    expect(inMemory().favouriteTags).toEqual([`${FAV_A}#home`])
+  })
+
+  it('takes the hashtags off with the star, by either control', () => {
+    save()
+    tag('work')
+    save()
+    expect(onDisk()).toMatchObject({ favoriteRoutes: [], favouriteTags: [] })
+
+    save()
+    tag('work')
+    usePreferences.getState().toggleFavoriteLine(POLE_A, [ROUTE_6, ROUTE_720])
+    expect(onDisk()).toMatchObject({ favoriteRoutes: [], favouriteTags: [] })
+  })
+
+  it('does not read an older build’s silence about hashtags as "none"', () => {
+    save()
+    tag('work')
+    const { favouriteTags: _, ...older } = { ...DEFAULTS, favoriteRoutes: [FAV_A, FAV_B] }
+    window.localStorage.setItem(
+      PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ state: older, version: PREFERENCES_VERSION }),
+    )
+    adoptRemotePreferences()
+    expect(onDisk()).toMatchObject({
+      favoriteRoutes: [FAV_A, FAV_B],
+      favouriteTags: [`${FAV_A}#work`],
+    })
   })
 })

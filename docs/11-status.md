@@ -10,7 +10,7 @@ the free plan allows 1,000 a day). A `workers.dev` address is enough, a domain i
 
 **Android** (`apps/android`): runs on an emulator with live data. The same shape as the web: Home, Stop and Route are
 sheets over one map, with no tabs, and a route's list unrolls onto the map as the sheet comes down. Also Search,
-Settings, hashtags on saved routes (ADR-197), and one watched stop as a Live Update. The map is our own and bundled.
+Settings, a FAQ, hashtags on saved routes (ADR-197), and one watched stop as a Live Update. The map is our own and bundled.
 Not yet tried on a phone. See [`docs/12`](./12-android.md).
 
 **Shared:** ids are opaque since ADR-179. The Kotlin kernel passes every corpus row Android uses.
@@ -18,7 +18,7 @@ Not yet tried on a phone. See [`docs/12`](./12-android.md).
 ## Next
 
 1. Try Android on a phone at real stops, and fix what that finds.
-2. What one app has and the other lacks: hashtags and the dots on a stop's pins (Android only); the time axis,
-   "your routes here" and shareable links (web only).
+2. The owner is trying three designs on Android: Home by distance, terminus squares in place of arrows, and codes on a
+   stop's pins. What stays goes to the web too.
 3. Deploy the web app, when the owner wants it. First check the minibus API's request limit
    ([`docs/07`](./07-backlog.md)).

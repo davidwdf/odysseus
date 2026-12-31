@@ -1,5 +1,6 @@
 import type { ComponentSpec, SlotNode } from '@nextbus/ui-spec'
 import { FEED_NOTICE } from './feed-notice'
+import { rowSlots } from './stop-row'
 
 /**
  * **Home** — Nearby and Favourites as one board (`proposals/08`, ADR-192).
@@ -72,6 +73,14 @@ const cardsOf = (field: string): SlotNode =>
       'One StopRow per place, in the kernel’s order, each followed by that place’s chip strip. A place appears in exactly one section — `homeView` makes the three exclusive, and a card drawn twice is a rider wondering what the difference is.',
   }) as const
 
+/** After the saved places, and only until the rider has used a hashtag. */
+const TAG_HINT: SlotNode = {
+  name: 'tagHint',
+  when: 'tagHint',
+  why: 'Only with a few routes saved and no hashtag on any of them: before that there is nothing to sort, and after it the rider knows.',
+  text: { message: 'tagHint' },
+}
+
 export const HOME_SPEC: ComponentSpec = {
   component: 'Home',
   version: 1,
@@ -121,6 +130,15 @@ export const HOME_SPEC: ComponentSpec = {
       invariant:
         'Present in every state, including the empty one. A screen that has lost its heading has lost the rider’s place in the app. Since ADR-183 it is the sheet’s own `sr-only` heading rather than a drawn `<h1>`: the card carries the visible identity, and a map-backed screen’s title taking 40 px off the board to repeat the app’s name is a poor trade.',
     },
+    {
+      name: 'tagFilter',
+      when: 'filter',
+      why: 'No hashtag is in use, so there is nothing to choose between.',
+      each: 'filter',
+      of: [{ name: 'tagChoice', text: { field: 'label' } }],
+      invariant:
+        '"Everything" first, then the hashtags in use, in the kernel’s order (`tagsInUse`). Which one is chosen is announced and not only coloured.',
+    },
   ],
 
   states: {
@@ -140,6 +158,7 @@ export const HOME_SPEC: ComponentSpec = {
           // spec says so in the order a rider reads them.
           { name: 'savedHeading', text: { message: 'homeSaved' } },
           cardsOf('saved'),
+          TAG_HINT,
           { name: 'aroundHeading', text: { message: 'homeAround' } },
           cardsOf('nearby'),
         ],
@@ -160,6 +179,7 @@ export const HOME_SPEC: ComponentSpec = {
           // `leaveNow` is a slot of `StopRow`, because a renderer draws it inside the row it describes —
           // and a `oneOf` there rather than a `when`, because only one of `catch`'s two bands is drawn.
           cardsOf('catch'),
+          TAG_HINT,
         ],
       },
     },
@@ -206,6 +226,7 @@ export const HOME_SPEC: ComponentSpec = {
           FEED_NOTICE,
           { name: 'savedHeading', text: { message: 'homeSaved' } },
           cardsOf('saved'),
+          TAG_HINT,
         ],
       },
     },
@@ -285,8 +306,26 @@ export const HOME_SPEC: ComponentSpec = {
           FEED_NOTICE,
           { name: 'savedHeading', text: { message: 'homeSaved' } },
           cardsOf('saved'),
+          TAG_HINT,
           { name: 'aroundHeading', text: { message: 'homeAround' } },
           cardsOf('nearby'),
+        ],
+      },
+    },
+
+    /** One hashtag chosen: its routes and nothing else (ADR-197). */
+    tagged: {
+      must: 'The routes with that hashtag, soonest first wherever they are, each saying its stop; and a map that shows where they are.',
+      mustNot:
+        'The three sections, or a route left out for being far away. An empty list while a place has still to answer: that is not a hashtag with nothing on it.',
+      enforcement: {
+        shows: [
+          FEED_NOTICE,
+          {
+            name: 'taggedRows',
+            each: 'tagged',
+            of: rowSlots({ name: 'stop', text: { field: 'stop.label' } }),
+          },
         ],
       },
     },
@@ -300,6 +339,7 @@ export const HOME_SPEC: ComponentSpec = {
           FEED_NOTICE,
           { name: 'savedHeading', text: { message: 'homeSaved' } },
           cardsOf('saved'),
+          TAG_HINT,
           { name: 'aroundHeading', text: { message: 'homeAround' } },
           cardsOf('nearby'),
         ],
@@ -309,9 +349,19 @@ export const HOME_SPEC: ComponentSpec = {
 
   interactions: [
     {
+      target: 'tagFilter',
+      goes: 'Nowhere: it narrows this screen to one hashtag, or back to everything. Coming back from a stop returns to the hashtag that was chosen.',
+      optional: true,
+    },
+    {
       target: 'savedCards',
       goes: 'StopRow’s own targets — place detail from a card’s heading, and the route from a row. A chip in the strip beneath goes to the same place a saved row does, which is why the strip is a new *source* of this navigation rather than a new destination.',
       note: 'Declared once, in `StopRow`’s spec. A screen that named the same destinations again would be a second declaration of them.',
+    },
+    {
+      target: 'savedCards',
+      goes: 'the hashtags of a saved row, when the row is held',
+      note: 'A hold is not something a keyboard or a screen reader can do, so each renderer also gives the row an ordinary control or action for it. The route’s stop sheet offers the same hashtags.',
     },
     {
       target: 'moreLines',

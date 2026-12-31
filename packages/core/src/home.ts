@@ -1,6 +1,7 @@
 import { etaLineKey } from './eta'
 import { savedRows, tagsOf } from './favourites'
-import { haversineMeters, walkMinutes } from './geo'
+import { formatDistance, formatWalk, haversineMeters, walkMinutes } from './geo'
+import { formatFavoriteRouteKey } from './ids'
 import {
   displayName,
   type StopCardName,
@@ -62,7 +63,8 @@ import type { BoardPlace, LatLng, OperatorId, RouteSummary, StopDetail } from '.
 
 /** A route at a place drawn as a badge with **no reading** — the chip strip's unit. */
 export interface HomeChip {
-  routeId: string
+  /** Absent when several lines here share the number: one badge, which opens the stop to tell them apart. */
+  routeId?: string
   /** The pole the line boards at, or the first of them: what opens the route at the right stop. */
   stopId: string
   operator: OperatorId
@@ -169,6 +171,30 @@ export interface HomeInput {
   at?: LatLng
   /** The rider's hashtags, as `toggleTag` keeps them. */
   tags?: readonly string[]
+  /** The nearest place with its times, for `nearView`. Given only where the rider's position is measured. */
+  board?: StopDetail
+}
+
+/** The rider's next bus: saved, close by, and still catchable. */
+export interface HomeHero {
+  /** Its `catch` is never absent, and `tight` means leaving now. */
+  row: StopCardRow
+  stop: StopCardName
+  /** "1 min walk". */
+  walk: string
+  /** Minutes to spare. Absent when the answer is to leave now. */
+  leaveInMin?: number
+}
+
+/** What is around the rider, theirs or not. */
+export interface NearView {
+  /** The nearest place, to say where the rider is. */
+  anchor?: StopCardName
+  hero?: HomeHero
+  /** Nearest first. The hero's row is not repeated on its card. */
+  places: HomeCard[]
+  /** How many saved lines are too far off to be here, and how far the first of them is. */
+  elsewhere?: { count: number; caption: string }
 }
 
 /** A saved line under a hashtag, which cuts across places, so each row says where it is. */
@@ -191,6 +217,12 @@ export interface TaggedRow {
  * interchange with a badge. A served knob if it ever needs to differ by client; a constant until then.
  */
 export const HOME_CHIPS_COLLAPSED = 6
+
+/** As far as the list of places around the rider reaches: a saved place beyond it is elsewhere. */
+export const HOME_NEAR_M = 500
+
+/** How many lines the nearest place shows with times, the rider's own among them. */
+export const HOME_NEXT_ROWS = 3
 
 /** Minutes of slack at or above which a catchable bus is `comfortable` rather than `tight`. */
 export const CATCH_TIGHT_UNDER_MIN = 3
@@ -240,13 +272,91 @@ export function homeView(input: HomeInput, opts: StopCardOptions): HomeSections 
 }
 
 /**
- * Everything the rider gave one hashtag, soonest first, whatever place it is at.
+ * Home as places by distance, with the rider's own lines first at each of them.
+ *
+ * A place never moves because a bus came closer: only the hero changes. Without a measured position there is no
+ * hero and nothing is elsewhere, so the saved places lead, soonest first.
+ *
+ * @spec home#nearView
+ */
+export function nearView(input: HomeInput, opts: StopCardOptions): NearView {
+  const { at, board } = input
+  const keys = new Set(input.saved)
+  const tags = input.tags ?? []
+  const around = new Map(input.nearby.map((place) => [place.stop.id, place]))
+  // The board knows the times of every line there, so it stands in for the same place among the saved.
+  const details = new Map(
+    [...input.places, ...(board === undefined ? [] : [board])].map((d) => [d.stop.id, d]),
+  )
+  const known = [...details.values()].map((detail) => {
+    const card = savedCard(detail, keys, tags, at, opts, detail === board ? HOME_NEXT_ROWS : 0)
+    if (at === undefined) return { card, metres: 0 }
+    // Its nearest pole's distance, where the list around the rider has measured it: what the others say too.
+    const measured = around.get(detail.stop.id)?.distanceM
+    if (measured === undefined) return { card, metres: haversineMeters(at, detail.stop.location) }
+    const caption = stopCardCaption(measured, detail.stop.bearingDeg, opts.locale)
+    return { card: { ...card, caption }, metres: measured }
+  })
+  const isNear = (place: { metres: number }) => at === undefined || place.metres <= HOME_NEAR_M
+  const near = [
+    ...known.filter(isNear).sort((a, b) => compareBySoonest(a.card, b.card)),
+    ...[...around.values()]
+      .filter((place) => !details.has(place.stop.id))
+      .map((place) => ({
+        card: nearbyCard(place, at !== undefined, opts),
+        metres: place.distanceM,
+      })),
+  ]
+  if (at !== undefined) near.sort((a, b) => a.metres - b.metres)
+
+  const next = near
+    .flatMap(({ card, metres }) => card.rows.map((row) => ({ card, metres, row })))
+    .filter(({ row }) => row.saved === true && row.catch !== undefined)
+    .sort((a, b) => minutesOf(a.row) - minutesOf(b.row))[0]
+  const far = known.filter((place) => !isNear(place) && place.card.rows.length > 0)
+  const nearest = at === undefined ? undefined : near[0]
+  return {
+    ...(nearest === undefined ? {} : { anchor: nearest.card.name }),
+    ...(next === undefined ? {} : { hero: heroOf(next.row, next.card, at as LatLng, opts) }),
+    places: near.map(({ card }) =>
+      card === next?.card ? { ...card, rows: card.rows.filter((row) => row !== next.row) } : card,
+    ),
+    ...(far.length === 0
+      ? {}
+      : {
+          elsewhere: {
+            count: far.reduce((sum, { card }) => sum + card.rows.length, 0),
+            caption: formatDistance(Math.min(...far.map(({ metres }) => metres))),
+          },
+        }),
+  }
+}
+
+function heroOf(row: StopCardRow, card: HomeCard, at: LatLng, opts: StopCardOptions): HomeHero {
+  // The same walk its band was worked out from, so the three figures add up.
+  const metres = haversineMeters(at, card.location)
+  return {
+    row,
+    stop: card.name,
+    walk: formatWalk(metres, opts.locale),
+    ...(row.catch === 'tight' ? {} : { leaveInMin: minutesOf(row) - walkMinutes(metres) }),
+  }
+}
+
+/**
+ * Everything saved, or what has one hashtag, soonest first, whatever place it is at.
  *
  * @spec home#tagView
  */
-export function tagView(input: HomeInput, tag: string, opts: StopCardOptions): TaggedRow[] {
+export function tagView(
+  input: HomeInput,
+  tag: string | undefined,
+  opts: StopCardOptions,
+): TaggedRow[] {
   const tags = input.tags ?? []
-  const keys = new Set(input.saved.filter((key) => tagsOf(tags, key).includes(tag)))
+  const keys = new Set(
+    input.saved.filter((key) => tag === undefined || tagsOf(tags, key).includes(tag)),
+  )
   const places = new Map(input.places.map((detail) => [detail.stop.id, detail]))
   return [...places.values()]
     .map((detail) => savedCard(detail, keys, tags, input.at, opts))
@@ -256,15 +366,20 @@ export function tagView(input: HomeInput, tag: string, opts: StopCardOptions): T
     .sort((a, b) => minutesOf(a.row) - minutesOf(b.row))
 }
 
-/** A saved place: the rider's routes here with readings, then the rest of the place as chips. */
+/**
+ * A saved place: the rider's routes here with readings, then the rest of the place as chips. Where they have fewer
+ * than `fill`, the next buses to leave make up the rows.
+ */
 function savedCard(
   detail: StopDetail,
   savedKeys: ReadonlySet<string>,
   tags: readonly string[],
   at: LatLng | undefined,
   opts: StopCardOptions,
+  fill = 0,
 ): HomeCard {
-  const rows = savedRows(detail.routes, savedKeys, opts)
+  const mine = savedRows(detail.routes, savedKeys, opts)
+  const rows = [...mine, ...nextRows(detail, mine, fill - mine.length, opts)]
   const savedIds = new Set(rows.map((r) => r.routeId))
   const savedLines = new Set(
     detail.routes.filter((r) => savedIds.has(r.route.id)).map((r) => lineOf(r.route)),
@@ -296,12 +411,33 @@ function savedCard(
           line: lineOf(route),
         })),
         savedLines,
-      ),
+      ).chips,
       // The strip is complete here: `StopDetail.routes` is every line at every kerb.
       0,
     ),
     incomplete: (detail.failed ?? []).length > 0,
   }
+}
+
+/** The next `count` lines to leave, besides `mine`. Only those with a bus on its way. */
+function nextRows(
+  detail: StopDetail,
+  mine: readonly StopCardRow[],
+  count: number,
+  opts: StopCardOptions,
+): StopCardRow[] {
+  if (count <= 0) return []
+  const every = detail.routes.map((r) => formatFavoriteRouteKey(r.stopId, r.route.id))
+  // One line can board at two kerbs, or have a second version: the soonest speaks for it.
+  const lineAt = (row: StopCardRow) => `${row.operator}|${row.routeNo}|${row.headline}`
+  const seen = new Set(mine.map(lineAt))
+  return savedRows(detail.routes, every, opts)
+    .filter((row) => {
+      if (row.label.kind !== 'due' && row.label.kind !== 'mins') return false
+      return !seen.has(lineAt(row)) && seen.add(lineAt(row))
+    })
+    .slice(0, count)
+    .map(({ favourite: _key, saved: _saved, ...row }) => row)
 }
 
 /**
@@ -315,7 +451,7 @@ function savedCard(
  * to it, and why a client still on the old one degrades rather than breaks.
  */
 function nearbyCard(n: BoardPlace, measured: boolean, opts: StopCardOptions): HomeCard {
-  const all = chipsOf(
+  const { chips, lines } = chipsOf(
     n.lines?.map((line) => ({ ...line, line: line.routeId })) ??
       n.etas.map((eta) => ({ ...eta, line: etaLineKey(eta) })),
     NOTHING_EXCLUDED,
@@ -328,7 +464,7 @@ function nearbyCard(n: BoardPlace, measured: boolean, opts: StopCardOptions): Ho
     ...(n.stop.bearingDeg === undefined ? {} : { bearingDeg: n.stop.bearingDeg }),
     rows: [],
     remaining: 0,
-    ...split(all, Math.max(0, n.routeCount - all.length)),
+    ...split(chips, n.routeCount - lines),
     incomplete: (n.failed ?? []).length > 0,
   }
 }
@@ -357,7 +493,7 @@ function split(all: HomeChip[], unknown: number) {
 const NOTHING_EXCLUDED: ReadonlySet<string> = new Set()
 
 /**
- * **The chip strip: one badge per rider line, in the order it was given, minus anything already a row.**
+ * **The chip strip: one badge per number, in the order it was given, minus any line already a row.**
  *
  * One function for both halves of the board, taking the *lines* rather than the shape they arrived in —
  * a saved card passes `StopDetail.routes` and a discovery card passes the place's readings.
@@ -366,21 +502,28 @@ const NOTHING_EXCLUDED: ReadonlySet<string> = new Set()
  * *per boarding pole*, and `StopDetail.routes` lists a line once per kerb too — so a line at two kerbs
  * arrives twice. A strip carries no kerb, so two identical badges would ask a rider to choose between
  * them and give them nothing to choose with, which is the same collapse `stopCardView` makes for a card
- * with no per-kerb heading. It is also what keeps `chipsMore` honest: `routeCount` counts lines, so the
- * subtraction needs lines on the other side of it.
+ * with no per-kerb heading. Two lines with one number share a badge for the same reason. `lines` keeps
+ * `chipsMore` honest: `routeCount` counts lines, so the subtraction needs lines on the other side of it.
  */
 function chipsOf(
   lines: readonly (HomeChip & { line: string })[],
   exclude: ReadonlySet<string>,
-): HomeChip[] {
-  const chips: HomeChip[] = []
+): { chips: HomeChip[]; lines: number } {
+  const chips = new Map<string, HomeChip>()
   const seen = new Set<string>()
   for (const { line, routeId, stopId, operator, routeNo } of lines) {
     if (exclude.has(line) || seen.has(line)) continue
     seen.add(line)
-    chips.push({ routeId, stopId, operator, routeNo })
+    const number = `${operator}|${routeNo}`
+    const alike = chips.get(number)
+    chips.set(number, alike ? withoutRoute(alike) : { routeId, stopId, operator, routeNo })
   }
-  return chips
+  return { chips: [...chips.values()], lines: seen.size }
+}
+
+/** Two minibuses numbered 56A, or one number each way at a terminus: no one route is what the badge means. */
+function withoutRoute({ stopId, operator, routeNo }: HomeChip): HomeChip {
+  return { stopId, operator, routeNo }
 }
 
 /** `routeCount`'s own unit, so the strip and the count agree. */
@@ -396,14 +539,14 @@ function lineOf(route: RouteSummary): string {
  * rather than a sighting, and a dash is nothing at all.
  */
 function withCatch(row: StopCardRow, walk: number | undefined): StopCardRow {
-  if (walk === undefined || row.label.kind !== 'mins') return row
+  if (row.saved !== true || walk === undefined || row.label.kind !== 'mins') return row
   const slack = row.label.value - walk
   if (slack < 0) return row
   return { ...row, catch: slack < CATCH_TIGHT_UNDER_MIN ? 'tight' : 'comfortable' }
 }
 
-function withTags(row: StopCardRow & { favourite: string }, tags: readonly string[]): StopCardRow {
-  const mine = tagsOf(tags, row.favourite)
+function withTags(row: StopCardRow, tags: readonly string[]): StopCardRow {
+  const mine = row.favourite === undefined ? [] : tagsOf(tags, row.favourite)
   return mine.length === 0 ? row : { ...row, tags: mine }
 }
 

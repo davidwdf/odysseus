@@ -7,7 +7,7 @@ import { SavedFlag } from './SavedFlag'
 /**
  * One token's vertical room, in CSS pixels — and the number that makes the kernel's guarantee real.
  *
- * `departureAxis` promises every distinct instant at least `AXIS_PACKED / n` per-mille of the axis, so the
+ * `departureAxis` promises every bus at least `AXIS_PACKED / n` per-mille of the axis, so the
  * axis must be tall enough that that share clears a line of text. At `n` tokens the height is `n × 44`, the
  * smallest share is `780 ‰ / n`, and the two multiply out to a flat **34 px** whatever `n` is — which is
  * how three buses sixty seconds apart stay three legible rows instead of one smear. Change this and the

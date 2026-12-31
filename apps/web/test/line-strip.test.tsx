@@ -138,7 +138,7 @@ describe('the chip strip', () => {
         moreChips={[]}
         more={0}
         locale="en"
-        onPress={(line) => opened.push(line.routeId)}
+        onPress={(line) => opened.push(line.routeId ?? '')}
       />,
     )
     expect(container.querySelectorAll('button').length).toBe(3)

@@ -82,16 +82,13 @@ describe('departures#departureAxis', () => {
     }
   })
 
-  it('gives every distinct instant room, so a clump stays legible', () => {
+  it('gives every bus room of its own, so a clump stays legible', () => {
     for (const { name, axis } of axes()) {
-      const instants = [...new Set(axis.tokens.filter((t) => t.seconds > 0).map((t) => t.seconds))]
-      if (instants.length === 0) continue
-      const slot = AXIS_PACKED / instants.length
-      const positions = [...new Set(axis.tokens.map((t) => t.at))].sort((a, b) => a - b)
-      for (let i = 1; i < positions.length; i++) {
-        const gap = (positions[i] as number) - (positions[i - 1] as number)
-        // The guarantee `AXIS_PACKED` exists to make, and the reason the axis is not linear: three
-        // buses 65 seconds apart must not be drawn on top of each other. Rounding costs at most 1‰.
+      const slot = AXIS_PACKED / axis.tokens.length
+      for (let i = 1; i < axis.tokens.length; i++) {
+        const gap = (axis.tokens[i]?.at ?? 0) - (axis.tokens[i - 1]?.at ?? 0)
+        // The guarantee `AXIS_PACKED` exists to make: buses 65 seconds apart, or due in the same second,
+        // must not be drawn on top of each other. Rounding costs at most 1‰.
         expect(gap, `${name}: two buses are drawn ${gap}‰ apart`).toBeGreaterThanOrEqual(slot - 1)
       }
     }

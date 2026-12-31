@@ -71,7 +71,7 @@ private class Roll(first: EtaLabelParts) {
 
 /**
  * A time as the kernel worded it. A new reading rolls in over the old one, and only the digits that
- * changed move. [quiet] is for the buses after the next: no colour.
+ * changed move. [quiet] is for the buses after the next: no colour. [ink] is for a time on a ground of its own.
  */
 @Composable
 fun EtaText(
@@ -79,6 +79,7 @@ fun EtaText(
     urgency: EtaUrgency,
     figure: TextStyle,
     quiet: Boolean = false,
+    ink: Color? = null,
 ) {
     when (label) {
         is EtaLabelParts.Mins, is EtaLabelParts.Due -> {
@@ -90,9 +91,8 @@ fun EtaText(
                     roll.progress = at
                 }
             }
-            if (quiet) Box(Modifier.spoken(label)) {
-                Rolling(roll, colorScheme.onSurfaceVariant, colorScheme.onSurfaceVariant, figure)
-            }
+            val plain = ink ?: colorScheme.onSurfaceVariant.takeIf { quiet }
+            if (plain != null) Box(Modifier.spoken(label)) { Rolling(roll, plain, plain, figure) }
             else Hero(urgency, Modifier.spoken(label)) { color, unit -> Rolling(roll, color, unit, figure) }
         }
         is EtaLabelParts.Headway -> HeadwayText(label.text)
@@ -175,7 +175,7 @@ private fun Rolling(roll: Roll, color: Color, unit: Color, figure: TextStyle) {
                 { Figure(change.new, color, figure) },
             )
             if (change.suffix.isNotEmpty()) Figure(change.suffix, color, figure, Modifier.alignByBaseline())
-            UnitText(to.unit, unit, Modifier.alignByBaseline())
+            UnitText(to.unit, unit, figure, Modifier.alignByBaseline())
         }
     } else {
         Slot(roll, Modifier, { Whole(from, color, unit, figure) }, { Whole(to, color, unit, figure) })
@@ -207,7 +207,7 @@ private fun Whole(label: EtaLabelParts, color: Color, unit: Color, figure: TextS
     when (label) {
         is EtaLabelParts.Mins -> {
             Figure("${label.value}", color, figure, Modifier.alignByBaseline())
-            UnitText(label.unit, unit, Modifier.alignByBaseline())
+            UnitText(label.unit, unit, figure, Modifier.alignByBaseline())
         }
         is EtaLabelParts.Due ->
             Figure(label.label, color, figure.copy(fontWeight = FontWeight.ExtraBold), Modifier.alignByBaseline())
@@ -220,5 +220,10 @@ private fun Figure(text: String, color: Color, style: TextStyle, modifier: Modif
     Text(text, modifier, color, style = style, maxLines = 1)
 
 @Composable
-private fun UnitText(text: String, color: Color, modifier: Modifier) =
-    Text(text, modifier.padding(start = 3.dp), color, style = typography.bodySmall, maxLines = 1)
+private fun UnitText(text: String, color: Color, figure: TextStyle, modifier: Modifier) {
+    val large = figure.fontSize.value > 40
+    Text(
+        text, modifier.padding(start = if (large) 6.dp else 3.dp), color,
+        style = if (large) typography.titleLarge else typography.bodySmall, maxLines = 1,
+    )
+}

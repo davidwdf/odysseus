@@ -15,7 +15,7 @@ private val CIRCULAR_SUFFIX =
 private val TRAILING_CODE =
     Regex("([^\\n\\r\\u2028\\u2029]*[^$JS_SPACE])[$JS_SPACE]*\\(([^()]+)\\)[$JS_SPACE]*")
 private val INVISIBLE_IN_A_NAME = Regex("[$JS_SPACE,，、.。'’\\-‐–—/／()（）]")
-private val FLAG_CODE = Regex("[A-Za-z]{2,4}[0-9]{2,5}")
+private val FLAG_CODE = Regex("[A-Za-z]{2,4}[0-9]{2,5}[A-Za-z]?")
 private val WORD = Regex("[A-Za-z][A-Za-z'’.]*")
 private val LOCALE_ORDER = listOf(Locale.EN, Locale.ZH_HANT, Locale.ZH_HANS)
 
@@ -35,12 +35,15 @@ fun splitStopCode(name: String): StopCodeSplit {
 /** Equal keys mean two spellings of one name. */
 fun poleNameKey(label: String): String = label.lowercase().replace(INVISIBLE_IN_A_NAME, "")
 
+/** Whether this is a code, and not a name that was in brackets. */
+fun isFlagCode(text: String): Boolean = FLAG_CODE.matches(text)
+
 /** The code on the pole's flag, borrowed from another language when this one omits it. */
 fun poleFlagCode(name: I18nText, locale: Locale): String? =
     splitStopCode(name[locale]).code
         ?: LOCALE_ORDER.filter { it != locale }
             .firstNotNullOfOrNull { other ->
-                splitStopCode(name[other]).code?.takeIf(FLAG_CODE::matches)
+                splitStopCode(name[other]).code?.takeIf(::isFlagCode)
             }
 
 /** Softens an ALL-CAPS name; one with any lower case is already someone's choice. */

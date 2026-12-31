@@ -13,6 +13,8 @@ export interface MapPlace {
   location: LatLng
   name: string
   saved: boolean
+  /** Not under the hashtag the rider picked. */
+  dimmed?: boolean
 }
 
 /**
@@ -60,10 +62,9 @@ export function PlaceMarks({
       // A comparison inside the loop rather than a lookup over the list: which mark is active is the
       // screen's state and not a decision about the data, and `check-no-derivation` is right that a
       // `.find` here would look like one.
-      const element = placeMarkElement(
-        place,
-        activeId == null ? 'plain' : place.id === activeId ? 'active' : 'dimmed',
-      )
+      const active = place.id === activeId
+      const dimmed = place.dimmed === true || (activeId != null && !active)
+      const element = placeMarkElement(place, active)
       if (onSelect) {
         element.addEventListener('click', (event) => {
           // The map is under a sheet; a marker tap must not also be read as a map gesture.
@@ -71,7 +72,10 @@ export function PlaceMarks({
           onSelect(place.id)
         })
       }
-      return new Marker({ element }).setLngLat([place.location.lng, place.location.lat]).addTo(map)
+      // The marker's option and not the element's style, which MapLibre writes over.
+      return new Marker({ element, opacity: dimmed ? 0.4 : 1 })
+        .setLngLat([place.location.lng, place.location.lat])
+        .addTo(map)
     })
     return () => {
       for (const marker of markers) marker.remove()
@@ -116,7 +120,7 @@ export function RiderMark({ fix, compassDeg }: { fix?: GeoFix | undefined; compa
  * it inverts with the map and stays the one mark on screen that means *yours*. It is drawn larger as
  * well as darker: colour alone is never the carrier (docs/09 §2).
  */
-function placeMarkElement(place: MapPlace, emphasis: 'plain' | 'active' | 'dimmed'): HTMLElement {
+function placeMarkElement(place: MapPlace, active: boolean): HTMLElement {
   const size = place.saved ? 18 : 14
   const host = document.createElement('button')
   host.type = 'button'
@@ -124,8 +128,8 @@ function placeMarkElement(place: MapPlace, emphasis: 'plain' | 'active' | 'dimme
   host.setAttribute('aria-label', place.name)
   host.style.cssText = `width:${size}px;height:${size}px;border-radius:50%;padding:0;cursor:pointer;border:3.2px solid ${
     place.saved ? 'rgb(var(--accent))' : MAP_COLOR.route
-  };background:${MAP_COLOR.routeCasing};opacity:${emphasis === 'dimmed' ? 0.4 : 1};transform:scale(${
-    emphasis === 'active' ? 1.35 : 1
+  };background:${MAP_COLOR.routeCasing};transform:scale(${
+    active ? 1.35 : 1
   });transition:opacity 180ms ease, transform 180ms ease;`
   return host
 }

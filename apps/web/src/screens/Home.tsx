@@ -6,26 +6,31 @@ import {
   mapIntent,
   newestNearbyBoard,
   newestPlaceBoard,
+  type StopCardName,
+  type StopCardRow,
+  tagsInUse,
+  tagView,
 } from '@nextbus/core'
 import { type PlainMessageKey, t } from '@nextbus/i18n'
 import { skipToken, useQueries, useQuery } from '@tanstack/react-query'
 import { LocateFixed } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useLocation as useRouterLocation } from 'react-router'
 import { dataSource } from '../adapters/datasource'
 import { mapProvider } from '../adapters/mapProvider'
 import { FeedNotice, feedNotice } from '../components/FeedNotice'
 import { LineStrip } from '../components/LineStrip'
-import { StopCard } from '../components/StopCard'
+import { RouteRow, StopCard } from '../components/StopCard'
 import { StopCardSkeleton } from '../components/StopCardSkeleton'
 import { DraggableSheet } from '../components/sheet/DraggableSheet'
 import { DEFAULT_DETENT, ROUTE_DETENTS, resolveDetent } from '../components/sheet/detents'
+import { TagFilter, type TaggedLine, TagSheet, taggedLine } from '../components/Tags'
 import { useClientPolicy } from '../hooks/useClientPolicy'
 import { useLiveNearby } from '../hooks/useLiveNearby'
 import { useLocation } from '../hooks/useLocation'
 import { useOnline } from '../hooks/useOnline'
 import { useRiderPosition } from '../hooks/useRiderPosition'
-import { usePreferences } from '../lib/preferences'
+import { shouldHintTags, usePreferences } from '../lib/preferences'
 import { useStableValue } from '../lib/useStableValue'
 import { useMapIntent } from '../map/MapSurface'
 import { PlaceMarks, RiderMark } from '../map/PlaceMarks'
@@ -74,6 +79,13 @@ export function Home() {
   const ready = loc.status === 'ready' ? loc : null
 
   const saved = usePreferences((s) => s.favoriteRoutes)
+  const tags = usePreferences((s) => s.favouriteTags)
+  const used = tagsInUse(tags)
+  // On the history entry, so Back from a stop returns to the hashtag, and it never enters a URL.
+  const picked = (useRouterLocation().state as { tag?: string } | null)?.tag
+  const tag = picked !== undefined && used.includes(picked) ? picked : null
+  const [held, setHeld] = useState<TaggedLine | null>(null)
+  const hold = (row: StopCardRow, stop: StopCardName) => setHeld(taggedLine(row, stop))
   // Which poles to ask about — a rule the screen needs *before* it has any data, which is why it is its
   // own kernel export. It skips a key the id grammar cannot read rather than guessing at it.
   const poleIds = favouritePoleIds(saved)
@@ -112,15 +124,16 @@ export function Home() {
   const resolved = places.flatMap((r) => (r.data ? [r.data] : []))
 
   // The whole screen's content, in one call.
-  const sections: HomeSections = homeView(
-    {
-      saved,
-      places: resolved,
-      nearby: board.data ?? [],
-      ...(ready ? { at: { lat: ready.lat, lng: ready.lng } } : {}),
-    },
-    { locale, now, policy },
-  )
+  const input = {
+    saved,
+    places: resolved,
+    nearby: board.data ?? [],
+    ...(ready ? { at: { lat: ready.lat, lng: ready.lng } } : {}),
+    tags,
+  }
+  const opts = { locale, now, policy }
+  const sections: HomeSections = homeView(input, opts)
+  const tagged = tag === null ? null : tagView(input, tag, opts)
 
   const online = useOnline()
   const notice = feedNotice({
@@ -173,16 +186,16 @@ export function Home() {
    * written for on Route detail, arriving a second time on a second map.
    */
   const mapPlaces = useStableValue(
-    useMemo(
-      () =>
-        [...sections.catch, ...sections.saved, ...sections.nearby].map((card) => ({
-          id: card.stopId,
-          location: card.location,
-          name: card.name.label,
-          saved: card.rows.length > 0,
-        })),
-      [sections],
-    ),
+    useMemo(() => {
+      const chosen = tagged && new Set(tagged.map((it) => it.location))
+      return [...sections.catch, ...sections.saved, ...sections.nearby].map((card) => ({
+        id: card.stopId,
+        location: card.location,
+        name: card.name.label,
+        saved: card.rows.length > 0,
+        ...(chosen && !chosen.has(card.location) ? { dimmed: true } : {}),
+      }))
+    }, [sections, tagged]),
   )
 
   /**
@@ -207,11 +220,18 @@ export function Home() {
    * standing — so a frame that cut them off would be framing the answer without the question. The rule
    * that decides *how* (a box, a point, or leave it alone) is `mapIntent`'s and is corpus-pinned; this
    * only says what there is.
+   *
+   * Under a hashtag it is that hashtag's places alone: home may be 12 km from where the rider stands.
    */
+  const everything = tagged === null || tagged.length === 0
   const intent = mapIntent(
     {
-      frame: mapPlaces.map((place) => place.location),
-      ...(rider.fix === undefined ? {} : { rider: { lat: rider.fix.lat, lng: rider.fix.lng } }),
+      frame: everything
+        ? mapPlaces.map((place) => place.location)
+        : tagged.map((it) => it.location),
+      ...(rider.fix === undefined || !everything
+        ? {}
+        : { rider: { lat: rider.fix.lat, lng: rider.fix.lng } }),
     },
     { zooms: mapProvider },
   )
@@ -220,8 +240,11 @@ export function Home() {
   useMapIntent(HOME_PATH, intent, { bottom: sheetFraction, top: CARD_INSET_FRACTION })
 
   const openPlace = (stopId: string) => navigate(`/stop/${encodeURIComponent(stopId)}`)
-  const openRoute = ({ routeId, stopId }: { routeId: string; stopId: string }) =>
-    navigate(`/route/${encodeURIComponent(routeId)}?stop=${encodeURIComponent(stopId)}`)
+  /** A badge several lines share names no route, and opens the stop instead. */
+  const openRoute = ({ routeId, stopId }: { routeId?: string; stopId: string }) =>
+    routeId === undefined
+      ? openPlace(stopId)
+      : navigate(`/route/${encodeURIComponent(routeId)}?stop=${encodeURIComponent(stopId)}`)
 
   const section = (key: PlainMessageKey, list: HomeCard[]) =>
     list.length === 0 ? null : (
@@ -236,6 +259,7 @@ export function Home() {
               locale={locale}
               onPress={() => openPlace(card.stopId)}
               onRoutePress={openRoute}
+              onRouteHold={(row) => hold(row, card.name)}
             />
             {/*
               **The strip sits 14 px under the last row, not 30.** `StopCard` is a self-contained card
@@ -269,7 +293,35 @@ export function Home() {
    * eleven states another level deep would have buried the branch order, and that order is identity
    * (`home.spec.json` declares it). What changed is where this is drawn, not what it draws.
    */
-  const body = (
+  const placesPending = places.some((r) => r.isPending)
+  const body = tagged ? (
+    <>
+      <FeedNotice notice={notice} />
+      {/* A place still on its way is not a hashtag with nothing on it. */}
+      {tagged.length === 0 ? (
+        placesPending ? (
+          <StopCardSkeleton rows={3} />
+        ) : (
+          <p className="m-0 px-4 pt-4 text-body text-muted">
+            {errors[0]?.message ?? t(locale, 'tagNone')}
+          </p>
+        )
+      ) : (
+        <div className="px-4 py-2">
+          {tagged.map(({ row, stop }) => (
+            <RouteRow
+              key={row.favourite}
+              row={row}
+              stop={stop}
+              locale={locale}
+              onPress={openRoute}
+              onHold={() => hold(row, stop)}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  ) : (
     <>
       {/* `denied` — we asked and were told no, so the control says "try again". The saved half is
             unaffected and follows below, which is the difference this board makes. */}
@@ -332,6 +384,9 @@ export function Home() {
           <FeedNotice notice={notice} />
           {section('homeCatchIt', sections.catch)}
           {section('homeSaved', sections.saved)}
+          {shouldHintTags(saved, tags) ? (
+            <p className="m-0 px-4 py-3 text-label text-muted">{t(locale, 'tagHint')}</p>
+          ) : null}
           {section('homeAround', sections.nearby)}
           {/* `noSaved` — a full board and one line explaining what saving does. Not an empty state:
                 the rider is standing next to six stops. */}
@@ -406,6 +461,17 @@ export function Home() {
         label={t(locale, 'homeTitle')}
         initial={DEFAULT_DETENT}
         onDetentChange={(d) => setSheetFraction(d.fraction)}
+        pinned={
+          used.length > 0 ? (
+            <TagFilter
+              tags={used}
+              chosen={tag}
+              onChoose={(next) =>
+                navigate('.', { replace: true, state: next === null ? null : { tag: next } })
+              }
+            />
+          ) : null
+        }
       >
         {/*
           **No visible heading, and the sheet already carries the accessible one.** `DraggableSheet`
@@ -419,6 +485,7 @@ export function Home() {
         */}
         {body}
       </DraggableSheet>
+      {held ? <TagSheet line={held} onClose={() => setHeld(null)} /> : null}
     </main>
   )
 }

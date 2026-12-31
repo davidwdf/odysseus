@@ -49,6 +49,21 @@
       "text": {
         "message": "homeTitle"
       }
+    },
+    {
+      "name": "tagFilter",
+      "when": "filter",
+      "why": "No hashtag is in use, so there is nothing to choose between.",
+      "invariant": "\"Everything\" first, then the hashtags in use, in the kernel’s order (`tagsInUse`). Which one is chosen is announced and not only coloured.",
+      "each": "filter",
+      "of": [
+        {
+          "name": "tagChoice",
+          "text": {
+            "field": "label"
+          }
+        }
+      ]
     }
   ],
   "states": {
@@ -135,6 +150,14 @@
                 }
               }
             ]
+          },
+          {
+            "name": "tagHint",
+            "when": "tagHint",
+            "why": "Only with a few routes saved and no hashtag on any of them: before that there is nothing to sort, and after it the rider knows.",
+            "text": {
+              "message": "tagHint"
+            }
           },
           {
             "name": "aroundHeading",
@@ -226,6 +249,14 @@
                 }
               }
             ]
+          },
+          {
+            "name": "tagHint",
+            "when": "tagHint",
+            "why": "Only with a few routes saved and no hashtag on any of them: before that there is nothing to sort, and after it the rider knows.",
+            "text": {
+              "message": "tagHint"
+            }
           }
         ]
       }
@@ -421,6 +452,14 @@
                 }
               }
             ]
+          },
+          {
+            "name": "tagHint",
+            "when": "tagHint",
+            "why": "Only with a few routes saved and no hashtag on any of them: before that there is nothing to sort, and after it the rider knows.",
+            "text": {
+              "message": "tagHint"
+            }
           }
         ]
       }
@@ -647,6 +686,14 @@
             ]
           },
           {
+            "name": "tagHint",
+            "when": "tagHint",
+            "why": "Only with a few routes saved and no hashtag on any of them: before that there is nothing to sort, and after it the rider knows.",
+            "text": {
+              "message": "tagHint"
+            }
+          },
+          {
             "name": "aroundHeading",
             "text": {
               "message": "homeAround"
@@ -683,6 +730,177 @@
                   "args": {
                     "n": "chipsMore"
                   }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "tagged": {
+      "must": "The routes with that hashtag, soonest first wherever they are, each saying its stop; and a map that shows where they are.",
+      "mustNot": "The three sections, or a route left out for being far away. An empty list while a place has still to answer: that is not a hashtag with nothing on it.",
+      "enforcement": {
+        "shows": [
+          {
+            "name": "feedNotice",
+            "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
+            "oneOf": "notice.kind",
+            "cases": {
+              "none": [],
+              "lastUpdated": [
+                {
+                  "name": "feedLastUpdated",
+                  "invariant": "An **absolute** time, from the corpus-pinned `formatClock`. ADR-008 prefers it to a fabricated relative one: *\"2 minutes ago\"* ages while nothing re-renders, which is the same dishonesty as a client-side countdown, and it is the reading’s own operator clock (`dataTimestamp`) rather than when we fetched it.",
+                  "text": {
+                    "message": "feedLastUpdated",
+                    "args": {
+                      "time": "notice.at"
+                    }
+                  }
+                }
+              ],
+              "offline": [
+                {
+                  "name": "feedOffline",
+                  "invariant": "Said only where the platform reports **no network**, which is evidence; a platform that reports a network merely has no evidence against one — `true` is `true` behind a captive portal, the ordinary MTR-station case — and the `unreachable` arm is what covers that.",
+                  "text": {
+                    "message": "feedOffline"
+                  }
+                }
+              ],
+              "unreachable": [
+                {
+                  "name": "feedUnreachable",
+                  "invariant": "A failure that reached **us**: our own edge answered and said no, or the request never arrived. It is not an upstream board’s refusal, which the rows and cards say for themselves.",
+                  "text": {
+                    "message": "feedUnreachable"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "taggedRows",
+            "each": "tagged",
+            "of": [
+              {
+                "name": "routeNo",
+                "invariant": "The whole id when it cannot be parsed, so an unreadable id still shows the rider something rather than an empty chip.",
+                "text": {
+                  "field": "routeNo"
+                }
+              },
+              {
+                "name": "savedFlag",
+                "when": "saved",
+                "why": "Only on a row the rider saved at this pole — `savedRows` stamps it, by construction (ADR-042). Absent on every discovery row, which is most of Home.",
+                "text": {
+                  "message": "saved"
+                }
+              },
+              {
+                "name": "headlineArrow",
+                "when": "headline",
+                "why": "No arrow without a destination to point at.",
+                "text": {
+                  "literal": "→",
+                  "why": "The renderer supplies the glyph; the kernel supplies only the destination. It is a direction marker rather than a word, so it is not in the catalogue and needs no translation."
+                }
+              },
+              {
+                "name": "headline",
+                "when": "headline",
+                "why": "The feed gave neither a destination nor a remark to stand in for one.",
+                "text": {
+                  "field": "headline"
+                }
+              },
+              {
+                "name": "remark",
+                "when": "remark",
+                "why": "Absent when the remark is already standing in as the headline, so the same words never appear twice in one row.",
+                "text": {
+                  "field": "remark.text"
+                }
+              },
+              {
+                "name": "stop",
+                "text": {
+                  "field": "stop.label"
+                }
+              },
+              {
+                "name": "catchBand",
+                "when": "catch",
+                "why": "Absent on every screen but Home, and on Home absent unless a walk could be measured against a live figure — a bus that can no longer be made carries no band, so a rider is never shown one they were told they would catch.",
+                "oneOf": "catch",
+                "cases": {
+                  "tight": [
+                    {
+                      "name": "leaveNow",
+                      "text": {
+                        "message": "homeLeaveNow"
+                      }
+                    }
+                  ],
+                  "comfortable": []
+                }
+              },
+              {
+                "name": "eta",
+                "invariant": "Tabular figures, and no client-side countdown — the value changes only when fresh data arrives (ADR-008). A `label.kind` with no case here is a hard failure rather than a silent skip, so growing the union goes red instead of quietly dropping the readout.",
+                "oneOf": "label.kind",
+                "cases": {
+                  "mins": [
+                    {
+                      "name": "etaValue",
+                      "text": {
+                        "field": "label.value"
+                      }
+                    },
+                    {
+                      "name": "etaUnit",
+                      "text": {
+                        "field": "label.unit"
+                      }
+                    }
+                  ],
+                  "due": [
+                    {
+                      "name": "etaDue",
+                      "text": {
+                        "field": "label.label"
+                      }
+                    }
+                  ],
+                  "departed": [
+                    {
+                      "name": "etaDeparted",
+                      "text": {
+                        "literal": "—",
+                        "why": "An em dash, not a word: the reading exists but names a moment already past, and inventing \"gone\" would be a claim the feed did not make (ADR-008)."
+                      }
+                    }
+                  ],
+                  "headway": [
+                    {
+                      "name": "etaHeadway",
+                      "invariant": "The **published timetable**, where there is no live reading at all — composed by `formatHeadway`, en-dash range and spacing included. Drawn small and muted rather than as a figure, because it is the *Static* honesty tier (docs/09) and must not read as a bus that has been seen. Reached only by a **saved** route today (WP6-4b): `stopCardView` builds its rows from readings and `etaLabelParts` cannot return this arm, so on Nearby it is unreachable by construction.",
+                      "text": {
+                        "field": "label.text"
+                      }
+                    }
+                  ],
+                  "none": [
+                    {
+                      "name": "etaNone",
+                      "text": {
+                        "literal": "—",
+                        "why": "Neither a reading nor a published frequency. The same dash as `departed` and a different fact — which is why they are separate arms rather than one: a renderer that folded them would lose the ability to say anything else about either later."
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -775,6 +993,14 @@
             ]
           },
           {
+            "name": "tagHint",
+            "when": "tagHint",
+            "why": "Only with a few routes saved and no hashtag on any of them: before that there is nothing to sort, and after it the rider knows.",
+            "text": {
+              "message": "tagHint"
+            }
+          },
+          {
             "name": "aroundHeading",
             "text": {
               "message": "homeAround"
@@ -821,9 +1047,19 @@
   },
   "interactions": [
     {
+      "target": "tagFilter",
+      "goes": "Nowhere: it narrows this screen to one hashtag, or back to everything. Coming back from a stop returns to the hashtag that was chosen.",
+      "optional": true
+    },
+    {
       "target": "savedCards",
       "goes": "StopRow’s own targets — place detail from a card’s heading, and the route from a row. A chip in the strip beneath goes to the same place a saved row does, which is why the strip is a new *source* of this navigation rather than a new destination.",
       "note": "Declared once, in `StopRow`’s spec. A screen that named the same destinations again would be a second declaration of them."
+    },
+    {
+      "target": "savedCards",
+      "goes": "the hashtags of a saved row, when the row is held",
+      "note": "A hold is not something a keyboard or a screen reader can do, so each renderer also gives the row an ordinary control or action for it. The route’s stop sheet offers the same hashtags."
     },
     {
       "target": "moreLines",

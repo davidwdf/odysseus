@@ -79,6 +79,21 @@
           }
         },
         {
+          "name": "tags",
+          "when": "tagLabels",
+          "why": "Only a saved row the rider has put a hashtag on (ADR-197). Most rows have none.",
+          "invariant": "The rider’s own words with a `#` before each, which is the renderer’s to add. Quieter than the destination: a hashtag is how a rider files a route, not where the bus goes.",
+          "each": "tagLabels",
+          "of": [
+            {
+              "name": "tag",
+              "text": {
+                "field": "label"
+              }
+            }
+          ]
+        },
+        {
           "name": "catchBand",
           "when": "catch",
           "why": "Absent on every screen but Home, and on Home absent unless a walk could be measured against a live figure — a bus that can no longer be made carries no band, so a rider is never shown one they were told they would catch.",

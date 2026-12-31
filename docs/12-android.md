@@ -118,13 +118,19 @@ navigation, and each screen lays a sheet over it (`Sheet.kt`): full, half, or lo
   left. Home aims again when the rider reaches another part of town, not at every step.
 - Material's `Scaffold` and `Surface` swallow touches, so these screens use `UnderHeader` instead and the map
   beneath still pans.
-- A stop's page marks each pole in its company's colour. Where a company has several there, dots like a die's tell them
-  apart, in the order of the poles' codes, and the same mark stands by the heading in the list
-  (`stop-detail#placeDetailView`). Not numerals: on a route a number already means the order of the stops.
-- Pins that would overlap are spread apart, so a pin can stand a little off its pole when zoomed out.
+- Home has one row of buttons: Near you, Saved, and the rider's hashtags. Near you is `home#nearView`: the next saved bus
+  they can still catch, then places by distance, their own lines first. A place never moves because a bus came closer.
+  Home asks for times at the saved poles and at the nearest place only.
+- A stop's page writes each pole's code on its pin, `ST512` (`MapPin.code`). Citybus and minibus poles have none, nor
+  does one KMB pole in eight: those get a plain pin in the company's colour. The pole whose buses are at the top of the
+  list is larger on the map, so there the list scrolls at half height, and the handle lifts the sheet.
+- Pins that would overlap are spread apart, each with a line to its true spot.
 - The star saves a route at a stop; hashtags sort what is saved (ADR-197). Hold a saved route on Home to tag it.
 
 ## The route page is one drawing
+
+The header is the channel in small (`Journey.kt`): a square for each terminus, where it starts above where it ends. When
+the direction turns, the names trade places. Search results use the same mark.
 
 The channel down the list and the line on the map are the same thing, `RouteLine.kt`, laid out two ways. `RouteShape`
 cuts the road at the stops, so a place on it is told in stops: 3.5 is halfway from the fourth to the fifth.
@@ -151,7 +157,7 @@ Operators' colours stay fixed. Times say how near they are by colour and weight,
 
 ## The app module
 
-One `Activity`; a `ViewModel` per screen in `ViewModels.kt`; live polling in `Live.kt`; location and connectivity in
+One `Activity`; a `ViewModel` per screen in `ViewModels.kt`; live polling in `Live.kt`; location, compass and connectivity in
 `Device.kt`; favourites and the look in DataStore (`FavouriteStore.kt`, `Look.kt`); screens under `ui/`. Android 11 is the minimum, because
 Android 10 does not trust the root certificate KMB's API uses.
 

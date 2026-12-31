@@ -3,6 +3,22 @@
 <!-- Generated from packages/i18n/src/catalogue.ts — do not edit. Re-run `strings:emit` in packages/i18n. Locale: en. -->
 <plist version="1.0">
 <dict>
+	<key>homeElsewhere</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d saved elsewhere</string>
+			<key>other</key>
+			<string>%d saved elsewhere</string>
+		</dict>
+	</dict>
 	<key>stopCount</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

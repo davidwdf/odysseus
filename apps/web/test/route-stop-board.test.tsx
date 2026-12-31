@@ -34,6 +34,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RouteStopSheet } from '../src/components/RouteStopSheet'
+import { usePreferences } from '../src/lib/preferences'
 
 const LOCALE = 'en' as const
 
@@ -356,6 +357,7 @@ describe('the sheet’s four arms, in order', () => {
     arrivals: RouteStopArrival[]
     incomplete: boolean
     loading: boolean
+    onClose?: () => void
   }): string {
     root = createRoot(container)
     act(() => {
@@ -465,5 +467,36 @@ describe('the sheet’s four arms, in order', () => {
       expect(text).toContain(t(LOCALE, 'viewStop'))
       act(() => root?.unmount())
     }
+  })
+
+  it('offers hashtags once the route is saved, and stays open for them', () => {
+    const onClose = vi.fn()
+    usePreferences.setState({ favoriteRoutes: [], favouriteTags: [] })
+    render({ arrivals: [], incomplete: false, loading: false, onClose })
+    const press = (label: string) =>
+      act(() => {
+        const found = [...container.querySelectorAll('button')].find((b) =>
+          b.textContent?.includes(label),
+        )
+        if (!found) throw new Error(`no ${label}`)
+        found.click()
+      })
+    const idea = `#${t(LOCALE, 'tagIdeaWork')}`
+    expect(container.textContent).not.toContain(idea)
+
+    press(t(LOCALE, 'addFavorite'))
+    press(idea)
+    const [saved] = usePreferences.getState().favoriteRoutes
+    expect(usePreferences.getState().favouriteTags).toEqual([`${saved}${idea}`])
+    act(() => void vi.advanceTimersByTime(1000))
+    expect(
+      onClose,
+      'saving closed the sheet before a hashtag could be chosen',
+    ).not.toHaveBeenCalled()
+
+    press(t(LOCALE, 'removeFavorite'))
+    expect(usePreferences.getState().favouriteTags).toEqual([])
+    act(() => void vi.advanceTimersByTime(1000))
+    expect(onClose).toHaveBeenCalled()
   })
 })

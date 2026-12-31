@@ -51,6 +51,7 @@ export function DraggableSheet({
   labelVisible = false,
   fallbackName,
   onContentScroll,
+  pinned,
   scrollerRef,
 }: {
   children: ReactNode
@@ -90,6 +91,8 @@ export function DraggableSheet({
    * top" is a state a rider can reach deliberately, where "scrolled a bit" is not.
    */
   onContentScroll?: (scrollTop: number) => void
+  /** Stays above the content while it scrolls. */
+  pinned?: ReactNode
   /** The scroll container, for a screen that has to measure it — see `SheetScroll`'s own note. */
   scrollerRef?: RefObject<HTMLElement | null>
 }) {
@@ -215,6 +218,7 @@ export function DraggableSheet({
           {label}
         </h2>
       ) : null}
+      {pinned}
       {/* The body fades where its content passes under the handle, and only once it has something above
           it to fade — `SheetScroll` is the scroll container, and the two are one component so that this
           sheet and the modal one cannot disagree about it. */}

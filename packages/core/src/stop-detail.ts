@@ -44,7 +44,7 @@ import {
   type TimetabledService,
 } from './service-hours'
 import { displayName, type StopCardName } from './stop-card'
-import { poleFlagCode, poleNameKey } from './stop-name'
+import { isFlagCode, poleFlagCode, poleNameKey } from './stop-name'
 import type { LatLng, Locale, OperatorId, ResolvedClientPolicy, StopDetail } from './types'
 
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
@@ -660,8 +660,6 @@ export interface PlaceGroup {
    * Composed here rather than in a renderer because the separators are the composition (ADR-080).
    */
   heading: string
-  /** The mark on its pin. See `MapPin.mark`. */
-  mark?: number
   /** The pole's own name, where *that* is what tells this kerb from its sibling (ADR-080 tier 2). */
   distinctName?: string
   /** Set where nothing can tell two adjacent poles apart, so the app says so rather than staying silent. */
@@ -869,13 +867,11 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
           const cue = cues.get(member.id)
           const side = cue?.octant === undefined ? '' : ` · ${labels.side(cue.octant)}`
           const walk = poleDistance.get(member.id)
-          const mark = pins.find((pin) => pin.ids.includes(member.id))?.mark
           return {
             poleId: member.id,
             // The side is **appended, never substituted**: it earns its place only where two poles print
             // the same heading, so most places read exactly as they always have.
             heading: `${poleHeading(member, locale, labels)}${side}`,
-            ...(mark === undefined ? {} : { mark }),
             ...(cue?.name === undefined ? {} : { distinctName: cue.name }),
             crowded: cue?.crowded === true,
             ...(walk === undefined ? {} : { walk: formatWalk(walk, locale) }),
@@ -994,7 +990,10 @@ function placePins(
             operator: members[0]?.operator,
           },
         ]
-  return markPins(mergeCoincidentPins(points))
+  return mergeCoincidentPins(points).map((pin) => {
+    const codes = pin.label?.split(' · ').every(isFlagCode) === true
+    return codes ? { ...pin, code: pin.label as string } : pin
+  })
 }
 
 /**
@@ -1103,20 +1102,10 @@ export interface MapPin {
   /** The folded poles' labels, joined — "TN511 · TN510". Absent when none of them had one. */
   label?: string
   /**
-   * Which of its company's pins this is, from 1 in the order of their codes, so the heading and the map
-   * can carry one mark. Absent where the company has only one: the livery already tells it apart.
+   * What to write on the pin: the code on the pole, "ST512". Absent where the pole has none, which is every Citybus
+   * and minibus stop and one KMB stop in eight, and where what it prints is a name ("Macao Ferry").
    */
-  mark?: number
-}
-
-/** Numbers each company's pins where it has more than one. The order never depends on the rider. */
-function markPins(pins: MapPin[]): MapPin[] {
-  const order = (pin: MapPin) => `${pin.label ?? ''}|${pin.ids[0]}`
-  return pins.map((pin) => {
-    const alike = pins.filter((other) => other.operator === pin.operator).map(order)
-    if (alike.length < 2) return pin
-    return { ...pin, mark: alike.sort().indexOf(order(pin)) + 1 }
-  })
+  code?: string
 }
 
 /**

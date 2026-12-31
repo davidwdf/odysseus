@@ -83,6 +83,7 @@ import hk.nextbus.kernel.SearchKeypad
 import hk.nextbus.kernel.SearchList
 import hk.nextbus.kernel.SearchMode
 import hk.nextbus.kernel.SearchRouteRow
+import hk.nextbus.kernel.isCircular
 import hk.nextbus.kernel.SearchSource
 import hk.nextbus.kernel.SearchStopRow
 import hk.nextbus.kernel.SearchView
@@ -317,16 +318,10 @@ private fun RouteResult(route: SearchRouteRow, first: Boolean, last: Boolean, on
                 Text(it, Modifier.padding(top = 2.dp), colorScheme.onSurfaceVariant, style = typography.bodySmall)
             }
         }
-        Column(Modifier.weight(1f)) {
-            Text(
-                route.origin,
-                color = colorScheme.onSurfaceVariant,
-                style = typography.bodySmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text("→ ${route.destination}", style = typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+        Journey(
+            route.origin, route.destination, isCircular(route.destination), Modifier.weight(1f),
+            from = typography.bodySmall, to = typography.bodyLarge,
+        )
     }
 
 /**

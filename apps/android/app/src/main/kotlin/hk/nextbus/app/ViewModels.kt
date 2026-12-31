@@ -42,14 +42,18 @@ data class HomeState(
     val around: List<BoardPlace>? = null,
     val saved: List<String>? = null,
     val found: List<StopDetail>? = null,
-    /** Of the saved poles only: the places around are shown as badges, without times. */
+    /** The nearest place, where the rider's position is precise enough to say which that is. */
+    val nearest: StopDetail? = null,
+    /** Of the saved poles and the nearest place's. The other places are shown as badges, without times. */
     val times: PoleTimes = PoleTimes(),
 ) {
-    val places: List<StopDetail> = found.orEmpty().map { place ->
+    val places: List<StopDetail> = found.orEmpty().map(::timed)
+
+    val board: StopDetail? = nearest?.let(::timed)
+
+    private fun timed(place: StopDetail): StopDetail {
         val poles = place.stop.poleIds
-        applyLiveEtasToStopDetail(
-            place, times.upcoming, times.board.failed.filter { it.stopId in poles },
-        )
+        return applyLiveEtasToStopDetail(place, times.upcoming, times.board.failed.filter { it.stopId in poles })
     }
 }
 
@@ -72,7 +76,8 @@ class HomeViewModel(
                 if (access != LocationAccess.NONE && on) follow(access)
             }
         }
-        saved.collectLatest(::times)
+        combine(saved, current.map { it.nearest }.distinctUntilChanged(), ::Pair)
+            .collectLatest { (keys, nearest) -> times(keys, nearest) }
     }
 
     /** The rider may have answered the permission dialog, or been to the settings and back. */
@@ -87,14 +92,20 @@ class HomeViewModel(
             .distinctUntilChanged()
             .collectLatest { at ->
                 val around = nearby(at)
-                current.update { it.copy(around = around) }
+                val nearest = around.firstOrNull()?.stop?.id?.takeIf { access == LocationAccess.PRECISE }
+                current.update { it.copy(around = around, nearest = it.nearest?.takeIf { place -> place.stop.id == nearest }) }
+                if (nearest != null && current.value.nearest == null) {
+                    val place = stops(listOf(nearest)).firstOrNull()
+                    current.update { it.copy(nearest = place) }
+                }
             }
     }
 
-    private suspend fun times(keys: List<String>) {
-        // Only the saved poles: a row's time comes off its own pole's board and no other.
-        val poles = favouritePoleIds(keys)
-        val found = stops(poles)
+    private suspend fun times(keys: List<String>, nearest: StopDetail?) {
+        // A row's time comes off its own pole's board and no other.
+        val saved = favouritePoleIds(keys)
+        val poles = (saved + nearest?.stop?.poleIds.orEmpty()).distinct()
+        val found = stops(saved)
         current.update { it.copy(saved = keys, found = found, times = it.times.asking(poles, clock())) }
         if (poles.isEmpty()) return
         online.polling { watch(poles) }.collect { live ->

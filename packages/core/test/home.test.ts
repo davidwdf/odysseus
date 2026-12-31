@@ -5,6 +5,8 @@ import {
   type HomeInput,
   type HomeSections,
   homeView,
+  type NearView,
+  nearView,
   type TaggedRow,
   tagView,
 } from '../src/home'
@@ -22,6 +24,7 @@ type Args = {
   now: string
   at?: LatLng
   tags?: string[]
+  board?: StopDetail
 }
 
 const cases = () => specCases<Args, HomeSections>(corpus, 'homeView')
@@ -32,6 +35,7 @@ const input = (a: Args): HomeInput => ({
   nearby: a.nearby,
   ...(a.at ? { at: a.at } : {}),
   ...(a.tags ? { tags: a.tags } : {}),
+  ...(a.board ? { board: a.board } : {}),
 })
 const options = (a: Args): StopCardOptions => ({ locale: a.locale, now: Date.parse(a.now) })
 const run = (a: Args): HomeSections => homeView(input(a), options(a))
@@ -58,7 +62,7 @@ describe('home#homeView', () => {
   it('never puts a route in both a card’s rows and its chips', () => {
     for (const c of cases()) {
       for (const card of every(run(c.args))) {
-        const rows = new Set(card.rows.map((r) => r.routeId))
+        const rows = new Set<string | undefined>(card.rows.map((r) => r.routeId))
         for (const chip of card.chips) {
           expect(
             rows.has(chip.routeId),
@@ -114,8 +118,16 @@ describe('home#homeView', () => {
   })
 })
 
+describe('home#nearView', () => {
+  for (const c of specCases<Args, NearView>(corpus, 'nearView')) {
+    it(c.name, () => {
+      expect(nearView(input(c.args), options(c.args))).toEqual(c.expect)
+    })
+  }
+})
+
 describe('home#tagView', () => {
-  for (const c of specCases<Args & { tag: string }, TaggedRow[]>(corpus, 'tagView')) {
+  for (const c of specCases<Args & { tag?: string }, TaggedRow[]>(corpus, 'tagView')) {
     it(c.name, () => {
       expect(tagView(input(c.args), c.args.tag, options(c.args))).toEqual(c.expect)
     })

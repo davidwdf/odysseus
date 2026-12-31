@@ -80,19 +80,20 @@ fun departureAxis(
     }.sortedBy { it.second }
     if (placed.size < AXIS_MIN_DEPARTURES) return null
 
-    // Every bus gets an equal slot above it, and what is left over follows the clock.
-    val instants = placed.map { it.second }.toSet()
-    val marks = (instants + 0L + windowSec).sorted()
-    val slotted = instants.count { it > 0 }
-    val slot = if (slotted == 0) 0.0 else AXIS_PACKED.toDouble() / slotted
+    // Every bus gets an equal slot above it, even two due in the same second, and what is left over follows
+    // the clock. A bus at the top has nothing above it.
+    val lead = if (placed.first().second > 0) 1 else 0
+    val beats = List(lead) { 0L } + placed.map { it.second } + windowSec
+    val slotted = placed.size - 1 + lead
+    val slot = AXIS_PACKED.toDouble() / slotted
     val free = 1000 - slot * slotted
-    val at = marks.zipWithNext().runningFold(0.0) { held, (from, to) ->
+    val at = (1..beats.lastIndex).runningFold(0.0) { held, i ->
         // Summed in the corpus's order: a position can land on exactly half.
-        held + ((if (to in instants) slot else 0.0) + free * (to - from) / windowSec)
+        held + ((if (i - lead < placed.size) slot else 0.0) + free * (beats[i] - beats[i - 1]) / windowSec)
     }
     fun positionOf(seconds: Long): Int {
-        val i = marks.indexOfFirst { seconds <= it }.coerceAtLeast(1)
-        val (from, to) = marks[i - 1] to marks[i]
+        val i = (1..beats.lastIndex).first { seconds <= beats[it] }
+        val (from, to) = beats[i - 1] to beats[i]
         return jsRound(at[i - 1] + (seconds - from).toDouble() / (to - from) * (at[i] - at[i - 1])).toInt()
     }
 
@@ -108,7 +109,7 @@ fun departureAxis(
         windowMin = windowMin,
         ticks = ticks,
         stretched = ticks.any { it.stretched },
-        tokens = placed.map { (row, seconds) ->
+        tokens = placed.mapIndexed { i, (row, seconds) ->
             val arrival = row.arrivalIso!!
             DepartureToken(
                 routeId = row.routeId,
@@ -122,7 +123,7 @@ fun departureAxis(
                 seconds = seconds,
                 label = etaLabelParts(arrival, now, locale),
                 urgency = etaUrgency(arrival, now),
-                at = positionOf(seconds),
+                at = jsRound(at[i + lead]).toInt(),
             )
         },
     )

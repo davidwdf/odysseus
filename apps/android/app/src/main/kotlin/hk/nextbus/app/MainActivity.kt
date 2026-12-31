@@ -15,8 +15,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -47,6 +47,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import hk.nextbus.app.ui.Backdrop
+import hk.nextbus.app.ui.HelpScreen
 import hk.nextbus.app.ui.HomeScreen
 import hk.nextbus.app.ui.LocalChipTravel
 import hk.nextbus.app.ui.LocalOnTop
@@ -115,6 +116,9 @@ private data object Search : NavKey
 @Serializable
 private data object Preferences : NavKey
 
+@Serializable
+private data object Help : NavKey
+
 /** [from] is the pole the rider tapped, when they tapped one rather than the place. */
 @Serializable
 private data class Stop(val poleId: String, val from: String? = null) : NavKey
@@ -177,8 +181,9 @@ private fun NextBus(container: Container, asked: MutableState<RouteTap?>) {
                             }
                         }
                         entry<Preferences> {
-                            Opaque { SettingsScreen(container.look, container.location, container::clearRider, back) }
+                            Opaque { SettingsScreen(container.look, container.location, container::clearRider, { stack.add(Help) }, back) }
                         }
+                        entry<Help> { Opaque { HelpScreen(back) } }
                         entry<Stop> { key ->
                             OnTop(stack.last() == key) {
                                 StopScreen(

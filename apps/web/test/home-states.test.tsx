@@ -26,6 +26,8 @@ import {
   newestNearbyBoard,
   newestPlaceBoard,
   type StopDetail,
+  tagsInUse,
+  tagView,
 } from '@nextbus/core'
 import corpus from '@nextbus/core/spec/home.spec.json'
 import { CATALOGUE, type MessageKey, t } from '@nextbus/i18n'
@@ -41,6 +43,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { stubDialog } from './dialogShim'
 
 const LOCALE: Locale = 'en'
 
@@ -53,6 +56,7 @@ interface CorpusCase {
     locale: Locale
     now: string
     at?: { lat: number; lng: number }
+    tags?: string[]
   }
 }
 const CASES = corpus.groups.homeView.cases as unknown as CorpusCase[]
@@ -65,6 +69,7 @@ const FIXTURE: Record<string, string> = {
   noPosition: 'no-fix-is-the-saved-list-and-nothing-else',
   stale: 'a-saved-place-is-never-demoted-for-being-distant',
   offline: 'a-saved-place-is-never-demoted-for-being-distant',
+  tagged: 'a-saved-row-carries-its-hashtags',
 }
 
 function caseNamed(name: string): CorpusCase {
@@ -103,7 +108,7 @@ vi.mock('../src/adapters/datasource', () => ({
 }))
 
 const { Home } = await import('../src/screens/Home')
-const { usePreferences } = await import('../src/lib/preferences')
+const { shouldHintTags, usePreferences } = await import('../src/lib/preferences')
 
 // ── the harness ────────────────────────────────────────────────────────────────────────────────
 
@@ -137,12 +142,12 @@ function translate(key: string, args?: Record<string, unknown>): string {
   return read(LOCALE, key as MessageKey, args)
 }
 
-function mount(): RenderedTree {
+function mount(tag?: string): RenderedTree {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   root = createRoot(container)
   act(() => {
     root?.render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[{ pathname: '/', state: tag ? { tag } : null }]}>
         <QueryClientProvider client={client}>
           <Home />
         </QueryClientProvider>
@@ -160,8 +165,8 @@ function mount(): RenderedTree {
  * loading state needs its own condition, which is the lesson WP6-2 and WP6-3b each learnt once — *a
  * harness that looks at the wrong moment is indistinguishable from a renderer that is wrong.*
  */
-async function mountSettled(): Promise<RenderedTree> {
-  mount()
+async function mountSettled(tag?: string): Promise<RenderedTree> {
+  mount(tag)
   for (let attempt = 0; attempt < 20; attempt += 1) {
     if (!container.querySelector('.animate-pulse')) return readTree(container)
     await act(async () => {
@@ -198,14 +203,20 @@ function expectedView(
   c: CorpusCase,
   now: number,
   online: boolean,
-  { at, stale }: { at: boolean; stale: boolean },
+  { at, stale, tag }: { at: boolean; stale: boolean; tag?: string },
 ) {
+  const tags = c.args.tags ?? []
   const places = fromCorpus<StopDetail[]>(c.args.places)
   const nearby = fromCorpus<BoardPlace[]>(c.args.nearby)
-  const sections = homeView(
-    { saved: c.args.saved, places, nearby, ...(c.args.at ? { at: c.args.at } : {}) },
-    { locale: LOCALE, now, policy: CLIENT_POLICY_DEFAULTS },
-  )
+  const input = {
+    saved: c.args.saved,
+    places,
+    nearby,
+    ...(c.args.at ? { at: c.args.at } : {}),
+    tags,
+  }
+  const opts = { locale: LOCALE, now, policy: CLIENT_POLICY_DEFAULTS }
+  const sections = homeView(input, opts)
   const a = newestNearbyBoard(nearby)
   const b = newestPlaceBoard(places)
   return {
@@ -223,6 +234,18 @@ function expectedView(
             freshness: stale ? 'remembered' : 'live',
           },
         }),
+    // The filter's words, and whether hashtags are worth a sentence: the renderer's, over the kernel's tags.
+    ...(tags.length > 0
+      ? {
+          filter: ['Everything', ...tagsInUse(tags).map((it) => `#${it}`)].map((label) => ({
+            label,
+          })),
+        }
+      : {}),
+    tagHint: shouldHintTags(c.args.saved, tags),
+    ...(tag === undefined
+      ? {}
+      : { tagged: tagView(input, tag, opts).map(({ row, stop }) => ({ ...row, stop })) }),
     // The three sections, separately — the spec declares a heading immediately before *its own* board,
     // which is the shape of the screen. A flattened `cards` made the walker expect one list under two
     // headings and report the first place name where the second heading should be.
@@ -318,19 +341,27 @@ async function fixture(state: string): Promise<{ view: unknown; tree: RenderedTr
     c.args.at === undefined
       ? { status: 'undetermined' }
       : { ...READY(c.args.at), ...(state === 'stale' ? { stale: true } : {}) }
-  usePreferences.setState({ favoriteRoutes: [...c.args.saved] })
+  usePreferences.setState({ favoriteRoutes: [...c.args.saved], favouriteTags: c.args.tags ?? [] })
   board = () => Promise.resolve(nearby)
-  // Every saved pole of these fixtures resolves to the same place document: `getStop` promotes a member
-  // id to its place, which is the shape the corpus records.
-  stop = () => (places[0] ? Promise.resolve(places[0]) : Promise.reject(new Error('no place')))
+  // `getStop` promotes a member id to its place, which is the shape the corpus records.
+  stop = (id) => {
+    const place = places.find((p) => p.stop.id === id || p.stop.poleIds?.includes(id)) ?? places[0]
+    return place ? Promise.resolve(place) : Promise.reject(new Error('no place'))
+  }
+  const tag = state === 'tagged' ? 'work' : undefined
 
   return {
-    view: expectedView(c, now, online, { at: c.args.at !== undefined, stale: state === 'stale' }),
-    tree: await mountSettled(),
+    view: expectedView(c, now, online, {
+      at: c.args.at !== undefined,
+      stale: state === 'stale',
+      ...(tag ? { tag } : {}),
+    }),
+    tree: await mountSettled(tag),
   }
 }
 
 beforeEach(() => {
+  stubDialog()
   vi.restoreAllMocks()
   locationState = { status: 'loading' }
   board = () => Promise.resolve([])
@@ -339,7 +370,7 @@ beforeEach(() => {
   // Restored per test: `offline` redefines it, and a leaked `false` would add a sentence to every state
   // that ran after it — the sort of cross-test leak that reads as a renderer bug.
   setOnline(true)
-  usePreferences.setState({ favoriteRoutes: [] })
+  usePreferences.setState({ favoriteRoutes: [], favouriteTags: [] })
   document.body.innerHTML = '<div id="host"></div>'
   const host = document.getElementById('host')
   if (!host) throw new Error('unreachable: the host div was just written')
@@ -414,5 +445,77 @@ describe('apps/web conforms to Home’s published spec, state by state', () => {
       expect(rendered.tree.text).not.toContain(translate('favoritesEmpty'))
       expect(rendered.tree.text).not.toContain(translate('nearbyNone'))
     }
+  })
+
+  const pointer = (el: Element, type: string) =>
+    el.dispatchEvent(
+      new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, detail: 1 }),
+    )
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 520)))
+  const savedRow = () => {
+    const row = container.querySelector('svg.lucide-star')?.closest('button')
+    if (!row) throw new Error('no saved row is a button')
+    return row
+  }
+
+  it('says a saved row’s hashtags under its destination', async () => {
+    await fixture('tagged')
+    const under = (label: string) =>
+      [...container.querySelectorAll('button')].filter((b) => b.textContent?.includes(label))
+    // The filter alone: under a hashtag, a row says its stop.
+    expect(under('#work')).toHaveLength(1)
+    act(() => void pointer(under(translate('tagEverything'))[0] as Element, 'click'))
+    expect(under('#work').length).toBeGreaterThan(1)
+    expect(container.textContent).toContain(translate('homeCatchIt'))
+  })
+
+  it('opens the hashtags of a saved row that is held, and keeps them open when it is let go', async () => {
+    await fixture('content')
+    act(() => void pointer(savedRow(), 'pointerdown'))
+    await settle()
+    expect(container.querySelector('dialog')?.textContent).toContain('#work')
+    // The click that ends the hold lands on what is under the finger by then: the sheet's scrim.
+    const scrim = container.querySelector('.sheet-scrim') as Element
+    act(() => void pointer(scrim, 'click'))
+    await settle()
+    expect(container.querySelector('dialog'), 'letting go closed the sheet').not.toBeNull()
+    act(() => void pointer(scrim, 'pointerdown'))
+    act(() => void pointer(scrim, 'click'))
+    await settle()
+    expect(container.querySelector('dialog'), 'a tap outside no longer closes it').toBeNull()
+  })
+
+  it('does not take a scroll for a hold', async () => {
+    await fixture('content')
+    act(() => void pointer(savedRow(), 'pointerdown'))
+    act(() => void pointer(savedRow(), 'pointercancel'))
+    await settle()
+    expect(container.querySelector('dialog')).toBeNull()
+  })
+
+  it('gives a keyboard the same hashtags, and writes a new one', async () => {
+    await fixture('content')
+    const control = container.querySelector(`[aria-label^="${translate('tagEdit')}"]`)
+    act(() => void pointer(control as Element, 'click'))
+    const buttons = () => [...container.querySelectorAll('dialog button')]
+    const press = (label: string) =>
+      act(() => {
+        const found = buttons().find((b) => b.textContent === label)
+        if (!found) throw new Error(`no ${label}`)
+        pointer(found, 'click')
+      })
+    press('#work')
+    press(`+ ${translate('tagNew')}`)
+    const input = container.querySelector('dialog input') as HTMLInputElement
+    act(() => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+      set?.call(input, ' #Rainy  days ')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    press(translate('tagAdd'))
+    const tags = usePreferences.getState().favouriteTags
+    expect(tags.map((it) => it.slice(it.lastIndexOf('#')))).toEqual(['#work', '#Rainy days'])
+    // And the filter has appeared.
+    expect(container.textContent).toContain(translate('tagEverything'))
   })
 })

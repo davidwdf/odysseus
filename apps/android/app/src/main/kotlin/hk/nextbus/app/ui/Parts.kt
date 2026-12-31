@@ -166,7 +166,8 @@ val LocalChipTravel = staticCompositionLocalOf<SharedTransitionScope?> { null }
 /** Carries a route's chip from the tapped row into the route screen's header, and back. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun Modifier.travels(key: ChipKey): Modifier {
+fun Modifier.travels(key: ChipKey?): Modifier {
+    if (key == null) return this
     val travel = LocalChipTravel.current ?: return this
     return with(travel) {
         sharedBounds(
@@ -337,7 +338,8 @@ fun RouteLine(
     routeNo: String,
     destination: String?,
     remark: RemarkView?,
-    chip: ChipKey,
+    /** Null where the same row is on the screen twice: only one of them can carry its chip away. */
+    chip: ChipKey?,
     onClick: () -> Unit,
     first: Boolean,
     last: Boolean,
@@ -358,6 +360,28 @@ fun RouteLine(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
+    StarredChip(operator, routeNo, saved, Modifier.travels(chip), outline)
+    Column(Modifier.weight(1f)) {
+        if (destination != null) {
+            Text(destination, style = typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (remark != null) Remark(remark)
+        if (service != null) ServiceNote(service)
+        note()
+    }
+    time()
+}
+
+/** A route's chip, with the star on its corner once it is a favourite. */
+@Composable
+fun StarredChip(
+    operator: OperatorId,
+    routeNo: String,
+    saved: Boolean,
+    chip: Modifier = Modifier,
+    outline: Boolean = false,
+    small: Boolean = false,
+) {
     val star by starScale(saved)
     val (gold, rim) = colorScheme.primary to colorScheme.surfaceContainer
     val favourite = stringResource(R.string.saved)
@@ -369,17 +393,8 @@ fun RouteLine(
             }
             .then(if (saved) Modifier.semantics { contentDescription = favourite } else Modifier),
     ) {
-        RouteChip(operator, routeNo, Modifier.travels(chip), outline = outline)
+        RouteChip(operator, routeNo, chip, outline = outline, small = small)
     }
-    Column(Modifier.weight(1f)) {
-        if (destination != null) {
-            Text(destination, style = typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-        if (remark != null) Remark(remark)
-        if (service != null) ServiceNote(service)
-        note()
-    }
-    time()
 }
 
 @Composable
@@ -427,7 +442,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) = Text(
     style = typography.labelLarge,
 )
 
-/** A place on Home: the rider's own routes there with times, and every other route as a badge. */
+/** A place on Home: the rider's own routes there with times, and at the nearest place the next to leave. The rest are badges. */
 @Composable
 fun PlaceCard(
     card: HomeCard,
@@ -468,10 +483,10 @@ fun PlaceCard(
         }
     }
     if (card.incomplete && !covered) QuietLine(stringResource(R.string.etasUnavailable))
-    Badges(card, onRoute)
+    Badges(card, onStop, onRoute)
 }
 
-/** One of the rider's own routes. [stop] says where, on a list that is not kept by place. */
+/** A route with its next bus, the rider's own or not. [stop] says where, on a list that is not kept by place. */
 @Composable
 fun SavedLine(
     row: StopCardRow,
@@ -485,8 +500,8 @@ fun SavedLine(
     row.operator, row.routeNo, row.headline, row.remark, ChipKey(row.stopId, row.routeId),
     { onRoute(RouteTap(row.routeId, row.stopId, row.operator, row.routeNo)) },
     first, last,
-    saved = true,
-    held = stringResource(R.string.tagEdit) to onHold,
+    saved = row.saved == true,
+    held = if (row.favourite == null) null else stringResource(R.string.tagEdit) to onHold,
     note = {
         val leave = stringResource(R.string.homeLeaveNow).takeIf { row.catch == CatchBand.TIGHT }
         if (leave != null) {
@@ -496,8 +511,8 @@ fun SavedLine(
                 style = typography.bodySmall.copy(fontWeight = FontWeight.Bold),
             )
         }
-        val more = stop?.label ?: row.tags?.joinToString("  ") { "#$it" }
-        if (more != null) Text(more, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+        val more = (listOfNotNull(stop?.label) + row.tags.orEmpty().map { "#$it" }).joinToString("  ")
+        if (more.isNotEmpty()) Text(more, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
     },
 ) {
     val unasked = row.label is EtaLabelParts.None || row.label is EtaLabelParts.Headway
@@ -507,14 +522,16 @@ fun SavedLine(
 
 /** Routes by number alone, a few of them until the rider asks for the rest. */
 @Composable
-private fun Badges(card: HomeCard, onRoute: (RouteTap) -> Unit) {
+private fun Badges(card: HomeCard, onStop: () -> Unit, onRoute: (RouteTap) -> Unit) {
     if (card.chips.isEmpty()) return
     var open by rememberSaveable(card.stopId) { mutableStateOf(false) }
     FlowRow(Modifier.fillMaxWidth().padding(horizontal = Gutter), Arrangement.spacedBy(6.dp)) {
         (if (open) card.chips + card.moreChips else card.chips).forEach { chip ->
-            key(chip.stopId, chip.routeId) {
-                Badge({ onRoute(RouteTap(chip.routeId, chip.stopId, chip.operator, chip.routeNo)) }) {
-                    RouteChip(chip.operator, chip.routeNo, Modifier.travels(ChipKey(chip.stopId, chip.routeId)), typography.labelMedium, small = true)
+            key(chip.operator, chip.routeNo) {
+                val route = chip.routeId
+                Badge({ if (route == null) onStop() else onRoute(RouteTap(route, chip.stopId, chip.operator, chip.routeNo)) }) {
+                    val travels = if (route == null) Modifier else Modifier.travels(ChipKey(chip.stopId, route))
+                    RouteChip(chip.operator, chip.routeNo, travels, typography.labelMedium, small = true)
                 }
             }
         }

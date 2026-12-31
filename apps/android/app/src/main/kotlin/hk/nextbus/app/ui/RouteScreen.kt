@@ -1,7 +1,9 @@
 package hk.nextbus.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -151,7 +153,7 @@ fun RouteScreen(
     val density = LocalDensity.current.density
     UnderHeader({
         Header(
-            view.header, tap, notice, sheet.detent != Detent.FULL, { sheet.opened },
+            view.header, rememberTurn(found.route.id), tap, notice, sheet.detent != Detent.FULL, { sheet.opened },
             { scope.launch { sheet.go(if (sheet.detent == Detent.FULL) Detent.HALF else Detent.FULL, density) } },
             onBack, model::reverse,
         )
@@ -177,7 +179,7 @@ fun RouteScreen(
             onClose = { tappedStop = null },
         )
     }
-    tappedFact?.let { FactSheet(it, view, found.route.service) { tappedFact = null } }
+    tappedFact?.let { FactSheet(it, view, found.route.service, board.now) { tappedFact = null } }
 }
 
 /** How close the map comes to the rider's stop: near enough to see the bus come round the last corner. */
@@ -398,6 +400,7 @@ private fun HeaderChip(tap: RouteTap, operator: OperatorId, routeNo: String, mod
 @Composable
 private fun Header(
     header: RouteJourneyHeader,
+    turn: Turn,
     tap: RouteTap,
     notice: FeedNotice,
     mapped: Boolean,
@@ -433,7 +436,8 @@ private fun Header(
             ) {
                 HeaderChip(tap, header.operator, header.routeNo)
                 var asked by remember { mutableIntStateOf(0) }
-                Column(
+                Journey(
+                    header.origin, header.destination, header.circular,
                     Modifier
                         .weight(1f)
                         .padding(start = 10.dp, top = 5.dp, bottom = 6.dp)
@@ -442,10 +446,9 @@ private fun Header(
                             heading()
                             contentDescription = header.label
                         },
-                ) {
-                    Marquee(header.origin, typography.bodyMedium, asked, colorScheme.onSurfaceVariant)
-                    Marquee(header.collapsedLabel, typography.titleMedium, asked)
-                }
+                    turn,
+                    asked = asked,
+                )
             }
             Row(Modifier.floats(moved, CircleShape)) {
                 val map = stringResource(R.string.routePathLabel)
@@ -460,7 +463,8 @@ private fun Header(
                 if (header.reverseId != null) {
                     val label = stringResource(R.string.reverseDirection)
                     IconButton(onReverse, Modifier.semantics { contentDescription = label }) {
-                        Glyph(R.drawable.ic_swap, colorScheme.onSurface, 22.dp)
+                        val round by animateFloatAsState(turn.turns * 180f, spring(0.6f, Spring.StiffnessLow))
+                        Glyph(R.drawable.ic_swap, colorScheme.onSurface, 22.dp, Modifier.graphicsLayer { rotationZ = round })
                     }
                 }
             }

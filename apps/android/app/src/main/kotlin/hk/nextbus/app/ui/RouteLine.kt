@@ -404,7 +404,7 @@ private fun DrawScope.buses(
 }
 
 /** [radius] is half the width, whatever the shape. */
-private fun stopShape(kind: StopMarkerKind, centre: Offset, radius: Float) = Path().apply {
+fun stopShape(kind: StopMarkerKind, centre: Offset, radius: Float) = Path().apply {
     when (kind) {
         StopMarkerKind.TERMINUS -> addRoundRect(RoundRect(Rect(centre, radius), CornerRadius(radius * 0.62f)))
         StopMarkerKind.STOP -> addOval(Rect(centre, radius))

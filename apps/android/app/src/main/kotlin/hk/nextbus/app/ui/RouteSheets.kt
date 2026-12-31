@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -46,7 +48,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import hk.nextbus.app.R
@@ -121,7 +125,7 @@ fun StopSheet(
                 style = typography.bodySmall,
                 fontWeight = FontWeight.Bold,
             )
-            Text(header.collapsedLabel, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+            Towards(header.destination, header.circular)
         }
         val fares = stopFares(row.fare, header.routeNo)
         Row(
@@ -240,12 +244,13 @@ fun FactSheet(
     fact: RouteFactKey,
     view: RouteDetailView,
     service: RouteServiceInfo?,
+    now: Long,
     onClose: () -> Unit,
 ) {
     val locale = appLocale()
     val resources = LocalResources.current
-    val sheet = remember(fact, view, locale) {
-        routeFactSheet(fact, view, service, RouteFactSheetOptions(locale, resources.factLabels()))
+    val sheet = remember(fact, view, now, locale) {
+        routeFactSheet(fact, view, service, RouteFactSheetOptions(locale, resources.factLabels(), now))
     }
     Sheet(onClose) {
         Column(Modifier.padding(horizontal = 24.dp), Arrangement.spacedBy(14.dp)) {
@@ -267,13 +272,42 @@ fun FactSheet(
 }
 
 @Composable
-private fun Pair(start: @Composable () -> Unit, end: @Composable () -> Unit) = Row(
-    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+private fun Pair(start: @Composable () -> Unit, marked: Boolean = false, end: @Composable () -> Unit) = Row(
+    Modifier
+        .fillMaxWidth()
+        .semantics(mergeDescendants = true) {}
+        .then(if (marked) Modifier.beside(12.dp).background(colorScheme.surfaceContainerHighest, RoundedCornerShape(Radius.md)).padding(horizontal = 12.dp, vertical = 8.dp) else Modifier),
     Arrangement.spacedBy(16.dp),
     Alignment.CenterVertically,
 ) {
     Box(Modifier.weight(1f)) { start() }
     end()
+}
+
+/** Wider than its place by [by] on each side, so what is in it still lines up with the rows around it. */
+private fun Modifier.beside(by: Dp) = layout { measurable, limits ->
+    val out = by.roundToPx()
+    val placed = measurable.measure(limits.offset(horizontal = 2 * out))
+    layout(placed.width - 2 * out, placed.height) { placed.place(-out, 0) }
+}
+
+/** [content], and the word for it where it is the day or the hour the rider is in. */
+@Composable
+private fun Current(word: Int?, content: @Composable () -> Unit) = FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+    itemVerticalAlignment = Alignment.CenterVertically,
+) {
+    content()
+    if (word != null) {
+        Text(
+            stringResource(word),
+            Modifier.background(colorScheme.primary, CircleShape).padding(horizontal = 8.dp, vertical = 2.dp),
+            color = colorScheme.onPrimary,
+            style = typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+            maxLines = 1,
+        )
+    }
 }
 
 @Composable
@@ -311,8 +345,14 @@ private fun Frequencies(sheet: RouteFactSheetView.Freq) {
     Note(stringResource(R.string.freqNote))
     sheet.days.forEach { day ->
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(day.day, style = typography.labelLarge)
-            day.bands.forEach { band -> Pair({ Quiet(band.hours) }) { band.headway?.let { Quiet(it) } } }
+            Current(R.string.today.takeIf { day.today == true }) { Text(day.day, style = typography.labelLarge) }
+            day.bands.forEach { band ->
+                val now = band.now == true
+                Pair(
+                    { Current(R.string.now.takeIf { now }) { if (now) Body(band.hours) else Quiet(band.hours) } },
+                    marked = now,
+                ) { band.headway?.let { if (now) Body(it) else Quiet(it) } }
+            }
         }
     }
     sheet.headway?.let { Body(it) }
@@ -321,7 +361,7 @@ private fun Frequencies(sheet: RouteFactSheetView.Freq) {
 @Composable
 private fun Hours(sheet: RouteFactSheetView.Hours) {
     sheet.days.forEach { day ->
-        Pair({ Body(day.day) }) {
+        Pair({ Current(R.string.today.takeIf { day.today == true }) { Body(day.day) } }, marked = day.today == true) {
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 LabelledTime(R.string.firstBus, day.first)
                 LabelledTime(R.string.lastBus, day.last)
