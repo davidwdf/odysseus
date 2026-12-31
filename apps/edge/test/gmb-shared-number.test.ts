@@ -51,6 +51,7 @@ const dataset = {
   }),
   cells: async () => [],
   searchIndex: async () => ({ routes: [], stops: [] }),
+  holidays: async () => [],
 } as unknown as DatasetSource
 
 const board = (route_id: number, timestamp: string) => ({

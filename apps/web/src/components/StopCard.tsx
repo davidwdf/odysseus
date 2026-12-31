@@ -1,10 +1,11 @@
-import type { Locale, StopCardRow, StopCardView } from '@nextbus/core'
-import { t } from '@nextbus/i18n'
+import type { CatchBand, Locale, StopCardRow, StopCardView } from '@nextbus/core'
+import { type PlainMessageKey, t } from '@nextbus/i18n'
 import { ChevronRight, MapPin } from 'lucide-react'
 import { BearingArrow } from './BearingArrow'
 import { EtaBadge } from './EtaBadge'
 import { RemarkTag } from './RemarkTag'
 import { RouteChip } from './RouteChip'
+import { SavedFlag } from './SavedFlag'
 import { StopName } from './StopName'
 
 // **This component derives nothing**, and neither does its RN twin (`components/StopRow.tsx`). Both
@@ -16,11 +17,71 @@ import { StopName } from './StopName'
 // renderers would agree only until someone edited one of them. `scripts/check-no-derivation.mjs`
 // fails the build on the shapes that would signal it.
 
+/**
+ * What each catchability band says, and the answer for one of them is **nothing**.
+ *
+ * The client half of ADR-192 decision 4, and the same shape as `EtaBadge`'s `TONE`: the kernel names the
+ * band, this maps the name to what this platform shows for it. What must never live here is the
+ * arithmetic that picks the band — that is `arrival − walk`, it happens once, in `homeView`.
+ *
+ * `comfortable` is deliberately silent. A marker on every catchable row is a marker that says nothing;
+ * the one worth printing is the one that changes what a rider does in the next few seconds.
+ */
+const CATCH_LABEL: Record<CatchBand, PlainMessageKey | null> = {
+  comfortable: null,
+  tight: 'homeLeaveNow',
+}
+
 /** One route's row: chip, "→ destination", and the next-ETA badge. */
-function RouteRow({ row, onPress }: { row: StopCardRow; onPress?: (row: StopCardRow) => void }) {
+function RouteRow({
+  row,
+  locale,
+  onPress,
+}: {
+  row: StopCardRow
+  locale: Locale
+  onPress?: (row: StopCardRow) => void
+}) {
+  // Absent on every screen but Home, where it is absent too unless the bus can only just be made.
+  const catchLabel = row.catch === undefined ? null : CATCH_LABEL[row.catch]
   const content = (
-    <div className="flex flex-1 items-center gap-2.5">
-      <RouteChip operator={row.operator} routeNo={row.routeNo} />
+    // **`min-w-0` on BOTH flex levels, and the outer one is the whole bug.** `truncate` cannot shrink a
+    // flex item whose `min-width` is `auto` — the default — so this row grew to its content width and
+    // the card grew with it: a 420 px viewport rendering a 566 px row, with the destination clipped and
+    // the ETA pushed clean off the right edge. The inner `min-w-0` was already here and could do nothing,
+    // because it was measured against a parent that had already inflated.
+    //
+    // `PlaceRow` and `Search` both have it on both levels; this file had it on one. Three spellings of one
+    // layout, and the one that was wrong is the one used by *two* screens — Nearby and Favourites.
+    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+      {/* **The saved flag sits on the badge**, which is what `docs/07` has wanted since 2026-05 and what
+          the owner asked for directly: "saved" reads as a property of *that route*, and the row's right
+          edge belongs to the ETA alone. The halo is `--bg` because a card sits on the page background;
+          see `SavedFlag` for why that is the caller's choice.
+          `relative` on a wrapper rather than on the chip so `RouteChip` stays a chip — a component that
+          grew a positioning context for one caller's decoration is a component with a second job. */}
+      <span className="relative shrink-0">
+        <RouteChip operator={row.operator} routeNo={row.routeNo} />
+        {row.saved ? (
+          <>
+            <span className="-top-1.5 -right-1.5 absolute">
+              <SavedFlag halo="bg" />
+            </span>
+            {/*
+              **The flag is a drawing; this is what a screen reader hears.** `SavedFlag` is `aria-hidden`
+              with no text node, deliberately — a projection compares text, and a word inside it would
+              appear in every row's projection on one renderer only (ADR-093's bus-token trap). So the
+              row announces it instead, which is where the fact belongs: *this route, the one you
+              saved*, rather than a nameless graphic beside it.
+
+              `sr-only` rather than an `aria-label` on the row, because the row's name is composed by the
+              browser from its contents and a label would **replace** all of it — the number, the
+              destination and the time — with one word.
+            */}
+            <span className="sr-only">{t(locale, 'saved')}</span>
+          </>
+        ) : null}
+      </span>
       <div className="min-w-0 flex-1">
         {row.headline ? (
           <div className="truncate text-body text-text">
@@ -35,6 +96,9 @@ function RouteRow({ row, onPress }: { row: StopCardRow; onPress?: (row: StopCard
   const inner = (
     <>
       {content}
+      {catchLabel === null ? null : (
+        <span className="shrink-0 text-label text-warning">{t(locale, catchLabel)}</span>
+      )}
       <EtaBadge label={row.label} urgency={row.urgency} />
     </>
   )
@@ -117,7 +181,12 @@ export function StopCard({
       )}
       <div className="mt-2">
         {view.rows.map((row) => (
-          <RouteRow key={`${row.stopId} ${row.routeId}`} row={row} onPress={onRoutePress} />
+          <RouteRow
+            key={`${row.stopId} ${row.routeId}`}
+            row={row}
+            locale={locale}
+            onPress={onRoutePress}
+          />
         ))}
         {/* **A boarding point that would not answer** (ADR-077). Rendered *below* the rows, because the
             readings that did arrive are true and this is a statement about the ones that are missing —

@@ -2,6 +2,7 @@ import {
   applyLiveEtasToRouteDetail,
   displayName,
   type LatLng,
+  mapIntent,
   nearestIndex,
   type RouteDetail as RouteDetailPayload,
   type RouteDetailView,
@@ -19,6 +20,7 @@ import { ClockFading, CreditCard, type LucideIcon, MapPin, Repeat, Star } from '
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { dataSource } from '../adapters/datasource'
+import { mapProvider } from '../adapters/mapProvider'
 import { DirectionSwapIcon } from '../components/DirectionSwapIcon'
 import { FeedNotice, feedNotice } from '../components/FeedNotice'
 import { JourneyLines } from '../components/JourneyLines'
@@ -37,8 +39,10 @@ import { useRiderPosition } from '../hooks/useRiderPosition'
 import { useRoutePath } from '../hooks/useRoutePath'
 import { usePreferences } from '../lib/preferences'
 import { useStableValue } from '../lib/useStableValue'
+import { useMapIntent, useSharedMap } from '../map/MapSurface'
 import { useLocale } from '../providers/LocaleProvider'
 import { BackButton } from '../shell/BackButton'
+import { ROUTE_PATH } from '../shell/destinations'
 import { RouteContextCard } from './route/RouteContextCard'
 
 /**
@@ -165,6 +169,36 @@ export function RouteDetail() {
    * *renderings* on this screen read the same answer.
    */
   const markers = useMemo(() => routeMarkers(stopPoints), [stopPoints])
+
+  /**
+   * Everything that has to be inside the frame: the stops **and** the drawn line, as one array.
+   *
+   * Their union rather than either alone — a line that leaves the road to follow a flyover reaches past
+   * its own stops, and stops on a route whose geometry never arrived are all there is. `useStableValue`
+   * for the reason every array handed to the camera needs it: this is rebuilt on every live round, and
+   * an array that is merely *equal* would re-frame the map every thirty seconds and discard the rider's
+   * pan on a clock.
+   */
+  const mapFrame = useStableValue(
+    useMemo(
+      () => [
+        ...stopPoints.map((p) => p.location),
+        ...(routePath.data?.path ?? []).flatMap((c) =>
+          c.length === 2 && typeof c[0] === 'number' && typeof c[1] === 'number'
+            ? // GeoJSON is `[lng, lat]`, the reverse of `LatLng` everywhere else — the one place the two
+              // orders meet, and the schema documents it.
+              [{ lat: c[1], lng: c[0] }]
+            : [],
+        ),
+      ],
+      [stopPoints, routePath.data?.path],
+    ),
+  )
+  /** What the camera is on, so a focus never zooms the rider *out*. Absent until the map reports one. */
+  const sharedMap = useSharedMap()
+  const zoomNow = sharedMap?.getZoom()
+  /** Whether this screen's camera has been placed once — `RouteMap`'s `flown` ref, one level up. */
+  const placedRef = useRef(false)
 
   /**
    * The rider's own position, for the map's mark (M5).
@@ -322,7 +356,22 @@ export function RouteDetail() {
    * rider tapping stop 1 to see it on the map got the card thrown back over the map instead. The flag
    * is the difference between "the list is at the top" and "the rider put it there".
    */
-  const programmaticScroll = useRef(false)
+  /**
+   * **When the last scroll this screen caused itself was**, as a deadline rather than a flag.
+   *
+   * It was a boolean consumed by one event, on the reasoning that `scrollIntoView` is a single jump. That
+   * holds for a tap on a stop and does not hold for a direction flip, where the list is replaced *and*
+   * scrolled and the sheet's own scroller clamps its offset to the new content — three events, of which
+   * the flag swallowed one. A short window is the honest shape: it says *nothing in the next quarter
+   * second is the rider*, which is what was meant.
+   */
+  const programmaticScroll = useRef(0)
+  // A `useCallback` with no dependencies rather than a plain function: two effects call it, and a fresh
+  // identity each render would make it a dependency that changes every time — which is how an effect that
+  // should run on a flip ends up running on every keystroke.
+  const markProgrammaticScroll = useCallback(() => {
+    programmaticScroll.current = Date.now() + PROGRAMMATIC_SCROLL_MS
+  }, [])
   /**
    * How much of the map the sheet is covering, as a fraction — the camera's `padding`.
    *
@@ -333,19 +382,48 @@ export function RouteDetail() {
   const [sheetFraction, setSheetFraction] = useState(
     () => resolveDetent(ROUTE_DETENTS, DEFAULT_DETENT).fraction,
   )
-  const focusStop = useCallback((index: number) => {
-    setFocusedIndex(index)
-    // The scroll below is OURS, and the header must not read it as the rider returning to the top.
-    // Tapping the first stop lands the list at zero as a side effect, and without this the card
-    // sprang open at the exact moment the rider was asking to look at the map instead.
-    programmaticScroll.current = true
-    // `nearest`, not `start`. The map sits **above** the list in one scrolling page, so scrolling a row
-    // to the top would push the map — the thing the rider just tapped — off the screen to show them the
-    // row it was already about. `nearest` does nothing when the row is visible and moves the minimum
-    // when it is not. (The mockup had no such tension: it split the screen into a map pane and a list
-    // pane that scrolled independently. This layout is a single column, and that is the trade.)
-    rows.current.get(index)?.scrollIntoView({ block: 'nearest' })
-  }, [])
+  /**
+   * **What the shared map should be showing** (ADR-189) — the route, or the stop the rider tapped.
+   *
+   * The frame is the stops *and* the drawn line, as one array, because what has to be visible is their
+   * union and neither alone is it: a line that leaves the road to follow a flyover reaches past its own
+   * stops. `mapIntent` decides the rest, including the thing that used to be two effects arguing — a
+   * focus outranks the frame, and it cuts on the first placement and flies afterwards, because a rider
+   * who opened this screen *from* a stop has not asked to go anywhere.
+   */
+  const focusedAt = focusedIndex === undefined ? undefined : stopPoints[focusedIndex]?.location
+  const intent = mapIntent(
+    {
+      frame: mapFrame,
+      ...(focusedAt === undefined ? {} : { focus: focusedAt }),
+    },
+    {
+      zooms: mapProvider,
+      ...(zoomNow === undefined ? {} : { currentZoom: zoomNow }),
+      // The first *focus* on this screen is a placement rather than a movement; every later one is a
+      // flight. `placed` is the fact `RouteMap` kept in a `flown` ref, hoisted to where the camera is.
+      placed: placedRef.current,
+    },
+  )
+  placedRef.current = placedRef.current || intent.kind !== 'hold'
+  useMapIntent(ROUTE_PATH, intent, { bottom: sheetFraction, top: CHROME_INSET_FRACTION })
+
+  const focusStop = useCallback(
+    (index: number) => {
+      setFocusedIndex(index)
+      // The scroll below is OURS, and the header must not read it as the rider returning to the top.
+      // Tapping the first stop lands the list at zero as a side effect, and without this the card
+      // sprang open at the exact moment the rider was asking to look at the map instead.
+      markProgrammaticScroll()
+      // `nearest`, not `start`. The map sits **above** the list in one scrolling page, so scrolling a row
+      // to the top would push the map — the thing the rider just tapped — off the screen to show them the
+      // row it was already about. `nearest` does nothing when the row is visible and moves the minimum
+      // when it is not. (The mockup had no such tension: it split the screen into a map pane and a list
+      // pane that scrolled independently. This layout is a single column, and that is the trade.)
+      rows.current.get(index)?.scrollIntoView({ block: 'nearest' })
+    },
+    [markProgrammaticScroll],
+  )
 
   /**
    * A row tap. §8d: it **focuses the stop on the map and does nothing else** — the actions moved to the
@@ -470,8 +548,13 @@ export function RouteDetail() {
     // *this is where you are* — and splitting them is how the list and the map end up disagreeing on
     // the first frame.
     setFocusedIndex(hereIndex)
+    // **Marked programmatic, which it was not until now** — and the symptom was the owner's: flipping
+    // direction navigated, this effect scrolled the new boarding row into view, and the scroll it caused
+    // read as *the rider has started reading* and collapsed the card. The swap animation then played
+    // inside a header that was already an island, which is to say invisibly.
+    markProgrammaticScroll()
     row.scrollIntoView({ block: 'start' })
-  }, [hereIndex, stopCount, id])
+  }, [hereIndex, stopCount, id, markProgrammaticScroll])
 
   const openStop = (row: RouteStopRowView) =>
     navigate(`/stop/${encodeURIComponent(row.stopId)}?pole=${encodeURIComponent(row.stopId)}`)
@@ -568,63 +651,80 @@ export function RouteDetail() {
      * to three heights without the document's own scroll fighting it, and it is why the sticky-map
      * workaround this replaces is gone — there is no page scroll left to be sticky against.
      */
-    <main className="fixed inset-0 overflow-hidden bg-bg">
+    /*
+      **`pointer-events-none`, and it is the map's drag rather than a style** (ADR-190).
+
+      This element is `fixed inset-0` and transparent, so it covers the whole viewport and — until this
+      class — swallowed every pointer event before it could reach the map underneath. The map looked
+      perfect and could not be panned, zoomed or tapped at all. Invisible to the eye, invisible to jsdom
+      (which hit-tests nothing) and invisible to a projection; found by dragging in headless Chrome.
+
+      Everything inside that a rider touches takes its events back with `pointer-events-auto` —
+      `DraggableSheet` and `BackButton` do it themselves, because neither is ever not interactive.
+    */
+    <main className="pointer-events-none fixed inset-0 overflow-hidden">
       {/* The chrome, in flow and first — see the note above. The back control does not wait for the payload,
           deliberately, so a rider can leave a screen that is still loading. */}
-      <BackButton />
+      {/* One back control, always in the same place. It goes **flat** while the context card is open,
+          because the card's first row is this control's own box and it is then standing on glass —
+          ADR-170. Not a second button inside the card: one component, one navigation rule. */}
+      <BackButton flat={!chromeCollapsed} />
       {/* Round 4's context card, in place of the collapsing header (`proposals/06 §8`, ADR-156).
           `CollapsingHeader` is still Place detail's and is untouched — the two screens stop being one
           family here on purpose, because only this one has a map underneath to get out of the way of. */}
       {view ? (
-        <RouteContextCard
-          header={view.header}
-          facts={factsStrip}
-          collapsed={chromeCollapsed}
-          expandLabel={t(locale, 'routeShowDetails')}
-          collapseLabel={t(locale, 'routeHideDetails')}
-          onCollapse={() => setChromeCollapsed(true)}
-          onExpand={() => setChromeCollapsed(false)}
-          journey={
-            /* Origin small and muted above, destination larger below — two nodes, which is what
+        // Wrapped rather than given a class: `RouteContextCard` is shared, and a map-backed screen's
+        // pointer-transparency (ADR-190) is this screen's problem rather than that component's.
+        <div className="pointer-events-auto">
+          <RouteContextCard
+            header={view.header}
+            facts={factsStrip}
+            collapsed={chromeCollapsed}
+            expandLabel={t(locale, 'routeShowDetails')}
+            collapseLabel={t(locale, 'routeHideDetails')}
+            onCollapse={() => setChromeCollapsed(true)}
+            onExpand={() => setChromeCollapsed(false)}
+            journey={
+              /* Origin small and muted above, destination larger below — two nodes, which is what
                `route-detail.spec.json` declares and what one composed label would have collapsed into
                one. `JourneyLines` also owns the flip's lyrics-style swap, which is why the nonce goes
                here rather than to the card. */
-            <JourneyLines
-              origin={view.header.origin}
-              destination={view.header.destination}
-              circular={view.header.circular}
-              nonce={swapNonce}
-            />
-          }
-          swap={
-            /* A link rather than a button: the reverse direction has its own URL, so a rider can share
+              <JourneyLines
+                origin={view.header.origin}
+                destination={view.header.destination}
+                nonce={swapNonce}
+              />
+            }
+            swap={
+              /* A link rather than a button: the reverse direction has its own URL, so a rider can share
                or bookmark it and Back returns to this direction. Absent when there is nothing to flip
                to — `reverseId`'s presence *is* the answer (ADR-093 decision 6). */
-            view.header.reverseId !== undefined ? (
-              <Link
-                to={`/route/${encodeURIComponent(view.header.reverseId)}`}
-                // **Where the rider was standing, handed to the other direction.** The reverse route's
-                // kerbs are different ids, so `?stop=` cannot survive a flip and `hereIndex` comes back
-                // -1 — which is why flipping used to drop you at the top of a 40-stop list with nothing
-                // focused. Coordinates do survive: `geo#nearestIndex` finds the stop across the road.
-                //
-                // Router state, not a query parameter. It is a hand-off between two views rather than a
-                // fact about the URL, so a shared or reloaded link opens unfocused — the right behaviour
-                // for a cold arrival, and it keeps a shareable URL free of a position.
-                state={
-                  focusedIndex !== undefined && stopPoints[focusedIndex]
-                    ? { near: stopPoints[focusedIndex]?.location }
-                    : undefined
-                }
-                onClick={armFlip}
-                aria-label={t(locale, 'reverseDirection')}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-2 text-text no-underline active:opacity-70"
-              >
-                <DirectionSwapIcon nonce={swapNonce} />
-              </Link>
-            ) : null
-          }
-        />
+              view.header.reverseId !== undefined ? (
+                <Link
+                  to={`/route/${encodeURIComponent(view.header.reverseId)}`}
+                  // **Where the rider was standing, handed to the other direction.** The reverse route's
+                  // kerbs are different ids, so `?stop=` cannot survive a flip and `hereIndex` comes back
+                  // -1 — which is why flipping used to drop you at the top of a 40-stop list with nothing
+                  // focused. Coordinates do survive: `geo#nearestIndex` finds the stop across the road.
+                  //
+                  // Router state, not a query parameter. It is a hand-off between two views rather than a
+                  // fact about the URL, so a shared or reloaded link opens unfocused — the right behaviour
+                  // for a cold arrival, and it keeps a shareable URL free of a position.
+                  state={
+                    focusedIndex !== undefined && stopPoints[focusedIndex]
+                      ? { near: stopPoints[focusedIndex]?.location }
+                      : undefined
+                  }
+                  onClick={armFlip}
+                  aria-label={t(locale, 'reverseDirection')}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-2 text-text no-underline active:opacity-70"
+                >
+                  <DirectionSwapIcon nonce={swapNonce} />
+                </Link>
+              ) : null
+            }
+          />
+        </div>
       ) : null}
 
       {view ? (
@@ -669,8 +769,11 @@ export function RouteDetail() {
             rider={rider}
             visibleInset={{ bottom: sheetFraction, top: CHROME_INSET_FRACTION }}
             onInteract={() => setChromeCollapsed(true)}
-            controlLabels={{ locate: t(locale, 'mapShowMyLocation') }}
-            className="absolute inset-0"
+            // **Not `absolute inset-0` any anymore** (ADR-190). `RouteMap` owned the map when that was
+            // written; it is a painter now whose only DOM is the approximate-line caption, so a
+            // full-bleed transparent box was a sheet of glass over the map that nothing could see and
+            // nothing could drag through.
+            className="pointer-events-none absolute inset-x-0 bottom-0 px-4"
           />
 
           {/*
@@ -685,11 +788,9 @@ export function RouteDetail() {
             label={t(locale, 'routeStopsSheet')}
             initial={DEFAULT_DETENT}
             onContentScroll={(top) => {
-              if (programmaticScroll.current) {
-                // One event only: `scrollIntoView` is a single jump here, not a smooth animation.
-                programmaticScroll.current = false
-                return
-              }
+              // Inside the window this screen opened for its own scroll, nothing is the rider — see
+              // `programmaticScroll`.
+              if (Date.now() < programmaticScroll.current) return
               setChromeCollapsed(top > 0)
             }}
             onDetentChange={(d) => {
@@ -738,6 +839,10 @@ export function RouteDetail() {
             <RouteFactSheet
               sheet={routeFactSheet(factSheet, view, query.data?.route.service, {
                 locale,
+                // The rider's clock, so the frequency table can mark the band they are standing in and the
+                // hours table today's row (ADR-171). Read here in the render body, as every other clock on
+                // this screen is — the kernel is forbidden one of its own.
+                now: Date.now(),
                 labels: {
                   stopCount: (n) => t(locale, 'stopCount', { n }),
                   dayNames: t(locale, 'daysShort').split(','),
@@ -854,3 +959,10 @@ const DAY_LABEL: Record<
   daily: 'dayDaily',
   other: 'dayOther',
 }
+
+/**
+ * How long a scroll this screen started stays *its own*, in ms. Long enough to cover the burst a
+ * replaced list produces (the row scrolled into view, the scroller clamping to shorter content), short
+ * enough that a rider who flicks the list immediately afterwards is still heard.
+ */
+const PROGRAMMATIC_SCROLL_MS = 250

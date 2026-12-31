@@ -1,4 +1,5 @@
 import {
+  BoardPlaceSchema,
   EtaFailureSchema,
   EtaReportSchema,
   EtaSchema,
@@ -13,6 +14,7 @@ import {
 } from '@nextbus/contract'
 import eta from '@nextbus/core/spec/eta.spec.json'
 import favourites from '@nextbus/core/spec/favourites.spec.json'
+import home from '@nextbus/core/spec/home.spec.json'
 import live from '@nextbus/core/spec/live.spec.json'
 import routeDetail from '@nextbus/core/spec/route-detail.spec.json'
 import search from '@nextbus/core/spec/search.spec.json'
@@ -50,6 +52,8 @@ const WIRE_ARGS: Array<[unknown, string, Record<string, z.ZodType>]> = [
   [eta, 'newestNearbyBoard', { stops: NearbyStopSchema.array() }],
   [eta, 'newestPlaceBoard', { places: StopDetailSchema.array() }],
   [favourites, 'favouritesView', { places: StopDetailSchema.array() }],
+  [favourites, 'savedRows', { routes: StopDetailSchema.shape.routes }],
+  [home, 'homeView', { places: StopDetailSchema.array(), nearby: BoardPlaceSchema.array() }],
   [stopDetail, 'placeDetailView', { detail: StopDetailSchema }],
   [routeDetail, 'routeDetailView', { detail: RouteDetailSchema }],
   [routeDetail, 'routeFactSheet', { detail: RouteDetailSchema }],

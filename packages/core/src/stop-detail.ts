@@ -14,11 +14,13 @@
 // `poleSideOctants` takes the heading *text* for the same reason and returns an **octant, not a
 // word** — the rule is the kernel's, the word is `@nextbus/i18n`'s (ADR-054).
 
+import { type DepartureAxis, type DepartureInput, departureAxis } from './departures'
 import {
   type EtaReadout,
   etaLineKey,
   etaReadout,
   formatFrequency,
+  nextArrival,
   type RemarkView,
   remarkView,
 } from './eta'
@@ -31,7 +33,16 @@ import {
   haversineMeters,
   initialBearingDeg,
 } from './geo'
+import { formatFavoriteRouteKey } from './ids'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
+import {
+  nextServiceStart,
+  type ServiceLabels,
+  serviceNote,
+  servicePattern,
+  serviceStartText,
+  type TimetabledService,
+} from './service-hours'
 import { displayName, type StopCardName } from './stop-card'
 import { poleFlagCode, poleNameKey } from './stop-name'
 import type { LatLng, Locale, OperatorId, ResolvedClientPolicy, StopDetail } from './types'
@@ -99,6 +110,8 @@ export function boardingPoleId(
 export interface StopDetailLine extends StopDetailRoute {
   /** First seen first, so it does not move as buses depart. A star saved under any of them is this row's. */
   routeIds: string[]
+  /** The timetable of each of them, in the same order. */
+  services: (TimetabledService | undefined)[]
 }
 
 /**
@@ -122,11 +135,12 @@ export function dedupeRoutes(
     const key = `${line}|${boardingPoleId(r.stopId, members)}`
     const held = byKey.get(key)
     if (!held) {
-      byKey.set(key, { ...r, routeIds: [r.route.id] })
+      byKey.set(key, { ...r, routeIds: [r.route.id], services: [r.route.service] })
       continue
     }
     const routeIds = [...new Set([...held.routeIds, r.route.id])]
-    byKey.set(key, { ...(sooner(r, held) ? r : held), routeIds })
+    const services = [...held.services, r.route.service]
+    byKey.set(key, { ...(sooner(r, held) ? r : held), routeIds, services })
   }
   return [...byKey.values()]
 }
@@ -587,20 +601,44 @@ export interface PlaceDetailView {
   bearingDeg?: number
   /** True when this place has more than one boarding point, so the rows are grouped under headings. */
   grouped: boolean
+  /**
+   * **What is leaving here soon, from any kerb** — the screen's headline zone (`proposals/08` Q5, ADR-187).
+   *
+   * Absent where there is no axis to draw, which `departureAxis` decides and this view does not second-guess:
+   * fewer than `AXIS_MIN_DEPARTURES` readings inside the window. Absent is the common case at a quiet place
+   * and is not a failure — the grouped list below is the whole screen there, exactly as it was.
+   *
+   * It is the only view on this screen that **ignores kerb boundaries**, which is what earns it the space:
+   * `groups` exists precisely to respect them, so until now a rider at a three-kerb interchange who just
+   * wanted the next bus had to read three lists and merge them in their head.
+   */
+  axis?: DepartureAxis
+  /**
+   * The rider's own saved routes at this place, soonest first — the middle zone.
+   *
+   * Empty when they have saved nothing here, and **a subset of the rows below rather than a move**: the same
+   * bus appears in the axis, here, and under its kerb. That repetition is deliberate and is the accepted
+   * cost of the three-zone screen; hiding a row because it is drawn elsewhere is the silent filter ADR-008
+   * forbids, and a rider who cannot find a bus where they expect it has lost more than one who sees it twice.
+   */
+  saved: PlaceRouteRow[]
   /** The boarding points, in the order they are shown — never one with no rows left to show. */
   groups: PlaceGroup[]
-  /** Every row, in server order, for the ungrouped case. Empty when `grouped`. */
+  /** The rows that are running, in server order, for the ungrouped case. Empty when `grouped`. */
   rows: PlaceRouteRow[]
+  /**
+   * The lines the timetable says are not running now, from every boarding point, the next to start first.
+   * Drawn last, under one heading. Each has a `starts` readout, and is in neither `groups` nor `rows`.
+   */
+  notRunning: PlaceRouteRow[]
   /**
    * The map's pins: one per **physical spot**, already folded, labelled and coloured. Never empty.
    *
    * On the identity/idiom line this is the identity half of a map. *How* a pin is drawn — a dot, a
    * teardrop, an `MKAnnotationView` — is idiom; **which spots exist, what each is called, and which
    * poles each stands for** is a rule, and it was being decided in a renderer until WP6-3b. Two
-   * decisions in particular: the printed code a pin is labelled with falls back to the raw pole id
-   * (`poleFlagCode(name, locale) ?? rawId`), which is the *same* fallback `heading` uses — change one
-   * and at Prince Edward the heading reads `KMB · MK356` while the dot reads the raw id — and poles at
-   * one coordinate fold into a single pin (ADR-086). Neither is something a second renderer should
+   * decisions in particular: a pin is labelled with the printed code its `heading` carries, or with
+   * nothing, because an operator's internal number is on no pole and in no heading — and poles at one coordinate fold into a single pin (ADR-086). Neither is something a second renderer should
    * have to arrive at independently.
    */
   pins: MapPin[]
@@ -622,6 +660,8 @@ export interface PlaceGroup {
    * Composed here rather than in a renderer because the separators are the composition (ADR-080).
    */
   heading: string
+  /** The mark on its pin. See `MapPin.mark`. */
+  mark?: number
   /** The pole's own name, where *that* is what tells this kerb from its sibling (ADR-080 tier 2). */
   distinctName?: string
   /** Set where nothing can tell two adjacent poles apart, so the app says so rather than staying silent. */
@@ -644,9 +684,33 @@ export interface PlaceRouteRow {
   /** "Causeway Bay", title-cased. */
   destination: string
   remark?: RemarkView
+  /** When it runs, if not all day and every day: "Nights only", "Mon – Fri". `night` picks the icon. */
+  service?: { night: boolean; text: string }
   /**
-   * What the right-hand side says, and it is a three-way choice rather than an optional reading: a live
-   * arrival, else the timetable's own frequency, else a dash. The middle case is the one a renderer would
+   * Whether the rider saved *this line at this kerb* — `formatFavoriteRouteKey(stopId, routeId)`, which is
+   * why both halves are on the row. It selects the saved zone and marks the token on the axis.
+   *
+   * **Absent rather than `false` when the caller passed no saved set**, and the distinction is load-bearing:
+   * a screen that has not yet read the rider's list must not draw every row as unsaved, which is a claim,
+   * where "we were not told" is not. Favourites and Home pass one; a corpus row that omits it is pinning the
+   * un-told case on purpose.
+   */
+  saved?: boolean
+  /**
+   * The boarding point's printed code — `MK511` — and **only on a row that has been lifted out of its
+   * group**, which today means the saved zone at a merged place.
+   *
+   * Absent everywhere else, and that is its design rather than an omission. A row sitting under its own
+   * kerb heading has already been told which kerb it is at, and repeating the code on every row would be
+   * that heading said twice. A row in the saved zone has *not* been told: that zone ignores kerb
+   * boundaries exactly as the axis above it does, and at a five-kerb interchange a reading with no kerb
+   * is a rider who knows a bus is due and not where to stand for it.
+   */
+  kerb?: string
+  /**
+   * What the right-hand side says, and it is a choice rather than an optional reading: a live arrival,
+   * else when the line next sets off if it is not running, else the timetable's own frequency, else a dash.
+   * The middle cases are the ones a renderer would
    * forget — a route with no reading but a published headway is not a route with nothing to say.
    */
   readout: PlaceRowReadout
@@ -654,6 +718,7 @@ export interface PlaceRouteRow {
 
 export type PlaceRowReadout =
   | ({ kind: 'eta' } & EtaReadout)
+  | { kind: 'starts'; day: string; time: string }
   | { kind: 'headway'; text: string }
   | { kind: 'none' }
 
@@ -674,6 +739,7 @@ export interface PlaceDetailLabels {
   routeCount: (n: number) => string
   /** A compass side, by octant (0 = N, clockwise). Only asked for where a side is warranted. */
   side: (octant: number) => string
+  service: ServiceLabels
 }
 
 export interface PlaceDetailOptions {
@@ -686,6 +752,11 @@ export interface PlaceDetailOptions {
   here?: LatLng
   /** The pole the rider arrived from, which sorts its group first. May be a folded id. */
   arrivedFromPole?: string
+  /**
+   * The rider's saved keys, as `formatFavoriteRouteKey(stopId, routeId)` writes them. Absent means *not
+   * told* rather than *none saved* — see `PlaceRouteRow.saved`.
+   */
+  saved?: readonly string[]
 }
 
 /**
@@ -707,30 +778,33 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
     for (const m of members) poleDistance.set(m.id, haversineMeters(opts.here, m.location))
   const distances = [...poleDistance.values()]
 
+  const savedKeys = opts.saved === undefined ? undefined : new Set(opts.saved)
+
   const grouped = members.length > 1
-  const byPole = new Map<string, PlaceRouteRow[]>()
-  for (const route of routes) {
+  const all = routes.map((route) => {
     // Grouped by **boarding point**, not by raw pole: a row departing from a folded id belongs under the
     // member it was folded onto, and has no heading of its own to sit under (ADR-071).
-    const key = boardingPoleId(route.stopId, members)
-    byPole.set(key, [...(byPole.get(key) ?? []), placeRouteRow(route, locale, now, policy)])
-  }
+    const poleId = boardingPoleId(route.stopId, members)
+    // A bus on its way always wins over the timetable.
+    const arrivalIso = route.eta ? nextArrival(route.eta, now, policy.dueUnderSec) : undefined
+    const starts =
+      arrivalIso === undefined ? nextServiceStart(route.services, now, detail.holidays) : undefined
+    const row = placeRouteRow(route, starts, locale, now, policy, labels, savedKeys)
+    return { poleId, starts, arrivalIso, row }
+  })
+  const running = all.filter((r) => r.starts === undefined)
+  const poles = orderPoles(
+    members,
+    opts.arrivedFromPole === undefined ? undefined : boardingPoleId(opts.arrivedFromPole, members),
+    poleDistance,
+  )
 
   // Only the poles that still have rows, **carrying those rows with them**. A pole with nothing left after
   // `dedupeRoutes` is not part of the list a rider is choosing between — and a compass side printed to tell
   // a heading apart from one that is not on screen is noise, which is why `poleDistinctions` is asked about
   // exactly this set.
-  //
-  // A `flatMap` rather than a `filter` and a second lookup, and the reason is a coverage threshold doing its
-  // job: `filter` left `byPole.get(m.id) ?? []` at the render site with an **unreachable** `??` arm, because
-  // the filter had already guaranteed the entry. This shape has no dead branch — a pole with no entry takes
-  // the empty arm and is dropped here.
-  const shown = orderPoles(
-    members,
-    opts.arrivedFromPole === undefined ? undefined : boardingPoleId(opts.arrivedFromPole, members),
-    poleDistance,
-  ).flatMap((member) => {
-    const rows = byPole.get(member.id) ?? []
+  const shown = poles.flatMap((member) => {
+    const rows = running.filter((r) => r.poleId === member.id).map((r) => r.row)
     return rows.length === 0 ? [] : [{ member, rows }]
   })
 
@@ -741,6 +815,38 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
       heading: poleHeading(member, locale, labels),
       name: displayName(member.name[locale]).label,
     })),
+  )
+
+  // ── The two zones above the list (`proposals/08` Q5, ADR-187) ────────────────────────────────
+  //
+  // The kerb badge on a token is **only drawn where the place has more than one kerb**, and that is the
+  // same `grouped` the list below branches on rather than a second test of the same thing. At a one-kerb
+  // place the code would be identical on every token, which is a badge that distinguishes nothing while
+  // costing the width the destination needs.
+  const kerbCode = new Map<string, string>()
+  if (grouped)
+    for (const member of poles) {
+      // The same call the heading makes, so the two cannot drift.
+      const code = poleFlagCode(member.name, locale)
+      if (code !== undefined) kerbCode.set(member.id, code)
+    }
+
+  const pins = placePins(detail, members, locale)
+  const axis = departureAxis(
+    running.map(({ poleId, arrivalIso, row }): DepartureInput => {
+      const code = kerbCode.get(poleId)
+      return {
+        routeId: row.routeId,
+        stopId: row.stopId,
+        operator: row.operator,
+        routeNo: row.routeNo,
+        destination: row.destination,
+        ...(code === undefined ? {} : { kerb: code }),
+        ...(arrivalIso === undefined ? {} : { arrivalIso }),
+        ...(row.saved === undefined ? {} : { saved: row.saved }),
+      }
+    }),
+    { now, locale },
   )
 
   return {
@@ -763,11 +869,13 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
           const cue = cues.get(member.id)
           const side = cue?.octant === undefined ? '' : ` · ${labels.side(cue.octant)}`
           const walk = poleDistance.get(member.id)
+          const mark = pins.find((pin) => pin.ids.includes(member.id))?.mark
           return {
             poleId: member.id,
             // The side is **appended, never substituted**: it earns its place only where two poles print
             // the same heading, so most places read exactly as they always have.
             heading: `${poleHeading(member, locale, labels)}${side}`,
+            ...(mark === undefined ? {} : { mark }),
             ...(cue?.name === undefined ? {} : { distinctName: cue.name }),
             crowded: cue?.crowded === true,
             ...(walk === undefined ? {} : { walk: formatWalk(walk, locale) }),
@@ -775,12 +883,51 @@ export function placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): P
           }
         })
       : [],
-    rows: grouped ? [] : routes.map((route) => placeRouteRow(route, locale, now, policy)),
-    pins: placePins(detail, members, locale),
+    rows: grouped ? [] : running.map((r) => r.row),
+    notRunning: all
+      .flatMap(({ starts, row }) => (starts === undefined ? [] : [{ starts, row }]))
+      .sort((a, b) => a.starts - b.starts)
+      .map((r) => r.row),
+    ...(axis === undefined ? {} : { axis }),
+    // The kerb code is added here and not to the row below, where the heading has already said it.
+    saved: all
+      .filter((line) => line.row.saved === true)
+      .sort(bySoonest)
+      .map(({ poleId, row }) => {
+        const code = kerbCode.get(poleId)
+        return code === undefined ? row : { ...row, kerb: code }
+      }),
+    pins,
     // Presence, not length — the same argument `stopCardView` makes: a rider cannot act on the difference
     // between one refusing kerb and four.
     incomplete: (detail.failed ?? []).length > 0,
   }
+}
+
+/**
+ * Soonest first, for the saved zone: a live reading, then a published timetable, then a line that is not
+ * running, the next to start first, then the dashes. `savedRows` ranks a card's rows the same way (ADR-144).
+ */
+function bySoonest(a: SortableLine, b: SortableLine): number {
+  const x = a.arrivalIso ?? ''
+  const y = b.arrivalIso ?? ''
+  return (
+    lineRank(a) - lineRank(b) ||
+    // Not `localeCompare`: the ISO strings share one offset, so code-point order is time order.
+    (x < y ? -1 : x > y ? 1 : 0) ||
+    (a.starts ?? 0) - (b.starts ?? 0)
+  )
+}
+
+interface SortableLine {
+  starts: number | undefined
+  arrivalIso: string | undefined
+  row: PlaceRouteRow
+}
+
+function lineRank({ arrivalIso, row }: SortableLine): number {
+  if (arrivalIso !== undefined) return 0
+  return row.readout.kind === 'headway' ? 1 : row.readout.kind === 'starts' ? 2 : 3
 }
 
 /**
@@ -813,9 +960,8 @@ function poleHeading(member: StopDetailPole, locale: Locale, labels: PlaceDetail
  *
  * The three decisions it takes out of the renderers:
  *
- *  · **the label falls back to the operator's own stop id** where the operator published no flag-shaped code, and it
- *    is `poleFlagCode`'s answer — the *same* call `poleHeading` makes. Two copies of that is how the dot
- *    at Prince Edward would come to read the raw id while the heading above it read `KMB · MK356`;
+ *  · **the label is `poleFlagCode`'s answer**, the *same* call `poleHeading` makes, so a dot and its heading
+ *    always agree. With no code there is no label;
  *  · **the colour is the pole's own operator**, never the place's, which may have several;
  *  · **poles at one coordinate fold into one pin** (ADR-086) — not "close enough at this zoom", which is a
  *    different answer per viewport, but published at the same point, which every renderer agrees on.
@@ -836,7 +982,7 @@ function placePins(
           id: member.id,
           location: member.location,
           operator: member.operator,
-          label: poleFlagCode(member.name, locale) ?? member.operatorStopId,
+          label: poleFlagCode(member.name, locale),
         }))
       : // A lone stop is one pin at the **place's** own coordinate, carrying **no label**: a single dot
         // needs no code beside it to be told from a neighbour it does not have, and the code is already in
@@ -848,7 +994,7 @@ function placePins(
             operator: members[0]?.operator,
           },
         ]
-  return mergeCoincidentPins(points)
+  return markPins(mergeCoincidentPins(points))
 }
 
 /**
@@ -892,15 +1038,19 @@ function placeSummary(
   return parts.join('  ·  ')
 }
 
-/** One row: the line, where it is headed, and the three-way readout. */
+/** One row: the line, where it is headed, when it runs, and the readout. */
 function placeRouteRow(
   route: StopDetailLine,
+  starts: number | undefined,
   locale: Locale,
   now: number,
   policy: ResolvedClientPolicy,
+  labels: PlaceDetailLabels,
+  saved: ReadonlySet<string> | undefined,
 ): PlaceRouteRow {
   const remark = remarkView(route.eta?.remark, locale, route.eta?.remarkKind)
   const frequency = formatFrequency(route.route.service, locale)
+  const pattern = servicePattern(route.route.routeNo, route.services)
   return {
     routeId: route.route.id,
     routeIds: route.routeIds,
@@ -909,11 +1059,24 @@ function placeRouteRow(
     routeNo: route.route.routeNo,
     destination: displayName(route.route.destination[locale]).label,
     ...(remark === undefined ? {} : { remark }),
-    readout: route.eta
-      ? { kind: 'eta', ...etaReadout(route.eta, locale, now, policy) }
-      : frequency
-        ? { kind: 'headway', text: frequency }
-        : { kind: 'none' },
+    // Keyed on the **raw** pole, which is what a rider saved: a line they starred at one kerb of a merged
+    // place is not starred at the other, and `formatFavoriteRouteKey` is the one place that pair is spelled.
+    ...(saved === undefined
+      ? {}
+      : {
+          saved: route.routeIds.some((id) => saved.has(formatFavoriteRouteKey(route.stopId, id))),
+        }),
+    ...(pattern === undefined
+      ? {}
+      : { service: { night: pattern.night, text: serviceNote(pattern, labels.service) } }),
+    readout:
+      starts !== undefined
+        ? { kind: 'starts', ...serviceStartText(starts, now, labels.service) }
+        : route.eta
+          ? { kind: 'eta', ...etaReadout(route.eta, locale, now, policy) }
+          : frequency
+            ? { kind: 'headway', text: frequency }
+            : { kind: 'none' },
   }
 }
 
@@ -939,6 +1102,21 @@ export interface MapPin {
   operator?: OperatorId
   /** The folded poles' labels, joined — "TN511 · TN510". Absent when none of them had one. */
   label?: string
+  /**
+   * Which of its company's pins this is, from 1 in the order of their codes, so the heading and the map
+   * can carry one mark. Absent where the company has only one: the livery already tells it apart.
+   */
+  mark?: number
+}
+
+/** Numbers each company's pins where it has more than one. The order never depends on the rider. */
+function markPins(pins: MapPin[]): MapPin[] {
+  const order = (pin: MapPin) => `${pin.label ?? ''}|${pin.ids[0]}`
+  return pins.map((pin) => {
+    const alike = pins.filter((other) => other.operator === pin.operator).map(order)
+    if (alike.length < 2) return pin
+    return { ...pin, mark: alike.sort().indexOf(order(pin)) + 1 }
+  })
 }
 
 /**

@@ -46,6 +46,14 @@
           }
         },
         {
+          "name": "savedFlag",
+          "when": "saved",
+          "why": "Only on a row the rider saved at this pole — `savedRows` stamps it, by construction (ADR-042). Absent on every discovery row, which is most of Home.",
+          "text": {
+            "message": "saved"
+          }
+        },
+        {
           "name": "headlineArrow",
           "when": "headline",
           "why": "No arrow without a destination to point at.",
@@ -68,6 +76,23 @@
           "why": "Absent when the remark is already standing in as the headline, so the same words never appear twice in one row.",
           "text": {
             "field": "remark.text"
+          }
+        },
+        {
+          "name": "catchBand",
+          "when": "catch",
+          "why": "Absent on every screen but Home, and on Home absent unless a walk could be measured against a live figure — a bus that can no longer be made carries no band, so a rider is never shown one they were told they would catch.",
+          "oneOf": "catch",
+          "cases": {
+            "tight": [
+              {
+                "name": "leaveNow",
+                "text": {
+                  "message": "homeLeaveNow"
+                }
+              }
+            ],
+            "comfortable": []
           }
         },
         {

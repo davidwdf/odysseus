@@ -235,12 +235,40 @@ export const ROUTE_DETAIL_SPEC: ComponentSpec = {
         'The number on the bus, verbatim from the wire. **Where it appears in the tree is idiom and where it appears on screen is not:** `apps/mobile` floats a collapsing header over its scroll content and therefore renders it last; `apps/web` puts it first, in flow, where a keyboard and a screen reader meet it. Each driver reads its own chrome first for that reason and says so.',
     },
     {
+      name: 'originSeq',
+      text: { field: 'header.originSeq' },
+      when: 'header.originSeq',
+      why: 'A payload with no stop sequence has no numbered ends to draw — the same emptiness `origin` answers by naming nothing.',
+      invariant:
+        'The **sequence number of the first stop**, drawn in the terminus node beside its name, and it is the *wire\u2019s* number rather than a count of the rows: a payload whose sequence does not start at 1 is a real thing (ADR-162), and a header that counted would print a figure the list beside it disagrees with. Where it is drawn is idiom — a node on a rail here, and a native header may say it another way — but that the header states it is not: it is what ties the two ends of the journey to the two ends of the schematic.',
+    },
+    {
+      name: 'destinationSeq',
+      text: { field: 'header.destinationSeq' },
+      when: 'header.destinationSeq',
+      why: 'As `originSeq` — an empty payload has no numbered far end, and a loop that knows where it turns has none to number either (see `viaSeq`).',
+      // Declared **beside** `originSeq` rather than beside the name it belongs to, because the two
+      // figures are drawn as one column of marks: `apps/web` puts a rail between them, so document order
+      // is 1 · N · origin · destination. Where a figure sits in the tree is idiom, exactly as it is for
+      // `routeNo`; that both are stated is not.
+      invariant:
+        'The **last stop\u2019s** sequence number, and it is stated even for a loop, where the first and last rows are the same pole: the figure belongs to the *row*, not to the place, and the list prints both. What a circular service changes is not its ends but what happens between them — `apps/web` keeps both numbered nodes and swaps the mark on the line for a loop — which is the same substitution the kernel makes in words when the destination becomes \u201cCircular via \u2026\u201d (ADR-046).',
+    },
+    {
+      name: 'viaSeq',
+      text: { field: 'header.viaSeq' },
+      when: 'header.viaSeq',
+      why: 'Only a circular route has a turning point, and only one whose published label names a stop in its own list can put a figure on it.',
+      invariant:
+        'Where a loop **turns**, as a sequence number \u2014 and it appears *instead of* `destinationSeq`, never beside it. A circular route\u2019s last row is the same pole as its first, so a figure against its far end numbers a place that is not one: KMB 284 is published as \u201cRAVANA GARDEN (CIRCULAR)\u201d and Ravana Garden is its stop **6**, while its stop 12 is the terminus it left. The kernel finds the row by matching the operator\u2019s own label, and answers nothing when no row matches \u2014 a header with no figure on its second node is better than one that disagrees with the route\u2019s name.',
+    },
+    {
       name: 'origin',
       text: { field: 'header.origin' },
       when: 'header.origin',
       why: 'A payload with neither a stop sequence nor route labels — which is what an empty route document looks like. The header states nothing rather than guessing.',
       invariant:
-        'The **stop list’s** own first name where the sequence has loaded, and the route’s abbreviated label only until then: upstream shortens its own labels to fit an LED sign, so "CENTRAL" is what the route calls an end and "Central (Exchange Square)" is what the stop is called. Composed by `routeTerminusNames`, so a renderer never chooses between them.',
+        'The route’s own name for where it starts, the one a list of routes shows; the first stop’s name only where the operator left it blank. Composed by `routeTerminusNames`, so a renderer never chooses between them.',
     },
     {
       name: 'destination',
@@ -248,7 +276,7 @@ export const ROUTE_DETAIL_SPEC: ComponentSpec = {
       when: 'header.destination',
       why: 'As `origin` — an empty payload has no far end to name.',
       invariant:
-        'A **finished sentence**, which is the part a renderer must not re-decide: for an ordinary route it is the last stop’s name, and for a loop it is the caller’s "Circular via …" line, because a circular service has no second terminus and a faithful "A → A" tells a rider nothing (ADR-046). The kernel picks the place; the catalogue owns the words around it (ADR-054).',
+        'A **finished sentence**, which is the part a renderer must not re-decide: for an ordinary route it is the route’s own name for its end, and for a loop it is the caller’s "Circular via …" line, because a circular service has no second terminus and a faithful "A → A" tells a rider nothing (ADR-046). The kernel picks the place; the catalogue owns the words around it (ADR-054).',
     },
   ],
 

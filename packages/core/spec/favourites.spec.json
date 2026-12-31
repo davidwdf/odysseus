@@ -77,7 +77,10 @@
         {
           "name": "a-place-key-with-one-broken-pole-is-kept-verbatim",
           "why": "The same rule for a `P:` key: expanding the poles that do parse would quietly drop one the rider's place had. It is kept, and it is still there if a later version can read it.",
-          "args": { "saved": ["P:CTB:001992+GARBAGE|CTB:969:outbound:1"], "fromVersion": 1 },
+          "args": {
+            "saved": ["P:CTB:001992+GARBAGE|CTB:969:outbound:1"],
+            "fromVersion": 1
+          },
           "expect": ["P:CTB:001992+GARBAGE|CTB:969:outbound:1"]
         },
         {
@@ -153,23 +156,35 @@
         {
           "name": "a-place-id-that-denotes-nothing-is-dropped",
           "why": "A recent regenerates by using the app, so an unreadable one is not worth keeping. Contrast `migrateFavouriteKeys`, which keeps what it cannot read.",
-          "args": { "saved": ["P:", "P:CTB:001992+GARBAGE", "CTB:001992"], "fromVersion": 1 },
+          "args": {
+            "saved": ["P:", "P:CTB:001992+GARBAGE", "CTB:001992"],
+            "fromVersion": 1
+          },
           "expect": ["CTB:001992"]
         },
         {
           "name": "an-id-that-is-not-a-place-is-left-alone",
           "why": "This migrates one form; it does not validate. The screen already skips an id its index does not have.",
-          "args": { "saved": ["not-an-id"], "fromVersion": 1 },
+          "args": {
+            "saved": ["not-an-id"],
+            "fromVersion": 1
+          },
           "expect": ["not-an-id"]
         },
         {
           "name": "a-blob-already-at-the-current-version-is-untouched",
-          "args": { "saved": ["P:CTB:001992+KMB:775642281FBFE336"], "fromVersion": 2 },
+          "args": {
+            "saved": ["P:CTB:001992+KMB:775642281FBFE336"],
+            "fromVersion": 2
+          },
           "expect": ["P:CTB:001992+KMB:775642281FBFE336"]
         },
         {
           "name": "a-version-that-is-not-a-number-is-treated-as-the-oldest",
-          "args": { "saved": ["P:CTB:001992+KMB:775642281FBFE336"], "fromVersion": null },
+          "args": {
+            "saved": ["P:CTB:001992+KMB:775642281FBFE336"],
+            "fromVersion": null
+          },
           "expect": ["CTB:001992"]
         }
       ]
@@ -980,7 +995,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
+                  "saved": true
                 },
                 {
                   "routeId": "CTB:969:outbound:1",
@@ -994,7 +1011,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "CTB:001992|CTB:969:outbound:1",
+                  "saved": true
                 }
               ],
               "remaining": 0,
@@ -1201,7 +1220,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
+                  "saved": true
                 }
               ],
               "remaining": 0,
@@ -1331,7 +1352,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "CTB:001775|CTB:104:inbound:1",
+                  "saved": true
                 }
               ],
               "remaining": 0,
@@ -1354,8 +1377,16 @@
                     "zh-Hant": "黃竹坑道",
                     "zh-Hans": "黃竹坑道"
                   },
-                  "location": { "lat": 22.24768, "lng": 114.17452 },
-                  "sources": [{ "operator": "GMB", "operatorStopId": "20012871" }]
+                  "location": {
+                    "lat": 22.24768,
+                    "lng": 114.17452
+                  },
+                  "sources": [
+                    {
+                      "operator": "GMB",
+                      "operatorStopId": "20012871"
+                    }
+                  ]
                 },
                 "routes": [
                   {
@@ -1462,7 +1493,10 @@
                       "zh-Hant": "黃竹坑道",
                       "zh-Hans": "黃竹坑道"
                     },
-                    "location": { "lat": 22.24768, "lng": 114.17452 }
+                    "location": {
+                      "lat": 22.24768,
+                      "lng": 114.17452
+                    }
                   }
                 ]
               }
@@ -1473,7 +1507,9 @@
           "expect": [
             {
               "stopId": "GMB:20012871",
-              "name": { "label": "Wong Chuk Hang Road" },
+              "name": {
+                "label": "Wong Chuk Hang Road"
+              },
               "caption": "",
               "rows": [
                 {
@@ -1488,7 +1524,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "GMB:20012871|GMB:52:outbound:2005220",
+                  "saved": true
                 }
               ],
               "remaining": 0,
@@ -1514,8 +1552,16 @@
                     "zh-Hant": "黃竹坑道",
                     "zh-Hans": "黃竹坑道"
                   },
-                  "location": { "lat": 22.24768, "lng": 114.17452 },
-                  "sources": [{ "operator": "GMB", "operatorStopId": "20012871" }]
+                  "location": {
+                    "lat": 22.24768,
+                    "lng": 114.17452
+                  },
+                  "sources": [
+                    {
+                      "operator": "GMB",
+                      "operatorStopId": "20012871"
+                    }
+                  ]
                 },
                 "routes": [
                   {
@@ -1622,7 +1668,10 @@
                       "zh-Hant": "黃竹坑道",
                       "zh-Hans": "黃竹坑道"
                     },
-                    "location": { "lat": 22.24768, "lng": 114.17452 }
+                    "location": {
+                      "lat": 22.24768,
+                      "lng": 114.17452
+                    }
                   }
                 ]
               }
@@ -1633,7 +1682,9 @@
           "expect": [
             {
               "stopId": "GMB:20012871",
-              "name": { "label": "Wong Chuk Hang Road" },
+              "name": {
+                "label": "Wong Chuk Hang Road"
+              },
               "caption": "",
               "rows": [
                 {
@@ -1648,7 +1699,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "GMB:20012871|GMB:52:outbound:2005220",
+                  "saved": true
                 }
               ],
               "remaining": 0,
@@ -1855,7 +1908,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "CTB:001992|CTB:969:outbound:1",
+                  "saved": true
                 }
               ],
               "remaining": 0,
@@ -2192,7 +2247,9 @@
                     "kind": "none"
                   },
                   "urgency": "none",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "CTB:001992|CTB:969C:outbound:1",
+                  "saved": true
                 }
               ],
               "remaining": 0,
@@ -2393,7 +2450,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "KMB:AFB9321F7CD2C2E4|KMB:269D:outbound:1",
+                  "saved": true
                 },
                 {
                   "routeId": "KMB:269D:outbound:3",
@@ -2406,7 +2465,9 @@
                     "text": "every 12 min"
                   },
                   "urgency": "none",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "KMB:DC5B5F4350685442|KMB:269D:outbound:3",
+                  "saved": true
                 }
               ],
               "remaining": 0,
@@ -2562,7 +2623,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
+                  "saved": true
                 },
                 {
                   "routeId": "KMB:269B:outbound:1",
@@ -2576,7 +2639,9 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
+                  "saved": true
                 },
                 {
                   "routeId": "KMB:E37:outbound:1",
@@ -2588,7 +2653,9 @@
                     "kind": "departed"
                   },
                   "urgency": "none",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
+                  "saved": true
                 }
               ],
               "remaining": 0,
@@ -2640,7 +2707,12 @@
                         "zh-Hant": "堅尼地城",
                         "zh-Hans": "堅尼地城"
                       },
-                      "service": { "hours": { "start": "07:45", "end": "08:30" } }
+                      "service": {
+                        "hours": {
+                          "start": "07:45",
+                          "end": "08:30"
+                        }
+                      }
                     },
                     "eta": null,
                     "fare": "12.2",
@@ -2682,15 +2754,850 @@
                   "operator": "CTB",
                   "routeNo": "104",
                   "headline": "Kennedy Town",
-                  "label": { "kind": "headway", "text": "Fixed times" },
+                  "label": {
+                    "kind": "headway",
+                    "text": "Fixed times"
+                  },
                   "urgency": "none",
-                  "stale": false
+                  "stale": false,
+                  "favourite": "CTB:001775|CTB:104:inbound:1",
+                  "saved": true
                 }
               ],
               "remaining": 0,
               "incomplete": false
             }
           ]
+        }
+      ]
+    },
+    "savedRows": {
+      "doc": "The rider's saved routes at ONE place, as rows, soonest first. Intersected at the POLE so opposite-kerb directions of one route number stay distinct (ADR-042); ordered live reading, then published timetable, then dash (ADR-144); and NOT capped — the caller decides that, because Favourites truncates at the served `maxRows` with an honest \"+N more\" and Home deliberately does not cap a rider's own choices.",
+      "cases": [
+        {
+          "name": "intersects-at-the-pole-not-the-route",
+          "why": "The load-bearing rule: a favourite is a route AT a pole (ADR-032/042), so the same route number saved at one kerb and not the other yields ONE row. Intersecting on the route id alone would star both directions from one save, which is the claim ADR-042 exists to prevent.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  },
+                  "service": {
+                    "fareFull": "18.5",
+                    "journeyMin": 72,
+                    "headway": {
+                      "min": 7,
+                      "max": 25
+                    },
+                    "hours": {
+                      "start": "05:10",
+                      "end": "23:45"
+                    }
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269D:outbound:1",
+                  "stopId": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "arrivals": ["2026-08-04T16:34:00Z"],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "269D",
+                  "bound": "outbound"
+                },
+                "fare": "18.5",
+                "stopId": "KMB:AFB9321F7CD2C2E4"
+              },
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:3",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "3",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  },
+                  "service": {
+                    "fareFull": "18.5",
+                    "journeyMin": 71,
+                    "headway": {
+                      "min": 12,
+                      "max": 12
+                    },
+                    "hours": {
+                      "start": "07:06",
+                      "end": "07:54"
+                    }
+                  }
+                },
+                "eta": null,
+                "fare": "18.5",
+                "stopId": "KMB:DC5B5F4350685442"
+              }
+            ],
+            "saved": ["KMB:AFB9321F7CD2C2E4|KMB:269D:outbound:1"],
+            "locale": "en",
+            "now": "2026-08-05T00:30:00+08:00"
+          },
+          "expect": [
+            {
+              "routeId": "KMB:269D:outbound:1",
+              "stopId": "KMB:AFB9321F7CD2C2E4",
+              "operator": "KMB",
+              "routeNo": "269D",
+              "headline": "Lek Yuen",
+              "label": {
+                "kind": "mins",
+                "value": 4,
+                "unit": "min"
+              },
+              "urgency": "normal",
+              "stale": false,
+              "favourite": "KMB:AFB9321F7CD2C2E4|KMB:269D:outbound:1",
+              "saved": true
+            }
+          ]
+        },
+        {
+          "name": "one-line-saved-at-both-kerbs-is-two-rows",
+          "why": "The mirror of the case above, and the reason the collapse-to-one-row-per-line that a summary card uses is wrong here: starring a line at both kerbs is an explicit choice, and merging them hides the other kerb's bus entirely (WP6-4b).",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  },
+                  "service": {
+                    "fareFull": "18.5",
+                    "journeyMin": 72,
+                    "headway": {
+                      "min": 7,
+                      "max": 25
+                    },
+                    "hours": {
+                      "start": "05:10",
+                      "end": "23:45"
+                    }
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269D:outbound:1",
+                  "stopId": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "arrivals": ["2026-08-04T16:34:00Z"],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "269D",
+                  "bound": "outbound"
+                },
+                "fare": "18.5",
+                "stopId": "KMB:AFB9321F7CD2C2E4"
+              },
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:3",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "3",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  },
+                  "service": {
+                    "fareFull": "18.5",
+                    "journeyMin": 71,
+                    "headway": {
+                      "min": 12,
+                      "max": 12
+                    },
+                    "hours": {
+                      "start": "07:06",
+                      "end": "07:54"
+                    }
+                  }
+                },
+                "eta": null,
+                "fare": "18.5",
+                "stopId": "KMB:DC5B5F4350685442"
+              }
+            ],
+            "saved": [
+              "KMB:AFB9321F7CD2C2E4|KMB:269D:outbound:1",
+              "KMB:DC5B5F4350685442|KMB:269D:outbound:3"
+            ],
+            "locale": "en",
+            "now": "2026-08-05T00:30:00+08:00"
+          },
+          "expect": [
+            {
+              "routeId": "KMB:269D:outbound:1",
+              "stopId": "KMB:AFB9321F7CD2C2E4",
+              "operator": "KMB",
+              "routeNo": "269D",
+              "headline": "Lek Yuen",
+              "label": {
+                "kind": "mins",
+                "value": 4,
+                "unit": "min"
+              },
+              "urgency": "normal",
+              "stale": false,
+              "favourite": "KMB:AFB9321F7CD2C2E4|KMB:269D:outbound:1",
+              "saved": true
+            },
+            {
+              "routeId": "KMB:269D:outbound:3",
+              "stopId": "KMB:DC5B5F4350685442",
+              "operator": "KMB",
+              "routeNo": "269D",
+              "headline": "Lek Yuen",
+              "label": {
+                "kind": "headway",
+                "text": "every 12 min"
+              },
+              "urgency": "none",
+              "stale": false,
+              "favourite": "KMB:DC5B5F4350685442|KMB:269D:outbound:3",
+              "saved": true
+            }
+          ]
+        },
+        {
+          "name": "soonest-first-among-live-readings",
+          "why": "The order a rider opens their own list for. Both rows carry a live arrival, so the sooner one leads — decided here because this is the one list that arrives pre-sorted from nowhere.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "KMB:E37:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "E37",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "destination": {
+                    "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                    "zh-Hant": "機場(地面運輸中心)",
+                    "zh-Hans": "机场(地面运输中心)"
+                  },
+                  "origin": {
+                    "en": "Tin Shui Wai",
+                    "zh-Hant": "天水圍",
+                    "zh-Hans": "天水围"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:E37:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "arrivals": [],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "E37",
+                  "bound": "outbound"
+                },
+                "stopId": "KMB:775642281FBFE336"
+              },
+              {
+                "route": {
+                  "id": "KMB:69M:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "69M",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "destination": {
+                    "en": "KWAI FONG STATION",
+                    "zh-Hant": "葵芳站",
+                    "zh-Hans": "葵芳站"
+                  },
+                  "origin": {
+                    "en": "Tin Shui Wai",
+                    "zh-Hant": "天水圍",
+                    "zh-Hans": "天水围"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:69M:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "arrivals": ["2026-08-04T16:35:00Z"],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "69M",
+                  "bound": "outbound"
+                },
+                "stopId": "KMB:775642281FBFE336"
+              },
+              {
+                "route": {
+                  "id": "KMB:269B:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "269B",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "destination": {
+                    "en": "HUNG HOM (HUNG LUEN ROAD)",
+                    "zh-Hant": "紅磡(紅鸞道)",
+                    "zh-Hans": "红磡(红鸾道)"
+                  },
+                  "origin": {
+                    "en": "Tin Shui Wai",
+                    "zh-Hant": "天水圍",
+                    "zh-Hans": "天水围"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269B:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "arrivals": ["2026-08-04T16:42:00Z"],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "269B",
+                  "bound": "outbound"
+                },
+                "stopId": "KMB:775642281FBFE336"
+              }
+            ],
+            "saved": [
+              "KMB:775642281FBFE336|KMB:269B:outbound:1",
+              "KMB:775642281FBFE336|KMB:69M:outbound:1"
+            ],
+            "locale": "en",
+            "now": "2026-08-04T16:30:00Z"
+          },
+          "expect": [
+            {
+              "routeId": "KMB:69M:outbound:1",
+              "stopId": "KMB:775642281FBFE336",
+              "operator": "KMB",
+              "routeNo": "69M",
+              "headline": "Kwai Fong Station",
+              "label": {
+                "kind": "mins",
+                "value": 5,
+                "unit": "min"
+              },
+              "urgency": "normal",
+              "stale": false,
+              "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
+              "saved": true
+            },
+            {
+              "routeId": "KMB:269B:outbound:1",
+              "stopId": "KMB:775642281FBFE336",
+              "operator": "KMB",
+              "routeNo": "269B",
+              "headline": "Hung Hom (Hung Luen Road)",
+              "label": {
+                "kind": "mins",
+                "value": 12,
+                "unit": "min"
+              },
+              "urgency": "normal",
+              "stale": false,
+              "favourite": "KMB:775642281FBFE336|KMB:269B:outbound:1",
+              "saved": true
+            }
+          ]
+        },
+        {
+          "name": "an-empty-board-sorts-below-a-live-reading",
+          "why": "ADR-144: a departed or empty board renders the dash and ranks with `none`, never with the readings. The fall-through that gave it rank 0 put an empty board ABOVE a bus due in five minutes, because its absent arrival compared before every ISO string.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "KMB:E37:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "E37",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "destination": {
+                    "en": "AIRPORT (GROUND TRANSPORTATION CENTRE)",
+                    "zh-Hant": "機場(地面運輸中心)",
+                    "zh-Hans": "机场(地面运输中心)"
+                  },
+                  "origin": {
+                    "en": "Tin Shui Wai",
+                    "zh-Hant": "天水圍",
+                    "zh-Hans": "天水围"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:E37:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "arrivals": [],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "E37",
+                  "bound": "outbound"
+                },
+                "stopId": "KMB:775642281FBFE336"
+              },
+              {
+                "route": {
+                  "id": "KMB:69M:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "69M",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "destination": {
+                    "en": "KWAI FONG STATION",
+                    "zh-Hant": "葵芳站",
+                    "zh-Hans": "葵芳站"
+                  },
+                  "origin": {
+                    "en": "Tin Shui Wai",
+                    "zh-Hant": "天水圍",
+                    "zh-Hans": "天水围"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:69M:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "arrivals": ["2026-08-04T16:35:00Z"],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "69M",
+                  "bound": "outbound"
+                },
+                "stopId": "KMB:775642281FBFE336"
+              },
+              {
+                "route": {
+                  "id": "KMB:269B:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "269B",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "destination": {
+                    "en": "HUNG HOM (HUNG LUEN ROAD)",
+                    "zh-Hant": "紅磡(紅鸞道)",
+                    "zh-Hans": "红磡(红鸾道)"
+                  },
+                  "origin": {
+                    "en": "Tin Shui Wai",
+                    "zh-Hant": "天水圍",
+                    "zh-Hans": "天水围"
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269B:outbound:1",
+                  "stopId": "KMB:775642281FBFE336",
+                  "operator": "KMB",
+                  "arrivals": ["2026-08-04T16:42:00Z"],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "269B",
+                  "bound": "outbound"
+                },
+                "stopId": "KMB:775642281FBFE336"
+              }
+            ],
+            "saved": [
+              "KMB:775642281FBFE336|KMB:E37:outbound:1",
+              "KMB:775642281FBFE336|KMB:69M:outbound:1"
+            ],
+            "locale": "en",
+            "now": "2026-08-04T16:30:00Z"
+          },
+          "expect": [
+            {
+              "routeId": "KMB:69M:outbound:1",
+              "stopId": "KMB:775642281FBFE336",
+              "operator": "KMB",
+              "routeNo": "69M",
+              "headline": "Kwai Fong Station",
+              "label": {
+                "kind": "mins",
+                "value": 5,
+                "unit": "min"
+              },
+              "urgency": "normal",
+              "stale": false,
+              "favourite": "KMB:775642281FBFE336|KMB:69M:outbound:1",
+              "saved": true
+            },
+            {
+              "routeId": "KMB:E37:outbound:1",
+              "stopId": "KMB:775642281FBFE336",
+              "operator": "KMB",
+              "routeNo": "E37",
+              "headline": "Airport (Ground Transportation Centre)",
+              "label": {
+                "kind": "departed"
+              },
+              "urgency": "none",
+              "stale": false,
+              "favourite": "KMB:775642281FBFE336|KMB:E37:outbound:1",
+              "saved": true
+            }
+          ]
+        },
+        {
+          "name": "a-saved-route-with-no-reading-is-still-a-row",
+          "why": "A route whose board says nothing still belongs to the rider's list, reading its published frequency. Before WP6-4b it contributed nothing, so a card could be a name with nothing under it — indistinguishable by eye from a favourite key that no longer resolves.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  },
+                  "service": {
+                    "fareFull": "18.5",
+                    "journeyMin": 72,
+                    "headway": {
+                      "min": 7,
+                      "max": 25
+                    },
+                    "hours": {
+                      "start": "05:10",
+                      "end": "23:45"
+                    }
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269D:outbound:1",
+                  "stopId": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "arrivals": ["2026-08-04T16:34:00Z"],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "269D",
+                  "bound": "outbound"
+                },
+                "fare": "18.5",
+                "stopId": "KMB:AFB9321F7CD2C2E4"
+              },
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:3",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "3",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  },
+                  "service": {
+                    "fareFull": "18.5",
+                    "journeyMin": 71,
+                    "headway": {
+                      "min": 12,
+                      "max": 12
+                    },
+                    "hours": {
+                      "start": "07:06",
+                      "end": "07:54"
+                    }
+                  }
+                },
+                "eta": null,
+                "fare": "18.5",
+                "stopId": "KMB:DC5B5F4350685442"
+              }
+            ],
+            "saved": ["KMB:DC5B5F4350685442|KMB:269D:outbound:3"],
+            "locale": "en",
+            "now": "2026-08-05T00:30:00+08:00"
+          },
+          "expect": [
+            {
+              "routeId": "KMB:269D:outbound:3",
+              "stopId": "KMB:DC5B5F4350685442",
+              "operator": "KMB",
+              "routeNo": "269D",
+              "headline": "Lek Yuen",
+              "label": {
+                "kind": "headway",
+                "text": "every 12 min"
+              },
+              "urgency": "none",
+              "stale": false,
+              "favourite": "KMB:DC5B5F4350685442|KMB:269D:outbound:3",
+              "saved": true
+            }
+          ]
+        },
+        {
+          "name": "nothing-saved-here-is-no-rows",
+          "why": "A place the rider has saved nothing at yields an empty list rather than the place's own routes. Home relies on this: its discovery cards run the same rule with a saved set that does not mention them.",
+          "args": {
+            "routes": [
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "1",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  },
+                  "service": {
+                    "fareFull": "18.5",
+                    "journeyMin": 72,
+                    "headway": {
+                      "min": 7,
+                      "max": 25
+                    },
+                    "hours": {
+                      "start": "05:10",
+                      "end": "23:45"
+                    }
+                  }
+                },
+                "eta": {
+                  "routeId": "KMB:269D:outbound:1",
+                  "stopId": "KMB:AFB9321F7CD2C2E4",
+                  "operator": "KMB",
+                  "arrivals": ["2026-08-04T16:34:00Z"],
+                  "dataTimestamp": "2026-08-04T16:29:40Z",
+                  "observedAt": "2026-08-04T16:29:55Z",
+                  "routeNo": "269D",
+                  "bound": "outbound"
+                },
+                "fare": "18.5",
+                "stopId": "KMB:AFB9321F7CD2C2E4"
+              },
+              {
+                "route": {
+                  "id": "KMB:269D:outbound:3",
+                  "operator": "KMB",
+                  "routeNo": "269D",
+                  "bound": "outbound",
+                  "serviceType": "3",
+                  "origin": {
+                    "en": "TIN FU",
+                    "zh-Hant": "天富",
+                    "zh-Hans": "天富"
+                  },
+                  "destination": {
+                    "en": "LEK YUEN",
+                    "zh-Hant": "瀝源",
+                    "zh-Hans": "瀝源"
+                  },
+                  "service": {
+                    "fareFull": "18.5",
+                    "journeyMin": 71,
+                    "headway": {
+                      "min": 12,
+                      "max": 12
+                    },
+                    "hours": {
+                      "start": "07:06",
+                      "end": "07:54"
+                    }
+                  }
+                },
+                "eta": null,
+                "fare": "18.5",
+                "stopId": "KMB:DC5B5F4350685442"
+              }
+            ],
+            "saved": [],
+            "locale": "en",
+            "now": "2026-08-05T00:30:00+08:00"
+          },
+          "expect": []
+        }
+      ]
+    },
+    "cleanTag": {
+      "doc": "What a rider typed, as a tag. No hash, single spaces, at most 20 characters; null when nothing is left.",
+      "cases": [
+        {
+          "name": "a-plain-word-is-kept",
+          "args": {
+            "typed": "school"
+          },
+          "expect": "school"
+        },
+        {
+          "name": "the-hash-is-ours-to-draw",
+          "args": {
+            "typed": " #work "
+          },
+          "expect": "work"
+        },
+        {
+          "name": "a-full-width-hash-is-a-hash",
+          "args": {
+            "typed": "＃返工"
+          },
+          "expect": "返工"
+        },
+        {
+          "name": "two-words-are-one-tag",
+          "args": {
+            "typed": "kung   fu"
+          },
+          "expect": "kung fu"
+        },
+        {
+          "name": "only-a-hash-is-nothing",
+          "args": {
+            "typed": " # "
+          },
+          "expect": null
+        },
+        {
+          "name": "a-long-one-is-cut-at-twenty",
+          "args": {
+            "typed": "the very long way back home"
+          },
+          "expect": "the very long way ba"
+        },
+        {
+          "name": "an-emoji-is-one-character",
+          "args": {
+            "typed": "🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌"
+          },
+          "expect": "🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌🚌"
+        }
+      ]
+    },
+    "tagsInUse": {
+      "doc": "Every tag, once, in the order they were first used.",
+      "cases": [
+        {
+          "name": "none",
+          "args": {
+            "tags": []
+          },
+          "expect": []
+        },
+        {
+          "name": "each-once-in-first-use-order",
+          "args": {
+            "tags": ["KMB:A|KMB:1:O:1#work", "CTB:B|CTB:8X:O:1#home", "CTB:B|CTB:8X:O:1#work"]
+          },
+          "expect": ["work", "home"]
+        }
+      ]
+    },
+    "toggleTag": {
+      "doc": "Puts a tag on a saved line, or takes it off.",
+      "cases": [
+        {
+          "name": "adds-at-the-end",
+          "args": {
+            "tags": ["CTB:B|CTB:8X:O:1#home"],
+            "key": "KMB:A|KMB:1:O:1",
+            "typed": "work"
+          },
+          "expect": ["CTB:B|CTB:8X:O:1#home", "KMB:A|KMB:1:O:1#work"]
+        },
+        {
+          "name": "a-second-time-takes-it-off",
+          "args": {
+            "tags": ["KMB:A|KMB:1:O:1#work", "CTB:B|CTB:8X:O:1#work"],
+            "key": "KMB:A|KMB:1:O:1",
+            "typed": "work"
+          },
+          "expect": ["CTB:B|CTB:8X:O:1#work"]
+        },
+        {
+          "name": "another-case-is-the-same-tag",
+          "args": {
+            "tags": ["CTB:B|CTB:8X:O:1#school"],
+            "key": "KMB:A|KMB:1:O:1",
+            "typed": "#School"
+          },
+          "expect": ["CTB:B|CTB:8X:O:1#school", "KMB:A|KMB:1:O:1#school"]
+        },
+        {
+          "name": "nothing-typed-changes-nothing",
+          "args": {
+            "tags": ["KMB:A|KMB:1:O:1#work"],
+            "key": "KMB:A|KMB:1:O:1",
+            "typed": "#"
+          },
+          "expect": ["KMB:A|KMB:1:O:1#work"]
+        }
+      ]
+    },
+    "untag": {
+      "doc": "Without the tags of a line that is no longer saved.",
+      "cases": [
+        {
+          "name": "only-that-line-loses-its-tags",
+          "args": {
+            "tags": ["KMB:A|KMB:1:O:1#work", "CTB:B|CTB:8X:O:1#work", "KMB:A|KMB:1:O:1#home"],
+            "key": "KMB:A|KMB:1:O:1"
+          },
+          "expect": ["CTB:B|CTB:8X:O:1#work"]
         }
       ]
     }

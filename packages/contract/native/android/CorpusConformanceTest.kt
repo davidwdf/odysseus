@@ -100,13 +100,16 @@ object Corpus {
     /** Every corpus in `packages/core/spec/`. Enumerated rather than discovered: a JVM cannot
      *  list a directory inside a jar. Generated and gated, so a new corpus cannot be invisible. */
     val modules = listOf(
+        "departures",
         "eta",
         "favourites",
         "geo-snap",
         "geo",
+        "home",
         "ids",
         "live",
         "location-mark",
+        "map-intent",
         "mercator",
         "policy",
         "route-detail",
@@ -114,6 +117,7 @@ object Corpus {
         "route-path",
         "route-position",
         "search",
+        "service-hours",
         "settings",
         "stop-card",
         "stop-detail",

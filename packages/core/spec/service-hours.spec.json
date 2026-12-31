@@ -1,0 +1,659 @@
+{
+  "module": "service-hours",
+  "source": "src/service-hours.ts",
+  "version": 1,
+  "doc": "Whether the timetable says a line is running, and how to say when it does. `runs` are departures from the first stop, in minutes after midnight of the day they belong to. `labels` are a fixture, not the catalogue.",
+  "groups": {
+    "nextServiceStart": {
+      "doc": "When a line that is not running next sets off. Null when it is running, or when we cannot say. Hong Kong time, UTC+8 all year.",
+      "cases": [
+        {
+          "name": "running",
+          "why": "Wednesday afternoon, inside the hours.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 330,
+                    "to": 1470
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-30T15:00:00+08:00",
+            "holidays": []
+          },
+          "expect": null
+        },
+        {
+          "name": "a-night-route-by-day",
+          "why": "The next one is tonight.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 1400,
+                    "to": 1740
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-30T15:00:00+08:00",
+            "holidays": []
+          },
+          "expect": "2026-12-30T23:20:00+08:00"
+        },
+        {
+          "name": "after-midnight-belongs-to-yesterday",
+          "why": "02:00 is inside the run that began yesterday at 23:20.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 1400,
+                    "to": 1740
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-30T02:00:00+08:00",
+            "holidays": []
+          },
+          "expect": null
+        },
+        {
+          "name": "the-last-bus-is-still-out",
+          "why": "It left the first stop at 00:30 and takes 60 minutes, so at 01:20 it may still be on its way here.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 330,
+                    "to": 1470
+                  }
+                ],
+                "journeyMin": 60
+              }
+            ],
+            "now": "2026-12-30T01:20:00+08:00",
+            "holidays": []
+          },
+          "expect": null
+        },
+        {
+          "name": "the-last-bus-has-finished",
+          "why": "Eleven minutes later it has not a stop left to reach.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 330,
+                    "to": 1470
+                  }
+                ],
+                "journeyMin": 60
+              }
+            ],
+            "now": "2026-12-30T01:31:00+08:00",
+            "holidays": []
+          },
+          "expect": "2026-12-30T05:30:00+08:00"
+        },
+        {
+          "name": "no-journey-time-allows-ninety-minutes",
+          "why": "Without a journey time the last bus gets 90 minutes: 01:59 is still running.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 330,
+                    "to": 1470
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-30T01:59:00+08:00",
+            "holidays": []
+          },
+          "expect": null
+        },
+        {
+          "name": "a-weekend-route-midweek",
+          "why": "Wednesday, so not until Saturday.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1000001",
+                    "from": 420,
+                    "to": 1140
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-30T15:00:00+08:00",
+            "holidays": []
+          },
+          "expect": "2027-01-02T07:00:00+08:00"
+        },
+        {
+          "name": "a-holiday-runs-as-a-sunday",
+          "why": "Friday 1 January 2027 is a holiday, so the weekend route is out a day sooner.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1000001",
+                    "from": 420,
+                    "to": 1140
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-30T15:00:00+08:00",
+            "holidays": ["2027-01-01"]
+          },
+          "expect": "2027-01-01T07:00:00+08:00"
+        },
+        {
+          "name": "a-weekday-route-skips-a-holiday",
+          "why": "Thursday night: Friday is a holiday, so the next weekday service is Monday.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "0111110",
+                    "from": 360,
+                    "to": 1200
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-31T23:30:00+08:00",
+            "holidays": ["2027-01-01"]
+          },
+          "expect": "2027-01-04T06:00:00+08:00"
+        },
+        {
+          "name": "between-two-peaks",
+          "why": "It ran this morning and runs again this evening.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 420,
+                    "to": 540
+                  },
+                  {
+                    "days": "1111111",
+                    "from": 1020,
+                    "to": 1140
+                  }
+                ],
+                "journeyMin": 30
+              }
+            ],
+            "now": "2026-12-30T12:00:00+08:00",
+            "holidays": []
+          },
+          "expect": "2026-12-30T17:00:00+08:00"
+        },
+        {
+          "name": "one-variant-running-is-enough",
+          "why": "A row stands for every variant of its line.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 1400,
+                    "to": 1740
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 330,
+                    "to": 1470
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-30T15:00:00+08:00",
+            "holidays": []
+          },
+          "expect": null
+        },
+        {
+          "name": "the-soonest-variant",
+          "why": "Both are off; the earlier start is the answer.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 1400,
+                    "to": 1740
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 1320,
+                    "to": 1380
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-30T15:00:00+08:00",
+            "holidays": []
+          },
+          "expect": "2026-12-30T22:00:00+08:00"
+        },
+        {
+          "name": "no-timetable",
+          "why": "We do not know, which is not the same as not running.",
+          "args": {
+            "services": [
+              {
+                "journeyMin": 40
+              }
+            ],
+            "now": "2026-12-30T03:00:00+08:00",
+            "holidays": []
+          },
+          "expect": null
+        },
+        {
+          "name": "one-variant-without-a-timetable",
+          "why": "The variant we know nothing about may be the one running.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 1400,
+                    "to": 1740
+                  }
+                ]
+              },
+              null
+            ],
+            "now": "2026-12-30T15:00:00+08:00",
+            "holidays": []
+          },
+          "expect": null
+        },
+        {
+          "name": "runs-on-no-day",
+          "why": "A timetable that names no day gives nothing to say.",
+          "args": {
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "0000000",
+                    "from": 420,
+                    "to": 480
+                  }
+                ]
+              }
+            ],
+            "now": "2026-12-30T15:00:00+08:00",
+            "holidays": []
+          },
+          "expect": null
+        }
+      ]
+    },
+    "servicePattern": {
+      "doc": "What sets a line apart from one that runs all day, every day. Null when nothing does.",
+      "cases": [
+        {
+          "name": "every-day",
+          "why": "The ordinary line needs no note.",
+          "args": {
+            "routeNo": "2A",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 330,
+                    "to": 1470
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": null
+        },
+        {
+          "name": "night-by-number",
+          "why": "N182, all night.",
+          "args": {
+            "routeNo": "N182",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 1400,
+                    "to": 1740
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "night": true
+          }
+        },
+        {
+          "name": "night-without-an-n",
+          "why": "A minibus night route: 98 night directions have no N.",
+          "args": {
+            "routeNo": "61S",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 150,
+                    "to": 360
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "night": true
+          }
+        },
+        {
+          "name": "early-morning-is-not-night",
+          "why": "One 05:30 departure of a day route.",
+          "args": {
+            "routeNo": "270",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 330,
+                    "to": 330
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": null
+        },
+        {
+          "name": "the-last-n-bus-at-dawn",
+          "why": "The same hour with an N in the number is the end of the night.",
+          "args": {
+            "routeNo": "N930",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 315,
+                    "to": 335
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "night": true
+          }
+        },
+        {
+          "name": "an-n-at-the-end",
+          "why": "969N is a night route too.",
+          "args": {
+            "routeNo": "969N",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 310,
+                    "to": 310
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "night": true
+          }
+        },
+        {
+          "name": "round-the-clock",
+          "why": "It starts at midnight, but runs all day.",
+          "args": {
+            "routeNo": "1A",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1111111",
+                    "from": 0,
+                    "to": 1440
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": null
+        },
+        {
+          "name": "weekends-only",
+          "why": "289R.",
+          "args": {
+            "routeNo": "289R",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "1000001",
+                    "from": 420,
+                    "to": 1140
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "night": false,
+            "days": "1000001"
+          }
+        },
+        {
+          "name": "night-and-only-some-days",
+          "why": "5B leaves after midnight, never on a Sunday.",
+          "args": {
+            "routeNo": "5B",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "0111111",
+                    "from": 5,
+                    "to": 120
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "night": true,
+            "days": "0111111"
+          }
+        },
+        {
+          "name": "variants-cover-the-week-between-them",
+          "why": "One variant on weekdays and another at weekends is every day.",
+          "args": {
+            "routeNo": "38A",
+            "services": [
+              {
+                "runs": [
+                  {
+                    "days": "0111110",
+                    "from": 360,
+                    "to": 1320
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "days": "1000001",
+                    "from": 420,
+                    "to": 1320
+                  }
+                ]
+              }
+            ]
+          },
+          "expect": null
+        },
+        {
+          "name": "no-timetable",
+          "why": "Nothing known, so nothing said.",
+          "args": {
+            "routeNo": "12",
+            "services": [null]
+          },
+          "expect": null
+        }
+      ]
+    },
+    "serviceNote": {
+      "doc": "The pattern in words.",
+      "cases": [
+        {
+          "name": "nights",
+          "args": {
+            "pattern": {
+              "night": true
+            }
+          },
+          "expect": "Nights only"
+        },
+        {
+          "name": "named-days",
+          "args": {
+            "pattern": {
+              "night": false,
+              "days": "1000001"
+            }
+          },
+          "expect": "Sat, Sun and holidays"
+        },
+        {
+          "name": "nights-and-days",
+          "why": "The night comes first.",
+          "args": {
+            "pattern": {
+              "night": true,
+              "days": "0111111"
+            }
+          },
+          "expect": "Nights only · Mon – Sat"
+        },
+        {
+          "name": "days-with-no-phrase",
+          "why": "Named one by one, Sunday first.",
+          "args": {
+            "pattern": {
+              "night": false,
+              "days": "0100110"
+            }
+          },
+          "expect": "Mon · Thu · Fri"
+        }
+      ]
+    },
+    "serviceStartText": {
+      "doc": "The word above the time, and the time.",
+      "cases": [
+        {
+          "name": "tonight",
+          "why": "Within a day the word is \"from\": the time alone is enough.",
+          "args": {
+            "start": "2026-12-30T23:20:00+08:00",
+            "now": "2026-12-30T15:00:00+08:00"
+          },
+          "expect": {
+            "day": "from",
+            "time": "23:20"
+          }
+        },
+        {
+          "name": "early-tomorrow",
+          "why": "Still within a day.",
+          "args": {
+            "start": "2026-12-31T05:30:00+08:00",
+            "now": "2026-12-30T15:00:00+08:00"
+          },
+          "expect": {
+            "day": "from",
+            "time": "05:30"
+          }
+        },
+        {
+          "name": "a-day-or-more-away",
+          "why": "Exactly 24 hours on, the time alone would mean today.",
+          "args": {
+            "start": "2026-12-31T15:00:00+08:00",
+            "now": "2026-12-30T15:00:00+08:00"
+          },
+          "expect": {
+            "day": "Thu",
+            "time": "15:00"
+          }
+        },
+        {
+          "name": "on-saturday",
+          "args": {
+            "start": "2027-01-02T07:00:00+08:00",
+            "now": "2026-12-30T15:00:00+08:00"
+          },
+          "expect": {
+            "day": "Sat",
+            "time": "07:00"
+          }
+        }
+      ]
+    }
+  }
+}

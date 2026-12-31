@@ -14,7 +14,12 @@ fun boardingPoleId(poleId: String, members: List<StopMember>): String =
  * A route row, and every route it stands for, first seen first. [row] is the one whose bus comes
  * soonest; a star saved under any of [routeIds] is this row's.
  */
-data class StopDetailLine(val row: StopDetailRoute, val routeIds: List<String>)
+data class StopDetailLine(
+    val row: StopDetailRoute,
+    val routeIds: List<String>,
+    /** The timetable of each of them. */
+    val services: List<RouteServiceSummary?> = emptyList(),
+)
 
 /**
  * One row per [etaLineKey] at each pole, showing whichever variant comes soonest. The times are not
@@ -28,6 +33,7 @@ fun dedupeRoutes(
         StopDetailLine(
             row = rows.reduce { held, row -> if (row.isSoonerThan(held)) row else held },
             routeIds = rows.map { it.route.id }.distinct(),
+            services = rows.map { it.route.service },
         )
     }
 
@@ -142,7 +148,10 @@ fun poleDistinctions(poles: List<PoleDistinctionInput>): Map<String, PoleDistinc
     return out
 }
 
-/** Draw [groups] when [grouped], otherwise [rows]. */
+/**
+ * Draw [groups] when [grouped], otherwise [rows]. Then [notRunning] under one heading: the lines the
+ * timetable says are not running now, from every pole, the next to start first. They are in neither.
+ */
 @Serializable
 data class PlaceDetailView(
     val name: StopCodeSplit,
@@ -151,6 +160,11 @@ data class PlaceDetailView(
     val grouped: Boolean,
     val groups: List<PlaceGroup>,
     val rows: List<PlaceRouteRow>,
+    val notRunning: List<PlaceRouteRow>,
+    /** What is leaving soon from any pole. Absent when there is too little to draw. */
+    val axis: DepartureAxis? = null,
+    /** The rider's own lines here, soonest first. They are in the lists below too. */
+    val saved: List<PlaceRouteRow>,
     val pins: List<MapPin>,
     val incomplete: Boolean,
 )
@@ -159,6 +173,8 @@ data class PlaceDetailView(
 data class PlaceGroup(
     val poleId: String,
     val heading: String,
+    /** The mark on its pin: see [MapPin.mark]. */
+    val mark: Int? = null,
     val distinctName: String? = null,
     val crowded: Boolean,
     val walk: String? = null,
@@ -176,8 +192,17 @@ data class PlaceRouteRow(
     val routeNo: String,
     val destination: String,
     val remark: RemarkView? = null,
+    val service: ServiceMark? = null,
+    /** Absent when the caller did not say what is saved. */
+    val saved: Boolean? = null,
+    /** The code on its pole: only in [PlaceDetailView.saved], which has no headings to say it. */
+    val kerb: String? = null,
     val readout: PlaceRowReadout,
 )
+
+/** When a line runs, if not all day and every day. [night] picks the icon. */
+@Serializable
+data class ServiceMark(val night: Boolean, val text: String)
 
 @Serializable
 sealed interface PlaceRowReadout {
@@ -185,6 +210,11 @@ sealed interface PlaceRowReadout {
     @SerialName("eta")
     data class Reading(val label: EtaLabelParts, val urgency: EtaUrgency, val stale: Boolean) :
         PlaceRowReadout
+
+    /** Not running: when it next sets off, as "from" or a day, and a time. */
+    @Serializable
+    @SerialName("starts")
+    data class Starts(val day: String, val time: String) : PlaceRowReadout
 
     @Serializable
     @SerialName("headway")
@@ -203,6 +233,7 @@ class PlaceDetailLabels(
     val routeCount: (Int) -> String,
     /** "north side", for an octant counted clockwise from 0 at north. */
     val side: (octant: Int) -> String,
+    val service: ServiceLabels,
 )
 
 /** [now] is epoch milliseconds, [here] the rider, [arrivedFromPole] the pole they tapped. */
@@ -213,6 +244,8 @@ data class PlaceDetailOptions(
     val policy: ResolvedClientPolicy = CLIENT_POLICY_DEFAULTS,
     val here: LatLng? = null,
     val arrivedFromPole: String? = null,
+    /** Favourite keys. Null means not known yet, not that there are none. */
+    val saved: Collection<String>? = null,
 )
 
 fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailView {
@@ -223,7 +256,9 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
         ?.let { here -> members.associate { it.id to haversineMeters(here, it.location) } }
         .orEmpty()
     val grouped = members.size > 1
-    val byPole = routes.groupBy({ boardingPoleId(it.row.stopId, members) }) { placeRouteRow(it, opts) }
+    val lines = routes.map { placeLine(it, detail, opts) }
+    val (running, idle) = lines.partition { it.starts == null }
+    val byPole = running.groupBy({ it.poleId }, { it.view })
     val shown = orderPoles(
         members,
         opts.arrivedFromPole?.let { boardingPoleId(it, members) },
@@ -239,6 +274,8 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
             )
         },
     )
+    val codes = if (!grouped) emptyMap() else members.associate { it.id to poleFlagCode(it.name, locale) }
+    val pins = placePins(detail, locale)
     return PlaceDetailView(
         name = displayName(detail.stop.name[locale]),
         summary = placeSummary(detail.stop, routes.map { it.row }, poleDistance.values, opts),
@@ -250,14 +287,18 @@ fun placeDetailView(detail: StopDetail, opts: PlaceDetailOptions): PlaceDetailVi
             PlaceGroup(
                 poleId = member.id,
                 heading = poleHeading(member, locale, labels) + side,
+                mark = pins.find { member.id in it.ids }?.mark,
                 distinctName = cue?.name,
                 crowded = cue?.crowded == true,
                 walk = poleDistance[member.id]?.let { formatWalk(it, locale) },
                 rows = byPole.getValue(member.id),
             )
         },
-        rows = if (grouped) emptyList() else routes.map { placeRouteRow(it, opts) },
-        pins = placePins(detail, locale),
+        rows = if (grouped) emptyList() else running.map { it.view },
+        notRunning = idle.sortedBy { it.starts }.map { it.view },
+        axis = departureAxis(running.map { it.departure(codes[it.poleId]) }, opts.now, locale),
+        saved = lines.filter { it.view.saved == true }.sortedWith(SOONEST).map { it.view.copy(kerb = codes[it.poleId]) },
+        pins = pins,
         incomplete = !detail.failed.isNullOrEmpty(),
     )
 }
@@ -274,10 +315,8 @@ private fun placePins(detail: StopDetail, locale: Locale): List<MapPin> {
         val pin = MapPoint(detail.stop.id, detail.stop.location, members.firstOrNull()?.operator)
         return mergeCoincidentPins(listOf(pin))
     }
-    return mergeCoincidentPins(
-        members.map {
-            MapPoint(it.id, it.location, it.operator, poleFlagCode(it.name, locale) ?: it.operatorStopId)
-        },
+    return markPins(
+        mergeCoincidentPins(members.map { MapPoint(it.id, it.location, it.operator, poleFlagCode(it.name, locale)) }),
     )
 }
 
@@ -303,7 +342,45 @@ private fun placeSummary(
     ).joinToString("  ·  ")
 }
 
-private fun placeRouteRow(line: StopDetailLine, opts: PlaceDetailOptions): PlaceRouteRow {
+/** A row, and what orders it: [starts] is when a line that is not running next sets off. */
+private class PlaceLine(
+    val poleId: String,
+    val arrivalIso: String?,
+    val starts: Long?,
+    val view: PlaceRouteRow,
+) {
+    val rank: Int = when {
+        arrivalIso != null -> 0
+        view.readout is PlaceRowReadout.Headway -> 1
+        starts != null -> 2
+        else -> 3
+    }
+
+    fun departure(kerb: String?) = DepartureInput(
+        routeId = view.routeId,
+        stopId = view.stopId,
+        operator = view.operator,
+        routeNo = view.routeNo,
+        destination = view.destination,
+        kerb = kerb,
+        arrivalIso = arrivalIso,
+        saved = view.saved,
+    )
+}
+
+private val SOONEST = compareBy<PlaceLine>({ it.rank }, { it.arrivalIso.orEmpty() }, { it.starts ?: 0 })
+
+/** A bus on its way always wins over the timetable. */
+private fun placeLine(line: StopDetailLine, detail: StopDetail, opts: PlaceDetailOptions): PlaceLine {
+    val arrivalIso = nextArrival(line.row.eta, opts.now, opts.policy.dueUnderSec)
+    val starts =
+        if (arrivalIso != null) null
+        else nextServiceStart(line.services, opts.now, detail.holidays.orEmpty())
+    val poleId = boardingPoleId(line.row.stopId, detail.members)
+    return PlaceLine(poleId, arrivalIso, starts, placeRouteRow(line, starts, opts))
+}
+
+private fun placeRouteRow(line: StopDetailLine, starts: Long?, opts: PlaceDetailOptions): PlaceRouteRow {
     val row = line.row
     val route = row.route
     val frequency = formatFrequency(route.service?.headway, route.service?.hours, opts.locale)
@@ -315,7 +392,14 @@ private fun placeRouteRow(line: StopDetailLine, opts: PlaceDetailOptions): Place
         routeNo = route.routeNo,
         destination = displayName(route.destination[opts.locale]).label,
         remark = remarkView(row.eta?.remark, opts.locale, row.eta?.remarkKind),
+        service = servicePattern(route.routeNo, line.services)
+            ?.let { ServiceMark(it.night, serviceNote(it, opts.labels.service)) },
+        saved = opts.saved?.let { saved ->
+            line.routeIds.any { formatFavoriteRouteKey(row.stopId, it) in saved }
+        },
         readout = when {
+            starts != null -> serviceStartText(starts, opts.now, opts.labels.service)
+                .let { PlaceRowReadout.Starts(it.day, it.time) }
             row.eta != null -> etaReadout(row.eta, opts.locale, opts.now, opts.policy)
                 .let { PlaceRowReadout.Reading(it.label, it.urgency, it.stale) }
             frequency != null -> PlaceRowReadout.Headway(frequency)
@@ -339,7 +423,18 @@ data class MapPin(
     val location: LatLng,
     val operator: OperatorId? = null,
     val label: String? = null,
+    /** Which of its company's pins this is, from 1 by code. Absent where the livery alone tells it apart. */
+    val mark: Int? = null,
 )
+
+/** Numbers each company's pins where it has more than one. The order never depends on the rider. */
+private fun markPins(pins: List<MapPin>): List<MapPin> {
+    val order = compareBy<MapPin>({ it.label.orEmpty() }, { it.ids.first() })
+    return pins.map { pin ->
+        val alike = pins.filter { it.operator == pin.operator }.sortedWith(order)
+        if (alike.size < 2) pin else pin.copy(mark = alike.indexOf(pin) + 1)
+    }
+}
 
 /** Poles published at one coordinate share a pin. */
 fun mergeCoincidentPins(points: List<MapPoint>): List<MapPin> =

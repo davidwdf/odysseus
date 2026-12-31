@@ -17,6 +17,15 @@
       }
     },
     {
+      "name": "savedFlag",
+      "when": "saved",
+      "why": "Almost every row: a place serves thirty-two routes and a rider has saved two.",
+      "invariant": "**The row says the word; the flag itself is silent** (ADR-186, ADR-188). `SavedFlag` is `aria-hidden` with no text node on purpose — a word inside a shared decoration lands in every row’s projection on one renderer only, which is ADR-093’s bus-token trap — so the row carries a visually-hidden one, positioned here because that is where the DOM has it. It is a slot and not idiom because \"saved\" is *why this row is interesting*, and a mark half the riders cannot perceive is not a mark. Drawn identically in the curation zone, where the tappable star sits beside it: what a rider is **told** must not depend on which zone they are reading.",
+      "text": {
+        "message": "saved"
+      }
+    },
+    {
       "name": "destinationArrow",
       "text": {
         "literal": "→",
@@ -40,10 +49,43 @@
       }
     },
     {
+      "name": "service",
+      "when": "service",
+      "why": "Only on a line that does not run all day, every day: \"Nights only\", \"Sat, Sun and holidays\".",
+      "invariant": "The icon beside it is a moon where `service.night`, else a calendar.",
+      "text": {
+        "field": "service.text"
+      }
+    },
+    {
+      "name": "kerb",
+      "when": "kerb",
+      "why": "Almost always: a row under its own boarding-point heading has been told which kerb it is at, and the code repeated on every row would be that heading said twice.",
+      "invariant": "Present only on a row the producer has **lifted out of its group** — today, Place detail’s saved zone, which ignores kerb boundaries the way the axis above it does (ADR-187). Which rows get one is the producer’s decision and not this component’s: a row cannot know whether the thing above it already named its kerb.",
+      "text": {
+        "field": "kerb"
+      }
+    },
+    {
       "name": "readout",
       "invariant": "Tabular figures, and no client-side countdown — the value changes only when fresh data arrives (ADR-008). A `kind` with no case here is a hard failure rather than a silent skip, so growing either union goes red instead of quietly dropping the whole readout.",
       "oneOf": "readout.kind",
       "cases": {
+        "starts": [
+          {
+            "name": "startsDay",
+            "invariant": "\"from\", or a day when it is more than a day away. The row is a line that is not running: its chip is an outline, and it is never greyed out, because a rider can still open it.",
+            "text": {
+              "field": "readout.day"
+            }
+          },
+          {
+            "name": "startsTime",
+            "text": {
+              "field": "readout.time"
+            }
+          }
+        ],
         "eta": [
           {
             "name": "etaLabel",

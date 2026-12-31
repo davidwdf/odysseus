@@ -1,9 +1,10 @@
 import type { EtaUrgency, RouteStopArrival, RouteStopRowView, StopMarkerKind } from '@nextbus/core'
 import { t } from '@nextbus/i18n'
-import { Star } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useLocale } from '../providers/LocaleProvider'
 import { NODE, NODE_CENTRE, NODE_TOP, RAIL_WIDTH } from './RailBusToken'
+import { RAIL_CHEVRON_H, RAIL_CHEVRON_W, railChevronMask } from './railGlyphs'
+import { SavedFlag } from './SavedFlag'
 import { SlideNumber } from './SlideNumber'
 import { StopName } from './StopName'
 
@@ -24,42 +25,10 @@ import { StopName } from './StopName'
 const RAIL_LINE = 4
 
 /**
- * The double chevron's box, in CSS pixels.
- *
- * Proportioned from the map's — `routeChevronImage` uses a 2.6 reach and a 1.9 stroke on a 5 px line.
- * The arms overhang the rail by about a pixel each side, which is what makes the notch read as a cut
- * *through* the line rather than a dent in its middle.
- *
- * ## The gap between the pair is a ratio, not a number
- *
- * Scaling the map's glyph down to a 10 px box but keeping the stroke at 2.0 — which it needs to be, to
- * cut a 4 px line — quietly closed the pair up: the stroke ate the gap. The map's two chevrons sit
- * **5.0 apart with a 1.9 stroke**, so the *visible* whitespace between them is 3.1, or **1.63x the
- * stroke**. The rail's were 3.8 apart with a 2.0 stroke: 0.9x. That is the whole of why they read as
- * `>>` where the map reads `> >`, and it is what the owner saw.
- *
- * Matched on the ratio rather than the number: 1.63 x 2.0 is 3.26 of whitespace, so the apexes are
- * 5.3 apart. Change the stroke and this has to move with it.
+ * The rail's double chevron lives in `railGlyphs.ts` now — the route header draws the same mark, and the
+ * owner's ask was that it *look like this one*, which is a thing one declaration guarantees and two
+ * resembling ones do not (ADR-171). The proportions and the mask-not-`<svg>` argument moved with it.
  */
-const CHEVRON_W = 10
-const CHEVRON_H = 11
-
-/**
- * The glyph, as a mask: a **double** chevron pointing down.
- *
- * A mask rather than an inline `<svg>` so the *shape* is data and the *colour* is a Tailwind class —
- * which matters more here than it did before, because the colour is now the row's own background and
- * has to change with `selected`. A fill baked into the SVG could not follow it.
- *
- * A CSS mask reads the **alpha** channel, so the paint is never seen — only where it is opaque.
- * `currentColor` for exactly that reason: an SVG loaded as an image has no inherited colour, so it
- * resolves to the initial black, and any other opaque value would mask identically. Not a colour
- * literal, because it is not choosing a colour — which is what keeps `check-no-raw-colours` at zero
- * allowlist entries rather than carrying a permanent exception for a value with no visual effect.
- */
-const CHEVRON_MASK = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${CHEVRON_W}" height="${CHEVRON_H}" viewBox="0 0 ${CHEVRON_W} ${CHEVRON_H}"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 1.2 5 4 7.8 1.2"/><path d="M2.2 6.5 5 9.3 7.8 6.5"/></g></svg>`,
-)}")`
 
 export function RouteStopRow({
   row,
@@ -252,13 +221,10 @@ export function RouteStopRow({
               style={{
                 top: `calc(50% + ${NODE_CENTRE}px)`,
                 transform: 'translateY(-50%)',
-                left: RAIL_WIDTH / 2 - CHEVRON_W / 2,
-                width: CHEVRON_W,
-                height: CHEVRON_H,
-                maskImage: CHEVRON_MASK,
-                WebkitMaskImage: CHEVRON_MASK,
-                maskSize: `${CHEVRON_W}px ${CHEVRON_H}px`,
-                WebkitMaskSize: `${CHEVRON_W}px ${CHEVRON_H}px`,
+                left: RAIL_WIDTH / 2 - RAIL_CHEVRON_W / 2,
+                width: RAIL_CHEVRON_W,
+                height: RAIL_CHEVRON_H,
+                ...railChevronMask,
               }}
             />
           ) : null}
@@ -291,10 +257,19 @@ export function RouteStopRow({
               // marker in the line's own colour disappears into it. The rail says it the same way, so a
               // rider who saw a hexagon on the map finds the same hexagon, the same colour, in the list.
               className="absolute inset-0 h-full w-full fill-surface stroke-route"
-              // 2 **rendered** pixels, to match the rail line it sits on — so the width is expressed in
-              // viewBox units and the box is drawn 1:1, which is why every `viewBox` below is the glyph's
-              // real size rather than a tidy 24.
-              strokeWidth={2}
+              // **1.5 rendered pixels, and deliberately lighter than the 4 px line it sits on.** This was
+              // 2 "to match the rail line", back when that line was also 2 — and the justification
+              // inverted the day ADR-163 doubled the line: matching now would mean a 4 px ring, which is
+              // a blot at this size. A node is a *shape* and the line is a *stroke*, so they were never
+              // the same measurement; the node is read by its outline and its number, not by its weight.
+              //
+              // It also fixes something that looked like a different problem. The sequence number is
+              // 12 px regular, and against a 2 px ring it read as under-set — the ring out-weighing the
+              // figure it contains. Thinning the ring resolves that without touching type at all, which
+              // is worth remembering: *"the text looks thin"* is often a statement about what is next to
+              // it. Expressed in viewBox units on a box drawn 1:1, which is why every `viewBox` below is
+              // the glyph's real size rather than a tidy 24.
+              strokeWidth={1.5}
             >
               <path d={NODE_SHAPE[kind]} />
             </svg>
@@ -305,17 +280,22 @@ export function RouteStopRow({
 
                 Route-coloured rather than `text-subtle`, so the figure belongs to the ring around it
                 rather than looking like a different system left inside it. */}
-            <span className="relative text-route">{row.seq}</span>
+            {/* **`font-medium` on purpose, against `caption`'s 400.** A deliberate override rather than
+                a leftover — the kind ADR-164 says has to be written knowingly. Small text needs weight to
+                hold where large text does not, and this is 12 px sitting inside a ring: at 400 the ring
+                out-weighed the figure it contained. The stop *code* beside it stays at 400, because it is
+                de-emphasised by colour and does not have to survive being enclosed. */}
+            <span className="relative font-medium text-route">{row.seq}</span>
           </span>
           {row.saved ? (
             // Drawn on the node's corner, and — as on the RN rail — the node itself is unchanged, so a saved
             // stop still scans as an ordinary sequence node with a flag on it (ADR-042).
             //
-            // **Two stars, not one**: a slightly larger `--surface` one behind the accent one, which is what
-            // gives the flag its outline and makes it read as a bordered sticker over the rail rather than a
-            // disc floating on it. The RN overlay does the same with `BADGE = 15`, and draws it *after* the
-            // bus tokens for a stated reason — a passing bus must not hide a rider's favourite. `z-10` is
-            // this renderer's equivalent, since the star lives inside the row rather than in an overlay pass.
+            // **Two stars, not one** — see `SavedFlag`, which this was extracted into when Home needed the
+            // same mark on a route chip. The halo is `--surface` because that is what a row is. The RN
+            // overlay draws its `BADGE = 15` *after* the bus tokens for a stated reason — a passing bus must
+            // not hide a rider's favourite — and `z-10` is this renderer's equivalent, since the star lives
+            // inside the row rather than in an overlay pass.
             <span
               className="pointer-events-none absolute z-10 flex items-center justify-center"
               style={{
@@ -325,8 +305,7 @@ export function RouteStopRow({
                 height: 15,
               }}
             >
-              <Star size={15} className="absolute fill-surface text-surface" aria-hidden />
-              <Star size={11} className="absolute fill-accent text-accent" aria-hidden />
+              <SavedFlag />
             </span>
           ) : null}
         </span>

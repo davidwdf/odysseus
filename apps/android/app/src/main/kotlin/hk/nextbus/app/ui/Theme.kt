@@ -1,74 +1,29 @@
 package hk.nextbus.app.ui
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import hk.nextbus.app.Appearance
+import hk.nextbus.app.Look
 import hk.nextbus.app.R
+import hk.nextbus.app.Tint
 import hk.nextbus.kernel.Locale
 import hk.nextbus.kernel.OperatorId
+import hk.nextbus.tokens.NextBusMaterial
 import hk.nextbus.tokens.NextBusTokens
-import hk.nextbus.tokens.NextBusTokens.DarkColor
-import hk.nextbus.tokens.NextBusTokens.LightColor
-
-/** The tokens Material has no role for. */
-class Palette(
-    val raised: Color,
-    val subtle: Color,
-    val route: Color,
-    val routeSoft: Color,
-    val positive: Color,
-    val warning: Color,
-)
-
-private val LightPalette = Palette(
-    LightColor.surface2, LightColor.textSubtle, LightColor.route, LightColor.routeSoft,
-    LightColor.positive, LightColor.warning,
-)
-private val DarkPalette = Palette(
-    DarkColor.surface2, DarkColor.textSubtle, DarkColor.route, DarkColor.routeSoft,
-    DarkColor.positive, DarkColor.warning,
-)
-
-private val LocalPalette = staticCompositionLocalOf { LightPalette }
-val palette: Palette @Composable @ReadOnlyComposable get() = LocalPalette.current
-
-private val LightScheme = LightColor.run {
-    lightColorScheme(
-        primary = accent, onPrimary = accentContrast,
-        primaryContainer = surface2, onPrimaryContainer = text,
-        secondary = accent, onSecondary = accentContrast,
-        secondaryContainer = surface2, onSecondaryContainer = text,
-        background = bg, onBackground = text,
-        surface = bg, onSurface = text,
-        surfaceVariant = surface2, onSurfaceVariant = textMuted,
-        surfaceContainerLowest = bg, surfaceContainerLow = bg, surfaceContainer = surface,
-        surfaceContainerHigh = surface, surfaceContainerHighest = surface2,
-        surfaceTint = bg, outline = border, outlineVariant = border, error = danger,
-    )
-}
-private val DarkScheme = DarkColor.run {
-    darkColorScheme(
-        primary = accent, onPrimary = accentContrast,
-        primaryContainer = surface2, onPrimaryContainer = text,
-        secondary = accent, onSecondary = accentContrast,
-        secondaryContainer = surface2, onSecondaryContainer = text,
-        background = bg, onBackground = text,
-        surface = bg, onSurface = text,
-        surfaceVariant = surface2, onSurfaceVariant = textMuted,
-        surfaceContainerLowest = bg, surfaceContainerLow = surface, surfaceContainer = surface,
-        surfaceContainerHigh = surface2, surfaceContainerHighest = surface2,
-        surfaceTint = bg, outline = border, outlineVariant = border, error = danger,
-    )
-}
 
 private const val TABULAR = "tnum"
 
@@ -99,17 +54,39 @@ private val Type = NextBusTokens.TypeScale.run {
 }
 
 @Composable
-fun NextBusTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    androidx.compose.runtime.CompositionLocalProvider(
-        LocalPalette provides if (dark) DarkPalette else LightPalette,
-    ) {
-        MaterialTheme(
-            colorScheme = if (dark) DarkScheme else LightScheme,
-            typography = Type,
-            content = content,
-        )
+@ReadOnlyComposable
+fun Appearance.isDark() = when (this) {
+    Appearance.AUTO -> isSystemInDarkTheme()
+    Appearance.LIGHT -> false
+    Appearance.DARK -> true
+}
+
+@Composable
+fun NextBusTheme(look: Look, content: @Composable () -> Unit) =
+    MaterialTheme(look.tint.scheme(look.appearance.isDark()), typography = Type, content = content)
+
+/** The rider's wallpaper gives the colours unless they choose one of ours. */
+@Composable
+fun Tint.scheme(dark: Boolean): ColorScheme {
+    val ours = when (this) {
+        Tint.WALLPAPER -> {
+            val context = LocalContext.current
+            // Android gives new colours for a new wallpaper with a new configuration.
+            val configuration = LocalConfiguration.current
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                return remember(context, configuration, dark) {
+                    if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                }
+            }
+            NextBusMaterial.violet
+        }
+        Tint.VIOLET -> NextBusMaterial.violet
+        Tint.BLUE -> NextBusMaterial.blue
+        Tint.TEAL -> NextBusMaterial.teal
+        Tint.GREEN -> NextBusMaterial.green
+        Tint.PINK -> NextBusMaterial.pink
     }
+    return if (dark) ours.dark else ours.light
 }
 
 class Livery(val fill: Color, val text: Color)

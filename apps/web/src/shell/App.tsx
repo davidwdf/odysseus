@@ -3,12 +3,13 @@ import { useState } from 'react'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router'
 import { useNavigationMoment } from '../hooks/useScrollToTop'
 import { useAppearance } from '../lib/appearance'
+import { MapSurface } from '../map/MapSurface'
 import { LocaleProvider } from '../providers/LocaleProvider'
 import { QueryProvider } from '../providers/QueryProvider'
 import { AboutData } from '../screens/AboutData'
 import { Faq } from '../screens/Faq'
-import { Favourites } from '../screens/Favourites'
-import { Nearby } from '../screens/Nearby'
+import { Home } from '../screens/Home'
+
 import { PlaceDetail } from '../screens/PlaceDetail'
 import { RouteDetail } from '../screens/RouteDetail'
 import { Search } from '../screens/Search'
@@ -17,7 +18,8 @@ import {
   ABOUT_PATH,
   type Destination,
   FAQ_PATH,
-  FAVOURITES_PATH,
+  FAVOURITES_REDIRECT,
+  HOME_PATH,
   NEARBY_PATH,
   PLACE_PATH,
   PUSHED,
@@ -27,7 +29,7 @@ import {
   TABS,
 } from './destinations'
 import { CONTENT_INSET } from './layout'
-import { TabBar } from './TabBar'
+import { ShellChrome } from './ShellChrome'
 
 /**
  * The `apps/web` shell (WP6-0): a router over the declared destination set, the persisted query cache,
@@ -100,6 +102,13 @@ export const routes = [
         handle: pushed,
       })),
       /*
+        **The address of a screen that no longer exists** (ADR-196). `/favorites` was a tab; its content
+        is a section of Home now. The path stays because a rider may have bookmarked or installed to it,
+        and a URL a rider kept is a URL that must keep working — the same rule ADR-127 applies to an ADR
+        number, one layer out. `replace`, so Back does not bounce off the forwarding address.
+      */
+      { path: FAVOURITES_REDIRECT, element: <Navigate to={HOME_PATH} replace /> },
+      /*
         An unknown path goes to Nearby rather than to a "not found" page, and that is a content decision
         rather than a lazy one: every string in this app comes from `@nextbus/i18n` (CLAUDE.md rule 5), the
         catalogue has no "page not found" message, and inventing one in three locales to describe a URL a
@@ -132,8 +141,18 @@ function Root() {
   return (
     <QueryProvider>
       <LocaleProvider>
-        <Outlet />
         {/*
+          **The map is mounted here, once, and outlives every screen** (ADR-189). Inside the providers
+          because it reads the locale (the label tiles are language-specific) and the appearance; above
+          the outlet in the tree so it paints behind whatever screen is up. Screens never render a map —
+          they declare a `MapIntent` and this reconciles.
+
+          It draws nothing at all until a screen has published a camera worth building one for, so Home's
+          first paint — the PWA's first paint — does not pay for a GL context it has nothing to put in.
+        */}
+        <MapSurface>
+          <Outlet />
+          {/*
           **After `<Outlet/>`, which is the shell saying it is the fallback.** React runs a host node's
           `autoFocus` in the same commit phase as layout effects and in tree order, so declared here the
           announcer asks about focus only once the new screen has had its own commit to claim it — and
@@ -147,7 +166,8 @@ function Root() {
           Inside `LocaleProvider` for the ordinary reason: what it says is a catalogue string in the
           rider's language.
         */}
-        <NavigationMoment />
+          <NavigationMoment />
+        </MapSurface>
       </LocaleProvider>
     </QueryProvider>
   )
@@ -173,13 +193,22 @@ function NavigationMoment() {
 }
 
 /** The tab group: the tab bar, plus the room every screen inside it must leave for the bar. */
+/**
+ * The layout a **root** destination renders inside — one screen, since ADR-196 retired the tab bar.
+ *
+ * It keeps its name and its shape. The bar is gone but the two things this wrapper exists for are not:
+ * a root screen still has to leave the bottom edge clear (the search lens floats there, at exactly the
+ * geometry the bar's own lens used) and it still has no back control, which is what distinguishes it
+ * from every path in `PUSHED`. Collapsing it into the root route would erase that distinction from the
+ * table and put it back in each screen's head.
+ */
 function TabsLayout() {
   return (
     <>
       <div style={{ paddingBottom: CONTENT_INSET }}>
         <Outlet />
       </div>
-      <TabBar />
+      <ShellChrome />
     </>
   )
 }
@@ -199,10 +228,8 @@ function TabsLayout() {
  */
 function screenFor(destination: Destination): ReactNode {
   switch (destination.path) {
-    case NEARBY_PATH:
-      return <Nearby />
-    case FAVOURITES_PATH:
-      return <Favourites />
+    case HOME_PATH:
+      return <Home />
     case SETTINGS_PATH:
       return <Settings />
     case SEARCH.path:
@@ -216,9 +243,10 @@ function screenFor(destination: Destination): ReactNode {
     case FAQ_PATH:
       return <Faq />
     default:
-      // Unreachable while `DESTINATIONS` and this switch agree, and `test/shell-parity.test.ts` asserts
-      // that they do — by mounting every declared destination and requiring a non-empty render, which is
-      // what the `owner` field used to promise in words.
+      // Unreachable while `DESTINATIONS` and this switch agree. What asserts that they do is
+      // `test/shell.test.tsx`, which mounts every declared destination and requires a non-empty render —
+      // **not** `shell-parity.test.ts`, which died with `apps/mobile` (ADR-157) and was cited here in
+      // the present tense for a month afterwards (ADR-185).
       throw new Error(`no screen for the declared destination \`${destination.path}\``)
   }
 }

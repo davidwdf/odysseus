@@ -28,7 +28,9 @@ import hk.nextbus.kernel.WATCH_TTL_MS
 import hk.nextbus.kernel.WatchReadout
 import hk.nextbus.kernel.WatchRecord
 import hk.nextbus.kernel.WatchSubLineKind
+import hk.nextbus.kernel.RouteVehicle
 import hk.nextbus.kernel.WatchView
+import hk.nextbus.kernel.routeVehicle
 import hk.nextbus.kernel.WatchViewInput
 import hk.nextbus.kernel.watchExpired
 import hk.nextbus.kernel.watchView
@@ -155,7 +157,7 @@ class WatchService : Service() {
             this, 0, Intent(this, WatchService::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_bus)
+            .setSmallIcon(if (routeVehicle(record.operator) == RouteVehicle.MINIBUS) R.drawable.ic_minibus else R.drawable.ic_bus)
             .setContentTitle(text.title)
             .setContentText(text.line)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text.line))

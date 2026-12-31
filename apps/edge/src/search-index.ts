@@ -1,12 +1,13 @@
 import {
   compareCodePoints,
+  type I18nText,
   type OperatorId,
   type RouteLite,
   routeSortKey,
   type SearchIndex,
   type StopLite,
 } from '@nextbus/core'
-import type { IndexRouteMeta, IndexStop, StaticIndex } from '@nextbus/data-normalize'
+import type { IndexPlace, IndexRouteMeta, IndexStop, StaticIndex } from '@nextbus/data-normalize'
 
 // Build the compact on-device search index (ADR-037). Routes are collapsed to one record per
 // (operator, number, direction) — riders search by number, not service-type variant — and stops
@@ -26,6 +27,15 @@ function preferServiceType(a: string, b: string): string {
 
 function operatorsAt(poles: readonly IndexStop[]): OperatorId[] {
   return [...new Set(poles.map((pole) => pole.operator))].sort(compareCodePoints)
+}
+
+const nameKey = (n: I18nText) => JSON.stringify([n.en, n['zh-Hant'], n['zh-Hans']])
+
+/** What the poles here are called, each once, leaving out the place's own name. */
+function otherNames(place: IndexPlace): I18nText[] | undefined {
+  const names = new Map(place.members.map((pole) => [nameKey(pole.name), pole.name]))
+  names.delete(nameKey(place.name))
+  return names.size > 0 ? [...names.values()] : undefined
 }
 
 /**
@@ -103,6 +113,7 @@ export async function buildSearchIndex(index: StaticIndex): Promise<SearchIndex>
   const stops: StopLite[] = index.places.map((p) => ({
     id: p.id,
     name: p.name,
+    otherNames: otherNames(p),
     operators: operatorsAt(p.members),
     lat: p.lat,
     lng: p.lng,

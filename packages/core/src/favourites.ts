@@ -426,16 +426,6 @@ export function favouritesView(input: FavouritesInput, opts: StopCardOptions): S
     // `order` is built from the keys of `byPlace`, so the entry exists; the `as` records that rather
     // than a `?? throw` arm no payload can reach — the shape the 100 % branch threshold refuses.
     const detail = byPlace.get(placeId) as StopDetail
-    const isSaved = (stopId: string, routeId: string) =>
-      savedKeys.has(formatFavoriteRouteKey(stopId, routeId))
-    // A minibus favourite is the line, so it covers every route that shares its row on the stop screen.
-    const saved = [
-      ...detail.routes.filter((r) => r.route.operator !== 'GMB' && isSaved(r.stopId, r.route.id)),
-      ...dedupeRoutes(detail.routes.filter((r) => r.route.operator === 'GMB')).filter((line) =>
-        line.routeIds.some((id) => isSaved(line.stopId, id)),
-      ),
-    ]
-
     // **Two rows for one line saved at two kerbs, and no label naming them** (WP6-4b, closing WP5-12's
     // residual from the favourites side). The collapse this used to inherit from `soonestPerLine` is right
     // for a card *summarising a place* and wrong for a list the rider curated: starring a line at both
@@ -448,14 +438,16 @@ export function favouritesView(input: FavouritesInput, opts: StopCardOptions): S
     // own example). A label repeated on both rows claims a distinction it does not make, so there is none.
     // What a rider gets is both buses instead of one, and Place detail — which has room for ADR-080's
     // compass side, pole name and "check the sign" ladder — is one tap away.
-    const rows = saved
-      .map((route) => favouriteRow(route, opts.locale, opts.now, policy))
-      // **Soonest first, and the ones with no reading last.** A rider opens this screen to find the next
-      // bus, so a live arrival outranks a timetable and a timetable outranks a dash — and within the
-      // readings, the sooner one. It is the card's own order because Favourites is the one surface whose
-      // rows do not arrive pre-sorted from anywhere: the wire orders a *place's* rows, not a rider's list.
-      .sort((a, b) => readoutRank(a) - readoutRank(b) || compareDue(a.due, b.due))
-      .map(({ due: _due, ...row }) => row)
+    //
+    // **Re-examined for Home's "before leaving the office" case and left alone** (`proposals/08` H-9,
+    // ADR-186). The worry was that a rider deciding when to walk out of the door cares which side of the
+    // road they are walking to, and a card that says nothing about the kerb leaves them to find out on
+    // arrival. It does not apply, and the reason is one level down: **ADR-042's clustering is
+    // direction-aware**, so the two poles of a place are on the *same* side by construction — opposite
+    // kerbs are two places, with two cards and two captions. The direction the rider needs is already on
+    // the card, in `stopCardCaption`'s compass half, and it is the *place's* because on a merged place
+    // that is the only level at which it is true. A per-row label would repeat it or contradict it.
+    const rows = savedRows(detail.routes, savedKeys, opts)
 
     const shown = rows.slice(0, policy.maxRows)
     return {
@@ -475,6 +467,69 @@ export function favouritesView(input: FavouritesInput, opts: StopCardOptions): S
       incomplete: (detail.failed ?? []).length > 0,
     }
   })
+}
+
+/**
+ * **The rider's saved routes at one place, as rows, soonest first** — the rule two screens need and
+ * neither should own.
+ *
+ * It answers three questions together, because separating them is what let them disagree: *which* of a
+ * place's routes the rider saved, *what each row reads*, and *in what order*. Favourites has always done
+ * all three; `homeView` needs the identical answer for the saved half of its board, and a second
+ * implementation would agree until the day one of them was retuned.
+ *
+ * ## The intersection is at the POLE, and that is the load-bearing part
+ *
+ * `detail.routes` is every line at every kerb of the place, each carrying the `stopId` of the pole it
+ * departs from. A favourite is `formatFavoriteRouteKey(poleId, routeId)` (ADR-032/042), so intersecting at
+ * the pole is what keeps opposite-kerb directions of one route number distinct — starring the 68K towards
+ * town does not star the 68K away from it, and a rider who saved both gets two rows rather than one.
+ *
+ * ## The order, and why it is not the wire's
+ *
+ * **Soonest first, and the ones with no reading last.** A rider opens a list of their own routes to find
+ * the next bus, so a live arrival outranks a published timetable and a timetable outranks a dash — and
+ * within the readings, the sooner one. It has to be decided here because this is the one list that arrives
+ * pre-sorted from nowhere: the wire orders a *place's* rows, not a rider's selection of them.
+ *
+ * **No cap.** The caller decides whether to truncate — Favourites does, at the served `maxRows`, together
+ * with its honest "+N more"; Home does not, because a rider's own choices at one place are few and capping
+ * them is the silent filter its whole board is arranged to avoid.
+ *
+ * @spec favourites#savedRows
+ */
+export function savedRows(
+  routes: readonly StopDetailRoute[],
+  saved: ReadonlySet<string> | readonly string[],
+  opts: StopCardOptions,
+): (StopCardRow & { favourite: string })[] {
+  const keys = saved instanceof Set ? saved : new Set(saved)
+  const policy = opts.policy ?? CLIENT_POLICY_DEFAULTS
+  const savedAs = (route: StopDetailRoute, ids: readonly string[]) => {
+    const favourite = ids
+      .map((id) => formatFavoriteRouteKey(route.stopId, id))
+      .find((key) => keys.has(key))
+    return favourite === undefined ? [] : [{ route, favourite }]
+  }
+  // A minibus favourite is the line, so it covers every route that shares its row on the stop screen.
+  const chosen = [
+    ...routes.flatMap((r) => (r.route.operator === 'GMB' ? [] : savedAs(r, [r.route.id]))),
+    ...dedupeRoutes(routes.filter((r) => r.route.operator === 'GMB')).flatMap((line) =>
+      savedAs(line, line.routeIds),
+    ),
+  ]
+  return (
+    chosen
+      .map(({ route, favourite }) => ({
+        ...favouriteRow(route, opts.locale, opts.now, policy),
+        favourite,
+      }))
+      .sort((a, b) => readoutRank(a) - readoutRank(b) || compareDue(a.due, b.due))
+      // `saved: true` by construction — every row here survived the intersection above. Stamped rather
+      // than left implicit so a renderer can flag the badge without asking the preferences store, which
+      // is a seam a presentational component has no business reaching through.
+      .map(({ due: _due, ...row }) => ({ ...row, saved: true }))
+  )
 }
 
 /** A row, plus the arrival it sorts on — stripped before it leaves `favouritesView`. */
@@ -555,4 +610,63 @@ function favouriteRow(
     }),
     ...(due ? { due } : {}),
   }
+}
+
+// ── Hashtags (ADR-197) ───────────────────────────────────────────────────────────────────────────
+//
+// A tag is a label on a saved line: stored as `<saved key>#<tag>`, one string per pair, in the order
+// they were added. The list merges between two writers exactly as the saved keys do (`mergeSavedKeys`).
+
+/** In characters as a reader counts them. */
+const TAG_MAX = 20
+
+/**
+ * What the rider typed, as a tag; `null` when nothing is left of it.
+ *
+ * @spec favourites#cleanTag
+ */
+export function cleanTag(typed: string): string | null {
+  const words = typed.replace(/[#＃]/g, ' ').trim().split(/\s+/).join(' ')
+  return [...words].slice(0, TAG_MAX).join('').trim() || null
+}
+
+function readTag(entry: string): { key: string; tag: string } {
+  const at = entry.lastIndexOf('#')
+  return { key: entry.slice(0, at), tag: entry.slice(at + 1) }
+}
+
+/**
+ * Every tag in use, in the order they were first used.
+ *
+ * @spec favourites#tagsInUse
+ */
+export function tagsInUse(tags: readonly string[]): string[] {
+  return [...new Set(tags.map((entry) => readTag(entry).tag))]
+}
+
+/** One saved line's tags. */
+export function tagsOf(tags: readonly string[], key: string): string[] {
+  return tags.map(readTag).flatMap((entry) => (entry.key === key ? [entry.tag] : []))
+}
+
+/**
+ * Puts a tag on a saved line, or takes it off. "School" is the same tag as a "school" already in use.
+ *
+ * @spec favourites#toggleTag
+ */
+export function toggleTag(tags: readonly string[], key: string, typed: string): string[] {
+  const clean = cleanTag(typed)
+  if (clean === null) return [...tags]
+  const known = tagsInUse(tags).find((tag) => tag.toLowerCase() === clean.toLowerCase())
+  const entry = `${key}#${known ?? clean}`
+  return tags.includes(entry) ? tags.filter((other) => other !== entry) : [...tags, entry]
+}
+
+/**
+ * Without the tags of a line that is no longer saved.
+ *
+ * @spec favourites#untag
+ */
+export function untag(tags: readonly string[], key: string): string[] {
+  return tags.filter((entry) => readTag(entry).key !== key)
 }

@@ -44,8 +44,9 @@ setWorkerUrl(maplibreWorkerUrl)
 /**
  * Dark mode, as raster paint rather than a CSS filter.
  *
- * `MiniMap` inverts with `.map-tiles-invert` — `invert(1) hue-rotate(180deg) brightness(1.2)` — and
- * can, because its tiles are `<img>` elements with the overlay in separate DOM. Here the basemap and
+ * `MiniMap` inverted with `.map-tiles-invert` — `invert(1) hue-rotate(180deg) brightness(1.2)` — and
+ * could, because its tiles were `<img>` elements with the overlay in separate DOM (it is gone since
+ * ADR-189; the recipe stays here because it is why this one is different). Here the basemap and
  * everything drawn over it share **one canvas**, so the same filter would invert the route line with
  * the map and hand back exactly the colour the light theme already rejected. The style spec can
  * express it per source instead: `brightness-min: 1, brightness-max: 0` is the inversion, the hue
@@ -68,10 +69,12 @@ const LIGHT_RASTER = {
 /**
  * An **interactive** basemap — drag, zoom, and a camera something else can drive (ADR-154).
  *
- * This is not a replacement for `MiniMap`, which stays exactly as it is: `MiniMap` answers *"show me
- * where this place is"* with a static, cheap, hand-composited grid, and it is what every spec'd screen
- * currently uses. This answers *"let me move around"*, and the two will coexist until a screen asks
- * for the second thing.
+ * **It is the app's only map now** (ADR-189), mounted once by `MapSurface` and shared by every screen.
+ * It arrived as a second renderer beside `MiniMap` — a static, cheap, hand-composited grid of `<img>`
+ * tiles that answered *"show me where this place is"* — on the reasoning that the two would coexist
+ * until a screen asked for *"let me move around"*. All three did, in the end, and `MiniMap` is deleted:
+ * two map renderers is two answers to "what does a pole look like", and the second answer had already
+ * cost a licence credit that only one of them drew.
  *
  * ## Why the base and label layers are declared with different `tileSize`s
  *
@@ -92,6 +95,11 @@ const LIGHT_RASTER = {
  * drawn *over* the map keeps its true colour and needs its own light/dark pair. That is a trap rather
  * than a detail: a near-black route line is excellent on the light map and invisible on the dark one
  * (`docs/proposals/06 §8c`).
+ *
+ * The inversion is set **twice on purpose**: once in the style the map is built from, so the very first
+ * tile is already dark, and once as an effect over the live layers, so a rider who flips theme with the
+ * map open is followed. `load` cannot serve the first job — MapLibre fires it after the initial tiles
+ * are drawn, which is precisely the flash of white it was meant to prevent.
  */
 export function MapView({
   centre,
@@ -118,10 +126,10 @@ export function MapView({
   const locale = useLocale()
   const mode = useAppearance()
 
-  // The map is created ONCE. `centre`, `zoom` and `onReady` are read here as INITIAL values only;
-  // everything that changes afterwards is applied to the live instance by the effect below. Listing
-  // them would re-create the map on every camera change, dropping the tile cache, the caller's layers
-  // and the rider's current view — which is the opposite of what an interactive map is for.
+  // The map is created ONCE. `centre`, `zoom`, `mode` and `onReady` are read here as INITIAL values
+  // only; everything that changes afterwards is applied to the live instance by the effects below.
+  // Listing them would re-create the map on every camera change, dropping the tile cache, the caller's
+  // layers and the rider's current view — which is the opposite of what an interactive map is for.
   // biome-ignore lint/correctness/useExhaustiveDependencies: creation-time inputs, applied live below
   useEffect(() => {
     const host = hostRef.current
@@ -132,54 +140,86 @@ export function MapView({
     const plan = tileZoomPlan(zoom, window.devicePixelRatio || 1, provider)
     const baseTileSize = plan.base > plan.label ? provider.tileSize / 2 : provider.tileSize
 
-    const map = new MapLibreMap({
-      container: host,
-      center: [centre.lng, centre.lat],
-      zoom,
-      minZoom: provider.minZoom,
-      maxZoom: provider.maxZoom,
-      interactive,
-      attributionControl: false, // ours is a required, licence-bearing control — see below
-      style: {
-        version: 8,
-        sources: {
-          base: {
-            type: 'raster',
-            tiles: [provider.basemap(0, 0, 0).replace(/\/0\/0\/0\.png$/, '/{z}/{x}/{y}.png')],
-            tileSize: baseTileSize,
-            minzoom: provider.minZoom,
-            maxzoom: provider.maxZoom,
-            attribution: provider.attribution.notice[locale],
+    // **The first frame carries the mode.** The effect below is what keeps a live map in step with a
+    // rider who flips theme, but it cannot be what *starts* one dark: MapLibre fires `load` only once
+    // the initial tiles have been fetched and drawn, so a filter applied there arrives a second after
+    // the rider has already seen a white map. The style is the only place that can be right on frame
+    // one. Guarded on `invertForDark` exactly as the effect is, so the two agree by construction.
+    const initialPaint = provider.invertForDark && mode === 'dark' ? DARK_RASTER : LIGHT_RASTER
+
+    /**
+     * **A map that cannot start must not take the screen with it.**
+     *
+     * MapLibre throws `GPUInitializationError` when there is no WebGL2 — an old browser, a
+     * hardware-blocklisted GPU, a machine with acceleration switched off, and every jsdom suite in this
+     * repo. The throw happens inside this effect, so React re-throws it and **the whole screen unmounts**:
+     * a rider on such a browser would lose the stop list, the arrival times and the back control, not
+     * merely the basemap. Every one of those still works without a map.
+     *
+     * So the failure is caught and the host stays empty. Nothing downstream needs a guard, because
+     * everything else here and in both map components is already conditional on the instance existing —
+     * `onReady` never fires, so no markers, no camera, no layers are ever asked for.
+     *
+     * Logged at `warn` rather than `error`: it is a capability the browser does not have, not a defect
+     * in the app, and a suite that treats `console.error` as a failure would go red for an environment
+     * doing exactly what it says on the tin.
+     */
+    let map: MapLibreMap
+    try {
+      map = new MapLibreMap({
+        container: host,
+        center: [centre.lng, centre.lat],
+        zoom,
+        minZoom: provider.minZoom,
+        maxZoom: provider.maxZoom,
+        interactive,
+        attributionControl: false, // ours is a required, licence-bearing control — see below
+        style: {
+          version: 8,
+          sources: {
+            base: {
+              type: 'raster',
+              tiles: [provider.basemap(0, 0, 0).replace(/\/0\/0\/0\.png$/, '/{z}/{x}/{y}.png')],
+              tileSize: baseTileSize,
+              minzoom: provider.minZoom,
+              maxzoom: provider.maxZoom,
+              attribution: provider.attribution.notice[locale],
+            },
+            ...(provider.label
+              ? {
+                  labels: {
+                    type: 'raster' as const,
+                    tiles: [
+                      provider
+                        .label(0, 0, 0, locale)
+                        .replace(/\/0\/0\/0\.png$/, '/{z}/{x}/{y}.png'),
+                    ],
+                    tileSize: provider.tileSize,
+                    minzoom: provider.minZoom,
+                    maxzoom: provider.maxZoom,
+                  },
+                }
+              : {}),
           },
-          ...(provider.label
-            ? {
-                labels: {
-                  type: 'raster' as const,
-                  tiles: [
-                    provider.label(0, 0, 0, locale).replace(/\/0\/0\/0\.png$/, '/{z}/{x}/{y}.png'),
-                  ],
-                  tileSize: provider.tileSize,
-                  minzoom: provider.minZoom,
-                  maxzoom: provider.maxZoom,
-                },
-              }
-            : {}),
+          layers: [
+            { id: 'base', type: 'raster', source: 'base', paint: { ...initialPaint } },
+            ...(provider.label
+              ? [
+                  {
+                    id: 'labels',
+                    type: 'raster' as const,
+                    source: 'labels',
+                    paint: { ...initialPaint },
+                  },
+                ]
+              : []),
+          ],
         },
-        layers: [
-          { id: 'base', type: 'raster', source: 'base', paint: { ...LIGHT_RASTER } },
-          ...(provider.label
-            ? [
-                {
-                  id: 'labels',
-                  type: 'raster' as const,
-                  source: 'labels',
-                  paint: { ...LIGHT_RASTER },
-                },
-              ]
-            : []),
-        ],
-      },
-    })
+      })
+    } catch (err) {
+      console.warn('[MapView] no map on this device:', (err as Error).message)
+      return
+    }
 
     mapRef.current = map
     // MapLibre reports a bad style, an unreachable tile host and a failed source through ONE `error`
@@ -191,14 +231,24 @@ export function MapView({
     })
     map.on('load', () => onReady?.(map))
     return () => {
-      map.remove()
+      // **Guarded for the same reason the construction is.** A map whose painter never initialised — no
+      // WebGL2 — can still reach this path when the failure arrives after the constructor returned, and
+      // `remove()` then dies reaching for a context that was never made. An unmount that throws takes
+      // the screen down on the way *out*, which is the same defect as the one above wearing a different
+      // hat: a rider who cannot have a map must still be able to leave the screen.
+      try {
+        map.remove()
+      } catch (err) {
+        console.warn('[MapView] could not tear the map down:', (err as Error).message)
+      }
       mapRef.current = null
     }
   }, [provider, interactive, locale])
 
   // Appearance goes to the live map's raster layers, not to the canvas — see `DARK_RASTER`. Guarded
   // on the source's own `invertForDark`, because a vector basemap with a real dark style would want
-  // this off entirely (ADR-041).
+  // this off entirely (ADR-041). This handles CHANGES only; the mode a map opens in is baked into the
+  // style above, because `load` is too late to be the first frame.
   useEffect(() => {
     const map = mapRef.current
     if (!map || !provider.invertForDark) return

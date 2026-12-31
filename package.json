@@ -24,7 +24,9 @@
     "dataset:build": "pnpm --filter @nextbus/edge dataset:build",
     "dataset:publish": "pnpm --filter @nextbus/edge dataset:publish",
     "dataset:sqlite": "pnpm --filter @nextbus/edge dataset:sqlite",
+    "map:build": "pnpm --filter @nextbus/edge map:build",
     "gmb:regions:emit": "node scripts/emit-gmb-regions.mjs",
+    "kmb:codes:emit": "node scripts/emit-kmb-codes.mjs",
     "study:gmb-names": "pnpm --filter @nextbus/edge exec node --import tsx scripts/studies/gmb-name-matching.mts",
     "check:no-adhoc-id-parsing": "node scripts/check-no-adhoc-id-parsing.mjs",
     "check:no-adhoc-id-parsing:selftest": "node scripts/check-no-adhoc-id-parsing.mjs --selftest",
@@ -39,7 +41,8 @@
     "check:one-endpoint:selftest": "node scripts/check-one-endpoint-declaration.mjs --selftest",
     "check:adr-index": "node scripts/check-adr-index.mjs",
     "check:adr-index:write": "node scripts/check-adr-index.mjs --write",
-    "check:adr-index:selftest": "node scripts/check-adr-index.mjs --selftest"
+    "check:adr-index:selftest": "node scripts/check-adr-index.mjs --selftest",
+    "map:shot": "node scripts/map-shot.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.16",

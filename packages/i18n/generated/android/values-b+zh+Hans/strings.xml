@@ -25,6 +25,33 @@
 	<string name="regionKln">九龙</string>
 	<string name="regionNt">新界</string>
 	<string name="nearbyTitle">附近的车站</string>
+	<string name="homeTitle">巴士</string>
+	<string name="homeCatchIt">赶得上</string>
+	<string name="homeSaved">已收藏</string>
+	<string name="homeAround">附近</string>
+	<string name="homeLeaveNow">要出发了</string>
+	<!-- {n} → %1$s -->
+	<string name="homeMoreLines">+%1$s</string>
+	<string name="homeFewerLines">显示较少路线</string>
+	<string name="homeNothingSavedYet">收藏路线后，它会显示在此页最前。</string>
+	<!-- {place} → %1$s -->
+	<string name="homeNear">%1$s附近</string>
+	<string name="homeHereNow">刚刚更新</string>
+	<string name="homeRecentre">定位到我的位置</string>
+	<string name="homeNoPosition">显示你收藏的车站。开启定位即可查看附近。</string>
+	<string name="tagEverything">全部</string>
+	<string name="tagTitle">标签</string>
+	<string name="tagEdit">编辑标签</string>
+	<string name="tagNew">新标签</string>
+	<string name="tagAdd">加入</string>
+	<string name="tagHint">长按已收藏的路线，可加上标签，例如 #上班。</string>
+	<string name="tagNone">没有路线使用此标签</string>
+	<string name="tagIdeaHome">回家</string>
+	<string name="tagIdeaWork">上班</string>
+	<string name="tagIdeaSchool">上学</string>
+	<string name="sheetShowList">显示列表</string>
+	<string name="sheetShowMap">显示地图</string>
+	<string name="mapLabel">地图</string>
 	<string name="nothingDue">暂未有到站时间</string>
 	<string name="noLongerListed">此车站或路线已不再提供</string>
 	<!-- {s} → %1$s -->
@@ -57,6 +84,24 @@
 	<string name="appearanceDark">深色</string>
 	<string name="settingsLanguage">语言</string>
 	<string name="languageAuto">自动</string>
+	<string name="settingsLocation">定位</string>
+	<string name="locationPrecise">精确位置</string>
+	<string name="locationApproximate">大致位置：不显示距离和步行时间</string>
+	<string name="locationNotAllowed">已关闭：无法显示附近车站</string>
+	<string name="settingsColor">颜色</string>
+	<string name="colorWallpaper">跟随壁纸</string>
+	<string name="colorViolet">紫色</string>
+	<string name="colorBlue">蓝色</string>
+	<string name="colorTeal">青色</string>
+	<string name="colorGreen">绿色</string>
+	<string name="colorPink">粉红色</string>
+	<string name="settingsData">你的数据</string>
+	<string name="clearData">清除你的数据</string>
+	<string name="clearDataWhat">收藏、最近搜索和追踪中的车站</string>
+	<string name="clearDataAsk">这会删除你的收藏、最近搜索和追踪中的车站，而且无法恢复。</string>
+	<string name="clearDataConfirm">清除</string>
+	<string name="clearDataDone">已清除你的数据</string>
+	<string name="cancel">取消</string>
 	<string name="settingsAbout">关于</string>
 	<string name="aboutData">关于数据</string>
 	<string name="aboutIntro">香港巴士完全基于香港开放数据。所用的每个数据来源都是公开的，并全部列于下方。</string>
@@ -94,6 +139,14 @@
 	<string name="faqMapA">路线本身的走线是真实的 — 由运输署实地测绘并公开发布，地图上画的就是它。香港的开放数据没有提供的，是实时车辆位置：数据只有逐站到站时间估算，因此我们无法如实显示巴士在走线上移动。我们能做的，是根据各站的到站时间，把巴士标示在路线的车站列表上、它应在的两站之间。</string>
 	<string name="faqRemarksQ">“预定班次”和“尾班车”是什么意思？</string>
 	<string name="faqRemarksA">这些是巴士公司的提示，按对方原文显示，因此措辞并不固定。凡提到“原定”“预定”或“未开出”，即表示该时间根据时间表（准确度低于实时估算）；“尾班车”则标示当天最后一班车。其他提示会照原文显示。</string>
+	<string name="placeLeavingSoon">即将开出</string>
+	<!-- {n} → %1$s -->
+	<string name="placeAxisWindow">未来 %1$s 分钟 · 所有上车处</string>
+	<!-- {n} → %1$s -->
+	<string name="placeAxisWindowFlat">未来 %1$s 分钟</string>
+	<string name="placeYourRoutes">你在此收藏的路线</string>
+	<string name="placeAxisDue">即将</string>
+	<string name="placeAxisStretched">非等比例</string>
 	<string name="routesAtStop">路线</string>
 	<string name="stopsOnRoute">车站</string>
 	<string name="servedBy">服务公司</string>
@@ -153,6 +206,7 @@
 	<string name="routeShowDetails">显示路线详情</string>
 	<string name="fareNoJoyYou">$2 计划不适用于机场路线。</string>
 	<string name="fareFromHere">由此起</string>
+	<string name="mapCredit">© OpenStreetMap、Protomaps、香港特区政府</string>
 	<string name="mapShowMyLocation">显示我的位置</string>
 	<string name="routeHideDetails">隐藏路线详情</string>
 	<string name="routeStopsSheet">本路线的车站</string>
@@ -182,6 +236,8 @@
 	<string name="fareElderlyNote">车费 $10 或以下划一收 $2，超过则收两成。须使用「乐悠咭」或合资格八达通，不适用于现金。</string>
 	<string name="freqTitle">班次</string>
 	<string name="freqNote">巴士班次频率 — 为时间表数据，并非实时。</string>
+	<string name="now">现在</string>
+	<string name="today">今天</string>
 	<string name="hoursTitle">服务时间</string>
 	<string name="firstBus">首班</string>
 	<string name="lastBus">尾班</string>
@@ -191,6 +247,13 @@
 	<string name="dayDaily">每日</string>
 	<string name="dayOther">其他日子</string>
 	<string name="daysShort">日,一,二,三,四,五,六</string>
+	<string name="dayNames">周日,周一,周二,周三,周四,周五,周六</string>
+	<string name="daysMonSat">周一至六</string>
+	<string name="daysWeekend">周六、日及假日</string>
+	<string name="daysSunday">周日及假日</string>
+	<string name="nightsOnly">只在夜间行驶</string>
+	<string name="notRunningNow">现时没有服务</string>
+	<string name="startsFrom">由</string>
 	<string name="overviewTitle">路线概览</string>
 	<string name="overviewJourney">全程时间</string>
 	<string name="overviewJourneyNote">全程预计时间 — 为时间表数据，并非实时。</string>

@@ -34,13 +34,6 @@
             }
           },
           {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
-            }
-          },
-          {
             "name": "feedNotice",
             "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
             "oneOf": "notice.kind",
@@ -99,6 +92,429 @@
         ]
       }
     },
+    "leavingSoon": {
+      "must": "The axis above the flat list: its heading, the window it covers, the ruler’s marks, and one token per bus inside it — each with its route, where it is headed, and its reading.",
+      "mustNot": "A boarding-point badge on a token at a place with one boarding point; or an axis where fewer than three buses are due, which would be ceremony over a list.",
+      "why": "The axis is the only view on this screen in time order — the list below is in the operators’ order, one kerb or three — so it answers a question nothing else here does even at the quietest place that clears the floor.",
+      "enforcement": {
+        "shows": [
+          {
+            "name": "summary",
+            "invariant": "One string from the kernel, **two separator widths and all** — `\" · \"` binds a distance to its own walk time, the wider `\"  ·  \"` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).",
+            "text": {
+              "field": "summary"
+            }
+          },
+          {
+            "name": "feedNotice",
+            "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
+            "oneOf": "notice.kind",
+            "cases": {
+              "none": [],
+              "lastUpdated": [
+                {
+                  "name": "feedLastUpdated",
+                  "invariant": "An **absolute** time, from the corpus-pinned `formatClock`. ADR-008 prefers it to a fabricated relative one: *\"2 minutes ago\"* ages while nothing re-renders, which is the same dishonesty as a client-side countdown, and it is the reading’s own operator clock (`dataTimestamp`) rather than when we fetched it.",
+                  "text": {
+                    "message": "feedLastUpdated",
+                    "args": {
+                      "time": "notice.at"
+                    }
+                  }
+                }
+              ],
+              "offline": [
+                {
+                  "name": "feedOffline",
+                  "invariant": "Said only where the platform reports **no network**, which is evidence; a platform that reports a network merely has no evidence against one — `true` is `true` behind a captive portal, the ordinary MTR-station case — and the `unreachable` arm is what covers that.",
+                  "text": {
+                    "message": "feedOffline"
+                  }
+                }
+              ],
+              "unreachable": [
+                {
+                  "name": "feedUnreachable",
+                  "invariant": "A failure that reached **us**: our own edge answered and said no, or the request never arrived. It is not an upstream board’s refusal, which the rows and cards say for themselves.",
+                  "text": {
+                    "message": "feedUnreachable"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "axisHeading",
+            "invariant": "\"Leaving soon\", not \"Next departures\": the second reads as a complete list and this is deliberately not one. The axis holds a ten-minute window and everything outside it is in the list below — a caption that over-claims is the same species of problem as a silent filter (ADR-008).",
+            "text": {
+              "message": "placeLeavingSoon"
+            }
+          },
+          {
+            "name": "axisWindow",
+            "invariant": "The sentence that makes the zone honest, and it has to carry BOTH halves. The window, so a rider knows the axis is not everything. And — only where the place has more than one boarding point — that it spans all of them, which is the one thing the axis does that the grouped list below structurally cannot. `windowMin` comes off the view rather than from a renderer’s own constant.",
+            "text": {
+              "message": "placeAxisWindowFlat",
+              "args": {
+                "n": "axis.windowMin"
+              }
+            }
+          },
+          {
+            "name": "axisTicks",
+            "invariant": "One mark every `AXIS_TICK_EVERY_MIN` minutes plus the window’s own end, each at the position the kernel computed — **not at an even fraction of the height**. The ruler moves with the content; a renderer that spaced these evenly would be drawing a linear axis under an elastic layout, which is the one way this zone could lie outright.",
+            "each": "axis.ticks",
+            "of": [
+              {
+                "name": "tickLabel",
+                "oneOf": "kind",
+                "cases": {
+                  "due": [
+                    {
+                      "name": "tickDue",
+                      "invariant": "The app’s own word for *a bus is here now*, the same one `etaLabelParts` puts on a reading under a minute — never a second word meaning the same thing. The owner’s note: *\"instead of ‘now’ we should maybe use ‘Due’ to match our existing terminology\"*.",
+                      "text": {
+                        "message": "placeAxisDue"
+                      }
+                    }
+                  ],
+                  "minute": [
+                    {
+                      "name": "tickMinute",
+                      "text": {
+                        "field": "minute"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "axisStretched",
+            "when": "axis.stretched",
+            "why": "Nothing was stretched, so there is nothing to disclose — and a cue on every axis is a cue on none.",
+            "invariant": "Visually-hidden on the web and carried by the dashed marks for everyone else. The words are required, not the styling: `stretched` is a field of the view for exactly this reason, so neither renderer decides for itself whether the ruler owes the reader an admission.",
+            "text": {
+              "message": "placeAxisStretched"
+            }
+          },
+          {
+            "name": "axisTokens",
+            "invariant": "Soonest first, one per placeable bus, **and nothing capped**. A cap here would be the most natural thing in the world to add at a busy interchange and the least honest — a rider cannot tell a short axis from a quiet place (ADR-008). The position is the kernel’s; the pixels are the renderer’s.",
+            "each": "axis.tokens",
+            "of": [
+              {
+                "name": "tokenRouteNo",
+                "text": {
+                  "field": "routeNo"
+                }
+              },
+              {
+                "name": "tokenDestination",
+                "text": {
+                  "field": "destination"
+                }
+              },
+              {
+                "name": "tokenReadout",
+                "oneOf": "label.kind",
+                "cases": {
+                  "mins": [
+                    {
+                      "name": "tokenValue",
+                      "text": {
+                        "field": "label.value"
+                      }
+                    },
+                    {
+                      "name": "tokenUnit",
+                      "text": {
+                        "field": "label.unit"
+                      }
+                    }
+                  ],
+                  "due": [
+                    {
+                      "name": "tokenDue",
+                      "text": {
+                        "field": "label.label"
+                      }
+                    }
+                  ],
+                  "departed": [
+                    {
+                      "name": "tokenDeparted",
+                      "text": {
+                        "literal": "—",
+                        "why": "The same em dash `PlaceRow` draws, for the same reason: the reading exists but names a moment already past, and inventing \"gone\" would be a claim the feed did not make (ADR-008). Reachable here only in the seconds between a bus passing its published time and the round that drops it."
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "routesLabel",
+            "text": {
+              "message": "routesAtStop"
+            }
+          },
+          {
+            "name": "rows",
+            "each": "rows",
+            "of": [
+              {
+                "name": "row",
+                "component": "PlaceRow"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "savedHere": {
+      "must": "All three zones, in order: the axis with a boarding-point badge on every token, then \"Your routes here\" with the rider’s saved rows soonest-first, then the kerb groups.",
+      "mustNot": "A bus dropped, dimmed or moved because it appears in more than one zone — the repetition is the design, and hiding it is the silent filter ADR-008 forbids.",
+      "why": "The one state where the screen’s whole shape is under test rather than one of its parts, and the only one that can catch the zones being reordered.",
+      "enforcement": {
+        "shows": [
+          {
+            "name": "summary",
+            "invariant": "One string from the kernel, **two separator widths and all** — `\" · \"` binds a distance to its own walk time, the wider `\"  ·  \"` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).",
+            "text": {
+              "field": "summary"
+            }
+          },
+          {
+            "name": "feedNotice",
+            "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
+            "oneOf": "notice.kind",
+            "cases": {
+              "none": [],
+              "lastUpdated": [
+                {
+                  "name": "feedLastUpdated",
+                  "invariant": "An **absolute** time, from the corpus-pinned `formatClock`. ADR-008 prefers it to a fabricated relative one: *\"2 minutes ago\"* ages while nothing re-renders, which is the same dishonesty as a client-side countdown, and it is the reading’s own operator clock (`dataTimestamp`) rather than when we fetched it.",
+                  "text": {
+                    "message": "feedLastUpdated",
+                    "args": {
+                      "time": "notice.at"
+                    }
+                  }
+                }
+              ],
+              "offline": [
+                {
+                  "name": "feedOffline",
+                  "invariant": "Said only where the platform reports **no network**, which is evidence; a platform that reports a network merely has no evidence against one — `true` is `true` behind a captive portal, the ordinary MTR-station case — and the `unreachable` arm is what covers that.",
+                  "text": {
+                    "message": "feedOffline"
+                  }
+                }
+              ],
+              "unreachable": [
+                {
+                  "name": "feedUnreachable",
+                  "invariant": "A failure that reached **us**: our own edge answered and said no, or the request never arrived. It is not an upstream board’s refusal, which the rows and cards say for themselves.",
+                  "text": {
+                    "message": "feedUnreachable"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "axisHeading",
+            "invariant": "\"Leaving soon\", not \"Next departures\": the second reads as a complete list and this is deliberately not one. The axis holds a ten-minute window and everything outside it is in the list below — a caption that over-claims is the same species of problem as a silent filter (ADR-008).",
+            "text": {
+              "message": "placeLeavingSoon"
+            }
+          },
+          {
+            "name": "axisWindow",
+            "invariant": "The sentence that makes the zone honest, and it has to carry BOTH halves. The window, so a rider knows the axis is not everything. And — only where the place has more than one boarding point — that it spans all of them, which is the one thing the axis does that the grouped list below structurally cannot. `windowMin` comes off the view rather than from a renderer’s own constant.",
+            "text": {
+              "message": "placeAxisWindow",
+              "args": {
+                "n": "axis.windowMin"
+              }
+            }
+          },
+          {
+            "name": "axisTicks",
+            "invariant": "One mark every `AXIS_TICK_EVERY_MIN` minutes plus the window’s own end, each at the position the kernel computed — **not at an even fraction of the height**. The ruler moves with the content; a renderer that spaced these evenly would be drawing a linear axis under an elastic layout, which is the one way this zone could lie outright.",
+            "each": "axis.ticks",
+            "of": [
+              {
+                "name": "tickLabel",
+                "oneOf": "kind",
+                "cases": {
+                  "due": [
+                    {
+                      "name": "tickDue",
+                      "invariant": "The app’s own word for *a bus is here now*, the same one `etaLabelParts` puts on a reading under a minute — never a second word meaning the same thing. The owner’s note: *\"instead of ‘now’ we should maybe use ‘Due’ to match our existing terminology\"*.",
+                      "text": {
+                        "message": "placeAxisDue"
+                      }
+                    }
+                  ],
+                  "minute": [
+                    {
+                      "name": "tickMinute",
+                      "text": {
+                        "field": "minute"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "axisStretched",
+            "when": "axis.stretched",
+            "why": "Nothing was stretched, so there is nothing to disclose — and a cue on every axis is a cue on none.",
+            "invariant": "Visually-hidden on the web and carried by the dashed marks for everyone else. The words are required, not the styling: `stretched` is a field of the view for exactly this reason, so neither renderer decides for itself whether the ruler owes the reader an admission.",
+            "text": {
+              "message": "placeAxisStretched"
+            }
+          },
+          {
+            "name": "axisTokens",
+            "invariant": "Soonest first, one per placeable bus, **and nothing capped**. A cap here would be the most natural thing in the world to add at a busy interchange and the least honest — a rider cannot tell a short axis from a quiet place (ADR-008). The position is the kernel’s; the pixels are the renderer’s.",
+            "each": "axis.tokens",
+            "of": [
+              {
+                "name": "tokenRouteNo",
+                "text": {
+                  "field": "routeNo"
+                }
+              },
+              {
+                "name": "tokenDestination",
+                "text": {
+                  "field": "destination"
+                }
+              },
+              {
+                "name": "tokenKerb",
+                "invariant": "**The anti-duplicate, and the reason the axis is not a second copy of the list below it.** It carries the one fact that list is organised around, so a rider reads a token and walks to the right boarding point. Absent at a lone stop, where it would be identical on every token.",
+                "text": {
+                  "field": "kerb"
+                }
+              },
+              {
+                "name": "tokenReadout",
+                "oneOf": "label.kind",
+                "cases": {
+                  "mins": [
+                    {
+                      "name": "tokenValue",
+                      "text": {
+                        "field": "label.value"
+                      }
+                    },
+                    {
+                      "name": "tokenUnit",
+                      "text": {
+                        "field": "label.unit"
+                      }
+                    }
+                  ],
+                  "due": [
+                    {
+                      "name": "tokenDue",
+                      "text": {
+                        "field": "label.label"
+                      }
+                    }
+                  ],
+                  "departed": [
+                    {
+                      "name": "tokenDeparted",
+                      "text": {
+                        "literal": "—",
+                        "why": "The same em dash `PlaceRow` draws, for the same reason: the reading exists but names a moment already past, and inventing \"gone\" would be a claim the feed did not make (ADR-008). Reachable here only in the seconds between a bus passing its published time and the round that drops it."
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "savedHeading",
+            "text": {
+              "message": "placeYourRoutes"
+            }
+          },
+          {
+            "name": "savedRows",
+            "invariant": "The **same rows** that appear under their kerbs below, drawn again and not moved — a bus can be on the axis, here, and in the grouped list, and none of the three is dimmed. That repetition is the accepted cost of the three-zone screen: hiding a row because it is drawn elsewhere is the silent filter ADR-008 forbids, and a rider who cannot find a bus where they expect it has lost more than one who sees it twice. Ordered soonest-first (a live reading, then a timetable, then the dashes — ADR-144’s tiering), where the list below keeps server order: this zone is for choosing and that one is for looking up.",
+            "each": "saved",
+            "of": [
+              {
+                "name": "row",
+                "component": "PlaceRow"
+              }
+            ]
+          },
+          {
+            "name": "groups",
+            "each": "groups",
+            "of": [
+              {
+                "name": "kerbHeading",
+                "invariant": "Printed **verbatim**, separators and all. `placeDetailView` composes the operator, the published code and — only where two kerbs would otherwise read the same — the compass side, because the `·` between them *is* the composition and two renderers joining their own get a plausible heading with the wrong rhythm and nothing fails (ADR-080, ADR-069’s first finding).",
+                "text": {
+                  "field": "heading"
+                }
+              },
+              {
+                "name": "kerbName",
+                "when": "distinctName",
+                "why": "Only where the kerbs’ **own names** are what tells them apart — ADR-080’s second tier, and 143 of the declined groups in the shipped build. Most kerbs are already distinguished by their code.",
+                "invariant": "A plain string, already reduced to this locale and title-cased by the kernel: `dataText` here would be laundering it through the wrong door.",
+                "text": {
+                  "field": "distinctName"
+                }
+              },
+              {
+                "name": "kerbTooClose",
+                "when": "crowded",
+                "why": "Only where **nothing** can tell two adjacent kerbs apart — ADR-080’s third tier.",
+                "invariant": "The app says so rather than leaving a rider to work out for themselves that two identical headings are two different kerbs. Same variant and token as ADR-077’s `etasUnavailable`, deliberately not `caption`, which is reserved for timestamps.",
+                "text": {
+                  "message": "poleTooCloseToTell"
+                }
+              },
+              {
+                "name": "kerbWalk",
+                "when": "walk",
+                "why": "The rider’s position is unknown, so there is no walk to state — and a distance we cannot measure is not one to estimate (ADR-008).",
+                "invariant": "This kerb’s **own** walk, not the place’s: a rider standing outside a four-kerb interchange is 0 m from one and 90 m from another, which is also why the summary above carries a *range*.",
+                "text": {
+                  "field": "walk"
+                }
+              },
+              {
+                "name": "kerbRows",
+                "invariant": "One row per surviving line at this kerb, in `dedupeRoutes`’ order. A kerb with no rows left is **absent from `groups` entirely** — a heading with nothing under it is not a boarding point a rider is choosing between.",
+                "each": "rows",
+                "of": [
+                  {
+                    "name": "row",
+                    "component": "PlaceRow"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
     "groupedKerbs": {
       "must": "A heading per boarding point, each with its own walk time, and that kerb’s rows beneath it.",
       "mustNot": "One flat list for a place with several kerbs, which would put a rider on the wrong side of the road.",
@@ -110,13 +526,6 @@
             "invariant": "One string from the kernel, **two separator widths and all** — `\" · \"` binds a distance to its own walk time, the wider `\"  ·  \"` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).",
             "text": {
               "field": "summary"
-            }
-          },
-          {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
             }
           },
           {
@@ -225,13 +634,6 @@
             }
           },
           {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
-            }
-          },
-          {
             "name": "feedNotice",
             "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
             "oneOf": "notice.kind",
@@ -334,13 +736,6 @@
             "invariant": "One string from the kernel, **two separator widths and all** — `\" · \"` binds a distance to its own walk time, the wider `\"  ·  \"` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).",
             "text": {
               "field": "summary"
-            }
-          },
-          {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
             }
           },
           {
@@ -449,13 +844,6 @@
             }
           },
           {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
-            }
-          },
-          {
             "name": "feedNotice",
             "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
             "oneOf": "notice.kind",
@@ -561,13 +949,6 @@
             }
           },
           {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
-            }
-          },
-          {
             "name": "feedNotice",
             "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
             "oneOf": "notice.kind",
@@ -624,6 +1005,92 @@
         ]
       }
     },
+    "notRunning": {
+      "must": "Every line that is not running, after all the others, under one heading that says so.",
+      "mustNot": "A greyed-out row, which reads as disabled. Nor one of these among the lines a rider can catch now.",
+      "why": "At 3 pm a stop with two night routes looked as if it had two more buses coming than it did.",
+      "enforcement": {
+        "shows": [
+          {
+            "name": "summary",
+            "invariant": "One string from the kernel, **two separator widths and all** — `\" · \"` binds a distance to its own walk time, the wider `\"  ·  \"` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).",
+            "text": {
+              "field": "summary"
+            }
+          },
+          {
+            "name": "feedNotice",
+            "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
+            "oneOf": "notice.kind",
+            "cases": {
+              "none": [],
+              "lastUpdated": [
+                {
+                  "name": "feedLastUpdated",
+                  "invariant": "An **absolute** time, from the corpus-pinned `formatClock`. ADR-008 prefers it to a fabricated relative one: *\"2 minutes ago\"* ages while nothing re-renders, which is the same dishonesty as a client-side countdown, and it is the reading’s own operator clock (`dataTimestamp`) rather than when we fetched it.",
+                  "text": {
+                    "message": "feedLastUpdated",
+                    "args": {
+                      "time": "notice.at"
+                    }
+                  }
+                }
+              ],
+              "offline": [
+                {
+                  "name": "feedOffline",
+                  "invariant": "Said only where the platform reports **no network**, which is evidence; a platform that reports a network merely has no evidence against one — `true` is `true` behind a captive portal, the ordinary MTR-station case — and the `unreachable` arm is what covers that.",
+                  "text": {
+                    "message": "feedOffline"
+                  }
+                }
+              ],
+              "unreachable": [
+                {
+                  "name": "feedUnreachable",
+                  "invariant": "A failure that reached **us**: our own edge answered and said no, or the request never arrived. It is not an upstream board’s refusal, which the rows and cards say for themselves.",
+                  "text": {
+                    "message": "feedUnreachable"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "routesLabel",
+            "text": {
+              "message": "routesAtStop"
+            }
+          },
+          {
+            "name": "rows",
+            "each": "rows",
+            "of": [
+              {
+                "name": "row",
+                "component": "PlaceRow"
+              }
+            ]
+          },
+          {
+            "name": "notRunningLabel",
+            "text": {
+              "message": "notRunningNow"
+            }
+          },
+          {
+            "name": "notRunning",
+            "each": "notRunning",
+            "of": [
+              {
+                "name": "row",
+                "component": "PlaceRow"
+              }
+            ]
+          }
+        ]
+      }
+    },
     "imminentRows": {
       "must": "A number and its unit on the right of the row, in tabular figures.",
       "mustNot": "A client-side countdown. The value changes only when fresh data arrives (ADR-008), and the band that colours it is the **served** `ClientPolicy`’s, not a literal in a component.",
@@ -635,13 +1102,6 @@
             "invariant": "One string from the kernel, **two separator widths and all** — `\" · \"` binds a distance to its own walk time, the wider `\"  ·  \"` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).",
             "text": {
               "field": "summary"
-            }
-          },
-          {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
             }
           },
           {
@@ -715,13 +1175,6 @@
             }
           },
           {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
-            }
-          },
-          {
             "name": "feedNotice",
             "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
             "oneOf": "notice.kind",
@@ -792,13 +1245,6 @@
             }
           },
           {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
-            }
-          },
-          {
             "name": "feedNotice",
             "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
             "oneOf": "notice.kind",
@@ -866,13 +1312,6 @@
             "invariant": "One string from the kernel, **two separator widths and all** — `\" · \"` binds a distance to its own walk time, the wider `\"  ·  \"` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).",
             "text": {
               "field": "summary"
-            }
-          },
-          {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
             }
           },
           {
@@ -989,13 +1428,6 @@
             }
           },
           {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
-            }
-          },
-          {
             "name": "feedNotice",
             "invariant": "Once per screen, above the readings, in the muted text token and **never a warning colour** — nothing is wrong with the rider’s stop, and an alarm that fires when their train goes into a tunnel is one they learn to ignore before the day it matters (ADR-122). It is rendered inside the arm that has content to show: when the whole screen *is* a failure, the failure’s own message is the sentence, and a second line above it would be the same fact twice.",
             "oneOf": "notice.kind",
@@ -1077,13 +1509,6 @@
             "invariant": "One string from the kernel, **two separator widths and all** — `\" · \"` binds a distance to its own walk time, the wider `\"  ·  \"` separates the parts. HTML collapses consecutive whitespace, so a DOM renderer needs `white-space: pre-wrap` for this to be true rather than nearly true (ADR-069).",
             "text": {
               "field": "summary"
-            }
-          },
-          {
-            "name": "mapAttribution",
-            "invariant": "A **licence obligation, not decoration**: the Lands Department require the credit on the map face wherever their tiles are drawn (ADR-049), which is why it is a required member of the `TileSource` port and an asserted slot here rather than something a view layer decides to include. It must stay on the visible map at every collapse point, which is why the clipping container renders it and not the map canvas.",
-            "text": {
-              "message": "mapAttribution"
             }
           },
           {
@@ -1178,23 +1603,18 @@
       "target": "row",
       "goes": "route-detail-at-this-kerb",
       "note": "Declared once, in `PlaceRow`’s spec. A screen that named the destination again would be a second declaration of it."
-    },
-    {
-      "target": "mapAttribution",
-      "goes": "the tile provider’s copyright and disclaimer page, outside the app",
-      "note": "A real link, not plain text — the mistake the old OSM attribution made (ADR-049). It opens through the `LinkOpener` port, so no renderer composes the URL."
     }
   ],
   "a11y": {
-    "role": "scrollable page, whose kerb headings and rows are buttons",
+    "role": "a sheet over a map, whose kerb headings and rows are buttons",
     "name": {
       "fromSlot": "name"
     },
-    "reducedMotion": "The header collapse, the map’s shrink into a picture-in-picture and the scroll-to-kerb animation are all motion over content that is identical without them. `useScrollToY` already honours the OS setting; the collapse is driven by scroll position rather than by a timeline, so there is nothing to disable."
+    "reducedMotion": "The sheet’s settle between detents and the scroll-to-kerb animation are both motion over content that is identical without them. The camera is the shell’s and honours the setting there — `essential: true` on a focus flight means a rider who asked to see a kerb still gets taken to it rather than silently jumped, which is the honest reading of \"reduce\", not \"remove\" (ADR-189)."
   },
   "idiom": [
-    "the collapsing header: whether the name morphs into a pill on scroll at all, and its glass or surface treatment (ADR-033)",
-    "the map’s behaviour on scroll — a full-width hero that crops into a floating picture-in-picture on native, a plain sticky panel on the web (ADR-045). The **pins** are not idiom; where the map goes is",
+    "the sheet: how many detents it has, whether it can be dragged at all, and whether the name rides it or floats over the map beside the back control",
+    "where the map lives. It is **one instance for the whole app** on the web (ADR-189) and a screen declares only a `MapIntent`; a platform whose navigation model makes that costly may still mount one per screen, because what must not differ is the camera the intent asks for. The **pins** are not idiom either — which spots exist and what each is called is the kernel’s.",
     "pull-to-refresh: absent on both, and for the same reason as Nearby — since WP5-7 the arrivals arrive by subscription at the served cadence, so a manual refresh is reassurance rather than how a rider gets fresh data",
     "the saved-state star beside a row, and whether favouriting happens here or on the route screen",
     "the section divider under each kerb heading, and whether it is inset to the content margin or full-bleed",

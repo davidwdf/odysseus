@@ -70,7 +70,7 @@ import kotlinx.coroutines.launch
 /** [content] gets a `close` that slides the sheet away before doing what was asked. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Sheet(onClose: () -> Unit, content: @Composable ColumnScope.(close: (() -> Unit) -> Unit) -> Unit) {
+fun Sheet(onClose: () -> Unit, content: @Composable ColumnScope.(close: (() -> Unit) -> Unit) -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     ModalBottomSheet(
@@ -94,6 +94,10 @@ fun StopSheet(
     row: RouteStopRowView,
     header: RouteJourneyHeader,
     silence: Silence,
+    /** The rider's hashtags, and which saved line these are for. */
+    tags: List<String>,
+    favourite: String,
+    onTag: (String) -> Unit,
     watching: Boolean,
     onWatch: () -> Unit,
     onFavourite: () -> Unit,
@@ -111,7 +115,7 @@ fun StopSheet(
                 header.routeNo,
                 Modifier
                     .clip(RoundedCornerShape(Radius.sm))
-                    .background(palette.raised)
+                    .background(colorScheme.surfaceContainerHigh)
                     .padding(horizontal = 6.dp, vertical = 2.dp),
                 color = colorScheme.onSurfaceVariant,
                 style = typography.bodySmall,
@@ -152,7 +156,8 @@ fun StopSheet(
     }
     Hairline(Modifier.padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 4.dp))
     if (row.saved) Action(R.drawable.ic_star_filled, R.string.removeFavorite) { close(onFavourite) }
-    else Action(R.drawable.ic_star, R.string.addFavorite) { close(onFavourite) }
+    else Action(R.drawable.ic_star, R.string.addFavorite, onFavourite)
+    if (row.saved) TagPicker(tags, favourite, Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp), onTag)
     WatchAction(watching) { close(onWatch) }
     Action(R.drawable.ic_pin, R.string.viewStop) { close(onStop) }
 }
@@ -208,7 +213,7 @@ private fun Quiet(text: String) =
 
 @Composable
 private fun Note(text: String) =
-    Text(text, color = palette.subtle, style = typography.bodySmall)
+    Text(text, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
 
 private val ConcessionClass.glyph
     get() = if (this == ConcessionClass.CHILD) R.drawable.ic_child else R.drawable.ic_joyyou

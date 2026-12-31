@@ -25,6 +25,33 @@
 	<string name="regionKln">Kowloon</string>
 	<string name="regionNt">NT</string>
 	<string name="nearbyTitle">Stops near you</string>
+	<string name="homeTitle">Buses</string>
+	<string name="homeCatchIt">Catch it</string>
+	<string name="homeSaved">Saved</string>
+	<string name="homeAround">Around you</string>
+	<string name="homeLeaveNow">leave now</string>
+	<!-- {n} → %1$s -->
+	<string name="homeMoreLines">+%1$s</string>
+	<string name="homeFewerLines">Show fewer routes</string>
+	<string name="homeNothingSavedYet">Save a route and it will lead this screen.</string>
+	<!-- {place} → %1$s -->
+	<string name="homeNear">Near %1$s</string>
+	<string name="homeHereNow">Updated just now</string>
+	<string name="homeRecentre">Centre on my location</string>
+	<string name="homeNoPosition">Showing your saved stops. Turn on location to see what is around you.</string>
+	<string name="tagEverything">Everything</string>
+	<string name="tagTitle">Hashtags</string>
+	<string name="tagEdit">Edit hashtags</string>
+	<string name="tagNew">New hashtag</string>
+	<string name="tagAdd">Add</string>
+	<string name="tagHint">Hold a saved route to give it a hashtag, like #work.</string>
+	<string name="tagNone">Nothing has this hashtag</string>
+	<string name="tagIdeaHome">home</string>
+	<string name="tagIdeaWork">work</string>
+	<string name="tagIdeaSchool">school</string>
+	<string name="sheetShowList">Show the list</string>
+	<string name="sheetShowMap">Show the map</string>
+	<string name="mapLabel">Map</string>
 	<string name="nothingDue">No arrivals due</string>
 	<string name="noLongerListed">This stop or route is no longer listed</string>
 	<!-- {s} → %1$s -->
@@ -57,6 +84,24 @@
 	<string name="appearanceDark">Dark</string>
 	<string name="settingsLanguage">Language</string>
 	<string name="languageAuto">Automatic</string>
+	<string name="settingsLocation">Location</string>
+	<string name="locationPrecise">Precise</string>
+	<string name="locationApproximate">Approximate: distances and walking times are left out</string>
+	<string name="locationNotAllowed">Off: stops near you cannot be shown</string>
+	<string name="settingsColor">Colour</string>
+	<string name="colorWallpaper">From your wallpaper</string>
+	<string name="colorViolet">Violet</string>
+	<string name="colorBlue">Blue</string>
+	<string name="colorTeal">Teal</string>
+	<string name="colorGreen">Green</string>
+	<string name="colorPink">Pink</string>
+	<string name="settingsData">Your data</string>
+	<string name="clearData">Clear your data</string>
+	<string name="clearDataWhat">Favourites, recent searches and the stop you are watching</string>
+	<string name="clearDataAsk">This removes your favourites, recent searches and the stop you are watching. It cannot be undone.</string>
+	<string name="clearDataConfirm">Clear</string>
+	<string name="clearDataDone">Your data has been cleared</string>
+	<string name="cancel">Cancel</string>
 	<string name="settingsAbout">About</string>
 	<string name="aboutData">About the data</string>
 	<string name="aboutIntro">NextBus HK is built entirely on Hong Kong open data. Every source it uses is public, and every one of them is credited below.</string>
@@ -94,6 +139,14 @@
 	<string name="faqMapA">The route\'s own line is real — the Transport Department surveys and publishes it, and that is what you see drawn on the map. What Hong Kong\'s open data does not publish is live vehicle positions: the feeds give stop-by-stop arrival estimates, so we can\'t honestly show a bus moving along that line. What we can do is place it on the route\'s stop list, between the two stops its own arrival times put it between.</string>
 	<string name="faqRemarksQ">What do \"Scheduled\" and \"Last bus\" mean?</string>
 	<string name="faqRemarksA">They are notes from the operator, shown in its own words, so the exact wording varies. Anything about a schedule — \"Scheduled\", say — means the time is timetable-based, i.e. lower confidence than a live estimate; a last-bus note flags the final departure of the day. Other notes are passed through as the operator wrote them.</string>
+	<string name="placeLeavingSoon">Leaving soon</string>
+	<!-- {n} → %1$s -->
+	<string name="placeAxisWindow">next %1$s min · any boarding point</string>
+	<!-- {n} → %1$s -->
+	<string name="placeAxisWindowFlat">next %1$s min</string>
+	<string name="placeYourRoutes">Your routes here</string>
+	<string name="placeAxisDue">Due</string>
+	<string name="placeAxisStretched">not to scale</string>
 	<string name="routesAtStop">Routes</string>
 	<string name="stopsOnRoute">Stops</string>
 	<string name="servedBy">Served by</string>
@@ -158,6 +211,7 @@
 	<string name="routeShowDetails">Show route details</string>
 	<string name="fareNoJoyYou">The $2 Scheme does not cover airport routes.</string>
 	<string name="fareFromHere">From here</string>
+	<string name="mapCredit">© OpenStreetMap, Protomaps, HKSAR Government</string>
 	<string name="mapShowMyLocation">Show my location</string>
 	<string name="routeHideDetails">Hide route details</string>
 	<string name="routeStopsSheet">Stops on this route</string>
@@ -187,6 +241,8 @@
 	<string name="fareElderlyNote">$2 up to a $10 fare, then 20 per cent of it. Needs a JoyYou or eligible Octopus — not cash.</string>
 	<string name="freqTitle">Frequency</string>
 	<string name="freqNote">How often buses run — scheduled frequencies, not live.</string>
+	<string name="now">Now</string>
+	<string name="today">Today</string>
 	<string name="hoursTitle">Service hours</string>
 	<string name="firstBus">First</string>
 	<string name="lastBus">Last</string>
@@ -196,6 +252,13 @@
 	<string name="dayDaily">Daily</string>
 	<string name="dayOther">Other days</string>
 	<string name="daysShort">Sun,Mon,Tue,Wed,Thu,Fri,Sat</string>
+	<string name="dayNames">Sun,Mon,Tue,Wed,Thu,Fri,Sat</string>
+	<string name="daysMonSat">Mon – Sat</string>
+	<string name="daysWeekend">Sat, Sun and holidays</string>
+	<string name="daysSunday">Sun and holidays</string>
+	<string name="nightsOnly">Nights only</string>
+	<string name="notRunningNow">Not running now</string>
+	<string name="startsFrom">from</string>
 	<string name="overviewTitle">Route overview</string>
 	<string name="overviewJourney">Full journey</string>
 	<string name="overviewJourneyNote">Typical end-to-end time — scheduled, not live.</string>

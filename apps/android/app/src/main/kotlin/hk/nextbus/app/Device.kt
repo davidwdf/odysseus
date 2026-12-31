@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -135,6 +137,9 @@ class LocationSource(private val context: Context) {
         }
         awaitClose { manager.removeUpdates(listener) }
     }.conflate()
+
+    /** Where the rider is, for as long as it is collected; nothing without permission. */
+    val current: Flow<Fix> = flow { access().let { if (it != LocationAccess.NONE) emitAll(fixes(it)) } }
 
     private fun providers(access: LocationAccess): List<String> {
         val all = manager.allProviders

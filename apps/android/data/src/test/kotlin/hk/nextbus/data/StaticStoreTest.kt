@@ -2,8 +2,10 @@ package hk.nextbus.data
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import hk.nextbus.kernel.LatLng
+import hk.nextbus.kernel.Locale
 import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.haversineMeters
+import hk.nextbus.kernel.searchStops
 import java.io.File
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -74,9 +76,9 @@ class StaticStoreTest {
 
     @Test
     fun `installing replaces the old dataset whole`() = runBlocking<Unit> {
-        val first = installDataset(dir, "1") { "one".byteInputStream() }
-        assertEquals(first, installDataset(dir, "1") { error("already installed") })
-        val second = installDataset(dir, "2") { "two".byteInputStream() }
+        val first = installDataset(dir, "nextbus", "1") { "one".byteInputStream() }
+        assertEquals(first, installDataset(dir, "nextbus", "1") { error("already installed") })
+        val second = installDataset(dir, "nextbus", "2") { "two".byteInputStream() }
         assertEquals(listOf(second.name), dir.list()!!.toList())
         assertEquals("two", second.readText())
     }
@@ -98,6 +100,7 @@ class StaticStoreTest {
             assertTrue(expected.size > 10)
             assertEquals(expected.take(10), store.nearby(at, limit = 10).map { it.stop.id to it.distanceM })
             assertEquals(expected, store.nearby(at, limit = 1000).map { it.stop.id to it.distanceM })
+            assertTrue(store.nearby(at, limit = 1000).all { it.lines!!.isNotEmpty() })
         }
     }
 
@@ -122,6 +125,13 @@ class StaticStoreTest {
             assertEquals(route.operator == OperatorId.GMB, detail.route.operatorRouteId != null)
         }
         assertEquals(index.stops.size, store.poles(index.stops.map { it.id }).size)
+    }
+
+    @Test
+    fun `a minibus stand filed under a bus stop is still found by its road`() = runBlocking<Unit> {
+        val found = searchStops(TestDataset.shipped().searchIndex().stops, "Tai Chung Kiu Road, outside Belair", Locale.EN)
+        assertTrue(found.isNotEmpty() && found.all { "belair" in it.name.en.lowercase() })
+        assertTrue(found.any { OperatorId.GMB in it.operators && it.operators.size > 1 })
     }
 
     @Test

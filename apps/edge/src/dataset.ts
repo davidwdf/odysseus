@@ -47,6 +47,8 @@ export interface DatasetSource {
   /** Candidate places whose cells overlap the radius (unfiltered; the caller ranks). */
   cells(lat: number, lng: number, radiusM: number): Promise<GeoEntry[]>
   searchIndex(): Promise<SearchIndex>
+  /** Public holidays, `YYYY-MM-DD`. */
+  holidays(): Promise<readonly string[]>
 }
 
 // ── The counter WP0-1 is judged on ───────────────────────────────────────────────────────
@@ -102,6 +104,9 @@ export function inlineSource(): DatasetSource {
     },
     async searchIndex() {
       return buildSearchIndex(await getInlineIndex())
+    },
+    async holidays() {
+      return (await getInlineIndex()).holidays
     },
   }
 }
@@ -179,6 +184,9 @@ function kvSource(env: Env, manifest: BuildManifest): DatasetSource {
         return inlineSource().searchIndex()
       }
       return obj.json<SearchIndex>()
+    },
+    async holidays() {
+      return manifest.holidays ?? []
     },
   }
 }

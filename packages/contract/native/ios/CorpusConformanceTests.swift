@@ -96,13 +96,16 @@ enum Corpus {
     /// bundle cannot portably glob its resources — and because a hard-coded list is the one part
     /// of this file that goes stale when a corpus is added, it is generated and gated instead.
     static let modules = [
+        "departures",
         "eta",
         "favourites",
         "geo-snap",
         "geo",
+        "home",
         "ids",
         "live",
         "location-mark",
+        "map-intent",
         "mercator",
         "policy",
         "route-detail",
@@ -110,6 +113,7 @@ enum Corpus {
         "route-path",
         "route-position",
         "search",
+        "service-hours",
         "settings",
         "stop-card",
         "stop-detail",

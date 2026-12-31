@@ -162,7 +162,14 @@ export function BottomSheet({
       // Desktop-only, because a touch drag is handled by the pointer handlers below and never reaches a
       // scroller. Reported by the owner; the panel's own body keeps its `overflow-y-auto`, so the content
       // that is *meant* to scroll still does.
-      className="m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
+      //
+      // **`pointer-events-auto`, and it is not decoration** (ADR-190). A map-backed screen's `<main>` is
+      // `pointer-events-none` so the shared map underneath can be dragged, and this dialog is rendered
+      // inside it. `pointer-events` **inherits down the DOM tree** — a modal `<dialog>` is promoted to the
+      // top layer for *painting* and *stacking*, but not for inheritance — so it came up looking perfect
+      // and registered no clicks at all. A modal is never not interactive, so it claims them here rather
+      // than at each call site, exactly as `DraggableSheet` and `BackButton` do.
+      className="pointer-events-auto m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
     >
       <button
         ref={scrim}

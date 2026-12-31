@@ -211,7 +211,15 @@ data class RouteServiceSummary(
     val journeyMin: Double? = null,
     val headway: HeadwayRange? = null,
     val hours: ServiceHours? = null,
+    val runs: List<ServiceRun>? = null,
 )
+
+/**
+ * When a route sets off from its first stop: minutes after midnight, past 1440 for the next day.
+ * [days] is Sunday to Saturday, `1` where it runs. A public holiday counts as a Sunday.
+ */
+@Serializable
+data class ServiceRun(val days: String, val from: Int, val to: Int)
 
 /** The summary plus `patterns`; served with a route, never with a stop. */
 @Serializable
@@ -221,6 +229,7 @@ data class RouteServiceInfo(
     val journeyMin: Double? = null,
     val headway: HeadwayRange? = null,
     val hours: ServiceHours? = null,
+    val runs: List<ServiceRun>? = null,
     val patterns: List<FreqPattern>? = null,
 )
 
@@ -311,6 +320,26 @@ data class NearbyStop(
     val failed: List<EtaFailure>? = null,
 )
 
+/** One line at a place, once however many poles it boards at. */
+@Serializable
+data class BoardLine(
+    val routeId: String,
+    val stopId: String,
+    val operator: OperatorId,
+    val routeNo: String,
+)
+
+/** A [NearbyStop] with every line at the place, when the source knows them. */
+@Serializable
+data class BoardPlace(
+    val stop: Stop,
+    val distanceM: Double,
+    val etas: List<Eta>,
+    val routeCount: Int,
+    val failed: List<EtaFailure>? = null,
+    val lines: List<BoardLine>? = null,
+)
+
 @Serializable
 data class StopDetailRoute(
     val route: RouteSummary,
@@ -336,6 +365,8 @@ data class StopDetail(
     val routes: List<StopDetailRoute>,
     val members: List<StopMember>,
     val failed: List<EtaFailure>? = null,
+    /** Public holidays, `YYYY-MM-DD`, for reading `service.runs`. */
+    val holidays: List<String>? = null,
 )
 
 @Serializable
@@ -388,6 +419,8 @@ data class StopLite(
     val lat: Double,
     val lng: Double,
     val operators: List<OperatorId>,
+    /** What the other poles here are called, where that differs from [name]. */
+    val otherNames: List<I18nText>? = null,
 )
 
 @Serializable

@@ -24,13 +24,17 @@ dependencies {
 // Read in place: the emitter owns the schema, and its output is the dataset the app ships.
 val emitter = rootDir.resolve("../edge/scripts/build-sqlite.mts")
 val dataset = rootDir.resolve("app/src/main/assets/nextbus.db")
+val mapEmitter = rootDir.resolve("../edge/scripts/build-map.mts")
+val map = rootDir.resolve("app/src/main/assets/map.db")
 
 tasks.test {
     useJUnitPlatform { excludeTags("live") }
-    inputs.file(emitter).withPathSensitivity(PathSensitivity.NONE)
-    inputs.files(dataset).withPathSensitivity(PathSensitivity.NONE)
+    inputs.files(emitter, mapEmitter).withPathSensitivity(PathSensitivity.NONE)
+    inputs.files(dataset, map).withPathSensitivity(PathSensitivity.NONE)
     systemProperty("nextbus.emitter", emitter.path)
     systemProperty("nextbus.dataset", dataset.path)
+    systemProperty("nextbus.map.emitter", mapEmitter.path)
+    systemProperty("nextbus.map", map.path)
 }
 
 // Asks the real operators, so it is run by hand: ./gradlew :data:liveSmoke

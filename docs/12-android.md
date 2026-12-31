@@ -1,7 +1,7 @@
 # 12 — The Android app
 
-Kotlin and Jetpack Compose, in this repo at `apps/android`. First version: **Nearby, Favourites, Search,
-Stop detail, Route detail with approximate bus positions, and a watched stop**. It works without any server of ours.
+Kotlin and Jetpack Compose, in this repo at `apps/android`. **Home, Search, Stop detail,
+Route detail with approximate bus positions, Settings, and a watched stop**. It works without any server of ours.
 
 ## Shape
 
@@ -25,16 +25,17 @@ bundles it. Nearby, stop detail and search never wait for a network. Integer key
 the public identity. A newer file replaces the old one whole; nothing a rider saves lives in it.
 
 ```sql
-meta(key TEXT PRIMARY KEY, value TEXT)              -- schema_version, build_hash, source_hash, built_at
+meta(key TEXT PRIMARY KEY, value TEXT)              -- schema_version, build_hash, source_hash, built_at, holidays
 place(pk INTEGER PRIMARY KEY, id TEXT UNIQUE,       -- id = anchor pole id, see below
-      name_en, name_tc, name_sc, lat REAL, lng REAL, bearing_deg REAL NULL, route_count INTEGER)
+      name_en, name_tc, name_sc, lat REAL, lng REAL, bearing_deg REAL NULL)
 pole(pk INTEGER PRIMARY KEY, id TEXT UNIQUE, operator TEXT, operator_stop_id TEXT,
      name_en, name_tc, name_sc, lat REAL, lng REAL,
      place_pk INTEGER, member_pk INTEGER)           -- member_pk = own pk, unless folded onto another pole
 route(pk INTEGER PRIMARY KEY, id TEXT UNIQUE, operator TEXT, route_no TEXT, bound TEXT,
       service_type TEXT, operator_route_id TEXT NULL, region TEXT NULL, sort_key TEXT,
       origin_en, origin_tc, origin_sc, dest_en, dest_tc, dest_sc,
-      service_json TEXT NULL, reverse_pk INTEGER NULL, in_search INTEGER)
+      service_json TEXT NULL, reverse_pk INTEGER NULL, in_search INTEGER,
+      survey_id TEXT NULL)                          -- the Transport Department's ROUTE_ID, for the map line
 route_stop(route_pk, seq, pole_pk, fare TEXT NULL, PRIMARY KEY(route_pk, seq)) WITHOUT ROWID
 -- indexes: pole(lat, lng), pole(place_pk), route_stop(pole_pk), route(sort_key)
 ```
@@ -80,14 +81,83 @@ chip on Android 16 and later, an ordinary ongoing notification before that. `Wat
 - It asks every 30 s, or 60 s with the screen off, holding a wake lock so the time is right when the phone comes out of
   a pocket. One missed round keeps the last times; after 90 s of silence it says it could not ask.
 
+## The map
+
+Our own, bundled as `map.db` (12.6 MB), so it needs no network and takes the app's colours.
+
+`pnpm map:build` makes it in about two minutes; the build date is in its `meta`. Rebuild when you want a fresher map.
+It joins three sources, and `MapCredit` names them on the face of every map, which their licences ask for:
+
+- **OpenStreetMap**, from Protomaps' daily build: land, water, woods, buildings, roads and railways.
+- **Transport Department** road network: official street names in English and Chinese.
+- **Lands Department**: official place names, and every footbridge and subway from the 3D Pedestrian Network.
+
+The government names are English and Traditional Chinese only, so Simplified Chinese shows the Traditional, as stop
+names do.
+
+```sql
+-- PRAGMA user_version is the schema's version
+meta(key, value)
+tile(z, x, y, shapes)                               -- zooms 10, 12, 14 and 15; packed lines and areas by MapKind
+place(...), street(...), street_line(street_pk, line)   -- names, laid out on screen, never painted into a tile
+```
+
+`apps/edge/scripts/build-map.mts` writes it and `MapStore.kt` reads it. The list of kinds is in both, in the same order.
+
+- `Tiles.kt` paints 512 px squares with `MapPaint.kt`, in colours taken from the Material scheme. `MapWords.kt` lays
+  out the names, and `TileMap.kt` is the map itself: pan, pinch, fling and double tap. There is no map library.
+- A route's line is the Transport Department's survey, matched by `survey_id` and fetched when the route opens;
+  failing that a dashed guess that says so, or nothing (`routePathView`).
+
+## One map under every sheet
+
+Home, Stop and Route share one map, which stays put while they come and go. `MainActivity` draws it behind the
+navigation, and each screen lays a sheet over it (`Sheet.kt`): full, half, or low with a card left. There are no tabs.
+
+- `Stage.kt` holds the map's camera. A screen says what to look at with `AimMap`; Back returns to the view the rider
+  left. Home aims again when the rider reaches another part of town, not at every step.
+- Material's `Scaffold` and `Surface` swallow touches, so these screens use `UnderHeader` instead and the map
+  beneath still pans.
+- A stop's page marks each pole in its company's colour. Where a company has several there, dots like a die's tell them
+  apart, in the order of the poles' codes, and the same mark stands by the heading in the list
+  (`stop-detail#placeDetailView`). Not numerals: on a route a number already means the order of the stops.
+- Pins that would overlap are spread apart, so a pin can stand a little off its pole when zoomed out.
+- The star saves a route at a stop; hashtags sort what is saved (ADR-197). Hold a saved route on Home to tag it.
+
+## The route page is one drawing
+
+The channel down the list and the line on the map are the same thing, `RouteLine.kt`, laid out two ways. `RouteShape`
+cuts the road at the stops, so a place on it is told in stops: 3.5 is halfway from the fourth to the fifth.
+
+- In the list a bus moves down the channel, and takes the stop's shape when it is there.
+- On the map it fills the whole stretch between two stops, because that is all we know of where it is.
+- A double-decker stands for every bus: the data does not say which are. A minibus has its own drawing.
+- A favourite wears a star on its stop's number, in the list and on the map, and on its route's chip on a stop's page.
+
+Dragging the sheet down unrolls the line, as far as the finger goes. The map opens on the whole route, then closes in on
+the rider's stop. A name too long for the
+header slides to its end and back once; a tap shows it again (`Marquee.kt`).
+
+**What floats:** over the map, the header comes apart into pieces and the rider's stop sits in a card at the foot. In
+the list that card appears only while the rider's own stop is off the screen, at the edge it went off. On the home
+page the search button floats, within a thumb's reach.
+
+## Colours
+
+Material 3 throughout. The rider picks the colours in Settings: their wallpaper's (the default from Android 12), or one
+of ours. Ours are grown from the `color.seed` tokens by Material's "vibrant" recipe, and violet is the default on
+Android 11. Light or dark follows the phone unless they choose.
+Operators' colours stay fixed. Times say how near they are by colour and weight, and the word "Due".
+
 ## The app module
 
 One `Activity`; a `ViewModel` per screen in `ViewModels.kt`; live polling in `Live.kt`; location and connectivity in
-`Device.kt`; favourites in DataStore (`FavouriteStore.kt`); screens under `ui/`. Android 11 is the minimum, because
+`Device.kt`; favourites and the look in DataStore (`FavouriteStore.kt`, `Look.kt`); screens under `ui/`. Android 11 is the minimum, because
 Android 10 does not trust the root certificate KMB's API uses.
 
 ```bash
 pnpm dataset:sqlite                              # refresh the bundled data
+pnpm map:build                                   # and the bundled map
 cd apps/android && ./gradlew :app:assembleRelease   # → app/build/outputs/apk/release/app-release.apk
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```

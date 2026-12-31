@@ -274,8 +274,8 @@
       "doc": "The two ends of a route as the header announces them: the stop list's first and last names when it has loaded, the route's own abbreviated labels until then, and a 'circular via' turnaround place instead of a second terminus when the route loops (ADR-046).",
       "cases": [
         {
-          "name": "stop-names-beat-the-route-labels",
-          "why": "The stop sequence has loaded, so the header uses the full stop names with their operator codes split off — richer than the LED-sign abbreviations the route carries. This is the ordinary case and it is also the one that proves the two sources are cleaned differently: a stop name loses its trailing code, a route label does not.",
+          "name": "the-route-names-beat-the-stop-names",
+          "why": "The header says what the row the rider tapped said. A terminus stop's own name is on average nearly twice as long, and for a minibus is often a whole address. The two sources are cleaned differently: a stop name loses its trailing code, a route name does not.",
           "args": {
             "stopNames": [
               {
@@ -309,10 +309,10 @@
             "locale": "en"
           },
           "expect": {
-            "origin": "City One Station",
+            "origin": "Sha Tin (City One)",
             "destination": {
               "kind": "terminus",
-              "name": "Choi Hung Estate"
+              "name": "Choi Hung"
             }
           }
         },
@@ -347,10 +347,10 @@
             "locale": "zh-Hans"
           },
           "expect": {
-            "origin": "第一城站",
+            "origin": "沙田(第一城)",
             "destination": {
               "kind": "terminus",
-              "name": "彩虹邨"
+              "name": "彩虹"
             }
           }
         },
@@ -377,9 +377,9 @@
             ],
             "route": {
               "origin": {
-                "en": "TAI KOK TSUI (CIRCULAR)",
-                "zh-Hant": "大角咀(循環線)",
-                "zh-Hans": "大角咀(循环线)"
+                "en": "FUK TSUN STREET",
+                "zh-Hant": "福全街",
+                "zh-Hans": "福全街"
               },
               "destination": {
                 "en": "TAI KOK TSUI (CIRCULAR)",
@@ -415,9 +415,9 @@
             ],
             "route": {
               "origin": {
-                "en": "TAI KOK TSUI (CIRCULAR)",
-                "zh-Hant": "大角咀(循環線)",
-                "zh-Hans": "大角咀(循环线)"
+                "en": "FUK TSUN STREET",
+                "zh-Hant": "福全街",
+                "zh-Hans": "福全街"
               },
               "destination": {
                 "en": "TAI KOK TSUI (CIRCULAR)",
@@ -438,7 +438,7 @@
         {
           "name": "a-blank-english-destination-hides-the-loop",
           "knownDefect": true,
-          "why": "WRONG, and recorded so all three platforms are wrong in the same way. Upstream really ships GMB circulars with a blank `en` while the Chinese reads '大角咀(循環線)' — the same blank the search corpus pins. The marker is looked for in `en`, so the loop goes undetected and the header falls back to the last stop, reading '福全街 -> 福全街': exactly the uselessness the circular rule exists to prevent, for the rider most likely to be on this route. Fixing it means detecting the marker in whichever name is present rather than in `en` alone, at which point `expect` becomes an origin of '福全街' and a destination of { kind: circular, via: '大角咀' }. Left as-is here because the fix belongs with the stop-name rules, not with the header.",
+          "why": "WRONG, and recorded so all three platforms are wrong in the same way. Upstream really ships GMB circulars with a blank `en` while the Chinese reads '大角咀(循環線)' — the same blank the search corpus pins. The marker is looked for in `en`, so the loop goes undetected and the header names the far end with its marker still on it, reading '福全街 -> 大角咀(循環線)'. Fixing it means detecting the marker in whichever name is present rather than in `en` alone, at which point `expect` becomes an origin of '福全街' and a destination of { kind: circular, via: '大角咀' }. Left as-is here because the fix belongs with the stop-name rules, not with the header.",
           "args": {
             "stopNames": [
               {
@@ -455,8 +455,8 @@
             "route": {
               "origin": {
                 "en": "",
-                "zh-Hant": "大角咀(循環線)",
-                "zh-Hans": "大角咀(循环线)"
+                "zh-Hant": "福全街",
+                "zh-Hans": "福全街"
               },
               "destination": {
                 "en": "",
@@ -470,7 +470,7 @@
             "origin": "福全街",
             "destination": {
               "kind": "terminus",
-              "name": "福全街"
+              "name": "大角咀(循環線)"
             }
           }
         },
@@ -775,11 +775,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -1079,14 +1081,18 @@
             "arrivedFromStop": "CTB:002403"
           },
           "expect": {
+            "lastUpdatedIso": null,
+            "vehicle": "bus",
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -1180,11 +1186,9 @@
               }
             ],
             "buses": [],
-            "lastUpdatedIso": null,
-            "vehicle": "bus",
             "hereIndex": -1,
-            "distanceM": 27667.212574335084,
-            "liveArrivals": "answered"
+            "liveArrivals": "answered",
+            "distanceM": 27667.212574335084
           }
         },
         {
@@ -1365,12 +1369,14 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central",
-              "reverseId": "KMB:264X:inbound:1"
+              "reverseId": "KMB:264X:inbound:1",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -1643,11 +1649,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -1937,11 +1945,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -2234,11 +2244,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -2555,11 +2567,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -2833,11 +2847,13 @@
             "header": {
               "operator": "GMB",
               "routeNo": "78",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Circular via Tin Shui Wai",
               "circular": true,
               "label": "Circular via Tin Shui Wai",
-              "collapsedLabel": "Circular via Tin Shui Wai"
+              "collapsedLabel": "Circular via Tin Shui Wai",
+              "originSeq": 1,
+              "destinationSeq": 4
             },
             "facts": [
               {
@@ -2922,6 +2938,471 @@
             "hereIndex": -1,
             "distanceM": 3032.5034864866025,
             "liveArrivals": "answered"
+          }
+        },
+        {
+          "name": "a-loops-turning-point-is-the-row-the-operator-names-it-after",
+          "why": "KMB 284 is published as *“RAVANA GARDEN (CIRCULAR)”* and Ravana Garden is its **stop 6** — the point it turns at, not its far end, which is the terminus it left. The header used to print the last row's figure beside those words, so the number and the words named different places. Here the label matches a row, so that row's `seq` is the header's `viaSeq` **and there is no `destinationSeq` at all**: a loop has one terminus, visited twice, and one turning point. The match is on the normalised name, because one side has been through `titleCaseName` and the other through `displayName`.",
+          "args": {
+            "detail": {
+              "route": {
+                "id": "GMB:78:outbound:1234",
+                "operator": "GMB",
+                "routeNo": "78",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "RAVANA GARDEN (CIRCULAR)",
+                  "zh-Hant": "拉華娜花園（循環線）",
+                  "zh-Hans": "拉华娜花园（循环线）"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  }
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ],
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"]
+                  },
+                  "eta": null,
+                  "fare": "5.8"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ],
+                    "poleIds": ["KMB:18492910339E23AA"]
+                  },
+                  "eta": null,
+                  "fare": "5.8"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "name": {
+                      "en": "RAVANA GARDEN (ST155)",
+                      "zh-Hant": "拉華娜花園",
+                      "zh-Hans": "拉華娜花園"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ],
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"]
+                  },
+                  "eta": null,
+                  "fare": "5.8"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ],
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T14:00:00+08:00"
+          },
+          "expect": {
+            "lastUpdatedIso": null,
+            "vehicle": "minibus",
+            "header": {
+              "operator": "GMB",
+              "routeNo": "78",
+              "origin": "Tin Shui Wai",
+              "destination": "Circular via Ravana Garden",
+              "circular": true,
+              "label": "Circular via Ravana Garden",
+              "collapsedLabel": "Circular via Ravana Garden",
+              "originSeq": 1,
+              "viaSeq": 3
+            },
+            "facts": [
+              {
+                "key": "fare",
+                "value": "$5.8"
+              },
+              {
+                "key": "freq",
+                "value": "every 10 – 25 min"
+              },
+              {
+                "key": "hours",
+                "value": "05:30 – 00:15"
+              },
+              {
+                "key": "stops",
+                "value": "4 stops"
+              }
+            ],
+            "stops": [
+              {
+                "seq": 1,
+                "stopId": "KMB:AFB9321F7CD2C2E4",
+                "name": {
+                  "label": "Tin Shui Wai Station",
+                  "code": "TN511"
+                },
+                "arrivals": [],
+                "fare": "5.8",
+                "fareLabel": "$5.8",
+                "here": false,
+                "first": true,
+                "last": false,
+                "saved": false
+              },
+              {
+                "seq": 2,
+                "stopId": "KMB:18492910339E23AA",
+                "name": {
+                  "label": "Tin Shui Wai Park",
+                  "code": "TN510"
+                },
+                "arrivals": [],
+                "fare": "5.8",
+                "fareLabel": "$5.8",
+                "here": false,
+                "first": false,
+                "last": false,
+                "saved": false
+              },
+              {
+                "seq": 3,
+                "stopId": "KMB:5BB4A5D9AAF9D5C1",
+                "name": {
+                  "label": "Ravana Garden",
+                  "code": "ST155"
+                },
+                "arrivals": [],
+                "fare": "5.8",
+                "fareLabel": "$5.8",
+                "here": false,
+                "first": false,
+                "last": false,
+                "saved": false
+              },
+              {
+                "seq": 4,
+                "stopId": "KMB:AFB9321F7CD2C2E4",
+                "name": {
+                  "label": "Tin Shui Wai Station",
+                  "code": "TN511"
+                },
+                "arrivals": [],
+                "here": false,
+                "first": false,
+                "last": true,
+                "saved": false
+              }
+            ],
+            "buses": [],
+            "hereIndex": -1,
+            "liveArrivals": "answered",
+            "distanceM": 3032.5034864866025
+          }
+        },
+        {
+          "name": "a-loop-whose-label-is-only-the-marker-has-no-turning-point-to-name",
+          "why": "`stripCircular` takes the parenthesised marker off a destination, and a destination that is **nothing but** the marker leaves an empty string — which matches no row and must not be made to match one. The header falls back to the two-terminus form it had before `viaSeq` existed, which is the same fallback a loop whose label names no stop in its own list gets (the case above this one, where “Tin Shui Wai” is a near-miss for “Tin Shui Wai Station” and is deliberately not accepted). An absent turning point is an answer.",
+          "args": {
+            "detail": {
+              "route": {
+                "id": "GMB:78:outbound:1234",
+                "operator": "GMB",
+                "routeNo": "78",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "(CIRCULAR)",
+                  "zh-Hant": "（循環線）",
+                  "zh-Hans": "（循环线）"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  }
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ],
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"]
+                  },
+                  "eta": null,
+                  "fare": "5.8"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ],
+                    "poleIds": ["KMB:18492910339E23AA"]
+                  },
+                  "eta": null,
+                  "fare": "5.8"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ],
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"]
+                  },
+                  "eta": null,
+                  "fare": "5.8"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ],
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T14:00:00+08:00"
+          },
+          "expect": {
+            "lastUpdatedIso": null,
+            "vehicle": "minibus",
+            "header": {
+              "operator": "GMB",
+              "routeNo": "78",
+              "origin": "Tin Shui Wai",
+              "destination": "Circular via ",
+              "circular": true,
+              "label": "Circular via ",
+              "collapsedLabel": "Circular via ",
+              "originSeq": 1,
+              "destinationSeq": 4
+            },
+            "facts": [
+              {
+                "key": "fare",
+                "value": "$5.8"
+              },
+              {
+                "key": "freq",
+                "value": "every 10 – 25 min"
+              },
+              {
+                "key": "hours",
+                "value": "05:30 – 00:15"
+              },
+              {
+                "key": "stops",
+                "value": "4 stops"
+              }
+            ],
+            "stops": [
+              {
+                "seq": 1,
+                "stopId": "KMB:AFB9321F7CD2C2E4",
+                "name": {
+                  "label": "Tin Shui Wai Station",
+                  "code": "TN511"
+                },
+                "arrivals": [],
+                "fare": "5.8",
+                "fareLabel": "$5.8",
+                "here": false,
+                "first": true,
+                "last": false,
+                "saved": false
+              },
+              {
+                "seq": 2,
+                "stopId": "KMB:18492910339E23AA",
+                "name": {
+                  "label": "Tin Shui Wai Park",
+                  "code": "TN510"
+                },
+                "arrivals": [],
+                "fare": "5.8",
+                "fareLabel": "$5.8",
+                "here": false,
+                "first": false,
+                "last": false,
+                "saved": false
+              },
+              {
+                "seq": 3,
+                "stopId": "KMB:5BB4A5D9AAF9D5C1",
+                "name": {
+                  "label": "Kingswood Richly Plaza"
+                },
+                "arrivals": [],
+                "fare": "5.8",
+                "fareLabel": "$5.8",
+                "here": false,
+                "first": false,
+                "last": false,
+                "saved": false
+              },
+              {
+                "seq": 4,
+                "stopId": "KMB:AFB9321F7CD2C2E4",
+                "name": {
+                  "label": "Tin Shui Wai Station",
+                  "code": "TN511"
+                },
+                "arrivals": [],
+                "here": false,
+                "first": false,
+                "last": true,
+                "saved": false
+              }
+            ],
+            "buses": [],
+            "hereIndex": -1,
+            "liveArrivals": "answered",
+            "distanceM": 3032.5034864866025
           }
         },
         {
@@ -3100,12 +3581,14 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
+              "label": "Tin Shui Wai → Central",
               "collapsedLabel": "→ Central",
-              "reverseId": "KMB:264X:inbound:1"
+              "reverseId": "KMB:264X:inbound:1",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -3369,11 +3852,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "天水圍站",
-              "destination": "中環（交易廣場）",
+              "origin": "天水圍",
+              "destination": "中環",
               "circular": false,
-              "label": "天水圍站 → 中環（交易廣場）",
-              "collapsedLabel": "→ 中環（交易廣場）"
+              "label": "天水圍 → 中環",
+              "collapsedLabel": "→ 中環",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -3702,11 +4187,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -3959,11 +4446,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -4204,11 +4693,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [],
             "stops": [
@@ -4460,11 +4951,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -4778,11 +5271,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -5114,11 +5609,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -5404,11 +5901,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -5686,11 +6185,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -5935,11 +6436,13 @@
             "header": {
               "operator": "CTB",
               "routeNo": "962",
-              "origin": "Tin Shui Wai Station",
-              "destination": "Central",
+              "origin": "Tin Shui Wai",
+              "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Causeway Bay",
+              "collapsedLabel": "→ Causeway Bay",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -6204,11 +6707,13 @@
             "header": {
               "operator": "KMB",
               "routeNo": "264X",
-              "origin": "Tin Shui Wai Station",
+              "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Central",
+              "collapsedLabel": "→ Central",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -6526,11 +7031,13 @@
             "header": {
               "operator": "CTB",
               "routeNo": "962",
-              "origin": "Tin Shui Wai Station",
-              "destination": "Central",
+              "origin": "Tin Shui Wai",
+              "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Causeway Bay",
+              "collapsedLabel": "→ Causeway Bay",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -6899,11 +7406,13 @@
             "header": {
               "operator": "CTB",
               "routeNo": "962",
-              "origin": "Tin Shui Wai Station",
-              "destination": "Central",
+              "origin": "Tin Shui Wai",
+              "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Causeway Bay",
+              "collapsedLabel": "→ Causeway Bay",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -7262,11 +7771,13 @@
             "header": {
               "operator": "CTB",
               "routeNo": "962",
-              "origin": "Tin Shui Wai Station",
-              "destination": "Central",
+              "origin": "Tin Shui Wai",
+              "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai Station → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai → Causeway Bay",
+              "collapsedLabel": "→ Causeway Bay",
+              "originSeq": 1,
+              "destinationSeq": 5
             },
             "facts": [
               {
@@ -7388,7 +7899,13 @@
                   "zh-Hant": "中環",
                   "zh-Hans": "中環"
                 },
-                "service": { "fareFull": "11.7", "hours": { "start": "20:00", "end": "20:00" } }
+                "service": {
+                  "fareFull": "11.7",
+                  "hours": {
+                    "start": "20:00",
+                    "end": "20:00"
+                  }
+                }
               },
               "stops": []
             },
@@ -7406,9 +7923,18 @@
               "collapsedLabel": "→ Central"
             },
             "facts": [
-              { "key": "fare", "value": "$11.7" },
-              { "key": "freq", "value": "Fixed times" },
-              { "key": "hours", "value": "20:00" }
+              {
+                "key": "fare",
+                "value": "$11.7"
+              },
+              {
+                "key": "freq",
+                "value": "Fixed times"
+              },
+              {
+                "key": "hours",
+                "value": "20:00"
+              }
             ],
             "stops": [],
             "buses": [],
@@ -8606,6 +9132,238 @@
                   },
                   {
                     "hours": "09:30 – 00:15",
+                    "headway": "every 15 min",
+                    "now": true
+                  }
+                ],
+                "today": true
+              },
+              {
+                "day": "Sunday & holidays",
+                "bands": [
+                  {
+                    "hours": "06:10 – 23:50",
+                    "headway": "every 20 min"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "without-a-clock-the-frequency-table-marks-nothing",
+          "why": "The sheet's `now` is optional, and its absence is an answer rather than a default: a caller that has no clock — a test, a native port before it wires one, a screenshot — gets exactly the table this sheet showed before it could mark anything. The control for the two cases below it: if `today` or `now` ever appeared without a clock, the mark would be a guess about the rider's day.",
+          "args": {
+            "kind": "freq",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        {
+                          "start": "05:30",
+                          "end": "07:00",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "07:00",
+                          "end": "09:30",
+                          "headwayMin": 4
+                        },
+                        {
+                          "start": "09:30",
+                          "end": "24:15",
+                          "headwayMin": 15
+                        }
+                      ],
+                      "first": "05:30",
+                      "last": "00:15"
+                    },
+                    {
+                      "dayType": "sunday",
+                      "days": [true, false, false, false, false, false, false],
+                      "bands": [
+                        {
+                          "start": "06:10",
+                          "end": "23:50",
+                          "headwayMin": 20
+                        }
+                      ],
+                      "first": "06:10",
+                      "last": "23:50"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ],
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ],
+                    "poleIds": ["KMB:18492910339E23AA"]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ],
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ],
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ],
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": null
+          },
+          "expect": {
+            "kind": "freq",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "bands": [
+                  {
+                    "hours": "05:30 – 07:00",
+                    "headway": "every 12 min"
+                  },
+                  {
+                    "hours": "07:00 – 09:30",
+                    "headway": "every 4 min"
+                  },
+                  {
+                    "hours": "09:30 – 00:15",
                     "headway": "every 15 min"
                   }
                 ]
@@ -8618,6 +9376,229 @@
                     "headway": "every 20 min"
                   }
                 ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "after-midnight-the-running-band-is-yesterdays",
+          "why": "**01:00 on a Saturday is served by Friday's late band**, and a rule that only looked at today's pattern would mark nothing on exactly the nights a rider most needs to know whether a bus is still coming. `FreqBand` carries `\"25:30\"` for 01:30 next day for this reason, so the test is whether a band covers *now + 24 h* on a day the pattern ran. Note what each row gets: the weekday row is **not** today — it is Saturday — and yet its last band is the one running, while Saturday's own row is today and has no band running at all. The two marks answer different questions and this case is where they disagree.",
+          "args": {
+            "kind": "freq",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        {
+                          "start": "05:30",
+                          "end": "22:00",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "22:00",
+                          "end": "25:30",
+                          "headwayMin": 20
+                        }
+                      ],
+                      "first": "05:30",
+                      "last": "01:30"
+                    },
+                    {
+                      "dayType": "saturday",
+                      "days": [false, false, false, false, false, false, true],
+                      "bands": [
+                        {
+                          "start": "06:00",
+                          "end": "23:00",
+                          "headwayMin": 18
+                        }
+                      ],
+                      "first": "06:00",
+                      "last": "23:00"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ],
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ],
+                    "poleIds": ["KMB:18492910339E23AA"]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ],
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ],
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ],
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-01T01:00:00+08:00"
+          },
+          "expect": {
+            "kind": "freq",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "bands": [
+                  {
+                    "hours": "05:30 – 22:00",
+                    "headway": "every 12 min"
+                  },
+                  {
+                    "hours": "22:00 – 01:30",
+                    "headway": "every 20 min",
+                    "now": true
+                  }
+                ]
+              },
+              {
+                "day": "Saturday",
+                "bands": [
+                  {
+                    "hours": "06:00 – 23:00",
+                    "headway": "every 18 min"
+                  }
+                ],
+                "today": true
               }
             ]
           }
@@ -9148,7 +10129,8 @@
               {
                 "day": "Mon – Fri",
                 "first": "05:30",
-                "last": "00:15"
+                "last": "00:15",
+                "today": true
               },
               {
                 "day": "Sunday & holidays",
@@ -10360,9 +11342,11 @@
                   },
                   {
                     "hours": "09:30 – 00:15",
-                    "headway": "每 15 分鐘"
+                    "headway": "每 15 分鐘",
+                    "now": true
                   }
-                ]
+                ],
+                "today": true
               },
               {
                 "day": "Sunday & holidays",
@@ -10400,15 +11384,29 @@
                 },
                 "service": {
                   "fareFull": "9.5",
-                  "headway": { "min": 20, "max": 20 },
-                  "hours": { "start": "05:40", "end": "21:30" },
+                  "headway": {
+                    "min": 20,
+                    "max": 20
+                  },
+                  "hours": {
+                    "start": "05:40",
+                    "end": "21:30"
+                  },
                   "patterns": [
                     {
                       "dayType": "weekday",
                       "days": [false, true, true, true, true, true, false],
                       "bands": [
-                        { "start": "05:40", "end": "05:40", "headwayMin": 1 },
-                        { "start": "06:50", "end": "21:30", "headwayMin": 20 }
+                        {
+                          "start": "05:40",
+                          "end": "05:40",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "06:50",
+                          "end": "21:30",
+                          "headwayMin": 20
+                        }
                       ],
                       "first": "05:40",
                       "last": "21:30"
@@ -10547,9 +11545,16 @@
               {
                 "day": "Mon – Fri",
                 "bands": [
-                  { "hours": "05:40" },
-                  { "hours": "06:50 – 21:30", "headway": "every 20 min" }
-                ]
+                  {
+                    "hours": "05:40"
+                  },
+                  {
+                    "hours": "06:50 – 21:30",
+                    "headway": "every 20 min",
+                    "now": true
+                  }
+                ],
+                "today": true
               }
             ]
           }

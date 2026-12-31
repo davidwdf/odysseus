@@ -11,8 +11,6 @@ import hk.nextbus.kernel.retainFailedPoles
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -31,15 +29,11 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.joinAll
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.SerializationException
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.Response
 
 internal data class EtaTimings(
     /** Healthy boards answer in well under a second; this catches a hung connection. */
@@ -211,7 +205,7 @@ class EtaRepository internal constructor(
     private suspend fun fetch(board: String, operator: OperatorId, url: String): Answer = try {
         // The minibus host answers 403 to a request with no User-Agent.
         val request = Request.Builder().url(url).header("User-Agent", "okhttp").build()
-        val rows = parseBoard(operator, http.newCall(request).body())
+        val rows = parseBoard(operator, http.newCall(request).body().decodeToString())
         val observedAt = Instant.fromEpochMilliseconds(Clock.System.now().toEpochMilliseconds())
         Answer.Rows(rows, observedAt.toString()).also { lastGood[board] = it }
     } catch (e: InterruptedIOException) {
@@ -224,24 +218,4 @@ class EtaRepository internal constructor(
 
     private fun refused(code: ErrorCode, message: String?) =
         Answer.Refused(WireError(code, message.orEmpty().take(200), retryable = true))
-}
-
-/** The body of a 2xx answer. Cancelling the coroutine cancels the call. */
-private suspend fun Call.body(): String = suspendCancellableCoroutine { continuation ->
-    continuation.invokeOnCancellation { cancel() }
-    enqueue(object : Callback {
-        override fun onFailure(call: Call, e: IOException) = continuation.resumeWithException(e)
-
-        override fun onResponse(call: Call, response: Response) {
-            val text = try {
-                response.use {
-                    if (!it.isSuccessful) throw IOException("HTTP ${it.code}")
-                    it.body.string()
-                }
-            } catch (e: IOException) {
-                return continuation.resumeWithException(e)
-            }
-            continuation.resume(text)
-        }
-    })
 }

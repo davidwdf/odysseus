@@ -39,6 +39,12 @@ export const StopLiteSchema = z
   .object({
     id: z.string(),
     name: I18nTextSchema,
+    otherNames: z
+      .array(I18nTextSchema)
+      .optional()
+      .describe(
+        'What the other poles here are called, where that differs from `name`: "Tai Chung Kiu Road, outside Belair Gardens" at "BELAIR GARDEN". Search looks in these too, after `name`. Absent when there are none.',
+      ),
     operators: z
       .array(OperatorIdSchema)
       .describe('Every operator with a pole here, each once, in code-point order.'),

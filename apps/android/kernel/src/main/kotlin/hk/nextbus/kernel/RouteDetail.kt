@@ -46,22 +46,22 @@ data class RouteHeaderNames(val origin: String, val destination: RouteTerminus)
 
 private fun cleanStopName(name: String): String = titleCaseName(splitStopCode(name).label)
 
-/** Names the ends after the first and last stops, falling back to the route's own. */
+/** The route's own names for its ends, or the first and last stops' where the operator left one blank. */
 fun routeTerminusNames(
     stopNames: List<I18nText>,
     route: RouteEnds?,
     locale: Locale,
 ): RouteHeaderNames {
-    val origin = stopNames.firstOrNull()?.let { cleanStopName(it[locale]) }
-        ?: route?.let { titleCaseName(it.origin[locale]) }
-    val destination = if (route != null && isCircular(route.destination.en)) {
-        RouteTerminus.Circular(titleCaseName(stripCircular(route.destination[locale])))
-    } else {
-        val name = stopNames.lastOrNull()?.let { cleanStopName(it[locale]) }
-            ?: route?.let { titleCaseName(it.destination[locale]) }
-        RouteTerminus.Terminus(name.orEmpty())
-    }
-    return RouteHeaderNames(origin.orEmpty(), destination)
+    fun named(own: I18nText?, stop: I18nText?) =
+        own?.get(locale)?.ifEmpty { null }?.let(::titleCaseName) ?: stop?.let { cleanStopName(it[locale]) }.orEmpty()
+    return RouteHeaderNames(
+        named(route?.origin, stopNames.firstOrNull()),
+        if (route != null && isCircular(route.destination.en)) {
+            RouteTerminus.Circular(titleCaseName(stripCircular(route.destination[locale])))
+        } else {
+            RouteTerminus.Terminus(named(route?.destination, stopNames.lastOrNull()))
+        },
+    )
 }
 
 /** Which fact, and which sheet it opens. */
@@ -123,6 +123,10 @@ data class RouteJourneyHeader(
     val circular: Boolean,
     val label: String,
     val collapsedLabel: String,
+    /** The numbers of the two ends. A loop has [viaSeq], where it turns, in place of its last stop. */
+    val originSeq: Int? = null,
+    val destinationSeq: Int? = null,
+    val viaSeq: Int? = null,
     val reverseId: String? = null,
 )
 
@@ -242,6 +246,7 @@ fun routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): RouteDetailV
             incomplete = if (s.stop.id in refused) true else null,
         )
     }
+    val viaSeq = (ends.destination as? RouteTerminus.Circular)?.let { loopViaSeq(rows, it.via) }
     val soonest = stops.map { upcoming(it.eta?.arrivals, now, policy.maxArrivals).firstOrNull() }
     val buses = visibleBusMarkers(inferBusMarkers(soonest, now), soonest, now)
         .map { railBus(it, rows[it.toIndex].name.label, labels) }
@@ -254,6 +259,9 @@ fun routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): RouteDetailV
             circular = circular,
             label = if (circular) destination else "${ends.origin} $JOURNEY_ARROW $destination",
             collapsedLabel = if (circular) destination else "$JOURNEY_ARROW $destination",
+            originSeq = rows.firstOrNull()?.seq,
+            destinationSeq = if (viaSeq == null) rows.lastOrNull()?.seq else null,
+            viaSeq = viaSeq,
             reverseId = detail.reverse?.id,
         ),
         facts = routeFacts(route.service, stops, locale, labels),
@@ -266,6 +274,14 @@ fun routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): RouteDetailV
         liveArrivals = detail.liveArrivals ?: LiveArrivals.ANSWERED,
     )
 }
+
+/** The stop a loop is named after. A name not in Latin letters matches nothing. */
+private fun loopViaSeq(rows: List<RouteStopRowView>, via: String): Int? {
+    val wanted = comparableName(via)
+    return if (wanted.isEmpty()) null else rows.find { comparableName(it.name.label) == wanted }?.seq
+}
+
+private fun comparableName(name: String): String = name.lowercase().replace(Regex("[^a-z0-9]+"), "")
 
 private fun railBus(marker: BusMarker, name: String, labels: RouteDetailLabels): RailBus =
     if (marker.atStop || marker.toIndex == 0) RailBus.Node(marker.toIndex, labels.busAtStop(name))
@@ -326,15 +342,16 @@ enum class RouteStatKind {
 @Serializable
 data class RouteStatRow(val stat: RouteStatKind, val value: String, val estimate: Boolean)
 
-/** A single departure has no [headway], and [hours] is its time. */
+/** A single departure has no [headway], and [hours] is its time. [now] is true or absent. */
 @Serializable
-data class FreqBandRow(val hours: String, val headway: String? = null)
+data class FreqBandRow(val hours: String, val headway: String? = null, val now: Boolean? = null)
+
+/** [today] is true or absent. */
+@Serializable
+data class FreqDayRow(val day: String, val bands: List<FreqBandRow>, val today: Boolean? = null)
 
 @Serializable
-data class FreqDayRow(val day: String, val bands: List<FreqBandRow>)
-
-@Serializable
-data class HoursDayRow(val day: String, val first: String, val last: String)
+data class HoursDayRow(val day: String, val first: String, val last: String, val today: Boolean? = null)
 
 @Serializable
 sealed interface RouteFactSheetView {
@@ -365,7 +382,8 @@ class RouteFactLabels(
     val day: (ServiceDayType) -> String,
 )
 
-data class RouteFactSheetOptions(val locale: Locale, val labels: RouteFactLabels)
+/** Without [now], epoch milliseconds, no day or band is marked. */
+data class RouteFactSheetOptions(val locale: Locale, val labels: RouteFactLabels, val now: Long? = null)
 
 fun routeFactSheet(
     kind: RouteFactKey,
@@ -374,8 +392,8 @@ fun routeFactSheet(
     opts: RouteFactSheetOptions,
 ): RouteFactSheetView = when (kind) {
     RouteFactKey.FARE -> fareSheet(view, service, opts.labels)
-    RouteFactKey.FREQ -> freqSheet(service, opts.locale, opts.labels)
-    RouteFactKey.HOURS -> hoursSheet(service, opts.labels)
+    RouteFactKey.FREQ -> freqSheet(service, opts.locale, opts.labels, opts.now)
+    RouteFactKey.HOURS -> hoursSheet(service, opts.labels, opts.now)
     RouteFactKey.STOPS -> RouteFactSheetView.Stops(routeStats(view, service, opts.locale))
 }
 
@@ -429,31 +447,65 @@ private fun freqSheet(
     service: RouteServiceInfo?,
     locale: Locale,
     labels: RouteFactLabels,
+    now: Long?,
 ): RouteFactSheetView {
+    val clock = now?.let(::hongKongClock)
     val days = service?.patterns.orEmpty().map { pattern ->
         FreqDayRow(
             day = dayLabel(pattern, labels),
             bands = pattern.bands.map {
-                if (it.start == it.end) FreqBandRow(formatServiceTime(it.start))
+                val isNow = if (clock?.isIn(pattern, it) == true) true else null
+                if (it.start == it.end) FreqBandRow(formatServiceTime(it.start), now = isNow)
                 else FreqBandRow(
                     hours = formatServiceHours(ServiceHours(it.start, it.end)),
                     headway = formatHeadway(HeadwayRange(it.headwayMin, it.headwayMin), locale),
+                    now = isNow,
                 )
             },
+            today = clock?.isToday(pattern),
         )
     }
     val frequency = formatFrequency(service?.headway, service?.hours, locale)
     return RouteFactSheetView.Freq(days, frequency.takeIf { days.isEmpty() })
 }
 
-private fun hoursSheet(service: RouteServiceInfo?, labels: RouteFactLabels): RouteFactSheetView {
+private fun hoursSheet(service: RouteServiceInfo?, labels: RouteFactLabels, now: Long?): RouteFactSheetView {
+    val clock = now?.let(::hongKongClock)
     val days = service?.patterns.orEmpty()
-        .map { HoursDayRow(dayLabel(it, labels), it.first, it.last) }
+        .map { HoursDayRow(dayLabel(it, labels), it.first, it.last, clock?.isToday(it)) }
     return RouteFactSheetView.Hours(
         days,
         service?.hours?.takeIf { days.isEmpty() }?.let(::formatServiceHours),
     )
 }
+
+private const val DAY_MIN = 24 * 60
+
+/** Hong Kong's weekday, Sunday first, and minutes past midnight. */
+private class HongKongClock(val day: Int, val minutes: Int) {
+    fun isToday(pattern: FreqPattern): Boolean? = if (runs(pattern, day)) true else null
+
+    /** A band past midnight belongs to the day before. */
+    fun isIn(pattern: FreqPattern, band: FreqBand): Boolean {
+        val start = minutesOf(band.start) ?: return false
+        val end = minutesOf(band.end) ?: return false
+        return (runs(pattern, day) && minutes in start until end) ||
+            (runs(pattern, (day + 6) % 7) && minutes + DAY_MIN in start until end)
+    }
+
+    private fun runs(pattern: FreqPattern, day: Int) = pattern.days.getOrElse(day) { false }
+}
+
+private fun hongKongClock(now: Long): HongKongClock {
+    val local = now.floorDiv(60_000L) + 8 * 60
+    val days = local.floorDiv(DAY_MIN.toLong())
+    // 1 January 1970 was a Thursday.
+    return HongKongClock((days + 4).mod(7), (local - days * DAY_MIN).toInt())
+}
+
+private fun minutesOf(time: String): Int? =
+    Regex("(\\d{1,3}):(\\d{2})").matchEntire(time)?.destructured
+        ?.let { (hours, minutes) -> hours.toInt() * 60 + minutes.toInt() }
 
 private fun routeStats(
     view: RouteDetailView,

@@ -25,6 +25,33 @@
 "regionKln" = "九龍";
 "regionNt" = "新界";
 "nearbyTitle" = "附近的車站";
+"homeTitle" = "巴士";
+"homeCatchIt" = "趕得上";
+"homeSaved" = "已收藏";
+"homeAround" = "附近";
+"homeLeaveNow" = "要出發了";
+/* {n} → %1$@ */
+"homeMoreLines" = "+%1$@";
+"homeFewerLines" = "顯示較少路線";
+"homeNothingSavedYet" = "收藏路線後，它會顯示在此頁最前。";
+/* {place} → %1$@ */
+"homeNear" = "%1$@附近";
+"homeHereNow" = "剛剛更新";
+"homeRecentre" = "定位到我的位置";
+"homeNoPosition" = "顯示你收藏的車站。開啟定位即可查看附近。";
+"tagEverything" = "全部";
+"tagTitle" = "標籤";
+"tagEdit" = "編輯標籤";
+"tagNew" = "新標籤";
+"tagAdd" = "加入";
+"tagHint" = "長按已收藏的路線，可加上標籤，例如 #上班。";
+"tagNone" = "沒有路線使用此標籤";
+"tagIdeaHome" = "回家";
+"tagIdeaWork" = "上班";
+"tagIdeaSchool" = "上學";
+"sheetShowList" = "顯示列表";
+"sheetShowMap" = "顯示地圖";
+"mapLabel" = "地圖";
 "nothingDue" = "暫未有到站時間";
 "noLongerListed" = "此車站或路線已不再提供";
 /* {s} → %1$@ */
@@ -57,6 +84,24 @@
 "appearanceDark" = "深色";
 "settingsLanguage" = "語言";
 "languageAuto" = "自動";
+"settingsLocation" = "定位";
+"locationPrecise" = "精確位置";
+"locationApproximate" = "大概位置：不顯示距離和步行時間";
+"locationNotAllowed" = "已關閉：無法顯示附近車站";
+"settingsColor" = "顏色";
+"colorWallpaper" = "跟隨桌布";
+"colorViolet" = "紫色";
+"colorBlue" = "藍色";
+"colorTeal" = "青色";
+"colorGreen" = "綠色";
+"colorPink" = "粉紅色";
+"settingsData" = "你的資料";
+"clearData" = "清除你的資料";
+"clearDataWhat" = "收藏、最近搜尋和追蹤中的車站";
+"clearDataAsk" = "這會刪除你的收藏、最近搜尋和追蹤中的車站，而且無法還原。";
+"clearDataConfirm" = "清除";
+"clearDataDone" = "已清除你的資料";
+"cancel" = "取消";
 "settingsAbout" = "關於";
 "aboutData" = "關於資料";
 "aboutIntro" = "香港巴士完全建基於香港開放資料。所用的每個資料來源都是公開的，並全部列於下方。";
@@ -94,6 +139,14 @@
 "faqMapA" = "路線本身的走線是真實的 — 由運輸署實地測繪並公開發布，地圖上畫的就是它。香港的開放資料沒有提供的，是即時車輛位置：資料只有逐站到站時間估算，因此我們無法如實顯示巴士在走線上移動。我們能做的，是根據各站的到站時間，把巴士標示在路線的車站列表上、它應在的兩站之間。";
 "faqRemarksQ" = "「預定班次」和「尾班車」是什麼意思？";
 "faqRemarksA" = "這些是巴士公司的提示，按對方原文顯示，因此措辭並不固定。凡提到「原定」「預定」或「未開出」，即表示該時間根據時間表（準確度低於即時估算）；「尾班車」則標示當天最後一班車。其他提示會照原文顯示。";
+"placeLeavingSoon" = "即將開出";
+/* {n} → %1$@ */
+"placeAxisWindow" = "未來 %1$@ 分鐘 · 所有上車處";
+/* {n} → %1$@ */
+"placeAxisWindowFlat" = "未來 %1$@ 分鐘";
+"placeYourRoutes" = "你在此收藏的路線";
+"placeAxisDue" = "即將";
+"placeAxisStretched" = "非等比例";
 "routesAtStop" = "路線";
 "stopsOnRoute" = "車站";
 "servedBy" = "服務公司";
@@ -143,6 +196,7 @@
 "routeShowDetails" = "顯示路線詳情";
 "fareNoJoyYou" = "$2 計劃不適用於機場路線。";
 "fareFromHere" = "由此起";
+"mapCredit" = "© OpenStreetMap、Protomaps、香港特區政府";
 "mapShowMyLocation" = "顯示我的位置";
 "routeHideDetails" = "隱藏路線詳情";
 "routeStopsSheet" = "本路線的車站";
@@ -172,6 +226,8 @@
 "fareElderlyNote" = "車費 $10 或以下劃一收 $2，超過則收兩成。須使用「樂悠咭」或合資格八達通，不適用於現金。";
 "freqTitle" = "班次";
 "freqNote" = "巴士班次頻率 — 為時間表資料，並非即時。";
+"now" = "現在";
+"today" = "今日";
 "hoursTitle" = "服務時間";
 "firstBus" = "首班";
 "lastBus" = "尾班";
@@ -181,6 +237,13 @@
 "dayDaily" = "每日";
 "dayOther" = "其他日子";
 "daysShort" = "日,一,二,三,四,五,六";
+"dayNames" = "星期日,星期一,星期二,星期三,星期四,星期五,星期六";
+"daysMonSat" = "星期一至六";
+"daysWeekend" = "星期六、日及假日";
+"daysSunday" = "星期日及假日";
+"nightsOnly" = "只在夜間行駛";
+"notRunningNow" = "現時沒有服務";
+"startsFrom" = "由";
 "overviewTitle" = "路線概覽";
 "overviewJourney" = "全程時間";
 "overviewJourneyNote" = "全程預計時間 — 為時間表資料，並非即時。";

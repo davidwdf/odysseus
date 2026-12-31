@@ -21,6 +21,7 @@ import {
 import { poleFlagCode } from '../src/stop-name'
 import type { LatLng, Locale, OperatorId, ResolvedClientPolicy, StopDetail } from '../src/types'
 import { specCases } from './corpus'
+import { SERVICE_LABELS } from './service-labels'
 
 // One `describe` per `@spec` group in ../spec/stop-detail.spec.json.
 
@@ -267,6 +268,7 @@ describe('placeDetailView', () => {
     routeCount: (n: number) => `${n} routes`,
     side: (octant: number) =>
       `${['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'][octant]} side`,
+    service: SERVICE_LABELS,
   }
 
   interface Args {
@@ -276,6 +278,7 @@ describe('placeDetailView', () => {
     here?: { lat: number; lng: number }
     arrivedFromPole?: string
     policy?: ResolvedClientPolicy
+    saved?: string[]
   }
 
   /** Every optional argument a case may carry, forwarded — a case whose `policy` the driver dropped would
@@ -287,6 +290,7 @@ describe('placeDetailView', () => {
     ...(a.here === undefined ? {} : { here: a.here }),
     ...(a.arrivedFromPole === undefined ? {} : { arrivedFromPole: a.arrivedFromPole }),
     ...(a.policy === undefined ? {} : { policy: a.policy }),
+    ...(a.saved === undefined ? {} : { saved: a.saved }),
   })
 
   it('matches the corpus, case for case', () => {
@@ -354,18 +358,9 @@ describe('placeDetailView', () => {
     }
   })
 
-  it('labels a pin with the printed code its heading uses — or, where there is none, with the raw id the heading omits', () => {
-    // The reason the label belongs to the kernel and not to the map, stated as the property rather than as
-    // an intention. `poleFlagCode` borrows a flag-shaped code from *another locale* when this one has none
-    // (ADR-080), so a renderer composing a dot's label itself gets a **plausible** answer that disagrees
-    // with the heading above it — at Prince Edward the heading would read `KMB · MK356` while the dot read
-    // the raw id, and nothing would fail.
-    //
-    // Writing it down found the one place where the dot and the heading **already** disagree, and it is
-    // pinned here rather than smoothed over: where the operator published no code at all, the dot falls
-    // back to the raw pole id and the heading has nothing to fall back to, so at Tin Shui Wai Park the
-    // Citybus dot reads `001992` while its heading reads `Citybus`. A hoist changes no behaviour (WP4-0's
-    // rule), so the asymmetry is asserted in both directions and carried in `docs/07` with an owner.
+  it('labels a pin with the printed code its heading uses, or with nothing', () => {
+    // `poleFlagCode` borrows a code from another locale when this one has none (ADR-080), so a renderer
+    // composing a dot's label itself could disagree with the heading above it, and nothing would fail.
     let withCode = 0
     let withoutCode = 0
     for (const c of cases<Args, PlaceDetailView>('placeDetailView')) {
@@ -381,9 +376,7 @@ describe('placeDetailView', () => {
         const code = poleFlagCode(member.name, c.args.locale)
         const rawId = member.operatorStopId
         if (code === undefined) {
-          // No printed code: the dot says the raw id, the heading says only the operator. **They disagree**,
-          // and that is the finding this property exists to have made visible.
-          expect(parts, `${c.name} / ${group.poleId}`).toContain(rawId)
+          expect(pin?.label ?? '', `${c.name} / ${group.poleId}`).not.toContain(rawId)
           expect(group.heading, `${c.name} / ${group.poleId}`).not.toContain(rawId)
           withoutCode += 1
           continue

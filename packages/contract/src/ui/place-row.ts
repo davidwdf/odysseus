@@ -39,6 +39,14 @@ export const PLACE_ROW_SPEC: ComponentSpec = {
         'The operators’ service-type variants are already collapsed to one row per rider line by `dedupeRoutes`, so two rows with the same number at one kerb mean two genuinely different services — never a duplicate to hide.',
     },
     {
+      name: 'savedFlag',
+      text: { message: 'saved' },
+      when: 'saved',
+      why: 'Almost every row: a place serves thirty-two routes and a rider has saved two.',
+      invariant:
+        '**The row says the word; the flag itself is silent** (ADR-186, ADR-188). `SavedFlag` is `aria-hidden` with no text node on purpose — a word inside a shared decoration lands in every row’s projection on one renderer only, which is ADR-093’s bus-token trap — so the row carries a visually-hidden one, positioned here because that is where the DOM has it. It is a slot and not idiom because "saved" is *why this row is interesting*, and a mark half the riders cannot perceive is not a mark. Drawn identically in the curation zone, where the tappable star sits beside it: what a rider is **told** must not depend on which zone they are reading.',
+    },
+    {
       name: 'destinationArrow',
       text: {
         literal: '→',
@@ -60,9 +68,33 @@ export const PLACE_ROW_SPEC: ComponentSpec = {
         'One tone for every class (ADR-036): the honesty cue is the word "Scheduled", not a colour. A row must never be coloured to mean "not a real reading" — that is the "never colour alone" half of ADR-008.',
     },
     {
+      name: 'service',
+      text: { field: 'service.text' },
+      when: 'service',
+      why: 'Only on a line that does not run all day, every day: "Nights only", "Sat, Sun and holidays".',
+      invariant: 'The icon beside it is a moon where `service.night`, else a calendar.',
+    },
+    {
+      name: 'kerb',
+      text: { field: 'kerb' },
+      when: 'kerb',
+      why: 'Almost always: a row under its own boarding-point heading has been told which kerb it is at, and the code repeated on every row would be that heading said twice.',
+      invariant:
+        'Present only on a row the producer has **lifted out of its group** — today, Place detail’s saved zone, which ignores kerb boundaries the way the axis above it does (ADR-187). Which rows get one is the producer’s decision and not this component’s: a row cannot know whether the thing above it already named its kerb.',
+    },
+    {
       name: 'readout',
       oneOf: 'readout.kind',
       cases: {
+        starts: [
+          {
+            name: 'startsDay',
+            text: { field: 'readout.day' },
+            invariant:
+              '"from", or a day when it is more than a day away. The row is a line that is not running: its chip is an outline, and it is never greyed out, because a rider can still open it.',
+          },
+          { name: 'startsTime', text: { field: 'readout.time' } },
+        ],
         eta: [
           {
             name: 'etaLabel',

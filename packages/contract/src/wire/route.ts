@@ -54,6 +54,21 @@ export const FreqPatternSchema = z
   })
   .meta({ id: 'FreqPattern' })
 
+/** When a route sets off from its first stop, on the days it does. */
+export const ServiceRunSchema = z
+  .object({
+    days: z
+      .string()
+      .regex(/^[01]{7}$/)
+      .describe('Sunday to Saturday, `1` where it runs. A public holiday counts as a Sunday.'),
+    from: z.number().int().describe('First departure, minutes after midnight of the day it runs.'),
+    to: z
+      .number()
+      .int()
+      .describe('Last departure, on the same clock: past 1440 is after midnight, the next day.'),
+  })
+  .meta({ id: 'ServiceRun' })
+
 // ── The two service-fidelity tiers (ADR-065) ─────────────────────────────────────────────────
 //
 // `Route` is served at two fidelities, and until ADR-065 both used one schema with an optional
@@ -93,6 +108,12 @@ const routeServiceFields = {
     .optional()
     .describe(
       'Rough daily service span, local 24h "HH:mm" (may exceed 24). Earliest first departure → latest end.',
+    ),
+  runs: z
+    .array(ServiceRunSchema)
+    .optional()
+    .describe(
+      'When the route sets off, by day. A gap of over two hours starts a new run. Absent when the dataset has no timetable, which says nothing about whether it is running.',
     ),
 }
 

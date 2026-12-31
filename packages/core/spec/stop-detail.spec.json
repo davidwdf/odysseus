@@ -1180,7 +1180,11 @@
                     "zh-Hant": "半山(羅便臣道)",
                     "zh-Hans": "半山(羅便臣道)"
                   },
-                  "destination": { "en": "Wan Chai", "zh-Hant": "灣仔", "zh-Hans": "灣仔" }
+                  "destination": {
+                    "en": "Wan Chai",
+                    "zh-Hant": "灣仔",
+                    "zh-Hans": "灣仔"
+                  }
                 },
                 "eta": null,
                 "stopId": "GMB:20000020"
@@ -1218,7 +1222,11 @@
                   "bound": "inbound",
                   "serviceType": "1",
                   "operatorRouteId": "2003240",
-                  "origin": { "en": "Sai Kung", "zh-Hant": "西貢", "zh-Hans": "西貢" },
+                  "origin": {
+                    "en": "Sai Kung",
+                    "zh-Hant": "西貢",
+                    "zh-Hans": "西貢"
+                  },
                   "destination": {
                     "en": "Hang Hau Station",
                     "zh-Hant": "坑口站",
@@ -1245,8 +1253,16 @@
                   "bound": "outbound",
                   "serviceType": "1",
                   "operatorRouteId": "2003242",
-                  "origin": { "en": "Sai Kung", "zh-Hant": "西貢", "zh-Hans": "西貢" },
-                  "destination": { "en": "Hang Hau", "zh-Hant": "坑口站", "zh-Hans": "坑口站" }
+                  "origin": {
+                    "en": "Sai Kung",
+                    "zh-Hant": "西貢",
+                    "zh-Hans": "西貢"
+                  },
+                  "destination": {
+                    "en": "Hang Hau",
+                    "zh-Hant": "坑口站",
+                    "zh-Hans": "坑口站"
+                  }
                 },
                 "eta": {
                   "routeId": "GMB:101M:outbound:2003242",
@@ -2829,7 +2845,20 @@
               }
             ]
           },
-          "expect": [["GMB:20000173", { "crowded": true }], ["GMB:20014537", { "crowded": true }]]
+          "expect": [
+            [
+              "GMB:20000173",
+              {
+                "crowded": true
+              }
+            ],
+            [
+              "GMB:20014537",
+              {
+                "crowded": true
+              }
+            ]
+          ]
         },
         {
           "name": "rumsey-street-two-poles-4-7-m-apart-say-so-plainly",
@@ -3180,6 +3209,7 @@
                 }
               }
             ],
+            "notRunning": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -3190,7 +3220,8 @@
                 "operator": "CTB"
               }
             ],
-            "incomplete": false
+            "incomplete": false,
+            "saved": []
           }
         },
         {
@@ -3391,6 +3422,7 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
+                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -3421,6 +3453,7 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
+                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -3463,6 +3496,8 @@
               }
             ],
             "rows": [],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -3470,8 +3505,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -3480,7 +3514,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN511 · TN510"
+                "label": "TN511 · TN510",
+                "mark": 2
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -3489,7 +3524,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN510"
+                "label": "TN510",
+                "mark": 1
               }
             ],
             "incomplete": false
@@ -3707,6 +3743,7 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
+                "mark": 2,
                 "crowded": false,
                 "rows": [
                   {
@@ -3736,6 +3773,7 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
+                "mark": 2,
                 "crowded": false,
                 "rows": [
                   {
@@ -3758,6 +3796,8 @@
               }
             ],
             "rows": [],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -3765,8 +3805,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -3775,7 +3814,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN511 · TN510"
+                "label": "TN511 · TN510",
+                "mark": 2
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -3784,7 +3824,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN510"
+                "label": "TN510",
+                "mark": 1
               }
             ],
             "incomplete": false
@@ -3988,6 +4029,7 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
+                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4018,6 +4060,7 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
+                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4060,6 +4103,8 @@
               }
             ],
             "rows": [],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -4067,8 +4112,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -4077,7 +4121,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN511 · TN510"
+                "label": "TN511 · TN510",
+                "mark": 2
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -4086,7 +4131,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN510"
+                "label": "TN510",
+                "mark": 1
               }
             ],
             "incomplete": false
@@ -4187,6 +4233,7 @@
                 }
               }
             ],
+            "notRunning": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -4197,7 +4244,8 @@
                 "operator": "CTB"
               }
             ],
-            "incomplete": false
+            "incomplete": false,
+            "saved": []
           }
         },
         {
@@ -4258,7 +4306,12 @@
                       "zh-Hant": "銅鑼灣 (摩頓台)",
                       "zh-Hans": "銅鑼灣 (摩頓台)"
                     },
-                    "service": { "hours": { "start": "07:45", "end": "08:30" } }
+                    "service": {
+                      "hours": {
+                        "start": "07:45",
+                        "end": "08:30"
+                      }
+                    }
                   },
                   "eta": null,
                   "stopId": "CTB:001992"
@@ -4284,9 +4337,14 @@
                 "operator": "CTB",
                 "routeNo": "969",
                 "destination": "Causeway Bay",
-                "readout": { "kind": "headway", "text": "Fixed times" }
+                "readout": {
+                  "kind": "headway",
+                  "text": "Fixed times"
+                }
               }
             ],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -4508,6 +4566,7 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
+                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4538,6 +4597,7 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
+                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4580,6 +4640,8 @@
               }
             ],
             "rows": [],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -4587,8 +4649,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -4597,7 +4658,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN511 · TN510"
+                "label": "TN511 · TN510",
+                "mark": 2
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -4606,7 +4668,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN510"
+                "label": "TN510",
+                "mark": 1
               }
             ],
             "incomplete": true
@@ -4811,6 +4874,7 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
+                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4835,6 +4899,7 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
+                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4883,6 +4948,8 @@
               }
             ],
             "rows": [],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -4890,8 +4957,7 @@
                   "lat": 22.45453,
                   "lng": 114.00295
                 },
-                "operator": "CTB",
-                "label": "001992"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:775642281FBFE336", "KMB:AFB9321F7CD2C2E4"],
@@ -4900,7 +4966,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN511 · TN510"
+                "label": "TN511 · TN510",
+                "mark": 2
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -4909,7 +4976,8 @@
                   "lng": 114.00297
                 },
                 "operator": "KMB",
-                "label": "TN510"
+                "label": "TN510",
+                "mark": 1
               }
             ],
             "incomplete": false
@@ -5055,6 +5123,7 @@
               {
                 "poleId": "KMB:CDA6257743B1D479",
                 "heading": "KMB · East side",
+                "mark": 1,
                 "crowded": false,
                 "rows": [
                   {
@@ -5073,6 +5142,7 @@
               {
                 "poleId": "KMB:E499DA804188827F",
                 "heading": "KMB · West side",
+                "mark": 2,
                 "crowded": false,
                 "rows": [
                   {
@@ -5090,6 +5160,8 @@
               }
             ],
             "rows": [],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["CTB:001031"],
@@ -5097,8 +5169,7 @@
                   "lat": 22.28187,
                   "lng": 114.16153
                 },
-                "operator": "CTB",
-                "label": "001031"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:CDA6257743B1D479"],
@@ -5107,7 +5178,7 @@
                   "lng": 114.16165
                 },
                 "operator": "KMB",
-                "label": "CDA6257743B1D479"
+                "mark": 1
               },
               {
                 "ids": ["KMB:E499DA804188827F"],
@@ -5116,7 +5187,7 @@
                   "lng": 114.16148
                 },
                 "operator": "KMB",
-                "label": "E499DA804188827F"
+                "mark": 2
               },
               {
                 "ids": ["KMB:EFFD42714E298795"],
@@ -5125,7 +5196,7 @@
                   "lng": 114.1612
                 },
                 "operator": "KMB",
-                "label": "EFFD42714E298795"
+                "mark": 3
               }
             ],
             "incomplete": false
@@ -5252,6 +5323,7 @@
               {
                 "poleId": "GMB:20004547",
                 "heading": "Minibus",
+                "mark": 1,
                 "distinctName": "Queen Mary Hospital, Pok Fu Lam Road",
                 "crowded": false,
                 "rows": [
@@ -5271,6 +5343,7 @@
               {
                 "poleId": "GMB:20014891",
                 "heading": "Minibus",
+                "mark": 2,
                 "distinctName": "POK FU LAM ROAD, near Queen Mary Hospital Wing H",
                 "crowded": false,
                 "rows": [
@@ -5289,6 +5362,8 @@
               }
             ],
             "rows": [],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["CTB:002236"],
@@ -5296,8 +5371,7 @@
                   "lat": 22.26987,
                   "lng": 114.13046
                 },
-                "operator": "CTB",
-                "label": "002236"
+                "operator": "CTB"
               },
               {
                 "ids": ["GMB:20004547"],
@@ -5306,7 +5380,7 @@
                   "lng": 114.13057
                 },
                 "operator": "GMB",
-                "label": "20004547"
+                "mark": 1
               },
               {
                 "ids": ["GMB:20014891"],
@@ -5315,7 +5389,7 @@
                   "lng": 114.1306
                 },
                 "operator": "GMB",
-                "label": "20014891"
+                "mark": 2
               }
             ],
             "incomplete": false
@@ -5442,6 +5516,7 @@
               {
                 "poleId": "KMB:A8CD8C1198907526",
                 "heading": "KMB",
+                "mark": 1,
                 "crowded": true,
                 "rows": [
                   {
@@ -5460,6 +5535,7 @@
               {
                 "poleId": "KMB:F0B6112380784741",
                 "heading": "KMB",
+                "mark": 2,
                 "crowded": true,
                 "rows": [
                   {
@@ -5477,6 +5553,8 @@
               }
             ],
             "rows": [],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["CTB:001037"],
@@ -5484,8 +5562,7 @@
                   "lat": 22.28648,
                   "lng": 114.15404
                 },
-                "operator": "CTB",
-                "label": "001037"
+                "operator": "CTB"
               },
               {
                 "ids": ["KMB:A8CD8C1198907526"],
@@ -5494,7 +5571,7 @@
                   "lng": 114.15402
                 },
                 "operator": "KMB",
-                "label": "A8CD8C1198907526"
+                "mark": 1
               },
               {
                 "ids": ["KMB:F0B6112380784741"],
@@ -5503,7 +5580,7 @@
                   "lng": 114.15406
                 },
                 "operator": "KMB",
-                "label": "F0B6112380784741"
+                "mark": 2
               }
             ],
             "incomplete": false
@@ -5621,6 +5698,7 @@
                 }
               }
             ],
+            "notRunning": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -5631,7 +5709,8 @@
                 "operator": "CTB"
               }
             ],
-            "incomplete": false
+            "incomplete": false,
+            "saved": []
           }
         },
         {
@@ -5745,6 +5824,7 @@
                 }
               }
             ],
+            "notRunning": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -5755,7 +5835,8 @@
                 "operator": "CTB"
               }
             ],
-            "incomplete": false
+            "incomplete": false,
+            "saved": []
           }
         },
         {
@@ -5865,6 +5946,7 @@
               {
                 "poleId": "MTR:LAK",
                 "heading": "MTR · Southwest side",
+                "mark": 1,
                 "crowded": false,
                 "rows": [
                   {
@@ -5883,6 +5965,7 @@
               {
                 "poleId": "MTR:TUC",
                 "heading": "MTR · Northeast side",
+                "mark": 2,
                 "crowded": false,
                 "rows": [
                   {
@@ -5900,6 +5983,8 @@
               }
             ],
             "rows": [],
+            "notRunning": [],
+            "saved": [],
             "pins": [
               {
                 "ids": ["MTR:LAK"],
@@ -5908,7 +5993,7 @@
                   "lng": 114.1
                 },
                 "operator": "MTR",
-                "label": "LAK"
+                "mark": 1
               },
               {
                 "ids": ["MTR:TUC"],
@@ -5917,7 +6002,7 @@
                   "lng": 114.101
                 },
                 "operator": "MTR",
-                "label": "TUC"
+                "mark": 2
               }
             ],
             "incomplete": false
@@ -5956,8 +6041,18 @@
             "grouped": false,
             "groups": [],
             "rows": [],
-            "pins": [{ "ids": ["CTB:001992"], "location": { "lat": 22.3, "lng": 114.1 } }],
-            "incomplete": false
+            "notRunning": [],
+            "pins": [
+              {
+                "ids": ["CTB:001992"],
+                "location": {
+                  "lat": 22.3,
+                  "lng": 114.1
+                }
+              }
+            ],
+            "incomplete": false,
+            "saved": []
           }
         },
         {
@@ -6108,6 +6203,7 @@
                 }
               }
             ],
+            "notRunning": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -6118,7 +6214,8 @@
                 "operator": "CTB"
               }
             ],
-            "incomplete": false
+            "incomplete": false,
+            "saved": []
           }
         },
         {
@@ -6224,6 +6321,7 @@
                 }
               }
             ],
+            "notRunning": [],
             "pins": [
               {
                 "ids": ["CTB:001992"],
@@ -6232,6 +6330,2397 @@
                   "lng": 114.00295
                 },
                 "operator": "CTB"
+              }
+            ],
+            "incomplete": false,
+            "saved": []
+          }
+        },
+        {
+          "name": "the-saved-zone-sorts-a-jumble-and-puts-a-departed-bus-last",
+          "why": "Four saved lines in server order, which is not time order, and every comparison the sort can make is in this one row: a later bus against an earlier one, two buses due at the SAME instant (7 and 13D keep the order they arrived in), and a bus that has already gone. The departed one ranks with the dashes rather than with the readings and lands last — ADR-144, which is worth re-reading before touching this: it draws the same nothing a dash draws, and the fall-through that once gave it rank 0 put an empty board above a bus due in five minutes. Note the axis excludes it and the grouped list keeps it, which is the division of labour the whole screen rests on.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "KMB:MM301",
+                "name": {
+                  "en": "Man Ming Lane (MM301)",
+                  "zh-Hant": "Man Ming Lane (MM301)",
+                  "zh-Hans": "Man Ming Lane (MM301)"
+                },
+                "location": {
+                  "lat": 22.3122,
+                  "lng": 114.1705
+                },
+                "sources": [],
+                "poleIds": ["KMB:MM301"]
+              },
+              "members": [
+                {
+                  "id": "KMB:MM301",
+                  "name": {
+                    "en": "MAN MING LANE (MM301)",
+                    "zh-Hant": "MAN MING LANE (MM301)",
+                    "zh-Hans": "MAN MING LANE (MM301)"
+                  },
+                  "location": {
+                    "lat": 22.3122,
+                    "lng": 114.1705
+                  },
+                  "operator": "KMB",
+                  "operatorStopId": "MM301"
+                }
+              ],
+              "routes": [
+                {
+                  "route": {
+                    "id": "KMB:7:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "7",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Star Ferry",
+                      "zh-Hant": "Star Ferry",
+                      "zh-Hans": "Star Ferry"
+                    }
+                  },
+                  "stopId": "KMB:MM301",
+                  "eta": {
+                    "routeId": "KMB:7:outbound:1",
+                    "stopId": "KMB:MM301",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T12:03:00+08:00"],
+                    "routeNo": "7",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "KMB:81:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "81",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Lok Fu",
+                      "zh-Hant": "Lok Fu",
+                      "zh-Hans": "Lok Fu"
+                    }
+                  },
+                  "stopId": "KMB:MM301",
+                  "eta": {
+                    "routeId": "KMB:81:outbound:1",
+                    "stopId": "KMB:MM301",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T12:09:00+08:00"],
+                    "routeNo": "81",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "KMB:2A:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "2A",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Yau Tong",
+                      "zh-Hant": "Yau Tong",
+                      "zh-Hans": "Yau Tong"
+                    }
+                  },
+                  "stopId": "KMB:MM301",
+                  "eta": {
+                    "routeId": "KMB:2A:outbound:1",
+                    "stopId": "KMB:MM301",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T11:55:00+08:00"],
+                    "routeNo": "2A",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "KMB:13D:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "13D",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Kwun Tong",
+                      "zh-Hant": "Kwun Tong",
+                      "zh-Hans": "Kwun Tong"
+                    }
+                  },
+                  "stopId": "KMB:MM301",
+                  "eta": {
+                    "routeId": "KMB:13D:outbound:1",
+                    "stopId": "KMB:MM301",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T12:03:00+08:00"],
+                    "routeNo": "13D",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-09-21T12:00:00+08:00",
+            "saved": [
+              "KMB:MM301|KMB:81:outbound:1",
+              "KMB:MM301|KMB:7:outbound:1",
+              "KMB:MM301|KMB:2A:outbound:1",
+              "KMB:MM301|KMB:13D:outbound:1"
+            ]
+          },
+          "expect": {
+            "name": {
+              "label": "Man Ming Lane",
+              "code": "MM301"
+            },
+            "summary": "Served by KMB  ·  4 routes",
+            "grouped": false,
+            "groups": [],
+            "rows": [
+              {
+                "routeId": "KMB:7:outbound:1",
+                "routeIds": ["KMB:7:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "7",
+                "destination": "Star Ferry",
+                "saved": true,
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 3,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              },
+              {
+                "routeId": "KMB:81:outbound:1",
+                "routeIds": ["KMB:81:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "81",
+                "destination": "Lok Fu",
+                "saved": true,
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 9,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              },
+              {
+                "routeId": "KMB:2A:outbound:1",
+                "routeIds": ["KMB:2A:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "2A",
+                "destination": "Yau Tong",
+                "saved": true,
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "departed"
+                  },
+                  "urgency": "none",
+                  "stale": false
+                }
+              },
+              {
+                "routeId": "KMB:13D:outbound:1",
+                "routeIds": ["KMB:13D:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "13D",
+                "destination": "Kwun Tong",
+                "saved": true,
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 3,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              }
+            ],
+            "notRunning": [],
+            "axis": {
+              "windowMin": 10,
+              "ticks": [
+                {
+                  "kind": "due",
+                  "minute": 0,
+                  "at": 0,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 2,
+                  "at": 304,
+                  "stretched": true
+                },
+                {
+                  "kind": "minute",
+                  "minute": 4,
+                  "at": 543,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 6,
+                  "at": 717,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 8,
+                  "at": 891,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 10,
+                  "at": 1000,
+                  "stretched": false
+                }
+              ],
+              "stretched": true,
+              "tokens": [
+                {
+                  "routeId": "KMB:7:outbound:1",
+                  "stopId": "KMB:MM301",
+                  "operator": "KMB",
+                  "routeNo": "7",
+                  "destination": "Star Ferry",
+                  "arrivalIso": "2026-09-21T12:03:00+08:00",
+                  "saved": true,
+                  "seconds": 180,
+                  "label": {
+                    "kind": "mins",
+                    "value": 3,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "at": 456
+                },
+                {
+                  "routeId": "KMB:13D:outbound:1",
+                  "stopId": "KMB:MM301",
+                  "operator": "KMB",
+                  "routeNo": "13D",
+                  "destination": "Kwun Tong",
+                  "arrivalIso": "2026-09-21T12:03:00+08:00",
+                  "saved": true,
+                  "seconds": 180,
+                  "label": {
+                    "kind": "mins",
+                    "value": 3,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "at": 456
+                },
+                {
+                  "routeId": "KMB:81:outbound:1",
+                  "stopId": "KMB:MM301",
+                  "operator": "KMB",
+                  "routeNo": "81",
+                  "destination": "Lok Fu",
+                  "arrivalIso": "2026-09-21T12:09:00+08:00",
+                  "saved": true,
+                  "seconds": 540,
+                  "label": {
+                    "kind": "mins",
+                    "value": 9,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "at": 978
+                }
+              ]
+            },
+            "saved": [
+              {
+                "routeId": "KMB:7:outbound:1",
+                "routeIds": ["KMB:7:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "7",
+                "destination": "Star Ferry",
+                "saved": true,
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 3,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              },
+              {
+                "routeId": "KMB:13D:outbound:1",
+                "routeIds": ["KMB:13D:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "13D",
+                "destination": "Kwun Tong",
+                "saved": true,
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 3,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              },
+              {
+                "routeId": "KMB:81:outbound:1",
+                "routeIds": ["KMB:81:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "81",
+                "destination": "Lok Fu",
+                "saved": true,
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 9,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              },
+              {
+                "routeId": "KMB:2A:outbound:1",
+                "routeIds": ["KMB:2A:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "2A",
+                "destination": "Yau Tong",
+                "saved": true,
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "departed"
+                  },
+                  "urgency": "none",
+                  "stale": false
+                }
+              }
+            ],
+            "pins": [
+              {
+                "ids": ["KMB:MM301"],
+                "location": {
+                  "lat": 22.3122,
+                  "lng": 114.1705
+                },
+                "operator": "KMB"
+              }
+            ],
+            "incomplete": false
+          }
+        },
+        {
+          "name": "a-busy-place-gets-an-axis-and-the-riders-own-routes-above-the-list",
+          "why": "THE Q5 SCREEN, END TO END (ADR-187). Three kerbs, six lines, two of them saved. Read three things off it. (1) `axis` holds the four buses inside ten minutes, soonest first, each carrying the printed code of the kerb it leaves from — the badge is what stops a token being a duplicate of the row below it. (2) `saved` holds the rider’s two routes soonest-first, and 73X comes before N121 because a live reading outranks a published timetable (ADR-144’s tiering, the same one `savedRows` uses on Home). (3) Every one of those buses is ALSO under its kerb in `groups`: the axis is a headline over the list, never a move out of it, and dropping the duplicate is the silent filter ADR-008 forbids.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "P:KMB:ST510+KMB:ST511+GMB:GM1247",
+                "name": {
+                  "en": "Jordan Road, Nathan Road (ST510)",
+                  "zh-Hant": "Jordan Road, Nathan Road (ST510)",
+                  "zh-Hans": "Jordan Road, Nathan Road (ST510)"
+                },
+                "location": {
+                  "lat": 22.3049,
+                  "lng": 114.1712
+                },
+                "bearingDeg": 180,
+                "sources": [],
+                "poleIds": ["GMB:GM1247", "KMB:ST510", "KMB:ST511"]
+              },
+              "members": [
+                {
+                  "id": "KMB:ST510",
+                  "name": {
+                    "en": "JORDAN ROAD, NATHAN ROAD (ST510)",
+                    "zh-Hant": "JORDAN ROAD, NATHAN ROAD (ST510)",
+                    "zh-Hans": "JORDAN ROAD, NATHAN ROAD (ST510)"
+                  },
+                  "location": {
+                    "lat": 22.3049,
+                    "lng": 114.1712
+                  },
+                  "operator": "KMB",
+                  "operatorStopId": "ST510"
+                },
+                {
+                  "id": "KMB:ST511",
+                  "name": {
+                    "en": "JORDAN ROAD, NATHAN ROAD (ST511)",
+                    "zh-Hant": "JORDAN ROAD, NATHAN ROAD (ST511)",
+                    "zh-Hans": "JORDAN ROAD, NATHAN ROAD (ST511)"
+                  },
+                  "location": {
+                    "lat": 22.305,
+                    "lng": 114.1713
+                  },
+                  "operator": "KMB",
+                  "operatorStopId": "ST511"
+                },
+                {
+                  "id": "GMB:GM1247",
+                  "name": {
+                    "en": "JORDAN ROAD MINIBUS BAY (GM1247)",
+                    "zh-Hant": "JORDAN ROAD MINIBUS BAY (GM1247)",
+                    "zh-Hans": "JORDAN ROAD MINIBUS BAY (GM1247)"
+                  },
+                  "location": {
+                    "lat": 22.3048,
+                    "lng": 114.1714
+                  },
+                  "operator": "GMB",
+                  "operatorStopId": "GM1247"
+                }
+              ],
+              "routes": [
+                {
+                  "route": {
+                    "id": "KMB:6:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "6",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Star Ferry",
+                      "zh-Hant": "Star Ferry",
+                      "zh-Hans": "Star Ferry"
+                    }
+                  },
+                  "stopId": "KMB:ST510",
+                  "eta": {
+                    "routeId": "KMB:6:outbound:1",
+                    "stopId": "KMB:ST510",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T12:01:00+08:00"],
+                    "routeNo": "6",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "GMB:2:outbound:1",
+                    "operator": "GMB",
+                    "routeNo": "2",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Mong Kok",
+                      "zh-Hant": "Mong Kok",
+                      "zh-Hans": "Mong Kok"
+                    }
+                  },
+                  "stopId": "GMB:GM1247",
+                  "eta": {
+                    "routeId": "GMB:2:outbound:1",
+                    "stopId": "GMB:GM1247",
+                    "operator": "GMB",
+                    "arrivals": ["2026-09-21T12:02:00+08:00"],
+                    "routeNo": "2",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "KMB:73X:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "73X",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Fu Tai Estate",
+                      "zh-Hant": "Fu Tai Estate",
+                      "zh-Hans": "Fu Tai Estate"
+                    }
+                  },
+                  "stopId": "KMB:ST511",
+                  "eta": {
+                    "routeId": "KMB:73X:outbound:1",
+                    "stopId": "KMB:ST511",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T12:04:00+08:00"],
+                    "routeNo": "73X",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "CTB:970:outbound:1",
+                    "operator": "CTB",
+                    "routeNo": "970",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "So Uk Estate",
+                      "zh-Hant": "So Uk Estate",
+                      "zh-Hans": "So Uk Estate"
+                    }
+                  },
+                  "stopId": "KMB:ST511",
+                  "eta": {
+                    "routeId": "CTB:970:outbound:1",
+                    "stopId": "KMB:ST511",
+                    "operator": "CTB",
+                    "arrivals": ["2026-09-21T12:06:00+08:00"],
+                    "routeNo": "970",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "KMB:9:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "9",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Tsim Sha Tsui Ferry",
+                      "zh-Hant": "Tsim Sha Tsui Ferry",
+                      "zh-Hans": "Tsim Sha Tsui Ferry"
+                    }
+                  },
+                  "stopId": "KMB:ST510",
+                  "eta": {
+                    "routeId": "KMB:9:outbound:1",
+                    "stopId": "KMB:ST510",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T12:14:00+08:00"],
+                    "routeNo": "9",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "KMB:N121:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "N121",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Choi Wan",
+                      "zh-Hant": "Choi Wan",
+                      "zh-Hans": "Choi Wan"
+                    },
+                    "service": {
+                      "headway": {
+                        "min": 12,
+                        "max": 20
+                      }
+                    }
+                  },
+                  "stopId": "KMB:ST511",
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-09-21T12:00:00+08:00",
+            "saved": ["KMB:ST511|KMB:73X:outbound:1", "KMB:ST511|KMB:N121:outbound:1"]
+          },
+          "expect": {
+            "name": {
+              "label": "Jordan Road, Nathan Road",
+              "code": "ST510"
+            },
+            "summary": "Southbound  ·  Served by KMB, Minibus, Citybus  ·  6 routes",
+            "bearingDeg": 180,
+            "grouped": true,
+            "groups": [
+              {
+                "poleId": "KMB:ST510",
+                "heading": "KMB · ST510",
+                "mark": 1,
+                "crowded": false,
+                "rows": [
+                  {
+                    "routeId": "KMB:6:outbound:1",
+                    "routeIds": ["KMB:6:outbound:1"],
+                    "stopId": "KMB:ST510",
+                    "operator": "KMB",
+                    "routeNo": "6",
+                    "destination": "Star Ferry",
+                    "saved": false,
+                    "readout": {
+                      "kind": "eta",
+                      "label": {
+                        "kind": "mins",
+                        "value": 1,
+                        "unit": "min"
+                      },
+                      "urgency": "soon",
+                      "stale": false
+                    }
+                  },
+                  {
+                    "routeId": "KMB:9:outbound:1",
+                    "routeIds": ["KMB:9:outbound:1"],
+                    "stopId": "KMB:ST510",
+                    "operator": "KMB",
+                    "routeNo": "9",
+                    "destination": "Tsim Sha Tsui Ferry",
+                    "saved": false,
+                    "readout": {
+                      "kind": "eta",
+                      "label": {
+                        "kind": "mins",
+                        "value": 14,
+                        "unit": "min"
+                      },
+                      "urgency": "normal",
+                      "stale": false
+                    }
+                  }
+                ]
+              },
+              {
+                "poleId": "KMB:ST511",
+                "heading": "KMB · ST511",
+                "mark": 2,
+                "crowded": false,
+                "rows": [
+                  {
+                    "routeId": "KMB:73X:outbound:1",
+                    "routeIds": ["KMB:73X:outbound:1"],
+                    "stopId": "KMB:ST511",
+                    "operator": "KMB",
+                    "routeNo": "73X",
+                    "destination": "Fu Tai Estate",
+                    "saved": true,
+                    "readout": {
+                      "kind": "eta",
+                      "label": {
+                        "kind": "mins",
+                        "value": 4,
+                        "unit": "min"
+                      },
+                      "urgency": "normal",
+                      "stale": false
+                    }
+                  },
+                  {
+                    "routeId": "CTB:970:outbound:1",
+                    "routeIds": ["CTB:970:outbound:1"],
+                    "stopId": "KMB:ST511",
+                    "operator": "CTB",
+                    "routeNo": "970",
+                    "destination": "So Uk Estate",
+                    "saved": false,
+                    "readout": {
+                      "kind": "eta",
+                      "label": {
+                        "kind": "mins",
+                        "value": 6,
+                        "unit": "min"
+                      },
+                      "urgency": "normal",
+                      "stale": false
+                    }
+                  },
+                  {
+                    "routeId": "KMB:N121:outbound:1",
+                    "routeIds": ["KMB:N121:outbound:1"],
+                    "stopId": "KMB:ST511",
+                    "operator": "KMB",
+                    "routeNo": "N121",
+                    "destination": "Choi Wan",
+                    "saved": true,
+                    "readout": {
+                      "kind": "headway",
+                      "text": "every 12 – 20 min"
+                    }
+                  }
+                ]
+              },
+              {
+                "poleId": "GMB:GM1247",
+                "heading": "Minibus · GM1247",
+                "crowded": false,
+                "rows": [
+                  {
+                    "routeId": "GMB:2:outbound:1",
+                    "routeIds": ["GMB:2:outbound:1"],
+                    "stopId": "GMB:GM1247",
+                    "operator": "GMB",
+                    "routeNo": "2",
+                    "destination": "Mong Kok",
+                    "saved": false,
+                    "readout": {
+                      "kind": "eta",
+                      "label": {
+                        "kind": "mins",
+                        "value": 2,
+                        "unit": "min"
+                      },
+                      "urgency": "soon",
+                      "stale": false
+                    }
+                  }
+                ]
+              }
+            ],
+            "rows": [],
+            "notRunning": [],
+            "axis": {
+              "windowMin": 10,
+              "ticks": [
+                {
+                  "kind": "due",
+                  "minute": 0,
+                  "at": 0,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 2,
+                  "at": 434,
+                  "stretched": true
+                },
+                {
+                  "kind": "minute",
+                  "minute": 4,
+                  "at": 673,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 6,
+                  "at": 912,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 8,
+                  "at": 956,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 10,
+                  "at": 1000,
+                  "stretched": false
+                }
+              ],
+              "stretched": true,
+              "tokens": [
+                {
+                  "routeId": "KMB:6:outbound:1",
+                  "stopId": "KMB:ST510",
+                  "operator": "KMB",
+                  "routeNo": "6",
+                  "destination": "Star Ferry",
+                  "kerb": "ST510",
+                  "arrivalIso": "2026-09-21T12:01:00+08:00",
+                  "saved": false,
+                  "seconds": 60,
+                  "label": {
+                    "kind": "mins",
+                    "value": 1,
+                    "unit": "min"
+                  },
+                  "urgency": "soon",
+                  "at": 217
+                },
+                {
+                  "routeId": "GMB:2:outbound:1",
+                  "stopId": "GMB:GM1247",
+                  "operator": "GMB",
+                  "routeNo": "2",
+                  "destination": "Mong Kok",
+                  "kerb": "GM1247",
+                  "arrivalIso": "2026-09-21T12:02:00+08:00",
+                  "saved": false,
+                  "seconds": 120,
+                  "label": {
+                    "kind": "mins",
+                    "value": 2,
+                    "unit": "min"
+                  },
+                  "urgency": "soon",
+                  "at": 434
+                },
+                {
+                  "routeId": "KMB:73X:outbound:1",
+                  "stopId": "KMB:ST511",
+                  "operator": "KMB",
+                  "routeNo": "73X",
+                  "destination": "Fu Tai Estate",
+                  "kerb": "ST511",
+                  "arrivalIso": "2026-09-21T12:04:00+08:00",
+                  "saved": true,
+                  "seconds": 240,
+                  "label": {
+                    "kind": "mins",
+                    "value": 4,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "at": 673
+                },
+                {
+                  "routeId": "CTB:970:outbound:1",
+                  "stopId": "KMB:ST511",
+                  "operator": "CTB",
+                  "routeNo": "970",
+                  "destination": "So Uk Estate",
+                  "kerb": "ST511",
+                  "arrivalIso": "2026-09-21T12:06:00+08:00",
+                  "saved": false,
+                  "seconds": 360,
+                  "label": {
+                    "kind": "mins",
+                    "value": 6,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "at": 912
+                }
+              ]
+            },
+            "saved": [
+              {
+                "routeId": "KMB:73X:outbound:1",
+                "routeIds": ["KMB:73X:outbound:1"],
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "73X",
+                "destination": "Fu Tai Estate",
+                "saved": true,
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 4,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                },
+                "kerb": "ST511"
+              },
+              {
+                "routeId": "KMB:N121:outbound:1",
+                "routeIds": ["KMB:N121:outbound:1"],
+                "stopId": "KMB:ST511",
+                "operator": "KMB",
+                "routeNo": "N121",
+                "destination": "Choi Wan",
+                "saved": true,
+                "readout": {
+                  "kind": "headway",
+                  "text": "every 12 – 20 min"
+                },
+                "kerb": "ST511"
+              }
+            ],
+            "pins": [
+              {
+                "ids": ["KMB:ST510"],
+                "location": {
+                  "lat": 22.3049,
+                  "lng": 114.1712
+                },
+                "operator": "KMB",
+                "label": "ST510",
+                "mark": 1
+              },
+              {
+                "ids": ["KMB:ST511"],
+                "location": {
+                  "lat": 22.305,
+                  "lng": 114.1713
+                },
+                "operator": "KMB",
+                "label": "ST511",
+                "mark": 2
+              },
+              {
+                "ids": ["GMB:GM1247"],
+                "location": {
+                  "lat": 22.3048,
+                  "lng": 114.1714
+                },
+                "operator": "GMB",
+                "label": "GM1247"
+              }
+            ],
+            "incomplete": false
+          }
+        },
+        {
+          "name": "one-kerb-means-an-axis-with-no-badges-on-it",
+          "why": "The quiet place, and the answer to the floor question the round-3 mockup left open. Three departures is exactly `AXIS_MIN_DEPARTURES`, so the axis IS drawn — the grouped list is in server order even here, so time order is still something nothing else on the screen offers. What one kerb removes is the badge: `kerb` is absent from every token, because a code repeated on all three names nothing and costs the width the destination needs.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "KMB:MM301",
+                "name": {
+                  "en": "Man Ming Lane (MM301)",
+                  "zh-Hant": "Man Ming Lane (MM301)",
+                  "zh-Hans": "Man Ming Lane (MM301)"
+                },
+                "location": {
+                  "lat": 22.3122,
+                  "lng": 114.1705
+                },
+                "sources": [],
+                "poleIds": ["KMB:MM301"]
+              },
+              "members": [
+                {
+                  "id": "KMB:MM301",
+                  "name": {
+                    "en": "MAN MING LANE (MM301)",
+                    "zh-Hant": "MAN MING LANE (MM301)",
+                    "zh-Hans": "MAN MING LANE (MM301)"
+                  },
+                  "location": {
+                    "lat": 22.3122,
+                    "lng": 114.1705
+                  },
+                  "operator": "KMB",
+                  "operatorStopId": "MM301"
+                }
+              ],
+              "routes": [
+                {
+                  "route": {
+                    "id": "KMB:7:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "7",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Star Ferry",
+                      "zh-Hant": "Star Ferry",
+                      "zh-Hans": "Star Ferry"
+                    }
+                  },
+                  "stopId": "KMB:MM301",
+                  "eta": {
+                    "routeId": "KMB:7:outbound:1",
+                    "stopId": "KMB:MM301",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T12:03:00+08:00"],
+                    "routeNo": "7",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "KMB:13D:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "13D",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Kwun Tong",
+                      "zh-Hant": "Kwun Tong",
+                      "zh-Hans": "Kwun Tong"
+                    }
+                  },
+                  "stopId": "KMB:MM301",
+                  "eta": {
+                    "routeId": "KMB:13D:outbound:1",
+                    "stopId": "KMB:MM301",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T12:05:00+08:00"],
+                    "routeNo": "13D",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                },
+                {
+                  "route": {
+                    "id": "KMB:81:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "81",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Lok Fu",
+                      "zh-Hant": "Lok Fu",
+                      "zh-Hans": "Lok Fu"
+                    }
+                  },
+                  "stopId": "KMB:MM301",
+                  "eta": {
+                    "routeId": "KMB:81:outbound:1",
+                    "stopId": "KMB:MM301",
+                    "operator": "KMB",
+                    "arrivals": ["2026-09-21T12:08:00+08:00"],
+                    "routeNo": "81",
+                    "bound": "outbound",
+                    "dataTimestamp": "2026-09-21T12:00:00+08:00",
+                    "observedAt": "2026-09-21T12:00:00+08:00"
+                  }
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-09-21T12:00:00+08:00"
+          },
+          "expect": {
+            "name": {
+              "label": "Man Ming Lane",
+              "code": "MM301"
+            },
+            "summary": "Served by KMB  ·  3 routes",
+            "grouped": false,
+            "groups": [],
+            "rows": [
+              {
+                "routeId": "KMB:7:outbound:1",
+                "routeIds": ["KMB:7:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "7",
+                "destination": "Star Ferry",
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 3,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              },
+              {
+                "routeId": "KMB:13D:outbound:1",
+                "routeIds": ["KMB:13D:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "13D",
+                "destination": "Kwun Tong",
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 5,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              },
+              {
+                "routeId": "KMB:81:outbound:1",
+                "routeIds": ["KMB:81:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "81",
+                "destination": "Lok Fu",
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 8,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              }
+            ],
+            "notRunning": [],
+            "axis": {
+              "windowMin": 10,
+              "ticks": [
+                {
+                  "kind": "due",
+                  "minute": 0,
+                  "at": 0,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 2,
+                  "at": 217,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 4,
+                  "at": 478,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 6,
+                  "at": 739,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 8,
+                  "at": 956,
+                  "stretched": false
+                },
+                {
+                  "kind": "minute",
+                  "minute": 10,
+                  "at": 1000,
+                  "stretched": false
+                }
+              ],
+              "stretched": false,
+              "tokens": [
+                {
+                  "routeId": "KMB:7:outbound:1",
+                  "stopId": "KMB:MM301",
+                  "operator": "KMB",
+                  "routeNo": "7",
+                  "destination": "Star Ferry",
+                  "arrivalIso": "2026-09-21T12:03:00+08:00",
+                  "seconds": 180,
+                  "label": {
+                    "kind": "mins",
+                    "value": 3,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "at": 326
+                },
+                {
+                  "routeId": "KMB:13D:outbound:1",
+                  "stopId": "KMB:MM301",
+                  "operator": "KMB",
+                  "routeNo": "13D",
+                  "destination": "Kwun Tong",
+                  "arrivalIso": "2026-09-21T12:05:00+08:00",
+                  "seconds": 300,
+                  "label": {
+                    "kind": "mins",
+                    "value": 5,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "at": 630
+                },
+                {
+                  "routeId": "KMB:81:outbound:1",
+                  "stopId": "KMB:MM301",
+                  "operator": "KMB",
+                  "routeNo": "81",
+                  "destination": "Lok Fu",
+                  "arrivalIso": "2026-09-21T12:08:00+08:00",
+                  "seconds": 480,
+                  "label": {
+                    "kind": "mins",
+                    "value": 8,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "at": 956
+                }
+              ]
+            },
+            "saved": [],
+            "pins": [
+              {
+                "ids": ["KMB:MM301"],
+                "location": {
+                  "lat": 22.3122,
+                  "lng": 114.1705
+                },
+                "operator": "KMB"
+              }
+            ],
+            "incomplete": false
+          }
+        },
+        {
+          "name": "saved-with-nothing-due-still-ranks-timetable-over-dash",
+          "why": "The rider saved two lines at one kerb: one with a published headway and one with neither a reading nor a timetable. Both are in `saved` — a saved route is a row whether or not a bus is due (WP6-4b) — and the headway sorts first. The dash ranking LAST is ADR-144: it draws the same nothing a departed bus draws, and giving it the top rank once put an empty board above a bus due in five minutes.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "KMB:MM301",
+                "name": {
+                  "en": "Man Ming Lane (MM301)",
+                  "zh-Hant": "Man Ming Lane (MM301)",
+                  "zh-Hans": "Man Ming Lane (MM301)"
+                },
+                "location": {
+                  "lat": 22.3122,
+                  "lng": 114.1705
+                },
+                "sources": [],
+                "poleIds": ["KMB:MM301"]
+              },
+              "members": [
+                {
+                  "id": "KMB:MM301",
+                  "name": {
+                    "en": "MAN MING LANE (MM301)",
+                    "zh-Hant": "MAN MING LANE (MM301)",
+                    "zh-Hans": "MAN MING LANE (MM301)"
+                  },
+                  "location": {
+                    "lat": 22.3122,
+                    "lng": 114.1705
+                  },
+                  "operator": "KMB",
+                  "operatorStopId": "MM301"
+                }
+              ],
+              "routes": [
+                {
+                  "route": {
+                    "id": "KMB:270A:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "270A",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Sheung Shui",
+                      "zh-Hant": "Sheung Shui",
+                      "zh-Hans": "Sheung Shui"
+                    }
+                  },
+                  "stopId": "KMB:MM301",
+                  "eta": null
+                },
+                {
+                  "route": {
+                    "id": "KMB:13D:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "13D",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Jordan",
+                      "zh-Hant": "Jordan",
+                      "zh-Hans": "Jordan"
+                    },
+                    "destination": {
+                      "en": "Kwun Tong",
+                      "zh-Hant": "Kwun Tong",
+                      "zh-Hans": "Kwun Tong"
+                    },
+                    "service": {
+                      "headway": {
+                        "min": 10,
+                        "max": 15
+                      }
+                    }
+                  },
+                  "stopId": "KMB:MM301",
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-09-21T12:00:00+08:00",
+            "saved": ["KMB:MM301|KMB:270A:outbound:1", "KMB:MM301|KMB:13D:outbound:1"]
+          },
+          "expect": {
+            "name": {
+              "label": "Man Ming Lane",
+              "code": "MM301"
+            },
+            "summary": "Served by KMB  ·  2 routes",
+            "grouped": false,
+            "groups": [],
+            "rows": [
+              {
+                "routeId": "KMB:270A:outbound:1",
+                "routeIds": ["KMB:270A:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "270A",
+                "destination": "Sheung Shui",
+                "saved": true,
+                "readout": {
+                  "kind": "none"
+                }
+              },
+              {
+                "routeId": "KMB:13D:outbound:1",
+                "routeIds": ["KMB:13D:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "13D",
+                "destination": "Kwun Tong",
+                "saved": true,
+                "readout": {
+                  "kind": "headway",
+                  "text": "every 10 – 15 min"
+                }
+              }
+            ],
+            "notRunning": [],
+            "saved": [
+              {
+                "routeId": "KMB:13D:outbound:1",
+                "routeIds": ["KMB:13D:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "13D",
+                "destination": "Kwun Tong",
+                "saved": true,
+                "readout": {
+                  "kind": "headway",
+                  "text": "every 10 – 15 min"
+                }
+              },
+              {
+                "routeId": "KMB:270A:outbound:1",
+                "routeIds": ["KMB:270A:outbound:1"],
+                "stopId": "KMB:MM301",
+                "operator": "KMB",
+                "routeNo": "270A",
+                "destination": "Sheung Shui",
+                "saved": true,
+                "readout": {
+                  "kind": "none"
+                }
+              }
+            ],
+            "pins": [
+              {
+                "ids": ["KMB:MM301"],
+                "location": {
+                  "lat": 22.3122,
+                  "lng": 114.1705
+                },
+                "operator": "KMB"
+              }
+            ],
+            "incomplete": false
+          }
+        },
+        {
+          "name": "lines-not-running-come-last",
+          "why": "Wednesday 3 pm at a lone stop: the night route and the weekend route move out of `rows`, each with when it next runs.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "KMB:BELAIR",
+                "poleIds": ["KMB:BELAIR"],
+                "name": {
+                  "en": "Belair Gardens",
+                  "zh-Hant": "Belair Gardens",
+                  "zh-Hans": "Belair Gardens"
+                },
+                "location": {
+                  "lat": 22.3786,
+                  "lng": 114.2036
+                },
+                "sources": [
+                  {
+                    "operator": "KMB",
+                    "operatorStopId": "BELAIR"
+                  }
+                ]
+              },
+              "members": [
+                {
+                  "id": "KMB:BELAIR",
+                  "operator": "KMB",
+                  "operatorStopId": "BELAIR",
+                  "name": {
+                    "en": "Belair Gardens",
+                    "zh-Hant": "Belair Gardens",
+                    "zh-Hans": "Belair Gardens"
+                  },
+                  "location": {
+                    "lat": 22.3786,
+                    "lng": 114.2036
+                  }
+                }
+              ],
+              "routes": [
+                {
+                  "route": {
+                    "id": "KMB:N281:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "N281",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Hong Kong Station",
+                      "zh-Hant": "Hong Kong Station",
+                      "zh-Hans": "Hong Kong Station"
+                    },
+                    "service": {
+                      "runs": [
+                        {
+                          "days": "1111111",
+                          "from": 1400,
+                          "to": 1740
+                        }
+                      ]
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "KMB:BELAIR"
+                },
+                {
+                  "route": {
+                    "id": "KMB:289R:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "289R",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Sai Kung",
+                      "zh-Hant": "Sai Kung",
+                      "zh-Hans": "Sai Kung"
+                    },
+                    "service": {
+                      "runs": [
+                        {
+                          "days": "1000001",
+                          "from": 420,
+                          "to": 1140
+                        }
+                      ]
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "KMB:BELAIR"
+                },
+                {
+                  "route": {
+                    "id": "KMB:83K:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "83K",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Wong Nai Tau",
+                      "zh-Hant": "Wong Nai Tau",
+                      "zh-Hans": "Wong Nai Tau"
+                    },
+                    "service": {
+                      "headway": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "runs": [
+                        {
+                          "days": "1111111",
+                          "from": 330,
+                          "to": 1470
+                        }
+                      ]
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "KMB:BELAIR"
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-12-30T15:00:00+08:00"
+          },
+          "expect": {
+            "name": {
+              "label": "Belair Gardens"
+            },
+            "summary": "Served by KMB  ·  3 routes",
+            "grouped": false,
+            "groups": [],
+            "rows": [
+              {
+                "routeId": "KMB:83K:outbound:1",
+                "routeIds": ["KMB:83K:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "83K",
+                "destination": "Wong Nai Tau",
+                "readout": {
+                  "kind": "headway",
+                  "text": "every 8 – 12 min"
+                }
+              }
+            ],
+            "notRunning": [
+              {
+                "routeId": "KMB:N281:outbound:1",
+                "routeIds": ["KMB:N281:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "N281",
+                "destination": "Hong Kong Station",
+                "service": {
+                  "night": true,
+                  "text": "Nights only"
+                },
+                "readout": {
+                  "kind": "starts",
+                  "day": "from",
+                  "time": "23:20"
+                }
+              },
+              {
+                "routeId": "KMB:289R:outbound:1",
+                "routeIds": ["KMB:289R:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "289R",
+                "destination": "Sai Kung",
+                "service": {
+                  "night": false,
+                  "text": "Sat, Sun and holidays"
+                },
+                "readout": {
+                  "kind": "starts",
+                  "day": "Sat",
+                  "time": "07:00"
+                }
+              }
+            ],
+            "saved": [],
+            "pins": [
+              {
+                "ids": ["KMB:BELAIR"],
+                "location": {
+                  "lat": 22.3786,
+                  "lng": 114.2036
+                },
+                "operator": "KMB"
+              }
+            ],
+            "incomplete": false
+          }
+        },
+        {
+          "name": "a-saved-line-that-is-not-running-is-listed-after-the-ones-that-are",
+          "why": "A rider's own line is worth seeing even when it is not running, so the saved zone keeps it and says when it sets off. It stays in `notRunning` too.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "KMB:BELAIR",
+                "poleIds": ["KMB:BELAIR"],
+                "name": {
+                  "en": "Belair Gardens",
+                  "zh-Hant": "Belair Gardens",
+                  "zh-Hans": "Belair Gardens"
+                },
+                "location": {
+                  "lat": 22.3786,
+                  "lng": 114.2036
+                },
+                "sources": [
+                  {
+                    "operator": "KMB",
+                    "operatorStopId": "BELAIR"
+                  }
+                ]
+              },
+              "members": [
+                {
+                  "id": "KMB:BELAIR",
+                  "operator": "KMB",
+                  "operatorStopId": "BELAIR",
+                  "name": {
+                    "en": "Belair Gardens",
+                    "zh-Hant": "Belair Gardens",
+                    "zh-Hans": "Belair Gardens"
+                  },
+                  "location": {
+                    "lat": 22.3786,
+                    "lng": 114.2036
+                  }
+                }
+              ],
+              "routes": [
+                {
+                  "route": {
+                    "id": "KMB:N281:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "N281",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Hong Kong Station",
+                      "zh-Hant": "Hong Kong Station",
+                      "zh-Hans": "Hong Kong Station"
+                    },
+                    "service": {
+                      "runs": [
+                        {
+                          "days": "1111111",
+                          "from": 1400,
+                          "to": 1740
+                        }
+                      ]
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "KMB:BELAIR"
+                },
+                {
+                  "route": {
+                    "id": "KMB:289R:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "289R",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Sai Kung",
+                      "zh-Hant": "Sai Kung",
+                      "zh-Hans": "Sai Kung"
+                    },
+                    "service": {
+                      "runs": [
+                        {
+                          "days": "1000001",
+                          "from": 420,
+                          "to": 1140
+                        }
+                      ]
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "KMB:BELAIR"
+                },
+                {
+                  "route": {
+                    "id": "KMB:83K:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "83K",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Wong Nai Tau",
+                      "zh-Hant": "Wong Nai Tau",
+                      "zh-Hans": "Wong Nai Tau"
+                    },
+                    "service": {
+                      "headway": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "runs": [
+                        {
+                          "days": "1111111",
+                          "from": 330,
+                          "to": 1470
+                        }
+                      ]
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "KMB:BELAIR"
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-12-30T15:00:00+08:00",
+            "saved": [
+              "KMB:BELAIR|KMB:N281:outbound:1",
+              "KMB:BELAIR|KMB:289R:outbound:1",
+              "KMB:BELAIR|KMB:83K:outbound:1"
+            ]
+          },
+          "expect": {
+            "name": {
+              "label": "Belair Gardens"
+            },
+            "summary": "Served by KMB  ·  3 routes",
+            "grouped": false,
+            "groups": [],
+            "rows": [
+              {
+                "routeId": "KMB:83K:outbound:1",
+                "routeIds": ["KMB:83K:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "83K",
+                "destination": "Wong Nai Tau",
+                "saved": true,
+                "readout": {
+                  "kind": "headway",
+                  "text": "every 8 – 12 min"
+                }
+              }
+            ],
+            "notRunning": [
+              {
+                "routeId": "KMB:N281:outbound:1",
+                "routeIds": ["KMB:N281:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "N281",
+                "destination": "Hong Kong Station",
+                "saved": true,
+                "service": {
+                  "night": true,
+                  "text": "Nights only"
+                },
+                "readout": {
+                  "kind": "starts",
+                  "day": "from",
+                  "time": "23:20"
+                }
+              },
+              {
+                "routeId": "KMB:289R:outbound:1",
+                "routeIds": ["KMB:289R:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "289R",
+                "destination": "Sai Kung",
+                "saved": true,
+                "service": {
+                  "night": false,
+                  "text": "Sat, Sun and holidays"
+                },
+                "readout": {
+                  "kind": "starts",
+                  "day": "Sat",
+                  "time": "07:00"
+                }
+              }
+            ],
+            "saved": [
+              {
+                "routeId": "KMB:83K:outbound:1",
+                "routeIds": ["KMB:83K:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "83K",
+                "destination": "Wong Nai Tau",
+                "saved": true,
+                "readout": {
+                  "kind": "headway",
+                  "text": "every 8 – 12 min"
+                }
+              },
+              {
+                "routeId": "KMB:N281:outbound:1",
+                "routeIds": ["KMB:N281:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "N281",
+                "destination": "Hong Kong Station",
+                "saved": true,
+                "service": {
+                  "night": true,
+                  "text": "Nights only"
+                },
+                "readout": {
+                  "kind": "starts",
+                  "day": "from",
+                  "time": "23:20"
+                }
+              },
+              {
+                "routeId": "KMB:289R:outbound:1",
+                "routeIds": ["KMB:289R:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "289R",
+                "destination": "Sai Kung",
+                "saved": true,
+                "service": {
+                  "night": false,
+                  "text": "Sat, Sun and holidays"
+                },
+                "readout": {
+                  "kind": "starts",
+                  "day": "Sat",
+                  "time": "07:00"
+                }
+              }
+            ],
+            "pins": [
+              {
+                "ids": ["KMB:BELAIR"],
+                "location": {
+                  "lat": 22.3786,
+                  "lng": 114.2036
+                },
+                "operator": "KMB"
+              }
+            ],
+            "incomplete": false
+          }
+        },
+        {
+          "name": "a-live-bus-beats-the-timetable",
+          "why": "A bus is on its way, so the line is running whatever the timetable says. One that has already left is not on its way.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "KMB:BELAIR",
+                "poleIds": ["KMB:BELAIR"],
+                "name": {
+                  "en": "Belair Gardens",
+                  "zh-Hant": "Belair Gardens",
+                  "zh-Hans": "Belair Gardens"
+                },
+                "location": {
+                  "lat": 22.3786,
+                  "lng": 114.2036
+                },
+                "sources": [
+                  {
+                    "operator": "KMB",
+                    "operatorStopId": "BELAIR"
+                  }
+                ]
+              },
+              "members": [
+                {
+                  "id": "KMB:BELAIR",
+                  "operator": "KMB",
+                  "operatorStopId": "BELAIR",
+                  "name": {
+                    "en": "Belair Gardens",
+                    "zh-Hant": "Belair Gardens",
+                    "zh-Hans": "Belair Gardens"
+                  },
+                  "location": {
+                    "lat": 22.3786,
+                    "lng": 114.2036
+                  }
+                }
+              ],
+              "routes": [
+                {
+                  "route": {
+                    "id": "KMB:N281:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "N281",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Hong Kong Station",
+                      "zh-Hant": "Hong Kong Station",
+                      "zh-Hans": "Hong Kong Station"
+                    },
+                    "service": {
+                      "runs": [
+                        {
+                          "days": "1111111",
+                          "from": 1400,
+                          "to": 1740
+                        }
+                      ]
+                    }
+                  },
+                  "eta": {
+                    "routeId": "KMB:N281:outbound:1",
+                    "routeNo": "N281",
+                    "bound": "outbound",
+                    "stopId": "KMB:BELAIR",
+                    "operator": "KMB",
+                    "arrivals": ["2026-12-30T15:07:00+08:00"],
+                    "dataTimestamp": "2026-12-30T14:59:30+08:00",
+                    "observedAt": "2026-12-30T14:59:45+08:00"
+                  },
+                  "stopId": "KMB:BELAIR"
+                },
+                {
+                  "route": {
+                    "id": "KMB:N182:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "N182",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Central",
+                      "zh-Hant": "Central",
+                      "zh-Hans": "Central"
+                    },
+                    "service": {
+                      "runs": [
+                        {
+                          "days": "1111111",
+                          "from": 1400,
+                          "to": 1740
+                        }
+                      ]
+                    }
+                  },
+                  "eta": {
+                    "routeId": "KMB:N182:outbound:1",
+                    "routeNo": "N182",
+                    "bound": "outbound",
+                    "stopId": "KMB:BELAIR",
+                    "operator": "KMB",
+                    "arrivals": ["2026-12-30T14:50:00+08:00"],
+                    "dataTimestamp": "2026-12-30T14:59:30+08:00",
+                    "observedAt": "2026-12-30T14:59:45+08:00"
+                  },
+                  "stopId": "KMB:BELAIR"
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-12-30T15:00:00+08:00"
+          },
+          "expect": {
+            "name": {
+              "label": "Belair Gardens"
+            },
+            "summary": "Served by KMB  ·  2 routes",
+            "grouped": false,
+            "groups": [],
+            "rows": [
+              {
+                "routeId": "KMB:N281:outbound:1",
+                "routeIds": ["KMB:N281:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "N281",
+                "destination": "Hong Kong Station",
+                "service": {
+                  "night": true,
+                  "text": "Nights only"
+                },
+                "readout": {
+                  "kind": "eta",
+                  "label": {
+                    "kind": "mins",
+                    "value": 7,
+                    "unit": "min"
+                  },
+                  "urgency": "normal",
+                  "stale": false
+                }
+              }
+            ],
+            "notRunning": [
+              {
+                "routeId": "KMB:N182:outbound:1",
+                "routeIds": ["KMB:N182:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "N182",
+                "destination": "Central",
+                "service": {
+                  "night": true,
+                  "text": "Nights only"
+                },
+                "readout": {
+                  "kind": "starts",
+                  "day": "from",
+                  "time": "23:20"
+                }
+              }
+            ],
+            "saved": [],
+            "pins": [
+              {
+                "ids": ["KMB:BELAIR"],
+                "location": {
+                  "lat": 22.3786,
+                  "lng": 114.2036
+                },
+                "operator": "KMB"
+              }
+            ],
+            "incomplete": false
+          }
+        },
+        {
+          "name": "not-running-gathers-every-kerb",
+          "why": "One list for the whole place, the next to start first. A kerb with nothing running has no heading of its own.",
+          "args": {
+            "detail": {
+              "stop": {
+                "id": "CTB:BELAIR",
+                "poleIds": ["CTB:BELAIR", "KMB:BELAIR"],
+                "name": {
+                  "en": "Belair Gardens",
+                  "zh-Hant": "Belair Gardens",
+                  "zh-Hans": "Belair Gardens"
+                },
+                "location": {
+                  "lat": 22.3787,
+                  "lng": 114.2036
+                },
+                "sources": [
+                  {
+                    "operator": "CTB",
+                    "operatorStopId": "BELAIR"
+                  },
+                  {
+                    "operator": "KMB",
+                    "operatorStopId": "BELAIR"
+                  }
+                ]
+              },
+              "holidays": ["2026-12-31"],
+              "members": [
+                {
+                  "id": "CTB:BELAIR",
+                  "operator": "CTB",
+                  "operatorStopId": "BELAIR",
+                  "name": {
+                    "en": "Belair Gardens",
+                    "zh-Hant": "Belair Gardens",
+                    "zh-Hans": "Belair Gardens"
+                  },
+                  "location": {
+                    "lat": 22.3787,
+                    "lng": 114.2036
+                  }
+                },
+                {
+                  "id": "KMB:BELAIR",
+                  "operator": "KMB",
+                  "operatorStopId": "BELAIR",
+                  "name": {
+                    "en": "Belair Gardens",
+                    "zh-Hant": "Belair Gardens",
+                    "zh-Hans": "Belair Gardens"
+                  },
+                  "location": {
+                    "lat": 22.3786,
+                    "lng": 114.2036
+                  }
+                }
+              ],
+              "routes": [
+                {
+                  "route": {
+                    "id": "KMB:289R:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "289R",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Sai Kung",
+                      "zh-Hant": "Sai Kung",
+                      "zh-Hans": "Sai Kung"
+                    },
+                    "service": {
+                      "runs": [
+                        {
+                          "days": "1000001",
+                          "from": 420,
+                          "to": 1140
+                        }
+                      ]
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "KMB:BELAIR"
+                },
+                {
+                  "route": {
+                    "id": "CTB:N182:outbound:1",
+                    "operator": "CTB",
+                    "routeNo": "N182",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Central",
+                      "zh-Hant": "Central",
+                      "zh-Hans": "Central"
+                    },
+                    "service": {
+                      "runs": [
+                        {
+                          "days": "1111111",
+                          "from": 1400,
+                          "to": 1740
+                        }
+                      ]
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "CTB:BELAIR"
+                },
+                {
+                  "route": {
+                    "id": "KMB:83K:outbound:1",
+                    "operator": "KMB",
+                    "routeNo": "83K",
+                    "bound": "outbound",
+                    "serviceType": "1",
+                    "origin": {
+                      "en": "Origin",
+                      "zh-Hant": "Origin",
+                      "zh-Hans": "Origin"
+                    },
+                    "destination": {
+                      "en": "Wong Nai Tau",
+                      "zh-Hant": "Wong Nai Tau",
+                      "zh-Hans": "Wong Nai Tau"
+                    },
+                    "service": {
+                      "runs": [
+                        {
+                          "days": "1111111",
+                          "from": 330,
+                          "to": 1470
+                        }
+                      ]
+                    }
+                  },
+                  "eta": null,
+                  "stopId": "KMB:BELAIR"
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-12-30T15:00:00+08:00",
+            "arrivedFromPole": "KMB:BELAIR"
+          },
+          "expect": {
+            "name": {
+              "label": "Belair Gardens"
+            },
+            "summary": "Served by KMB, Citybus  ·  3 routes",
+            "grouped": true,
+            "groups": [
+              {
+                "poleId": "KMB:BELAIR",
+                "heading": "KMB",
+                "crowded": false,
+                "rows": [
+                  {
+                    "routeId": "KMB:83K:outbound:1",
+                    "routeIds": ["KMB:83K:outbound:1"],
+                    "stopId": "KMB:BELAIR",
+                    "operator": "KMB",
+                    "routeNo": "83K",
+                    "destination": "Wong Nai Tau",
+                    "readout": {
+                      "kind": "none"
+                    }
+                  }
+                ]
+              }
+            ],
+            "rows": [],
+            "notRunning": [
+              {
+                "routeId": "CTB:N182:outbound:1",
+                "routeIds": ["CTB:N182:outbound:1"],
+                "stopId": "CTB:BELAIR",
+                "operator": "CTB",
+                "routeNo": "N182",
+                "destination": "Central",
+                "service": {
+                  "night": true,
+                  "text": "Nights only"
+                },
+                "readout": {
+                  "kind": "starts",
+                  "day": "from",
+                  "time": "23:20"
+                }
+              },
+              {
+                "routeId": "KMB:289R:outbound:1",
+                "routeIds": ["KMB:289R:outbound:1"],
+                "stopId": "KMB:BELAIR",
+                "operator": "KMB",
+                "routeNo": "289R",
+                "destination": "Sai Kung",
+                "service": {
+                  "night": false,
+                  "text": "Sat, Sun and holidays"
+                },
+                "readout": {
+                  "kind": "starts",
+                  "day": "from",
+                  "time": "07:00"
+                }
+              }
+            ],
+            "saved": [],
+            "pins": [
+              {
+                "ids": ["CTB:BELAIR"],
+                "location": {
+                  "lat": 22.3787,
+                  "lng": 114.2036
+                },
+                "operator": "CTB"
+              },
+              {
+                "ids": ["KMB:BELAIR"],
+                "location": {
+                  "lat": 22.3786,
+                  "lng": 114.2036
+                },
+                "operator": "KMB"
               }
             ],
             "incomplete": false

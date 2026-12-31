@@ -19,10 +19,37 @@
       }
     },
     {
+      "name": "originSeq",
+      "when": "header.originSeq",
+      "why": "A payload with no stop sequence has no numbered ends to draw — the same emptiness `origin` answers by naming nothing.",
+      "invariant": "The **sequence number of the first stop**, drawn in the terminus node beside its name, and it is the *wire’s* number rather than a count of the rows: a payload whose sequence does not start at 1 is a real thing (ADR-162), and a header that counted would print a figure the list beside it disagrees with. Where it is drawn is idiom — a node on a rail here, and a native header may say it another way — but that the header states it is not: it is what ties the two ends of the journey to the two ends of the schematic.",
+      "text": {
+        "field": "header.originSeq"
+      }
+    },
+    {
+      "name": "destinationSeq",
+      "when": "header.destinationSeq",
+      "why": "As `originSeq` — an empty payload has no numbered far end, and a loop that knows where it turns has none to number either (see `viaSeq`).",
+      "invariant": "The **last stop’s** sequence number, and it is stated even for a loop, where the first and last rows are the same pole: the figure belongs to the *row*, not to the place, and the list prints both. What a circular service changes is not its ends but what happens between them — `apps/web` keeps both numbered nodes and swaps the mark on the line for a loop — which is the same substitution the kernel makes in words when the destination becomes “Circular via …” (ADR-046).",
+      "text": {
+        "field": "header.destinationSeq"
+      }
+    },
+    {
+      "name": "viaSeq",
+      "when": "header.viaSeq",
+      "why": "Only a circular route has a turning point, and only one whose published label names a stop in its own list can put a figure on it.",
+      "invariant": "Where a loop **turns**, as a sequence number — and it appears *instead of* `destinationSeq`, never beside it. A circular route’s last row is the same pole as its first, so a figure against its far end numbers a place that is not one: KMB 284 is published as “RAVANA GARDEN (CIRCULAR)” and Ravana Garden is its stop **6**, while its stop 12 is the terminus it left. The kernel finds the row by matching the operator’s own label, and answers nothing when no row matches — a header with no figure on its second node is better than one that disagrees with the route’s name.",
+      "text": {
+        "field": "header.viaSeq"
+      }
+    },
+    {
       "name": "origin",
       "when": "header.origin",
       "why": "A payload with neither a stop sequence nor route labels — which is what an empty route document looks like. The header states nothing rather than guessing.",
-      "invariant": "The **stop list’s** own first name where the sequence has loaded, and the route’s abbreviated label only until then: upstream shortens its own labels to fit an LED sign, so \"CENTRAL\" is what the route calls an end and \"Central (Exchange Square)\" is what the stop is called. Composed by `routeTerminusNames`, so a renderer never chooses between them.",
+      "invariant": "The route’s own name for where it starts, the one a list of routes shows; the first stop’s name only where the operator left it blank. Composed by `routeTerminusNames`, so a renderer never chooses between them.",
       "text": {
         "field": "header.origin"
       }
@@ -31,7 +58,7 @@
       "name": "destination",
       "when": "header.destination",
       "why": "As `origin` — an empty payload has no far end to name.",
-      "invariant": "A **finished sentence**, which is the part a renderer must not re-decide: for an ordinary route it is the last stop’s name, and for a loop it is the caller’s \"Circular via …\" line, because a circular service has no second terminus and a faithful \"A → A\" tells a rider nothing (ADR-046). The kernel picks the place; the catalogue owns the words around it (ADR-054).",
+      "invariant": "A **finished sentence**, which is the part a renderer must not re-decide: for an ordinary route it is the route’s own name for its end, and for a loop it is the caller’s \"Circular via …\" line, because a circular service has no second terminus and a faithful \"A → A\" tells a rider nothing (ADR-046). The kernel picks the place; the catalogue owns the words around it (ADR-054).",
       "text": {
         "field": "header.destination"
       }

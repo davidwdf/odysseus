@@ -6,17 +6,20 @@ import androidx.lifecycle.viewModelScope
 import hk.nextbus.data.LiveEtas
 import hk.nextbus.data.LiveRoute
 import hk.nextbus.data.withLive
+import hk.nextbus.kernel.BoardPlace
 import hk.nextbus.kernel.LatLng
-import hk.nextbus.kernel.NearbyStop
+import hk.nextbus.kernel.PathPoint
 import hk.nextbus.kernel.RouteDetail
+import hk.nextbus.kernel.RoutePathPresentation
 import hk.nextbus.kernel.SearchIndex
 import hk.nextbus.kernel.SearchMode
 import hk.nextbus.kernel.StopDetail
 import hk.nextbus.kernel.WatchRecord
-import hk.nextbus.kernel.applyLiveEtasToNearby
 import hk.nextbus.kernel.applyLiveEtasToStopDetail
 import hk.nextbus.kernel.favouritePoleIds
+import hk.nextbus.kernel.routePathView
 import hk.nextbus.kernel.snapFix
+import java.io.IOException
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,32 +34,45 @@ import kotlinx.coroutines.launch
 
 typealias WatchPoles = (Collection<String>) -> Flow<LiveEtas>
 
-data class NearbyState(
+/** Null is what has not been read yet, which is not the same as empty. */
+data class HomeState(
     val access: LocationAccess = LocationAccess.NONE,
     val locationOn: Boolean = true,
     val fix: Fix? = null,
-    val found: List<NearbyStop>? = null,
+    val around: List<BoardPlace>? = null,
+    val saved: List<String>? = null,
+    val found: List<StopDetail>? = null,
+    /** Of the saved poles only: the places around are shown as badges, without times. */
     val times: PoleTimes = PoleTimes(),
 ) {
-    val stops: List<NearbyStop> =
-        applyLiveEtasToNearby(found.orEmpty(), times.upcoming, times.board.failed)
+    val places: List<StopDetail> = found.orEmpty().map { place ->
+        val poles = place.stop.poleIds
+        applyLiveEtasToStopDetail(
+            place, times.upcoming, times.board.failed.filter { it.stopId in poles },
+        )
+    }
 }
 
-class NearbyViewModel(
+class HomeViewModel(
     private val location: LocationSource,
-    private val nearby: suspend (LatLng) -> List<NearbyStop>,
+    private val nearby: suspend (LatLng) -> List<BoardPlace>,
+    private val saved: Flow<List<String>>,
+    private val stops: suspend (Collection<String>) -> List<StopDetail>,
     private val watch: WatchPoles,
     private val online: StateFlow<Boolean>,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private val access = MutableStateFlow(location.access())
-    private val current = MutableStateFlow(NearbyState(access.value))
+    private val current = MutableStateFlow(HomeState(access.value))
 
     val state = current.whileWatched(viewModelScope) {
-        combine(access, location.switchedOn, ::Pair).collectLatest { (access, on) ->
-            current.update { it.copy(access = access, locationOn = on) }
-            if (access != LocationAccess.NONE && on) follow(access)
+        launch {
+            combine(access, location.switchedOn, ::Pair).collectLatest { (access, on) ->
+                current.update { it.copy(access = access, locationOn = on) }
+                if (access != LocationAccess.NONE && on) follow(access)
+            }
         }
+        saved.collectLatest(::times)
     }
 
     /** The rider may have answered the permission dialog, or been to the settings and back. */
@@ -70,50 +86,19 @@ class NearbyViewModel(
             .map { snapFix(it.at) }
             .distinctUntilChanged()
             .collectLatest { at ->
-                val found = nearby(at)
-                val poles = found.flatMap { it.stop.poleIds }
-                current.update { it.copy(found = found, times = it.times.asking(poles, clock())) }
-                if (poles.isEmpty()) return@collectLatest
-                online.polling { watch(poles) }.collect { live ->
-                    current.update { it.copy(times = it.times.report(live, clock())) }
-                }
+                val around = nearby(at)
+                current.update { it.copy(around = around) }
             }
     }
-}
 
-/** [saved] is null until it has been read, which is not the same as empty. */
-data class FavouritesState(
-    val saved: List<String>? = null,
-    val found: List<StopDetail>? = null,
-    val times: PoleTimes = PoleTimes(),
-) {
-    val places: List<StopDetail> = found.orEmpty().map { place ->
-        val poles = place.stop.poleIds
-        applyLiveEtasToStopDetail(
-            place, times.upcoming, times.board.failed.filter { it.stopId in poles },
-        )
-    }
-}
-
-class FavouritesViewModel(
-    saved: Flow<List<String>>,
-    private val stops: suspend (Collection<String>) -> List<StopDetail>,
-    private val watch: WatchPoles,
-    private val online: StateFlow<Boolean>,
-    private val clock: () -> Long = System::currentTimeMillis,
-) : ViewModel() {
-    private val current = MutableStateFlow(FavouritesState())
-
-    val state = current.whileWatched(viewModelScope) {
-        saved.collectLatest { keys ->
-            // Only the saved poles: a row's time comes off its own pole's board and no other.
-            val poles = favouritePoleIds(keys)
-            val found = stops(poles)
-            current.update { FavouritesState(keys, found, it.times.asking(poles, clock())) }
-            if (poles.isEmpty()) return@collectLatest
-            online.polling { watch(poles) }.collect { live ->
-                current.update { it.copy(times = it.times.report(live, clock())) }
-            }
+    private suspend fun times(keys: List<String>) {
+        // Only the saved poles: a row's time comes off its own pole's board and no other.
+        val poles = favouritePoleIds(keys)
+        val found = stops(poles)
+        current.update { it.copy(saved = keys, found = found, times = it.times.asking(poles, clock())) }
+        if (poles.isEmpty()) return
+        online.polling { watch(poles) }.collect { live ->
+            current.update { it.copy(times = it.times.report(live, clock())) }
         }
     }
 }
@@ -167,6 +152,8 @@ data class RouteState(
     val board: Board = Board(),
     /** Null until a round has finished. */
     val buses: Buses? = null,
+    /** What the map draws. Null until it has been looked for. */
+    val path: RoutePathPresentation? = null,
     val saved: List<String> = emptyList(),
     val watched: WatchRecord? = null,
 ) {
@@ -183,6 +170,8 @@ class RouteViewModel(
     private val route: suspend (String) -> RouteDetail?,
     private val poleAt: suspend (String) -> LatLng?,
     private val watch: (String) -> Flow<LiveRoute>,
+    /** The road the route follows, or null where the survey has none. */
+    private val line: suspend (RouteDetail) -> List<PathPoint>?,
     private val favourites: Flow<List<String>>,
     private val toggle: suspend (poleId: String, routeId: String) -> Unit,
     private val watched: Flow<WatchRecord?>,
@@ -218,6 +207,19 @@ class RouteViewModel(
         val record = if (state.isWatching(poleId)) null
         else watchRecord(detail, poleId, Instant.fromEpochMilliseconds(clock()).toString()) ?: return
         viewModelScope.launch { setWatch(record) }
+    }
+
+    /** Finds the line to draw. A failure draws what the stops alone can show, and the next call asks again. */
+    suspend fun trace() {
+        val detail = current.value.found ?: return
+        if (current.value.path is RoutePathPresentation.Surveyed) return
+        val found = try {
+            line(detail)
+        } catch (_: IOException) {
+            null
+        }
+        val path = routePathView(found != null, found.orEmpty(), detail.stops.map { it.stop.location })
+        current.update { if (it.found?.route?.id == detail.route.id) it.copy(path = path) else it }
     }
 
     private suspend fun follow(routeId: String) {

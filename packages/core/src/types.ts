@@ -20,6 +20,8 @@
 // this file, that check will fail, and it is right.
 
 import type {
+  BoardLineSchema,
+  BoardPlaceSchema,
   BoundSchema,
   ClientFrameSchema,
   ClientPolicySchema,
@@ -56,6 +58,7 @@ import type {
   RouteSummarySchema,
   ServerFrameSchema,
   ServiceDayTypeSchema,
+  ServiceRunSchema,
   SnapshotFrameSchema,
   StatusFrameSchema,
   StopDetailSchema,
@@ -109,6 +112,9 @@ export type RouteServiceSummary = z.infer<typeof RouteServiceSummarySchema>
 /** Which days a frequency pattern runs. `other` = an uncommon mix (e.g. Mon–Sat); the UI
  *  falls back to the exact `days` mask for those. */
 export type ServiceDayType = z.infer<typeof ServiceDayTypeSchema>
+
+/** When a route sets off from its first stop, on the days it does. */
+export type ServiceRun = z.infer<typeof ServiceRunSchema>
 
 /** One frequency band within a day: buses roughly every `headwayMin` minutes between `start`
  *  and `end` (local 24h "HH:mm"; past-midnight bands wrap, e.g. "25:35" → "01:35"). */
@@ -174,6 +180,10 @@ export type StopDetail = z.infer<typeof StopDetailSchema>
 
 /** A nearby stop (or merged place) with distance + its soonest arrivals. */
 export type NearbyStop = z.infer<typeof NearbyStopSchema>
+/** A place on the board — a `NearbyStop` plus, from `/v1/board`, its complete line-up. */
+export type BoardPlace = z.infer<typeof BoardPlaceSchema>
+/** One rider line at a place, as a badge with no reading. */
+export type BoardLine = z.infer<typeof BoardLineSchema>
 
 /** Why a request failed, in the vocabulary every failure is classified into (ADR-064). Treat it as
  *  open — the server may mint a member this build has never heard of, which is what `retryable`

@@ -38,11 +38,21 @@ the `DataSource` interface and the UI do not change.
       phone asks once per pole for all of them (`batch/stop-eta`); do the same in the Worker before deploying. That
       answer is in one language, so remarks need a plan. Seen at Westlands Gardens, 2026-12-29.
 - [ ] **`inferBusMarkers` cannot tell "unknown" from "no bus".** Android leaves failed stops out before calling it.
-      Give the rule a third value, and export the token placement that `BusRail.kt` repeats.
+      Give the rule a third value, and export the token placement that `BusTokens.kt` repeats.
 - [ ] **Stop detail:** several kerbs can share the heading "KMB", and night routes show a frequency by day.
 - [ ] **Android:** offline with no earlier times still says "showing the last times we had"; listen through
       TalkBack; check the LWB chip's contrast; the bundled dataset only updates with the app;
       measure the start-up time on a phone (an emulator cannot tell).
+- [ ] **The feed lists 39 routes twice under one id** (36 Citybus, 3 KMB; `CTB:11` outbound is one), with different
+      stops. We keep the last list for the route and both for the stops, so 413 stop pages on the web name a route whose
+      own page does not call there, and one version's stops are lost. Android counts only the kept list. Needs an
+      identity for the second version. Found 2026-12-31.
+- [ ] **Home can show the same number twice** ("56A 56A"): two lines, two destinations, one badge each and nothing to
+      tell them apart. One badge that opens the stop's page would do. Web too.
+- [ ] **Hashtags and pin dots have no web screen.** The rules are in `packages/core` (ADR-197, `MapPin.mark`).
+- [ ] **Android lacks from the web's redesign:** the "Leaving soon" axis and "your routes here" on a stop's page (left out
+      for now: they repeat times the list shows), shareable links, the FAQ, today's row marked in the timetable sheet,
+      and the heading arrow. A swap also loses the focused stop.
 - [ ] **Light Rail (LRT) & MTR heavy rail** — different domain (rail), but the canonical model can host it.
 - [ ] **Ferries** (Star Ferry / franchised ferries) — if scope expands beyond buses.
 
@@ -61,52 +71,15 @@ the `DataSource` interface and the UI do not change.
 - [x] **Same-kerb stop-merge (`Place`)** — DONE (ADR-022 → generalised by ADR-042 to direction-aware N-member
       clustering). Follow-up: looser name matching (token overlap) to also merge stops whose landmark strings differ
       (e.g. KMB stop-code-only names), ideally on the own-crawl's first-party coordinates.
-- [ ] **GMB never merges with franchised buses — the operators name stops in opposite orders.** The single
-      highest-value clustering fix we know of, and it is one function. `namesMatch` compares only the **head**
-      segment of a name (everything before the first comma/bracket). GMB names lead with the **road**
-      (`"Tai Chung Kiu Road, outside Belair Gardens"` → `taichungkiuroad`); KMB and Citybus lead with the
-      **landmark** (`"BELAIR GARDEN (ST141)"`, `"Belair Garden, Tai Chung Kiu Road"` → `belairgarden`). The heads
-      never match, so a GMB stand 29 m from a franchised pole is rejected before distance or bearing is even
-      considered — and a rider standing at Belair Garden gets **three cards for one place** (the KMB+CTB place,
-      plus each GMB kerb).
-      **Candidate rule, simulated against the live dataset 2026-07-27:** compare **every** name segment rather
-      than the head; drop road-like segments (`Road|Street|Avenue|…` / `道街路徑里坊巷`) so the shared token has to
-      be a *landmark*, not a road that runs for kilometres; de-pluralise (GMB says "Belair Garden**s**", KMB says
-      "BELAIR GARDEN"); and exploit the fact that **GMB's naming already encodes the kerb** — a shared landmark
-      with *conflicting* positional qualifiers (`outside` vs `opposite` vs `near`) is a same-kerb **veto**, not a
-      match.
-
-      **Reproduce it: `pnpm study:gmb-names`** (`apps/edge/scripts/studies/gmb-name-matching.mts`) —
-      it re-derives the pair-level figures from the live dataset on every run, so this argument can be
-      re-checked, or falsified, against tomorrow's data rather than trusted from a table.
-
-      | | today | candidate |
-      |---|---|---|
-      | candidate pairs within 30 m that name-match | 9,548 | 10,933 (+1,385) |
-      | …of the new pairs, cross-operator | — | 1,299, of which **1,232 GMB↔franchised** |
-      | pairs rejected by the new qualifier veto | — | 3 |
-      | places | 2,397 | 2,553 |
-      | stops absorbed into a place | 6,351 | 7,017 |
-      | GMB poles inside a place | 828 (17.4%) | **1,205 (25.3%)** |
-      | mixed-operator places | 119 | **556** |
-      | largest place | 11 members | **11** (unchanged) |
-      | places with `confidence` < 40 | 14 | **14** (unchanged) |
-
-      Belair Garden merges at bearing spread **14°**, confidence **81**. That the largest place and the
-      low-confidence count both stay put is the reassuring part: the bearing gate and the `linesShared` /
-      `consecutivePairs` vetoes still carry the load, and the qualifier veto fires on only 3 pairs — but the 3 it
-      catches are exactly right (`opposite Queen Elizabeth Stadium` vs `outside Queen Elizabeth Stadium`, 26 m).
-      **Two things to fix in the same change, or it regresses the UI:**
-      (1) `pickName` scores by string length, and GMB's road-first names are longer — the merged Belair place comes
-      out named *"Tai Chung Kiu Road, outside Belair Gardens"* instead of *"Belair Garden"*. Prefer the
-      **landmark-led** name, not the longest.
-      (2) Absorbing GMB poles no longer endangers saved favourites: ids are pole ids since ADR-179.
-      **Not fixable here, and worth knowing before anyone tries:** `GMB:20001553` is a *single* id for two
-      physically separate boarding points at opposite ends of the Belair kerb (65A/65S/67A/67K at one, 803/804 at
-      the other). Verified against the GMB government API directly — `route-stop/2009119/1` and
-      `route-stop/2010275/1` both return `stop_id 20001553`. No open-data source distinguishes them, so no
-      clustering rule can. Merging is still right; it just can't tell a rider which end to walk to.
-      Before shipping, re-run the ADR-042 adversarial sample audit — this moves 666 stops.
+- [~] **Not running now, night and special-day routes** — shipped on the stop page of both apps, 2026-12-30
+      (`service-hours` in the kernel, `service.runs` on the wire). Still to do: favourites, Nearby and the route page
+      say nothing yet, and 190 of 3,089 route directions have no timetable, so they are never called "not running".
+- [~] **Minibus stands beside bus stops** — shipped 2026-12-30: 535 stands joined the bus stop at their kerb (minibus
+      and bus places 118 → 561), rule in [`docs/02`](./02-data-sources.md), re-check with `pnpm study:gmb-names`. Left:
+      - **Still apart:** stands named after a different landmark or only a cross street, and those at termini, where
+        the direction of travel says little. 3,570 of 4,795 stands are in no place.
+      - **Not fixable:** `GMB:20001553` is one id for two boarding points at opposite ends of the Belair kerb
+        (65A/65S/67A/67K and 803/804), so no rule can tell a rider which end to walk to.
 - [ ] **Cluster-review tooling (one-off)** — an internal UI to eyeball `Place` groupings on a map and accept/split
       them, to optimise the clustering deliberately. Prioritise by the per-place **`confidence`** score now carried on
       `IndexPlace` (ADR-042 follow-up #3: ~45 low-confidence places, mostly termini/BBIs). Feed any rule tweaks back
@@ -123,6 +96,41 @@ the `DataSource` interface and the UI do not change.
       light up once merge + UX are ready (overlaps "Additional operators" above).
 
 ## Realtime & data quality
+- [x] ✅ **`/v1/nearby` sends a place's `routeCount` but not its route list** — **closed 2026-09-20 by
+      [ADR-194](./08-decision-log.md#adr-194--v1board-the-endpoint-v1nearby-is-meant-to-grow-into)**, at the
+      owner's direction: a **new endpoint** (`/v1/board`) rather than a field on the old one, so existing
+      clients keep their payload byte for byte and retiring `/v1/nearby` once Home ships is deleting a
+      route rather than migrating a shape. `homeView` needed no change — the rule was already *"chips are
+      the lines we know of; `chipsMore` is the honest remainder"*, and the corpus now carries the same
+      place both ways: **6 chips and 0 more with `lines`, 5 and 1 without**.
+      🟢 Building it found a real bug in the first draft: de-duplicating on the **route id** keeps KMB's
+      service-type variants, which are one rider line, so `lines.length` would have exceeded `routeCount`.
+      · Original wording ↓
+- [ ] ~~🟠 `/v1/nearby` sends a place's `routeCount` but not its route list~~ — found by
+      [ADR-192](./08-decision-log.md#adr-192--homeview-the-merge-is-a-ranking-rule-and-catch-it-is-a-band-rather-than-a-number)
+      while building Home's chip strip. A card's strip is *every route at this place, as a badge with no
+      reading*, and a **saved** card can draw it in full because `StopDetail.routes` is the complete list. A
+      **discovery** card cannot: `/v1/nearby` publishes the readings plus a count, so its chips are the lines
+      that happen to have a bus due and `chipsMore` is everything else.
+      What a rider sees: the `+N` badge on a nearby card cannot expand in place the way a saved one's can —
+      it has to open the place. That is a visible inconsistency between two halves of one board, and it is
+      the only thing standing between them being the same card in behaviour as well as in shape.
+      **The edge already has the data**: `routeCount` is counted from the static index per place, so the fix
+      is to send the lines it counted (`operator | routeNo | bound`) rather than only their number. It is a
+      wire change — `CONTRACT_VERSION`, the Zod schema, the emitted OpenAPI, and the shard the worker reads —
+      and it wants weighing against payload size: a 26-route interchange is ~26 short tuples, and
+      `/v1/nearby` returns several places.
+      🟢 **`homeView` needs no change when it lands.** The rule is already *"chips are the lines we know of;
+      `chipsMore` is the honest remainder"*, which is true of both inputs — a better answer just makes the
+      remainder zero.
+- [ ] 🟠 **Nothing catches horizontal overflow, and it shipped on two screens.** `StopCard`'s route row
+      was missing `min-w-0` on its outer flex level, so `truncate` could not shrink it: a 420 px viewport
+      rendered a 566 px row, clipping the destination and pushing the ETA off the right edge on **Nearby
+      and Favourites** ([ADR-166](./08-decision-log.md#adr-166--truncate-cannot-shrink-a-flex-item-and-nothing-was-checking)).
+      Fixed, and every screen re-measured — but *nothing prevents the next one*. jsdom has no layout, so
+      the conformance suites cannot see it; the check that found it is one line
+      (`document.documentElement.scrollWidth > clientWidth`) and needs the CDP harness, which is not in
+      CI. Worth doing as part of any wider "run the real browser in CI" row rather than on its own.
 - [ ] 🟢 **The stop nearest the rider is not marked anywhere.** The third of the three ideas ADR-162
       weighed and the only one it did not build: the rider's fix reaches `RouteMap` for the dart, and
       nothing computes which *stop* is closest. The primitive already exists — `geo#nearestIndex`, built
@@ -189,6 +197,32 @@ Recorded so they're not forgotten — each needs **thinking through / designing*
 (`formatFavoriteRouteKey(stopId, routeId)`); `SaveStar` renders at the **trailing edge** of each route row in
 Place/Stop detail with `hideWhenEmpty`, and the only way to *add* one is the route-schematic action sheet.
 
+- [x] ✅ **Move the favourite indicator onto the route badge itself** — **done 2026-09-20**
+      ([`proposals/08 §0c`](./proposals/08-home-and-a-shared-design-language.md)), and **half-done**. The mark
+      itself is settled and extracted: `apps/web/src/components/SavedFlag.tsx`, the **two-star cut-out** the
+      rail has drawn on a saved stop's node since WP6-6 — *"a slightly larger star filled with whatever the
+      flag stands on, behind the accent one"* — which is exactly what the owner asked for, so this was an
+      extraction rather than a new design. `RouteStopRow` uses it now; the 15 : 11 ratio is the rail's own.
+      🟢 **This row's own open question is answerable by looking now:** `/lab/#gallery` draws the flag on
+      **all four operator liveries in both haloes** (`surface` for a row, `bg` for a chip in a card), so
+      "does it survive the liveries and dark mode at chip size" is a panel rather than a guess.
+      **Landed on `StopCard`'s row rather than as a `RouteChip` prop**, and that is the better shape: the
+      chip stays a chip. A component that grew a positioning context for one caller's decoration would
+      have a second job, so the wrapper and the flag live where the decision does — in the row.
+      🟢 **What the row is flagged *from* is the kernel's, not the renderer's.** `StopCardRow.saved` is
+      stamped by `savedRows`, which is the function that did the intersecting and therefore knows by
+      construction. A renderer working it out would have reached into the preferences store from a
+      presentational component, or rebuilt a favourite key itself — the ad-hoc id parsing
+      `check-no-adhoc-id-parsing` bans.
+      ⚠️ **No conformance run can see it** — `SavedFlag` is `aria-hidden` with no text node, by design, so
+      a projection would otherwise carry a word on one renderer only (ADR-093's bus-token trap).
+      `home-states.test.tsx` asserts it in the DOM instead, counting two stars per flag, and was watched
+      failing with the flag removed.
+      🟡 **Still open:** the row's own accessible name does not yet say "saved" to a screen reader, and
+      **`PlaceRow`'s trailing `SaveStar` is deliberately untouched** — it is the only way to un-save from
+      that screen, and moving the indicator without replacing the control would leave a rider no exit.
+      That second one makes this row and the long-press one below **one piece of work**.
+      · Original wording ↓
 - [ ] **Move the favourite indicator onto the route badge itself** — on the single-line bus row in Stop/Place
       detail ([`app/stop/[id].tsx`](../apps/mobile/app/stop/[id].tsx) `RouteRow` → `RouteChip` +
       [`SaveStar`](../apps/mobile/components/SaveStar.tsx)), the star currently sits at the far right of the row,
@@ -309,17 +343,6 @@ built on approximated data must respect the [honesty principle](./01-vision-and-
       guess: a tap scrolls to the first, and the list is where the rider reads which is which. If the map
       ever becomes interactive (below), the honest treatment is a small fan or a two-row callout rather
       than picking one.
-- [ ] **A dot labelled with a raw operator stop id names something no sign shows** — and it disagrees with
-      the heading beside it. `PlaceDetailView.pins` labels a dot with `poleFlagCode(name, locale) ?? rawId`
-      while the heading prints the operator *and* the code only when there is one, so at Tin Shui Wai Park
-      the Citybus dot reads **`001992`** and its heading reads **`Citybus`**, and a rider matching one to
-      the other does it by elimination. True since ADR-042 shipped the labels; found by writing the
-      property down in WP6-3b ([ADR-087](./08-decision-log.md#adr-087--the-maps-pins-are-content-and-the-dots-label-is-the-headings-own-code)),
-      which now asserts the disagreement in both directions so it cannot be fixed unnoticed. Three
-      options, none taken: drop the fallback and leave such a dot unlabelled (honest, loses the only thing
-      telling two Citybus dots apart); put the raw id in the heading too (consistent, prints an id at
-      size); or label the dot with the **operator's name** where there is no code, which is what the
-      heading already says. The third is probably right and is a one-line change plus corpus rows.
 - [ ] **A dot for a kerb with no rows left scrolls nowhere.** `pins` covers every member pole while
       `groups` covers only the poles that still have rows after `dedupeRoutes`, so a place can draw a dot
       whose tap asks the list for a section that does not exist — and it fails silently. Deliberate as far
@@ -759,7 +782,30 @@ written down.
       empty and recents prose, the FAQ answers, and every skeleton or placeholder that stands in for data.
       The gallery is where they should be surfaced — it lists components today and does not review their
       words.
-- [ ] 🟠 **Header rules, written down and testable — and yes, this belongs in the design system.**
+- [x] ✅ **Header rules, written down and testable — and yes, this belongs in the design system.** — **done
+      2026-09-20** ([ADR-169](./08-decision-log.md#adr-169--the-header-taxonomy-written-down-and-the-half-of-it-a-suite-can-see),
+      `docs/09` §10, `apps/web/src/shell/headers.ts`). **Four kinds, not the three the starting taxonomy
+      guessed** — `root` · `pushed` · `collapsing` · `map`, which is what the eight screens already were; the
+      draft had lumped the pushed screens in with the tab roots. Declared as **data**, exhaustive over the
+      destination set, so a ninth screen's chrome is a decision somebody had to write down.
+      🟢 **Writing it down found something:** scroll ownership is **not** a function of header kind. Search is
+      `pushed` and owns an inner scroller, because its field must not scroll away under a typing thumb and
+      ADR-109 restores that offset against the history key — so `SCROLL_OWNER` is its own declaration
+      (`page` · `inner` · `sheet`). A prose taxonomy would have shipped "pushed screens scroll the page" and
+      been wrong about a shipping screen.
+      ⚠️ **The collapse itself is still unenforced and now says so in its own data** — the two moving kinds
+      carry the word `unenforced`, and a test asserts they still do, so teaching a suite to see a collapse
+      turns that into a red build rather than a silent staleness. Verified by mutation, not just by passing.
+      **Superseded framing, kept:** the original row's taxonomy below is what was argued with; it is right
+      about (1) and (3) and wrong to merge the two pushed cases.
+      🟡 **Still open after ADR-169, and deliberately:** whether the collapse is **scrubbed or two-state**.
+      ADR-169 settles *which* header each screen gets and answers "may a header carry actions" (no); it does
+      not settle how the collapse interpolates, because nothing here can watch one. `apps/web` is two-state.
+      🟠 **One correction to the wording below:** the floating back lens is
+      [ADR-039](./08-decision-log.md#adr-039--one-back-button-everywhere-the-floating-glass-backbutton), not
+      ADR-126 (which is the navigation moment). The mis-citation is left in place per ADR-127's rule about
+      historical prose, and is corrected here rather than edited away.
+      · Original wording ↓
       *"I want us to be a bit more thorough with how we go about things."* Today the rules are scattered
       across ADR-033 (the title morphs into a pill beside the back lens), the `CollapsingHeader` component
       and its two thin wrappers, and ADR-126 (the back control is a floating lens fixed to the top). There
@@ -774,7 +820,11 @@ written down.
       ⚠️ **No suite in this repo can see a collapse** (jsdom has no `IntersectionObserver`), so any rule
       agreed here needs its enforcement designed with it or it is prose.
 - [ ] 🟠 **Does the app need a bottom tab bar? — the owner's brainstorm, and the biggest question on this
-      list.** The proposal to play with: a **more useful default home** that shows better data and *"is
+      list.** ▶ **Taken up 2026-09-09 in [`proposals/08`](./proposals/08-home-and-a-shared-design-language.md)**,
+      which resumes this row now that Route detail exists to be copied from, and answers the merge half of it:
+      *five of the seventeen states the two specs declare are an apology the other screen could have answered*.
+      The owner answered three the same day — **merge, rungs 1–3, Home gets a map** — and two remain open
+      (that doc's §11). Nothing is built. The proposal to play with: a **more useful default home** that shows better data and *"is
       smart enough to know what to prioritise"*; **Settings as a floating top-right button**; **Nearby and
       Favourites merged**; a **bottom-right floating search button**, with **search as an overlay** rather
       than a standalone page. The owner's own caveat, and it is the right one: a tab bar probably still
@@ -875,7 +925,90 @@ written down.
       Worth considering more broadly than this screen: the same sampling is in every corpus that
       carries stops, so **any future rule about distance, order or adjacency inherits the problem.**
 
+## The time axis at a real interchange is thirteen tokens tall (2026-09-21)
+
+- [ ] 🟡 **Decide whether the axis's window should shrink when a place is very busy.** Measured on the
+      shipped build at **Mong Kok Station, Argyle Centre** — five kerbs, 32 routes — at a busy hour:
+      thirteen buses inside the ten-minute window, so the zone is `13 × 44 px` ≈ **570 px tall** and is a
+      second list rather than the headline ADR-187 says it is. Everything in it is correct and nothing is
+      hidden; it is simply long. `proposals/08 §7c` predicted this shape at thirty minutes and the window
+      was set to ten to avoid it — at this place ten is still too many.
+
+      **The option worth costing is an adaptive window**, and it is available precisely because the axis
+      already states its own scope: the caption reads *"next N min"*, so shrinking N to whatever holds a
+      headline's worth of buses is a **re-scoping the screen announces**, not a silent filter — which is
+      what makes it different from capping the tokens, and capping is out (ADR-008). It would be one
+      kernel rule with its own corpus rows, and the constant `AXIS_WINDOW_MIN` becomes a ceiling rather
+      than a fixed value. Against it: a rider at an interchange might want the full ten minutes precisely
+      *because* it is busy, and a window that moves between visits is a window you cannot learn.
+
+      Not decided here because it wants the owner's eye on a real screen, which is how Q5 itself was
+      settled. Until then the constant is one number in `packages/core/src/departures.ts`.
+
 ## Infra / hardening
+- [x] ✅ **Nothing exercises a map's markers or its camera** — **closed 2026-09-21 by ADR-189**, which had
+      to build the harness before it could ship. `pnpm map:shot <url> [out.png] ["<js>"]` drives real
+      headless Chrome over CDP with SwiftShader, so it paints, runs `requestAnimationFrame`, reaches
+      MapLibre's `load`, and can be screenshotted. Writing it found **three** defects that had shipped and
+      that every other harness called green — the licence credit missing from two screens, a map layer
+      computed to nought pixels tall, and screens painting over it. Not part of `pnpm test` and should not
+      be: it needs a browser and a dev server, the same reason `pnpm dev:edge` is not a test.
+
+- [x] ✅ **Back does not restore the camera you left** — **closed 2026-09-21 by ADR-190**, the day after it
+      was filed. Every `moveend` records the camera against react-router's `location.key`; arriving at an
+      entry with one on file restores it, a fresh entry is framed. It fixed a bug on the way in: `moved`
+      was reset per route *pattern*, so panning at one place and tapping through to another arrived with
+      the previous rider's claim still standing and the new place was never framed at all.
+
+- [ ] 🟡 **The camera restore has no harness but a browser** (ADR-190). It needs a live camera, so jsdom
+      cannot see it and neither can a projection; what holds it today is `pnpm map:shot` and a person
+      reading the output. The *pointer* half of the same ADR **is** checked, per screen, against
+      `shell/headers.ts`'s taxonomy — which is the shape to copy if this one ever earns a suite. The
+      honest options are a committed CDP scenario run outside `pnpm test`, or accepting that a camera is
+      one of the things only a browser can answer for. Not urgent; filed so the asymmetry is on the record
+      rather than discovered.
+
+  <details><summary>The row as it was filed, kept because the diagnosis is the reason the harness looks
+  the way it does</summary>
+
+  **Nothing exercises a map's markers or its camera** — noticed while
+      walking Home in a browser after ADR-183. The two environments available both fail for the same
+      reason at different points: **jsdom** has no WebGL, so `MapView` catches `GPUInitializationError`
+      and `onReady` never fires; the **driven Chrome tab is `hidden`**, so it gets no `requestAnimationFrame`,
+      MapLibre never draws a frame, and `load` — which is what `onReady` hangs off — never fires either.
+      Verified rather than assumed: the canvas exists at 750 × 1334 and `document.hidden` is `true`.
+      So every effect gated on the live map instance is unrun in CI *and* unrun in a driven browser:
+      `PlacesMap`'s place markers and its `fitBounds`, `RouteMap`'s stop markers, the route line, the
+      chevrons, the rider mark and the accuracy circle. That is a lot of behaviour with the same blind
+      spot, and `RouteMap`'s own comments record two camera bugs that shipped through it.
+      **The fix is the one this repo's memory already names: drive headless Chrome over CDP**, where the
+      page is visible and rAF runs. It is a new harness rather than a new test file, which is why it is
+      filed rather than squeezed in — but it would have caught both of the camera bugs, and it is the
+      only way `fitBounds` ever gets an assertion.
+
+  </details>
+- [ ] 🟡 **Sweep for named-but-missing test files whenever a suite is deleted** —
+      [ADR-185](./08-decision-log.md#adr-185--a-citation-is-not-a-gate-shell-paritytestts-outlived-itself-in-eight-comments).
+      `shell-parity.test.ts` was cited in eight live comments, in the present tense, for a month after it
+      was deleted with `apps/mobile` — and one of those citations was standing in for the only guard on
+      `partialize`, whose failure mode is **erasing a rider's saved list**. The sweep is two commands:
+
+      ```sh
+      grep -rhoE '[a-zA-Z0-9-]+\.test\.(tsx|ts|mjs)' apps packages docs --exclude-dir=node_modules | sort -u > /tmp/claimed
+      find apps packages -name '*.test.*' -not -path '*/node_modules/*' -exec basename {} \; | sort -u > /tmp/actual
+      comm -23 /tmp/claimed /tmp/actual
+      ```
+
+      Today it returns nine more, all `apps/mobile`-era and all genuinely historical (`live-clock`,
+      `stoprow-projection`, `seam-substitution`, …) — those stay, per CLAUDE.md's rule about historical
+      prose. **What has to be checked is whether any of them is written as live enforcement**, which is
+      the distinction the sweep cannot make and a reader can.
+      · Worth considering as a gate rather than a chore: a `check-*.mjs` that fails when a comment names a
+      `*.test.*` that does not exist would have caught this the day `apps/mobile` went. The reason it is
+      filed rather than built is that the historical citations are legitimate, so the gate needs a way to
+      say *"this one is about the past"* — probably the past tense itself, which is not something a script
+      should be asked to judge. An allowlist with a reason per entry is the honest shape.
+
 - [ ] 🟡 **Wire the `age` header into the route watch's not-advanced retry** ([ADR-135](./08-decision-log.md#adr-135--the-live-path-hardened-against-the-networks-own-failure-modes-wp6-8b)
       decision 7). `nextRouteRoundMs` has an arm that answers `ttl − age` when a round was handed a stale
       CDN copy — the one question the `age` header genuinely answers — and **no production caller can reach
