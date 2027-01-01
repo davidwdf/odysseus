@@ -125,8 +125,8 @@ navigation, and each screen lays a sheet over it (`Sheet.kt`): full, half, or lo
   does one KMB pole in eight: those get a plain pin in the company's colour. The pole whose buses are at the top of the
   list is larger on the map.
 - The list scrolls at half height, beside its map. Dragging or tapping the handle lifts the sheet.
-- A stop's header has the place on one line and its street on the next (`stop-name#splitStopName`). "Directions" opens the
-  way there on foot in the phone's maps app.
+- A stop's header has the place on one line and its street on the next (`stop-name#splitStopName`), after
+  a KMB stop sign (`ic_stop`). "Directions" opens the way there on foot in the phone's maps app.
 - The rider is a blue arrow, over everything else on the map, pointing the way they face, or a dot where the phone cannot
   tell. `MapFoot` draws it.
 - Pins that would overlap are spread apart, each with a line to its true spot.

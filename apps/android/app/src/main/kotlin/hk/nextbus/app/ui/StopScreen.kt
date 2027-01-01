@@ -97,6 +97,7 @@ fun StopScreen(
     val context = LocalContext.current
     UnderHeader({
         FloatingHeader(onBack, null) {
+            Glyph(R.drawable.ic_stop, colorScheme.primary, 24.dp)
             // Above several poles, the code of one would be wrong for the rest.
             if (view != null) StopTitle(if (view.grouped) view.name.copy(code = null) else view.name)
         }
