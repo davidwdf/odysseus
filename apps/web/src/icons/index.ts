@@ -60,13 +60,13 @@ import { createLucideIcon } from 'lucide-react'
  */
 export const JoyYouCard = createLucideIcon('JoyYouCard', [
   ['rect', { width: '20', height: '14', x: '2', y: '5', rx: '2', key: 'card' }],
-  // A symmetric heart on the card's centre: tip at (12, 14.6), lobes struck as two arcs, shoulders at
-  // (8.5, 10.5) and (15.5, 10.5). Its visual centre is 12.05 against the card's 12, which is the half-
-  // pixel low that stops a heart looking like it is floating.
+  // Filled, because an outline this small closes up into a blob.
   [
     'path',
     {
-      d: 'M12 14.6c-1.9-1.4-3.5-2.6-3.5-4.1a1.9 1.9 0 0 1 3.5-1 1.9 1.9 0 0 1 3.5 1c0 1.5-1.6 2.7-3.5 4.1Z',
+      d: 'M12 15.7c-2.5-1.8-4.4-3.3-4.4-5.2a2.3 2.3 0 0 1 4.4-1 2.3 2.3 0 0 1 4.4 1c0 1.9-1.9 3.4-4.4 5.2Z',
+      fill: 'currentColor',
+      strokeWidth: '1',
       key: 'heart',
     },
   ],

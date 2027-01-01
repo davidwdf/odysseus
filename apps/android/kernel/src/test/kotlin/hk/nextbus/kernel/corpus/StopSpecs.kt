@@ -86,7 +86,7 @@ private val SIDES = listOf(
     "North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest",
 )
 
-private val SERVICE_LABELS = ServiceLabels(
+internal val SERVICE_LABELS = ServiceLabels(
     nights = "Nights only",
     days = {
         when (it) {

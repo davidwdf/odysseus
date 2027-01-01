@@ -150,6 +150,7 @@ val etaSpec = spec("eta") {
     group("joyYouEligible") { a: JoyYouArgs -> joyYouEligible(a.routeNo) }
     group("formatJourney") { a: JourneyArgs -> formatJourney(a.min, a.locale) }
     group("formatHeadway") { a: HeadwayArgs -> formatHeadway(a.headway, a.locale) }
+    group("formatInterval") { a: HeadwayArgs -> formatInterval(a.headway, a.locale) }
     group("formatFrequency") { a: FrequencyArgs ->
         formatFrequency(a.service?.headway, a.service?.hours, a.locale)
     }

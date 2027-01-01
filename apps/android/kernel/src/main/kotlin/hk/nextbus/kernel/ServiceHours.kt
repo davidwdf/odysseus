@@ -23,18 +23,20 @@ private const val JOURNEY_MIN = 90.0
  * When a line that is not running now next sets off, in epoch milliseconds. Null when it is running, or
  * when we cannot say. Pass every variant the row stands for: one that is running is enough.
  */
-fun nextServiceStart(
-    services: List<RouteServiceSummary?>,
-    now: Long,
-    holidays: List<String> = emptyList(),
-): Long? {
+fun nextServiceStart(services: List<RouteServiceSummary?>, now: Long, holidays: List<String> = emptyList()): Long? =
+    nextStart(services.map { it?.runs to it?.journeyMin }, now, holidays)
+
+internal fun nextServiceStart(runs: List<ServiceRun>?, journeyMin: Double?, now: Long, holidays: List<String>): Long? =
+    nextStart(listOf(runs to journeyMin), now, holidays)
+
+private fun nextStart(services: List<Pair<List<ServiceRun>?, Double?>>, now: Long, holidays: List<String>): Long? {
     val local = Instant.ofEpochMilli(now).atOffset(HONG_KONG)
     val today = local.toLocalDate()
     val minute = local.hour * 60 + local.minute
     val starts = mutableListOf<Int>()
-    for (service in services) {
-        val runs = service?.runs ?: return null
-        val journey = service.journeyMin?.takeIf { it > 0 } ?: JOURNEY_MIN
+    for ((timetable, journeyMin) in services) {
+        val runs = timetable ?: return null
+        val journey = journeyMin?.takeIf { it > 0 } ?: JOURNEY_MIN
         for (run in runs) {
             // From yesterday, whose last bus may still be out.
             for (offset in -1..LOOK_AHEAD_DAYS) {
@@ -52,9 +54,12 @@ fun nextServiceStart(
     return today.atStartOfDay(HONG_KONG).toInstant().toEpochMilli() + next * 60_000L
 }
 
-/** A public holiday runs to the Sunday timetable. */
+/** Whose timetable a day runs to, Sunday being 0: a public holiday runs to the Sunday one. */
+internal fun timetableDay(day: LocalDate, holidays: List<String>) =
+    if (day.toString() in holidays) 0 else day.dayOfWeek.value % 7
+
 private fun ServiceRun.runsOn(day: LocalDate, holidays: List<String>): Boolean =
-    days[if (day.toString() in holidays) 0 else day.dayOfWeek.value % 7] == '1'
+    days[timetableDay(day, holidays)] == '1'
 
 /**
  * What sets a line apart from one that runs all day, every day: it only sets off at [night], or only on

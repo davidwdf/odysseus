@@ -73,7 +73,7 @@ before anything is deployed. The browser app keeps the Worker.
 
 ## A watched stop
 
-"Watch this stop" on the route screen keeps one route at one stop in a notification: a Live Update with a status bar
+"Watch", at a stop on the route page, keeps one route at one stop in a notification: a Live Update with a status bar
 chip on Android 16 and later, an ordinary ongoing notification before that. `Watch.kt` holds what is watched and
 `WatchService.kt` is the foreground service that asks and draws; what it says is the kernel's `watchView`.
 
@@ -125,29 +125,48 @@ navigation, and each screen lays a sheet over it (`Sheet.kt`): full, half, or lo
   does one KMB pole in eight: those get a plain pin in the company's colour. The pole whose buses are at the top of the
   list is larger on the map.
 - The list scrolls at half height, beside its map. Dragging or tapping the handle lifts the sheet.
+- A stop's header has the place on one line and its street on the next (`stop-name#splitStopName`), after
+  a KMB stop sign (`ic_stop`). "Directions" opens the way there on foot in the phone's maps app.
+- The rider is a blue arrow, over everything else on the map, pointing the way they face, or a dot where the phone cannot
+  tell. `MapFoot` draws it.
 - Pins that would overlap are spread apart, each with a line to its true spot.
-- The star saves a route at a stop; hashtags sort what is saved (ADR-197). Hold a saved route on Home to tag it.
+- The star saves a route at a stop; hashtags sort what is saved (ADR-197). Hold a saved route on Home, or its star on the
+  route page, to tag it.
 
 ## The route page is one drawing
 
-The header says only where the bus goes, as the bus does. Search results give both ends, with the channel's terminus
-squares (`Journey.kt`).
+The header says only where the bus goes, as the bus does. So do search results, with a small "from" line only where two
+routes have the same number to the same place. A loop has a turning arrow and "via" where it turns back (`loopVia`).
 
 The channel down the list and the line on the map are the same thing, `RouteLine.kt`, laid out two ways. `RouteShape`
 cuts the road at the stops, so a place on it is told in stops: 3.5 is halfway from the fourth to the fifth.
 
 - In the list a bus moves down the channel, and takes the stop's shape when it is there.
-- On the map it fills the whole stretch between two stops, because that is all we know of where it is.
+- On the map it fills the whole stretch between two stops, because that is all we know of where it is. It glides along the
+  road only when a reading says it has moved on. In between, a chevron runs ahead of it to show which way it is going.
+- At half height, with the map in sight, the list has a slim copy of the map's line in place of the channel.
 - A double-decker stands for every bus: the data does not say which are. A minibus has its own drawing.
+- A stop's number stands beside the line on the map, on the left of a bus going past, which is the side to wait on. So the
+  two directions of a circular route keep apart. A bus at a stop pulls in over its number.
 - A favourite wears a star on its stop's number, in the list and on the map, and on its route's chip on a stop's page.
 
 Dragging the sheet down unrolls the line, as far as the finger goes. The map opens on the whole route, then closes in on
 the rider's stop. A name too long for the
 header slides to its end and back once; a tap shows it again (`Marquee.kt`).
 
-**What floats:** over the map, the header comes apart into pieces and the rider's stop sits in a card at the foot. In
-the list that card appears only while the rider's own stop is off the screen, at the edge it went off. On the home
+**What floats:** over the map, the header comes apart into pieces and the stop that is picked out sits in a card at the foot. In
+the list that card appears only while that stop is off the screen, at the edge it went off. On the home
 page the search button floats, within a thumb's reach.
+
+**One stop is picked out**, at first the one the rider came from. A tap on a stop, in the list or on the map, picks it
+instead: its row opens with larger times, the fare, a star and a bell, and the map moves to it. A second tap opens a sheet
+with everything for that stop: times, fares, hashtags, and buttons to save, watch and open its page (`StopSheet`).
+The stop nearest the rider has a small copy of their arrow on its number in the list (`nearestStop`).
+
+The fare opens a sheet with the price from the picked stop in large type, then one row per price along the route.
+Frequency and hours share one pill, which opens the timetable: the interval now, or else when it next sets off, then first
+bus to last on one line. Today keeps the colour of the hours under way while another day is read. A public holiday runs
+to the Sunday timetable. Both are `route-detail#routeFactSheet`.
 
 ## Colours
 

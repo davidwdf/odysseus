@@ -1,5 +1,6 @@
 package hk.nextbus.app.ui
 
+import androidx.compose.ui.geometry.Offset
 import hk.nextbus.kernel.LatLng
 import hk.nextbus.kernel.PathPoint
 import hk.nextbus.kernel.latToWorldY
@@ -40,6 +41,25 @@ class RouteShape(val legs: List<Leg>) {
     fun point(u: Float): Pair<Double, Double> {
         val i = floor(u).toInt().coerceIn(0, legs.lastIndex)
         return legs[i].point(u - i)
+    }
+
+    /** Which way is the kerb at each stop, as a step of length 1 on the screen: on the left of a bus going past. */
+    val kerbs: List<Offset> = List(legs.size + 1) { i ->
+        // From a little before the stop to a little after, so a bend at the stop itself does not decide it.
+        fun near(leg: Int, back: Boolean): Pair<Double, Double> {
+            val share = if (legs[leg].length == 0.0) 0.0 else minOf(20 * METRE / legs[leg].length, 0.5)
+            return legs[leg].point((if (back) 1 - share else share).toFloat())
+        }
+        val here = point(i.toFloat())
+        val from = if (i > 0) near(i - 1, back = true) else here
+        val to = if (i < legs.size) near(i, back = false) else here
+        fun left(a: Pair<Double, Double>, b: Pair<Double, Double>): Offset? {
+            val (dx, dy) = b.first - a.first to b.second - a.second
+            val far = hypot(dx, dy)
+            return if (far < METRE) null else Offset((dy / far).toFloat(), (-dx / far).toFloat())
+        }
+        // Where the road turns back on itself, the way in says more than the turn.
+        left(from, to) ?: left(from, here) ?: left(here, to) ?: Offset.Zero
     }
 
     /** What is usual between two stops, as a fraction of the Mercator square. */

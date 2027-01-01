@@ -10,7 +10,7 @@ import { SheetScroll } from './sheet/SheetScroll'
  * `apps/mobile/components/RouteFactSheets.tsx`, and a pure projection of `routeFactSheet`.
  *
  * The **content** is the kernel's: the fare stages and where you board for each, the concession estimates
- * with the `~` that marks them as estimates, the band headways, the per-day-type hours, the whole-route
+ * with a `~` on the estimated ones, each day's timetable, the whole-route
  * figures and which of them are guesses (WP6-6c). What is this file's is the four glyph tables — *which
  * concept each glyph denotes* is identity and *the set* is idiom (ADR-075) — and the container.
  *
@@ -52,10 +52,8 @@ export function RouteFactSheet({
       <SheetScroll className="max-h-[62vh] overflow-y-auto px-3 pt-1 pb-4">
         {sheet.kind === 'fare' ? (
           <FareBody sheet={sheet} locale={locale} />
-        ) : sheet.kind === 'freq' ? (
-          <FreqBody sheet={sheet} locale={locale} />
-        ) : sheet.kind === 'hours' ? (
-          <HoursBody sheet={sheet} locale={locale} />
+        ) : sheet.kind === 'times' ? (
+          <TimesBody sheet={sheet} locale={locale} />
         ) : (
           <OverviewBody sheet={sheet} locale={locale} />
         )}
@@ -67,8 +65,7 @@ export function RouteFactSheet({
 /** Each sheet's heading. Static chrome, so it is a catalogue read rather than an injected label. */
 const TITLE = {
   fare: 'fareTitle',
-  freq: 'freqTitle',
-  hours: 'hoursTitle',
+  times: 'timetableTitle',
   stops: 'overviewTitle',
 } as const
 
@@ -166,9 +163,7 @@ function FareBody({
               </div>
               <div className="mt-0.5 flex items-baseline justify-between gap-2">
                 <span className="min-w-0 flex-1 text-caption text-muted">{stage.boardingStop}</span>
-                <span className="shrink-0 text-caption text-subtle tabular-nums">
-                  {stage.covers}
-                </span>
+                <span className="shrink-0 text-caption text-subtle tabular-nums">{stage.span}</span>
               </div>
             </div>
           </div>
@@ -189,95 +184,101 @@ function FareBody({
                 <div className="min-w-0 flex-1">
                   <p className="m-0 text-body text-text">{t(locale, CONCESSION_LABEL[klass])}</p>
                   <p className="m-0 text-caption text-subtle">
-                    {t(locale, CONCESSION_NOTE[klass])}
+                    {t(
+                      locale,
+                      klass === 'child' && sheet.estimates
+                        ? 'fareChildAbout'
+                        : klass === 'elderly' && sheet.notCovered
+                          ? 'fareNoJoyYou'
+                          : CONCESSION_NOTE[klass],
+                    )}
                   </p>
                 </div>
               </div>
             )
           })}
-          <p className="m-0 text-caption text-subtle">{t(locale, 'concessionsNote')}</p>
         </div>
       ) : null}
+      {sheet.free ? <p className="m-0 text-caption text-subtle">{t(locale, 'fareFree')}</p> : null}
     </div>
   )
 }
 
-function FreqBody({
+function TimesBody({
   sheet,
   locale,
 }: {
-  sheet: Extract<RouteFactSheetView, { kind: 'freq' }>
+  sheet: Extract<RouteFactSheetView, { kind: 'times' }>
   locale: Locale
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="m-0 text-caption text-subtle">{t(locale, 'freqNote')}</p>
+      <p className="m-0 text-caption text-subtle">{t(locale, 'timetableNote')}</p>
+      {sheet.next ? (
+        <p className="m-0 text-body text-text tabular-nums">
+          {`${t(locale, 'notRunningNow')} · ${sheet.next}`}
+        </p>
+      ) : null}
       {sheet.days.map((day) => (
         <div key={day.day} className="flex flex-col gap-1.5">
           <p className="m-0 flex items-center gap-2 text-label text-text">
             <span className={day.today ? 'font-semibold' : undefined}>{day.day}</span>
             {day.today ? <NowTag label={t(locale, 'today')} /> : null}
           </p>
+          <TimeRow start={day.first} end={t(locale, day.last ? 'firstBus' : 'onlyBus')} />
           {day.bands.map((band) => (
-            <div
+            <TimeRow
               key={band.hours}
-              className={`flex items-baseline justify-between gap-3 py-0.5 ${
-                band.now ? '-mx-2 rounded-md bg-surface-2 px-2 py-1' : ''
-              }`}
-            >
-              <span
-                className={`flex items-center gap-2 text-caption tabular-nums ${
-                  band.now ? 'text-text' : 'text-muted'
-                }`}
-              >
-                {band.hours}
-                {band.now ? <NowTag label={t(locale, 'now')} /> : null}
-              </span>
-              {band.headway ? (
-                <span
-                  className={`text-caption text-text tabular-nums ${band.now ? 'font-semibold' : ''}`}
-                >
-                  {band.headway}
-                </span>
-              ) : null}
-            </div>
+              start={band.hours}
+              end={band.headway}
+              {...(band.now ? { now: t(locale, 'now') } : {})}
+            />
           ))}
+          {day.last ? <TimeRow start={day.last} end={t(locale, 'lastBus')} /> : null}
         </div>
       ))}
-      {sheet.headway ? (
-        <p className="m-0 text-body text-text tabular-nums">{sheet.headway}</p>
-      ) : null}
+      {sheet.days.length === 0
+        ? [sheet.headway, sheet.span].map((line) =>
+            line ? (
+              <p key={line} className="m-0 text-body text-text tabular-nums">
+                {line}
+              </p>
+            ) : null,
+          )
+        : null}
     </div>
   )
 }
 
-function HoursBody({
-  sheet,
-  locale,
+function TimeRow({
+  start,
+  end,
+  now,
 }: {
-  sheet: Extract<RouteFactSheetView, { kind: 'hours' }>
-  locale: Locale
+  start: string
+  end: string | undefined
+  /** The word that marks the band that is running. */
+  now?: string
 }) {
   return (
-    <div className="flex flex-col gap-3">
-      {sheet.days.map((day) => (
-        <div
-          key={day.day}
-          className={`flex items-center justify-between gap-3 ${
-            day.today ? '-mx-2 rounded-md bg-surface-2 px-2 py-1' : ''
-          }`}
+    <div
+      className={`flex items-baseline justify-between gap-3 py-0.5 ${
+        now ? '-mx-2 rounded-md bg-surface-2 px-2 py-1' : ''
+      }`}
+    >
+      <span
+        className={`flex items-center gap-2 text-caption tabular-nums ${now ? 'text-text' : 'text-muted'}`}
+      >
+        {start}
+        {now ? <NowTag label={now} /> : null}
+      </span>
+      {end ? (
+        <span
+          className={`shrink-0 text-caption text-text tabular-nums ${now ? 'font-semibold' : ''}`}
         >
-          <span className="flex items-center gap-2 text-body text-text">
-            <span className={day.today ? 'font-semibold' : undefined}>{day.day}</span>
-            {day.today ? <NowTag label={t(locale, 'today')} /> : null}
-          </span>
-          <span className="flex gap-5">
-            <LabelledTime label={t(locale, 'firstBus')} time={day.first} />
-            <LabelledTime label={t(locale, 'lastBus')} time={day.last} />
-          </span>
-        </div>
-      ))}
-      {sheet.span ? <p className="m-0 text-body text-text tabular-nums">{sheet.span}</p> : null}
+          {end}
+        </span>
+      ) : null}
     </div>
   )
 }
@@ -297,16 +298,6 @@ function NowTag({ label }: { label: string }) {
   return (
     <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-contrast uppercase tracking-wide">
       {label}
-    </span>
-  )
-}
-
-/** A small stacked label + 24h time (e.g. "First / 05:35"). */
-function LabelledTime({ label, time }: { label: string; time: string }) {
-  return (
-    <span className="flex flex-col items-end">
-      <span className="text-caption text-subtle">{label}</span>
-      <span className="text-body text-text tabular-nums">{time}</span>
     </span>
   )
 }

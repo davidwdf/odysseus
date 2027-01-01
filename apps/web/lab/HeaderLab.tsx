@@ -49,8 +49,7 @@ export function HeaderLab() {
         ? 'Jordan (Kwun Chung Street)'
         : 'Jordan',
     circular,
-    label: 'Yuen Long → Jordan',
-    collapsedLabel: '→ Jordan',
+    label: 'Yuen Long – Jordan',
     ...(circular ? {} : { reverseId: 'kmb+68X+2' }),
   }
 

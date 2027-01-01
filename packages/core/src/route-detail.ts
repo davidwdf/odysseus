@@ -12,6 +12,7 @@ import {
   formatFareRange,
   formatFrequency,
   formatHeadway,
+  formatInterval,
   formatJourney,
   formatServiceHours,
   formatServiceTime,
@@ -23,8 +24,15 @@ import { formatDistance, routeDistanceM } from './geo'
 import { formatFavoriteRouteKey } from './ids'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
 import { type BusMarker, inferBusMarkers } from './route-position'
+import {
+  NAMED_DAYS,
+  nextServiceStart,
+  type ServiceLabels,
+  serviceStartText,
+  timetableDay,
+} from './service-hours'
 import { displayName, type StopCardName } from './stop-card'
-import { isCircular, splitStopCode, stripCircular, titleCaseName } from './stop-name'
+import { loopVia, splitStopCode, titleCaseName } from './stop-name'
 import type {
   Eta,
   EtaReport,
@@ -35,7 +43,6 @@ import type {
   ResolvedClientPolicy,
   RouteDetail,
   RouteServiceInfo,
-  ServiceDayType,
 } from './types'
 
 // The rules the route-detail screen used to hold inline. They are judgements about what a rider is
@@ -148,10 +155,6 @@ function cleanStopName(name: string): string {
  * itself, HK-style ("TAI KOK TSUI (CIRCULAR)" / "大角咀(循環線)"), so we detect it there and hand
  * back the turnaround place for a "Circular via …" line instead (ADR-046).
  *
- * The marker is read from the **English** name whatever the display locale, because it is the one
- * field the three feeds spell consistently. That is a real exposure, not a tidy assumption: upstream
- * ships GMB circulars with a blank `en`, and the corpus pins what the rider then sees.
- *
  * @spec route-detail#routeTerminusNames
  */
 export function routeTerminusNames(
@@ -164,14 +167,8 @@ export function routeTerminusNames(
     return stop ? cleanStopName(stop[locale]) : ''
   }
   const origin = named(route?.origin, stopNames[0])
-  if (route && isCircular(route.destination.en))
-    return {
-      origin,
-      destination: {
-        kind: 'circular',
-        via: titleCaseName(stripCircular(route.destination[locale])),
-      },
-    }
+  const via = route && loopVia(route.destination, locale)
+  if (via !== undefined) return { origin, destination: { kind: 'circular', via } }
   const name = named(route?.destination, stopNames[stopNames.length - 1])
   return { origin, destination: { kind: 'terminus', name } }
 }
@@ -211,13 +208,15 @@ export function routeTerminusNames(
 // the word) — the same shape `PlaceDetailLabels` uses.
 
 /** Which static fact a pill carries. `stops` is a navigation affordance, never a sheet (ADR-044). */
-export type RouteFactKey = 'fare' | 'freq' | 'hours' | 'stops'
+export type RouteFactKey = 'fare' | 'times' | 'stops'
 
 /** One pill in the static-facts strip: the fact it names, its value, and an optional qualifier. */
 export interface RouteFact {
   key: RouteFactKey
-  /** Ready to print — "$13.4 → $6.9", "every 10 – 25 min", "05:30 – 00:15", "24 stops". */
+  /** Ready to print — "$13.4 → $6.9", "10 – 25 min · 05:30 – 00:15", "24 stops". */
   value: string
+  /** The value in full, for a screen reader, where it is shortened: "every 10 – 25 min · 05:30 – 00:15". */
+  spoken?: string
   /** The holiday fare, where upstream publishes a different one. Never a second pill. */
   note?: string
 }
@@ -333,14 +332,7 @@ export type RailBus =
       label: string
     }
 
-/**
- * What the collapsing header announces, at both of its sizes.
- *
- * Both label strings are composed **here** rather than in the header component, and the reason is the
- * one this repo keeps re-learning: a `→` between two names is a composition, and the RN header held two
- * of them (`${origin} → ${destination}` at rest, `→ ${destination}` collapsed) with a circular branch
- * over each. A second renderer would have arrived at four plausible variants of two strings.
- */
+/** What the header shows, and the journey said on one line. */
 export interface RouteJourneyHeader {
   operator: OperatorId
   routeNo: string
@@ -350,10 +342,8 @@ export interface RouteJourneyHeader {
   destination: string
   /** A loop: no second terminus to name, and no direction toggle (ADR-046). */
   circular: boolean
-  /** What the header reads at rest. */
+  /** The whole journey on one line, for a page title or a screen reader. */
   label: string
-  /** …and once collapsed, where one line fits. */
-  collapsedLabel: string
   /**
    * **The sequence numbers of the two ends** — the figures the schematic prints in its first and last
    * node, so a header that draws those two nodes draws the same numerals the list does.
@@ -590,7 +580,9 @@ export interface RouteDetailLabels {
   stopCount: (n: number) => string
   /** The qualifier on a holiday fare, e.g. "hol". */
   holiday: string
-  /** The whole circular-destination line, given the turnaround place. */
+  /** "via Ravana Garden": where a loop goes, beside an icon that says it is one. */
+  via: (place: string) => string
+  /** The same for a screen reader, which has no icon. */
   circularVia: (place: string) => string
   /**
    * What a bus token is called, given the stop it is heading to.
@@ -652,7 +644,7 @@ export function routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): 
   // flag and the sentence are read from one discriminant.
   const far = ends.destination
   const circular = far.kind === 'circular'
-  const destination = far.kind === 'circular' ? labels.circularVia(far.via) : far.name
+  const destination = far.kind === 'circular' ? labels.via(far.via) : far.name
 
   // The anchor, and the flip that drops it. `-1` for "no anchor" is the value the reveal's second beat
   // already tests against, kept rather than an `undefined` a renderer would have to remember to check.
@@ -727,9 +719,9 @@ export function routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): 
       destination,
       circular,
       // A loop's far end is already a sentence about the whole journey ("Circular via Tai Kok Tsui"), so
-      // pointing an arrow at it would read as travelling *to* the loop rather than around it.
-      label: circular ? destination : `${ends.origin} ${JOURNEY_ARROW} ${destination}`,
-      collapsedLabel: circular ? destination : `${JOURNEY_ARROW} ${destination}`,
+      // naming the origin before it would read as travelling *to* the loop rather than around it.
+      label:
+        far.kind === 'circular' ? labels.circularVia(far.via) : `${ends.origin} – ${destination}`,
       // The rows' own numerals, taken from the rows rather than counted here — `rows` is already the
       // stop list this view hands over, and its `seq` is the wire's.
       ...(firstRow === undefined ? {} : { originSeq: firstRow.seq }),
@@ -750,15 +742,6 @@ export function routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): 
     liveArrivals: detail.liveArrivals ?? 'answered',
   }
 }
-
-/**
- * The glyph between two ends of a journey.
- *
- * A direction marker rather than a word, so it is not in the catalogue — the same literal `StopRow` and
- * Search's route rows use. It is a constant here because both header labels contain it and the two must
- * agree: the collapsed label is the resting one with its origin removed, and nothing else.
- */
-const JOURNEY_ARROW = '→'
 
 /**
  * A marker, placed and named.
@@ -788,9 +771,8 @@ function railBus(marker: BusMarker, name: string, labels: RouteDetailLabels): Ra
  * Three decisions that were inside `RouteMeta.tsx`, where a second renderer would have had to find them:
  *
  *  · **the fare falls back from the sectional span to the origin's full fare.** A route whose stops carry
- *    no per-stop fares still has one number worth printing, and the span is framed dearest → cheapest
- *    because boarding later costs less — `formatFareRange`'s own rule. `wholeRouteStage` is the other half
- *    of this decision and reads the same field: whatever this pill falls back to, the sheet behind it opens
+ *    no per-stop fares still has one number worth printing, so it stands in for the
+ *    range. `wholeRouteStage` is the other half of this decision and reads the same field: whatever this pill falls back to, the sheet behind it opens
  *    with, or the rider taps a fare and is shown nothing;
  *  · **the holiday fare is a note on the fare pill, never a pill of its own**, and only where upstream
  *    published a different one;
@@ -807,9 +789,9 @@ function routeFacts(
   labels: RouteDetailLabels,
 ): RouteFact[] {
   if (service === undefined) return []
-  const span = fareRange(stops.map((s) => s.fare))
-  const fare = span
-    ? formatFareRange(span)
+  const fares = fareRange(stops.map((s) => s.fare))
+  const fare = fares
+    ? formatFareRange(fares)
     : service.fareFull
       ? formatFare(service.fareFull)
       : undefined
@@ -823,16 +805,19 @@ function routeFacts(
         : { note: `${formatFare(service.fareFullHoliday)} ${labels.holiday}` }),
     })
   }
-  const frequency = formatFrequency(service, locale)
-  if (frequency !== undefined) facts.push({ key: 'freq', value: frequency })
-  if (service.hours !== undefined) {
-    const { start, end } = service.hours
-    const once = service.headway === undefined && start === end
-    facts.push({
-      key: 'hours',
-      value: once ? formatServiceTime(start) : formatServiceHours(service.hours),
-    })
-  }
+  const { headway, hours } = service
+  const span =
+    hours &&
+    (headway === undefined && hours.start === hours.end
+      ? formatServiceTime(hours.start)
+      : formatServiceHours(hours))
+  // One pill, because they open one sheet.
+  const times = (often: string | undefined) =>
+    [often, span].filter((part) => part !== undefined).join(DAY_SEPARATOR)
+  const full = times(formatFrequency(service, locale))
+  if (headway) {
+    facts.push({ key: 'times', value: times(formatInterval(headway, locale)), spoken: full })
+  } else if (full !== '') facts.push({ key: 'times', value: full })
   // A route with **no stops** gets no count pill rather than a "0 stops" one, which is the RN strip's
   // behaviour (`if (stopCount)`) preserved: zero stops is a broken payload, and printing it as a fact
   // states a route length we do not believe.
@@ -851,7 +836,7 @@ function routeFacts(
 // fare timeline opens with when the per-stop fares are unreadable, which until then was nothing at all —
 // see `wholeRouteStage`.
 
-/** Which pill opened a sheet. The same four keys the strip carries, so a renderer switches once. */
+/** Which pill opened a sheet. The same three keys the strip carries, so a renderer switches once. */
 export type RouteFactSheetKind = RouteFactKey
 
 /** Which passenger class a concession figure is for. **A name, not a word** (ADR-054). */
@@ -860,20 +845,16 @@ export type ConcessionClass = 'child' | 'elderly'
 /** Which whole-route figure a stat row states. A name, so the caller picks both word and glyph. */
 export type RouteStatKind = 'stops' | 'journey' | 'distance'
 
-/** One concession figure on a fare stage — an estimate, and printed as one. */
+/** One concession figure on a fare stage. */
 export interface ConcessionFigure {
   class: ConcessionClass
-  /**
-   * The figure, `~` and `$` included.
-   *
-   * **The tilde is part of the content, not a decoration a renderer adds.** These are policy-derived
-   * estimates rather than route data (ADR-044), and ADR-008 forbids presenting an estimate as a reading —
-   * so the mark that says so is composed here, where it cannot be dropped by one renderer.
-   */
+  /** `$` included, a leading `~` where the operator's own rule is not known to us, and a dash for `notCovered`. */
   fare: string
+  /** Which rule the figure follows, so a renderer can say it beside the figure. */
+  rule: 'half' | 'aboutHalf' | 'atMostTwo' | 'fifth' | 'notCovered'
 }
 
-/** One step of the sectional fare, dearest first. */
+/** One step of the sectional fare, in the order the stops come. */
 export interface FareStageRow {
   /**
    * The stops this price covers, 1-based and inclusive. `fromSeq` is also the row's identity.
@@ -889,10 +870,12 @@ export interface FareStageRow {
   fare: string
   /** Where a rider boards to pay it — the stop's display name, the same one the schematic shows. */
   boardingStop: string
-  /** How far the price carries them, e.g. "12 stops" — the caller's plural rule, the kernel's count. */
-  covers: string
-  /** The estimates for this price. **Empty where the fare cannot be parsed**, never zeroed. */
+  /** The stops it covers, e.g. "Stops 2 – 6", in the caller's words. */
+  span: string
+  /** **Empty where the fare cannot be parsed, or is nothing at all.** */
   concessions: ConcessionFigure[]
+  /** Present where the rider boards, absent elsewhere. */
+  here?: true
 }
 
 /** One whole-route figure behind the stop-count pill. */
@@ -916,43 +899,38 @@ export interface RouteStatRow {
   estimate: boolean
 }
 
-/**
- * **Where Hong Kong is in its week**, from an epoch instant: the day of the week Sunday-first, and the
- * minutes since local midnight.
- *
- * ## The fixed offset is a fact about the place, not a shortcut
- *
- * Hong Kong has observed **UTC+8 with no daylight saving since 1979**, which is why this repo's ISO
- * strings carry a hard `+08:00` (`eta.ts`, `favourites.ts`, `route-position.ts` all lean on it for
- * lexical ordering). So the conversion is one addition rather than a timezone database, and it is
- * deterministic in a way an `Intl` call with a named zone would also be but a `toLocaleString` without one
- * would not.
- *
- * `1970-01-01` was a **Thursday**, which is where the 4 comes from: day 0 of the epoch is index 4 in a
- * Sunday-first week, matching `FreqPattern.days`' documented order.
- *
- * Absent in, absent out — a caller with no clock marks nothing.
- */
-function hongKongClock(now: number | undefined): { day: number; minutes: number } | undefined {
+/** Hong Kong's clock: whose timetables today and yesterday run to, Sunday being 0, and the minutes since midnight. */
+interface HongKongClock {
+  today: number
+  yesterday: number
+  minutes: number
+}
+
+/** Hong Kong has kept UTC+8 with no daylight saving since 1979. No clock in, none out. */
+function hongKongClock(
+  now: number | undefined,
+  holidays: readonly string[] = [],
+): HongKongClock | undefined {
   if (now === undefined) return undefined
   const localMinutes = Math.floor(now / 60_000) + HK_OFFSET_MIN
-  const days = Math.floor(localMinutes / MINUTES_PER_DAY)
+  const day = Math.floor(localMinutes / MINUTES_PER_DAY)
   return {
-    day: (((days + EPOCH_DAY_INDEX) % 7) + 7) % 7,
-    minutes: localMinutes - days * MINUTES_PER_DAY,
+    today: timetableDay(day, holidays),
+    yesterday: timetableDay(day - 1, holidays),
+    minutes: localMinutes - day * MINUTES_PER_DAY,
   }
 }
 
 /** Does this pattern run on the day the rider is in? */
-function runsToday(pattern: FreqPattern, clock: { day: number } | undefined): boolean {
-  return clock !== undefined && pattern.days[clock.day] === true
+function runsToday(pattern: FreqPattern, clock: HongKongClock | undefined): boolean {
+  return clock !== undefined && pattern.days[clock.today] === true
 }
 
 /**
  * **Is this the band a rider is standing in?**
  *
  * Two tests rather than one, and the second is the whole reason this is a function. A band may run past
- * midnight — `FreqBand` documents `"25:35"` as 01:35 the next day — so at 01:00 on a Saturday the band
+ * midnight: the wire says so with an end before its start, or a start before the day's first bus. So at 01:00 on a Saturday the band
  * that is actually running is **Friday's** late one, and a check against today's pattern alone would mark
  * nothing at all on exactly the nights a rider most wants to know. So a band matches if it covers *now* on
  * a day this pattern runs, or covers *now + 24 h* on a day it ran yesterday.
@@ -960,16 +938,17 @@ function runsToday(pattern: FreqPattern, clock: { day: number } | undefined): bo
 function runningNow(
   pattern: FreqPattern,
   band: { start: string; end: string },
-  clock: { day: number; minutes: number } | undefined,
+  clock: HongKongClock | undefined,
 ): boolean {
   if (clock === undefined) return false
-  const start = hhmmToMinutes(band.start)
-  const end = hhmmToMinutes(band.end)
+  const late = hhmmToMinutes(band.start) < hhmmToMinutes(pattern.first) ? MINUTES_PER_DAY : 0
+  const start = hhmmToMinutes(band.start) + late
+  const length = hhmmToMinutes(band.end) + late - start
+  const end = start + (length < 0 ? length + MINUTES_PER_DAY : length)
   const covers = (minute: number) => minute >= start && minute < end
-  const yesterday = (clock.day + 6) % 7
   return (
-    (pattern.days[clock.day] === true && covers(clock.minutes)) ||
-    (pattern.days[yesterday] === true && covers(clock.minutes + MINUTES_PER_DAY))
+    (pattern.days[clock.today] === true && covers(clock.minutes)) ||
+    (pattern.days[clock.yesterday] === true && covers(clock.minutes + MINUTES_PER_DAY))
   )
 }
 
@@ -996,34 +975,23 @@ const HHMM = /^(\d{1,3}):(\d{2})$/
 
 const HK_OFFSET_MIN = 8 * 60
 const MINUTES_PER_DAY = 24 * 60
-/** 1970-01-01 was a Thursday; Sunday is 0. */
-const EPOCH_DAY_INDEX = 4
 
-/** One day's frequency bands. */
-export interface FreqDayRow {
+/** One day's timetable: its first bus, how often they come between, and its last. */
+export interface TimesDayRow {
   /** What this day is called — a named type, or the running days composed from the mask. */
   day: string
+  first: string
+  /** Absent where the first bus is the only one. */
+  last?: string
   bands: Array<{
-    /** The band's span, e.g. "07:00 – 09:30", or the time of a single departure. */
+    /** The band's span, e.g. "07:00 – 09:30", or the times of departures that keep to no interval. */
     hours: string
-    /** Its headway, e.g. "every 4 min". Absent for a single departure. */
+    /** e.g. "every 10 – 15 min". Absent for departures that keep to no interval. */
     headway?: string
-    /**
-     * **This is the band a rider is standing in.** Present only when it is true, and absent entirely
-     * when the caller passed no clock — see `nowIso` on the options.
-     */
+    /** Present only on the band that is running. */
     now?: true
   }>
-  /** …and this is the day they are standing in. Same absence rule. */
-  today?: true
-}
-
-/** One day's first and last departure. */
-export interface HoursDayRow {
-  day: string
-  first: string
-  last: string
-  /** Today, by the same rule `FreqDayRow.today` uses. */
+  /** Present only on the rider's own day. */
   today?: true
 }
 
@@ -1032,7 +1000,8 @@ export type RouteFactSheetView =
   | {
       kind: 'fare'
       /**
-       * Dearest (origin) first, which is the order sectional fares step down in.
+       * In stop order. The fare usually falls along the route, but on a cross-harbour or circular one it
+       * may rise again.
        *
        * **One stage spanning the whole route is the fallback, not a malformed timeline** — it is what a route
        * whose per-stop fares are unreadable gets, carrying the same figure the pill that opened the sheet
@@ -1055,37 +1024,41 @@ export type RouteFactSheetView =
        * legend. The state survived the fix; the only payload that reaches it did not.
        */
       concessions: ConcessionClass[]
+      /** Where the rider boards and the index of the stage that prices it; the first stage's stop otherwise. */
+      rider?: { seq: number; stop: string; stage: number }
+      /** The last stop, where nobody boards. Absent where a stage already reaches it. */
+      last?: { seq: number; stop: string }
+      /** Some stage is listed at $0, which is what an operator publishes for changing buses. */
+      free?: true
+      /** Some figure is an estimate, and has a `~`. */
+      estimates?: true
+      /** The $2 Scheme leaves this route out. */
+      notCovered?: true
     }
   | {
-      kind: 'freq'
-      /** Per day type, where the dataset carries a frequency table. */
-      days: FreqDayRow[]
-      /** The coarse range the pill shows, as the fallback when it does not. Absent when neither exists. */
-      headway?: string
-    }
-  | {
-      kind: 'hours'
-      days: HoursDayRow[]
-      /** The coarse span, as the fallback. Absent when neither exists. */
+      kind: 'times'
+      days: TimesDayRow[]
+      /** The exact interval now, and the last bus of the day it belongs to. Absent when none is running. */
+      now?: { headway: string; last: string }
+      /** "from 06:00", "Mon 07:00": when it next sets off, where the timetable says it is not running. */
+      next?: string
+      /** Without `now`, today's hours; without a table, the route's. */
       span?: string
+      /** The coarse range, where there is no table. */
+      headway?: string
     }
   | { kind: 'stops'; stats: RouteStatRow[] }
 
 /** The words this view composes with, supplied by the caller's catalogue. */
 export interface RouteFactLabels {
-  /** The whole "N stops" phrase — the plural rule is the catalogue's (ADR-054). */
-  stopCount: (n: number) => string
-  /**
-   * The seven short day names, **Sunday first**, matching `FreqPattern.days`' documented order.
-   *
-   * A list rather than seven getters, because what the kernel does with them is **join a subset** — and that
-   * join, separator and all, is the composition worth owning: the RN sheet did it with
-   * `.map(...).filter(Boolean).join(' · ')`, which is three renderer decisions (which days, in what order,
-   * with what between them) for one answer.
-   */
-  dayNames: readonly string[]
-  /** A named day type, or the fallback for a mask that names none. */
-  day: (kind: ServiceDayType | 'other') => string
+  /** "Stops 2 – 6", or "Stop 1" where the two are the same. */
+  stopSpan: (from: number, to: number) => string
+  /** The names of days. */
+  service: ServiceLabels
+  /** "Daily". */
+  daily: string
+  /** For a pattern that says no days at all. */
+  otherDays: string
 }
 
 // There is deliberately **no** `concession` label here, and the absence is the ADR-054 line drawn tightly: the
@@ -1106,6 +1079,8 @@ export interface RouteFactSheetOptions {
    * written before it is therefore still byte-identical.
    */
   now?: number
+  /** The payload's own, `YYYY-MM-DD`: a public holiday runs to the Sunday timetable. */
+  holidays?: readonly string[] | undefined
 }
 
 /**
@@ -1127,8 +1102,7 @@ export function routeFactSheet(
 ): RouteFactSheetView {
   const { locale, labels } = opts
   if (kind === 'fare') return fareSheet(view, service, labels)
-  if (kind === 'freq') return freqSheet(service, locale, labels, opts.now)
-  if (kind === 'hours') return hoursSheet(service, labels, opts.now)
+  if (kind === 'times') return timesSheet(service, opts)
   return { kind: 'stops', stats: routeStats(view, service, locale) }
 }
 
@@ -1158,21 +1132,42 @@ function fareSheet(
         fare: formatFare(stage.fare),
         // The name from the row itself, so the timeline and the schematic cannot name one stop two ways.
         boardingStop: row.name.label,
-        covers: labels.stopCount(stage.toSeq - stage.fromSeq + 1),
-        concessions: concessionFigures(stage.fare, view.header.routeNo),
+        span: labels.stopSpan(stage.fromSeq, stage.toSeq),
+        concessions: concessionFigures(stage.fare, view.header),
       },
     ]
   })
-  const stages =
-    sectional.length > 0 ? sectional : wholeRouteStage(rows, service, labels, view.header.routeNo)
+  const stages = (
+    sectional.length > 0 ? sectional : wholeRouteStage(rows, service, labels, view.header)
+  ).map((stage) => {
+    const boards = view.hereIndex + 1
+    return stage.fromSeq <= boards && boards <= stage.toSeq
+      ? { ...stage, here: true as const }
+      : stage
+  })
   // The legend explains exactly the classes that appear, which is what makes it honest: a class with no
   // figure anywhere on screen has nothing to explain. Read off the **finished** timeline, fallback included,
   // so the legend cannot explain a class the sheet does not show or omit one it does.
-  const classes = new Set(stages.flatMap((stage) => stage.concessions.map((c) => c.class)))
+  const figures = stages.flatMap((stage) => stage.concessions)
+  const own = stages.findIndex((stage) => stage.here)
+  const [first] = stages
+  const boards = rows[view.hereIndex]
+  const end = rows[rows.length - 1]
   return {
     kind: 'fare',
     stages,
-    concessions: CONCESSION_CLASSES.filter((klass) => classes.has(klass)),
+    concessions: CONCESSION_CLASSES.filter((klass) => figures.some((f) => f.class === klass)),
+    ...(own >= 0 && boards !== undefined
+      ? { rider: { seq: view.hereIndex + 1, stop: boards.name.label, stage: own } }
+      : first !== undefined
+        ? { rider: { seq: first.fromSeq, stop: first.boardingStop, stage: 0 } }
+        : {}),
+    ...(end !== undefined && stages.length > 0 && stages.every((s) => s.toSeq < rows.length)
+      ? { last: { seq: rows.length, stop: end.name.label } }
+      : {}),
+    ...(rows.some((row) => isFree(row.fare)) ? { free: true as const } : {}),
+    ...(figures.some((f) => f.rule === 'aboutHalf') ? { estimates: true as const } : {}),
+    ...(figures.some((f) => f.rule === 'notCovered') ? { notCovered: true as const } : {}),
   }
 }
 
@@ -1218,7 +1213,7 @@ function wholeRouteStage(
   rows: RouteStopRowView[],
   service: RouteServiceInfo | undefined,
   labels: RouteFactLabels,
-  routeNo: string | undefined,
+  route: Priced,
 ): FareStageRow[] {
   const fullFare = service?.fareFull
   // The **same truthiness test the pill uses** (`routeFacts`), so a `fareFull` of `''` yields neither a pill
@@ -1229,8 +1224,8 @@ function wholeRouteStage(
     toSeq: rows.length,
     fare: formatFare(fullFare),
     boardingStop: row.name.label,
-    covers: labels.stopCount(rows.length),
-    concessions: concessionFigures(fullFare, routeNo),
+    span: labels.stopSpan(1, rows.length),
+    concessions: concessionFigures(fullFare, route),
   }))
 }
 
@@ -1260,89 +1255,146 @@ const CONCESSION_CLASSES: readonly ConcessionClass[] = ['child', 'elderly']
  */
 export function stopFares(
   fare: string | undefined | null,
-  routeNo?: string | undefined,
+  route: Priced = {},
 ): { adult: string; concessions: ConcessionFigure[] } | undefined {
   // `null` as well as `undefined`, because that is what the wire carries: the dataset's sectional array
   // is `Array<string | null>`, so a stop with no fare arrives as an explicit null rather than a hole.
   if (fare === undefined || fare === null || fare.trim() === '') return undefined
-  return { adult: formatFare(fare), concessions: concessionFigures(fare, routeNo) }
+  return { adult: formatFare(fare), concessions: concessionFigures(fare, route) }
 }
 
+/** What a concession turns on, besides the fare. */
+interface Priced {
+  operator?: OperatorId | undefined
+  routeNo?: string | undefined
+}
+
+const isFree = (fare: string | undefined) =>
+  fare !== undefined && fare.trim() !== '' && Number(fare) === 0
+
 /**
- * The two estimates for one adult fare, or an empty list where the fare cannot be priced.
+ * What a child and a JoyYou holder pay on one adult fare. None where the fare cannot be read, or is nothing.
+ *
+ * KMB publishes half fare for children. Citybus is taken to do the same and is marked with a `~`. Each
+ * minibus route sets its own child fare, which no feed carries, so there is no figure for one.
  */
-function concessionFigures(adultFare: string, routeNo: string | undefined): ConcessionFigure[] {
-  // `fareStages` admits this fare on a **looser** test than the estimators apply, so the earlier
-  // both-always-resolve claim was wrong. `fareStages` keeps any `f` where `Number(f)` is not NaN — which
-  // lets a whitespace-only cell (`Number(' ')` is 0) or an `Infinity`-valued string survive as a stage —
-  // while `estimateChildFare`/`estimateElderlyFare` route through `parseFareOrUndefined`, which trims and
-  // demands `Number.isFinite`. A per-stop `fare` is an unvalidated wire string (ADR-052 decision 2), so
-  // those inputs are reachable, not hypothetical, and a cast to `string` would print the literal
-  // `~$undefined`. Absent must stay absent (ADR-008): a stage we cannot price for a concession gets **no**
-  // figure, which is exactly what `FareStageRow.concessions` documents. Both come from one parse, so it is
-  // both-or-neither and the corpus's `[0, 2]`-per-stage property still holds — with `0` now reachable.
+function concessionFigures(adultFare: string, { operator, routeNo }: Priced): ConcessionFigure[] {
   const child = estimateChildFare(adultFare)
   const elderly = estimateElderlyFare(adultFare)
-  if (child === undefined || elderly === undefined) return []
-  // **The $2 Scheme does not reach every route** (`joyYouEligible`): an `A`/`NA` airport route is
-  // excluded, so the figure is *omitted* rather than printed. A concession that does not apply is not a
-  // worse estimate of one that does — it is a different claim, and on the A21 the gap between them is
-  // twenty-eight dollars. The child halving is unaffected; it is the operator's, not the Government's.
-  const figures: ConcessionFigure[] = [{ class: 'child', fare: `~${formatFare(child)}` }]
-  if (joyYouEligible(routeNo)) figures.push({ class: 'elderly', fare: `~${formatFare(elderly)}` })
+  if (child === undefined || elderly === undefined || isFree(adultFare)) return []
+  const figures: ConcessionFigure[] = []
+  if (operator !== 'GMB') {
+    const half = formatFare(plain(child))
+    figures.push(
+      operator === 'KMB'
+        ? { class: 'child', fare: half, rule: 'half' }
+        : { class: 'child', fare: `~${half}`, rule: 'aboutHalf' },
+    )
+  }
+  // Said on the card, or a holder would board an airport bus and expect to pay $2.
+  if (!joyYouEligible(routeNo)) {
+    figures.push({ class: 'elderly', fare: '–', rule: 'notCovered' })
+  } else {
+    const rule = Number(adultFare) > 10 ? 'fifth' : 'atMostTwo'
+    figures.push({ class: 'elderly', fare: formatFare(plain(elderly)), rule })
+  }
   return figures
 }
 
-function freqSheet(
-  service: RouteServiceInfo | undefined,
+/** "2.0" as the operators print it. */
+const plain = (fare: string) => fare.replace(/\.0$/, '')
+
+/** Headways this close are one band to a rider. 89X has fifteen bands a day, some a minute apart. */
+const SAME_BAND_MIN = 5
+
+type TimesBand = { start: string; end: string; min: number; max: number; now: boolean }
+
+/** Neighbouring bands joined while their headways stay close, and departures with no interval listed together. */
+function timesBands(
+  pattern: FreqPattern,
   locale: Locale,
-  labels: RouteFactLabels,
-  now: number | undefined,
-): RouteFactSheetView {
-  const clock = hongKongClock(now)
-  const days = (service?.patterns ?? []).map((pattern) => ({
-    day: dayLabel(pattern, labels),
-    bands: pattern.bands.map((band) => ({
-      ...(band.start === band.end
-        ? { hours: formatServiceTime(band.start) }
-        : {
-            hours: formatServiceHours({ start: band.start, end: band.end }),
-            // A band has one headway, not a range, so it is formatted as a degenerate range rather than with
-            // a second rule — which keeps "every 4 min" here and "every 4 – 12 min" on the pill in one voice.
-            headway: formatHeadway({ min: band.headwayMin, max: band.headwayMin }, locale),
-          }),
-      ...(runningNow(pattern, band, clock) ? { now: true as const } : {}),
-    })),
-    ...(runsToday(pattern, clock) ? { today: true as const } : {}),
-  }))
-  const frequency = days.length > 0 ? undefined : formatFrequency(service, locale)
-  return {
-    kind: 'freq',
-    days,
-    // The coarse range only where there is no table to show instead. Both absent is a real state: the pill
-    // that opened this sheet exists on the stop count, so a route with no frequency data can still be here.
-    ...(frequency === undefined ? {} : { headway: frequency }),
+  clock: HongKongClock | undefined,
+): TimesDayRow['bands'] {
+  const joined: Array<TimesBand | string[]> = []
+  const ends = [pattern.first, pattern.last].map(formatServiceTime)
+  for (const { start, end, headwayMin } of pattern.bands) {
+    const before = joined[joined.length - 1]
+    if (start === end) {
+      // The first and last bus have rows of their own.
+      const time = formatServiceTime(start)
+      if (ends.includes(time)) continue
+      if (Array.isArray(before)) before.push(time)
+      else joined.push([time])
+      continue
+    }
+    const now = runningNow(pattern, { start, end }, clock)
+    if (before !== undefined && !Array.isArray(before) && before.end === start) {
+      const min = Math.min(before.min, headwayMin)
+      const max = Math.max(before.max, headwayMin)
+      if (max - min <= SAME_BAND_MIN && max <= 2 * min) {
+        joined[joined.length - 1] = { start: before.start, end, min, max, now: before.now || now }
+        continue
+      }
+    }
+    joined.push({ start, end, min: headwayMin, max: headwayMin, now })
   }
+  return joined.map((band) =>
+    Array.isArray(band)
+      ? { hours: band.join(DAY_SEPARATOR) }
+      : {
+          hours: formatServiceHours(band),
+          headway: formatHeadway(band, locale),
+          ...(band.now ? { now: true as const } : {}),
+        },
+  )
 }
 
-function hoursSheet(
+function timesSheet(
   service: RouteServiceInfo | undefined,
-  labels: RouteFactLabels,
-  now: number | undefined,
+  { locale, labels, now, holidays }: RouteFactSheetOptions,
 ): RouteFactSheetView {
-  const clock = hongKongClock(now)
-  const days = (service?.patterns ?? []).map((pattern) => ({
+  const clock = hongKongClock(now, holidays)
+  const start = now === undefined ? undefined : nextServiceStart([service], now, holidays)
+  const next =
+    now === undefined || start === undefined
+      ? undefined
+      : serviceStartText(start, now, labels.service)
+  // The week starts on a Monday: some feeds list the Sunday timetable first.
+  const patterns = [...(service?.patterns ?? [])].sort((a, b) => firstDay(a) - firstDay(b))
+  const days = patterns.map((pattern) => ({
     day: dayLabel(pattern, labels),
-    first: pattern.first,
-    last: pattern.last,
+    first: formatServiceTime(pattern.first),
+    ...(pattern.first === pattern.last ? {} : { last: formatServiceTime(pattern.last) }),
+    bands: timesBands(pattern, locale, clock),
     ...(runsToday(pattern, clock) ? { today: true as const } : {}),
   }))
+  const [running] = patterns.flatMap((pattern) =>
+    pattern.bands
+      .filter((band) => runningNow(pattern, band, clock))
+      .map(({ headwayMin }) => ({
+        headway: formatHeadway({ min: headwayMin, max: headwayMin }, locale),
+        last: formatServiceTime(pattern.last),
+      })),
+  )
+  const hours =
+    days.length === 0
+      ? service?.hours
+      : patterns
+          .filter((pattern) => runsToday(pattern, clock))
+          .map(({ first, last }) => ({ start: first, end: last }))[0]
+  const frequency = days.length > 0 ? undefined : formatFrequency(service, locale)
   return {
-    kind: 'hours',
+    kind: 'times',
     days,
-    ...(days.length > 0 || service?.hours === undefined
+    ...(running === undefined ? {} : { now: running }),
+    ...(next === undefined ? {} : { next: `${next.day} ${next.time}` }),
+    ...(running !== undefined || hours === undefined
       ? {}
-      : { span: formatServiceHours(service.hours) }),
+      : {
+          span:
+            hours.start === hours.end ? formatServiceTime(hours.start) : formatServiceHours(hours),
+        }),
+    ...(frequency === undefined ? {} : { headway: frequency }),
   }
 }
 
@@ -1407,22 +1459,18 @@ function routeStats(
   return stats
 }
 
-/**
- * What a frequency or hours row calls its day.
- *
- * The four named types are a lookup; the fifth is the composition. `dayType: 'other'` means the dataset
- * carries a day mask that matches none of them, and the honest answer is to name the days it runs —
- * **Sunday-first, in the mask's own order, joined with the app's separator** — falling back to the generic
- * word only when the mask names nothing at all. Three decisions (which days, in what order, with what
- * between them) that were a `.map().filter().join(' · ')` in a renderer.
- */
+/** The first day it runs, Monday being 0. */
+function firstDay(pattern: FreqPattern): number {
+  return [1, 2, 3, 4, 5, 6, 0].findIndex((day) => pattern.days[day])
+}
+
+/** "Mon – Sat", or day by day where the catalogue has no phrase for the set. */
 function dayLabel(pattern: FreqPattern, labels: RouteFactLabels): string {
-  if (pattern.dayType !== 'other') return labels.day(pattern.dayType)
-  const running = pattern.days.flatMap((runs, index) => {
-    const name = labels.dayNames[index]
-    return runs && name !== undefined ? [name] : []
-  })
-  return running.length > 0 ? running.join(DAY_SEPARATOR) : labels.day('other')
+  if (pattern.days.every(Boolean)) return labels.daily
+  const named = NAMED_DAYS[pattern.days.map((runs) => (runs ? '1' : '0')).join('')]
+  if (named !== undefined) return labels.service.days(named)
+  const running = labels.service.dayNames.filter((_, day) => pattern.days[day])
+  return running.length > 0 ? running.join(DAY_SEPARATOR) : labels.otherDays
 }
 
 /** The separator between running days. The same `' · '` the app uses to bind two readings of one thing. */

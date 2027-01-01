@@ -79,6 +79,7 @@ import hk.nextbus.kernel.nearView
 import hk.nextbus.kernel.snapFix
 import hk.nextbus.kernel.tagView
 import hk.nextbus.kernel.tagsInUse
+import hk.nextbus.kernel.splitStopName
 import hk.nextbus.tokens.NextBusTokens.Radius
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -148,7 +149,7 @@ fun HomeScreen(
             Glyph(R.drawable.ic_pin, colorScheme.primary, 20.dp)
             Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
                 Text(
-                    view.anchor?.let { stringResource(R.string.homeNear, it.label) } ?: stringResource(R.string.homeTitle),
+                    view.anchor?.let { stringResource(R.string.homeNear, splitStopName(it.label).title) } ?: stringResource(R.string.homeTitle),
                     style = typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 val doubt = when {
@@ -257,7 +258,7 @@ fun HomeScreen(
     }
     held?.let { (row, stop) ->
         val favourite = row.favourite ?: return@let
-        TagSheet(row, stop, tags, favourite, { onTag(favourite, it) }) { held = null }
+        TagSheet(row.operator, row.routeNo, row.headline, stop, tags, favourite, { onTag(favourite, it) }) { held = null }
     }
 }
 

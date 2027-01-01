@@ -193,17 +193,18 @@
 	<string name="poleSideWest">西面</string>
 	<string name="poleSideNorthwest">西北面</string>
 	<string name="poleTooCloseToTell">數步之內另有站柱 — 請看站牌</string>
-	<string name="openInMaps">在地圖開啟</string>
+	<string name="directions">前往方法</string>
 	<string name="arrivalsHere">本站即將到站</string>
 	<string name="save">收藏</string>
 	<string name="saved">已收藏</string>
 	<string name="addFavorite">加入收藏</string>
 	<string name="removeFavorite">移除收藏</string>
 	<string name="viewStop">查看車站</string>
-	<string name="watchStop">追蹤此站</string>
 	<string name="watchNeedsNotifications">請開啟通知以追蹤車站</string>
 	<string name="watchChannel">追蹤中的車站</string>
 	<string name="stopWatching">停止追蹤</string>
+	<string name="watch">追蹤</string>
+	<string name="watching">追蹤中</string>
 	<string name="watchOffline">離線 — 顯示最後取得的時間</string>
 	<string name="watchScheduled">原定班次，非實時</string>
 	<plurals name="watchLeaveIn">
@@ -218,10 +219,15 @@
 	<!-- {stop} → %1$s -->
 	<string name="busApproaching">巴士即將到達%1$s</string>
 	<string name="routeShowDetails">顯示路線詳情</string>
-	<string name="fareNoJoyYou">$2 計劃不適用於機場路線。</string>
+	<string name="fareNoJoyYou">機場路線不設 $2 優惠。65 歲或以上，營辦商或另有長者車費。</string>
 	<string name="fareFromHere">由此起</string>
+	<!-- {fare} → %1$s -->
+	<string name="fareHere">由此上車 %1$s</string>
+	<!-- {stop} → %1$s -->
+	<string name="fareFrom">由%1$s起</string>
 	<string name="mapCredit">© OpenStreetMap、Protomaps、香港特區政府</string>
 	<string name="mapShowMyLocation">顯示我的位置</string>
+	<string name="nearestToYou">離你最近</string>
 	<string name="routeHideDetails">隱藏路線詳情</string>
 	<string name="routeStopsSheet">本路線的車站</string>
 	<string name="riderHere">你的位置</string>
@@ -235,32 +241,42 @@
 	<!-- {stop} → %1$s -->
 	<string name="busAtStop">巴士在%1$s</string>
 	<!-- {place} → %1$s -->
+	<string name="via">經%1$s</string>
+	<string name="circular">循環線</string>
+	<!-- {place} → %1$s -->
 	<string name="circularVia">經%1$s循環線</string>
 	<string name="favoritesEmpty">尚未收藏路線</string>
 	<string name="favoritesEmptyHelp">收藏車站的路線後，即可在此快速查看。</string>
 	<string name="fareTitle">車費</string>
-	<string name="fareSectionalNote">車費以分段收費 — 於路線較後位置上車，車費較平。</string>
+	<string name="fareSectionalNote">車費視乎在哪個站上車</string>
 	<string name="holiday">假日</string>
-	<string name="concessionsTitle">優惠車費（估算）</string>
-	<string name="concessionsNote">優惠車費由政策制定，並非路線資料 — 以下數字僅為估算。</string>
+	<string name="concessionsTitle">優惠車費</string>
 	<string name="fareAdult">成人</string>
-	<string name="fareChild">小童（3–11 歲）</string>
-	<string name="fareChildNote">約為成人車費的一半。</string>
+	<string name="fareChild">12 歲以下小童</string>
+	<string name="fareChildNote">成人車費的一半</string>
+	<string name="fareChildAbout">約為成人車費的一半，以營辦商公布為準。</string>
 	<string name="fareElderly">樂悠咭 60+／殘疾人士</string>
 	<string name="fareElderlyNote">車費 $10 或以下劃一收 $2，超過則收兩成。須使用「樂悠咭」或合資格八達通，不適用於現金。</string>
-	<string name="freqTitle">班次</string>
-	<string name="freqNote">巴士班次頻率 — 為時間表資料，並非即時。</string>
+	<string name="fareAtMostTwo">車費 $10 或以下最多收 $2。只限合資格八達通，不收現金。</string>
+	<string name="fareFifth">車費超過 $10 收兩成。只限合資格八達通，不收現金。</string>
+	<string name="fareFree">營辦商在此分段列出 $0，通常供轉車乘客使用。如由該處開始行程，或須付費。</string>
+	<!-- {from} → %1$s, {to} → %2$s -->
+	<string name="stopSpan">第 %1$s – %2$s 站</string>
+	<!-- {n} → %1$s -->
+	<string name="stopNumber">第 %1$s 站</string>
+	<string name="timetableTitle">班次時間</string>
+	<string name="timetableNote">時間表資料，並非即時</string>
 	<string name="now">現在</string>
 	<string name="today">今日</string>
-	<string name="hoursTitle">服務時間</string>
-	<string name="firstBus">首班</string>
-	<string name="lastBus">尾班</string>
+	<string name="firstBus">首班車</string>
+	<string name="lastBus">尾班車</string>
+	<!-- {time} → %1$s -->
+	<string name="lastBusAt">尾班車 %1$s</string>
+	<string name="onlyBus">只有一班</string>
 	<string name="dayWeekday">星期一至五</string>
 	<string name="daySaturday">星期六</string>
-	<string name="daySunday">星期日</string>
 	<string name="dayDaily">每日</string>
 	<string name="dayOther">其他日子</string>
-	<string name="daysShort">日,一,二,三,四,五,六</string>
 	<string name="dayNames">星期日,星期一,星期二,星期三,星期四,星期五,星期六</string>
 	<string name="daysMonSat">星期一至六</string>
 	<string name="daysWeekend">星期六、日及假日</string>
@@ -268,6 +284,8 @@
 	<string name="nightsOnly">只在夜間行駛</string>
 	<string name="notRunningNow">現時沒有服務</string>
 	<string name="startsFrom">由</string>
+	<!-- {origin} → %1$s -->
+	<string name="searchFrom">由%1$s開出</string>
 	<string name="overviewTitle">路線概覽</string>
 	<string name="overviewJourney">全程時間</string>
 	<string name="overviewJourneyNote">全程預計時間 — 為時間表資料，並非即時。</string>

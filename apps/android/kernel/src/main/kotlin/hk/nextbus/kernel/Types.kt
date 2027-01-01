@@ -384,6 +384,8 @@ data class RouteDetail(
     val liveArrivals: LiveArrivals? = null,
     val reverse: RouteRef? = null,
     val failed: List<EtaFailure>? = null,
+    /** Public holidays, `YYYY-MM-DD`, for reading `service.patterns`. */
+    val holidays: List<String>? = null,
 )
 
 @Serializable

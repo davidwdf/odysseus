@@ -617,7 +617,11 @@
             "routeNo": "52",
             "bound": "outbound",
             "routeId": "GMB:52:outbound:2005220",
-            "destination": { "en": "STANLEY PRISON", "zh-Hant": "赤柱監獄", "zh-Hans": "赤柱監獄" }
+            "destination": {
+              "en": "STANLEY PRISON",
+              "zh-Hant": "赤柱監獄",
+              "zh-Hans": "赤柱監獄"
+            }
           },
           "expect": "GMB|52|赤柱監獄"
         },
@@ -645,7 +649,11 @@
             "routeNo": "101M",
             "bound": "inbound",
             "routeId": "GMB:101M:inbound:2003240",
-            "destination": { "en": "Hang Hau Station", "zh-Hant": "坑口站", "zh-Hans": "坑口站" }
+            "destination": {
+              "en": "Hang Hau Station",
+              "zh-Hant": "坑口站",
+              "zh-Hans": "坑口站"
+            }
           },
           "expect": "GMB|101M|坑口站"
         },
@@ -657,7 +665,11 @@
             "routeNo": "101M",
             "bound": "outbound",
             "routeId": "GMB:101M:outbound:2003242",
-            "destination": { "en": "Hang Hau", "zh-Hant": "坑口站", "zh-Hans": "坑口站" }
+            "destination": {
+              "en": "Hang Hau",
+              "zh-Hant": "坑口站",
+              "zh-Hans": "坑口站"
+            }
           },
           "expect": "GMB|101M|坑口站"
         },
@@ -680,7 +692,11 @@
             "routeNo": "52",
             "bound": "outbound",
             "routeId": "GMB:52:outbound:2005220",
-            "destination": { "en": "Stanley", "zh-Hant": "", "zh-Hans": "" }
+            "destination": {
+              "en": "Stanley",
+              "zh-Hant": "",
+              "zh-Hans": ""
+            }
           },
           "expect": "GMB|52|GMB:52:outbound:2005220"
         },
@@ -692,7 +708,11 @@
             "routeNo": "269D",
             "bound": "outbound",
             "routeId": "KMB:269D:outbound:4",
-            "destination": { "en": "LEK YUEN", "zh-Hant": "瀝源", "zh-Hans": "瀝源" }
+            "destination": {
+              "en": "LEK YUEN",
+              "zh-Hant": "瀝源",
+              "zh-Hans": "瀝源"
+            }
           },
           "expect": "KMB|269D|outbound"
         }
@@ -732,7 +752,11 @@
             "routeNo": "52",
             "bound": "outbound",
             "routeId": "GMB:52:outbound:2005220",
-            "destination": { "en": "STANLEY PRISON", "zh-Hant": "赤柱監獄", "zh-Hans": "赤柱監獄" },
+            "destination": {
+              "en": "STANLEY PRISON",
+              "zh-Hant": "赤柱監獄",
+              "zh-Hans": "赤柱監獄"
+            },
             "stopId": "GMB:20012871"
           },
           "expect": "GMB:52:outbound:2005220|GMB:20012871"
@@ -1146,6 +1170,28 @@
           }
         },
         {
+          "name": "a-zero-at-an-interchange-is-not-the-cheapest-fare",
+          "why": "KMB lists $0 where riders change buses. \"$0 – $16.9\" would read as a route you can ride for nothing.",
+          "args": {
+            "fares": ["16.9", "16.9", "0", "6.7"]
+          },
+          "expect": {
+            "min": "6.7",
+            "max": "16.9"
+          }
+        },
+        {
+          "name": "a-route-that-only-has-zeros-is-zero",
+          "why": "Nothing else is priced, so there is nothing to leave it out in favour of.",
+          "args": {
+            "fares": ["0", "0"]
+          },
+          "expect": {
+            "min": "0",
+            "max": "0"
+          }
+        },
+        {
           "name": "nothing-usable",
           "args": {
             "fares": ["", null, "not-a-fare"]
@@ -1183,22 +1229,22 @@
       ]
     },
     "formatFareRange": {
-      "doc": "A sectional fare framed high-to-low, mirroring the route's own direction: dearest boarding at the origin, less from each later stage. The arrow is the same U+2192 used by the 'A -> B' route label, spaced on both sides. Collapses to one figure when the fare is flat.",
+      "doc": "The fares of a route as a plain range, cheapest first, as a timetable's headway is written. Collapses to one figure when the fare is flat.",
       "cases": [
         {
-          "name": "high-to-low",
-          "why": "The separator is space + U+2192 RIGHTWARDS ARROW + space. Copy the character, do not substitute '->'.",
+          "name": "low-to-high",
+          "why": "The separator is space + U+2013 EN DASH + space, the same as a headway's.",
           "args": {
             "range": {
               "min": "5.8",
               "max": "6.7"
             }
           },
-          "expect": "$6.7 → $5.8"
+          "expect": "$5.8 – $6.7"
         },
         {
           "name": "flat-collapses-to-one-figure",
-          "why": "Never '$6.7 → $6.7'.",
+          "why": "Never '$6.7 – $6.7'.",
           "args": {
             "range": {
               "min": "6.7",
@@ -1216,7 +1262,7 @@
               "max": "6.70"
             }
           },
-          "expect": "$6.70 → $6.7"
+          "expect": "$6.7 – $6.70"
         }
       ]
     },
@@ -1556,6 +1602,71 @@
         }
       ]
     },
+    "formatInterval": {
+      "doc": "The headway without its \"every\", for where there is only room for the figure.",
+      "cases": [
+        {
+          "name": "range-en",
+          "why": "As `formatHeadway`, without the word.",
+          "args": {
+            "headway": {
+              "min": 10,
+              "max": 25
+            },
+            "locale": "en"
+          },
+          "expect": "10 – 25 min"
+        },
+        {
+          "name": "range-zh-hant",
+          "args": {
+            "headway": {
+              "min": 10,
+              "max": 25
+            },
+            "locale": "zh-Hant"
+          },
+          "expect": "10 – 25 分鐘",
+          "why": "As `formatHeadway`, without the word."
+        },
+        {
+          "name": "range-zh-hans",
+          "args": {
+            "headway": {
+              "min": 10,
+              "max": 25
+            },
+            "locale": "zh-Hans"
+          },
+          "expect": "10 – 25 分钟",
+          "why": "As `formatHeadway`, without the word."
+        },
+        {
+          "name": "equal-bounds-collapse-en",
+          "why": "As `formatHeadway`, without the word.",
+          "args": {
+            "headway": {
+              "min": 12,
+              "max": 12
+            },
+            "locale": "en"
+          },
+          "expect": "12 min"
+        },
+        {
+          "name": "equal-bounds-collapse-zh-hant",
+          "args": {
+            "headway": {
+              "min": 12,
+              "max": 12
+            },
+            "locale": "zh-Hant"
+          },
+          "expect": "12 分鐘",
+          "why": "As `formatHeadway`, without the word."
+        }
+      ]
+    },
     "formatFrequency": {
       "doc": "How often a route runs: its headway, else \"Fixed times\". The dataset gives hours without a headway only when every trip is a single timetabled departure, so there is no frequency to state. Absent when the dataset has neither.",
       "cases": [
@@ -1563,8 +1674,14 @@
           "name": "a-headway-wins",
           "args": {
             "service": {
-              "headway": { "min": 10, "max": 20 },
-              "hours": { "start": "05:40", "end": "21:30" }
+              "headway": {
+                "min": 10,
+                "max": 20
+              },
+              "hours": {
+                "start": "05:40",
+                "end": "21:30"
+              }
             },
             "locale": "en"
           },
@@ -1573,13 +1690,26 @@
         {
           "name": "single-departures-only-en",
           "why": "Minibus 56B runs at 07:45 and 08:30. The feed gives each a frequency of 1, which used to read \"every 1 min\".",
-          "args": { "service": { "hours": { "start": "07:45", "end": "08:30" } }, "locale": "en" },
+          "args": {
+            "service": {
+              "hours": {
+                "start": "07:45",
+                "end": "08:30"
+              }
+            },
+            "locale": "en"
+          },
           "expect": "Fixed times"
         },
         {
           "name": "single-departures-only-zh-hant",
           "args": {
-            "service": { "hours": { "start": "07:45", "end": "08:30" } },
+            "service": {
+              "hours": {
+                "start": "07:45",
+                "end": "08:30"
+              }
+            },
             "locale": "zh-Hant"
           },
           "expect": "定時班次"
@@ -1587,17 +1717,33 @@
         {
           "name": "single-departures-only-zh-hans",
           "args": {
-            "service": { "hours": { "start": "07:45", "end": "08:30" } },
+            "service": {
+              "hours": {
+                "start": "07:45",
+                "end": "08:30"
+              }
+            },
             "locale": "zh-Hans"
           },
           "expect": "定时班次"
         },
         {
           "name": "no-timetable",
-          "args": { "service": { "fareFull": "6.7" }, "locale": "en" },
+          "args": {
+            "service": {
+              "fareFull": "6.7"
+            },
+            "locale": "en"
+          },
           "expect": null
         },
-        { "name": "no-service-block", "args": { "locale": "en" }, "expect": null }
+        {
+          "name": "no-service-block",
+          "args": {
+            "locale": "en"
+          },
+          "expect": null
+        }
       ]
     },
     "formatServiceHours": {
@@ -1861,8 +2007,17 @@
           "name": "a-loops-far-half-is-filed-under-its-one-direction",
           "why": "Route 85 is one 69-stop outbound list; Citybus says inbound from the turn on.",
           "args": {
-            "calls": [{ "bound": "outbound", "seq": 52, "loop": true }],
-            "reading": { "bound": "inbound", "seq": 52 }
+            "calls": [
+              {
+                "bound": "outbound",
+                "seq": 52,
+                "loop": true
+              }
+            ],
+            "reading": {
+              "bound": "inbound",
+              "seq": 52
+            }
           },
           "expect": "outbound"
         },
@@ -1871,10 +2026,21 @@
           "why": "Both call here. Stop 52 is the loop, not the 30-stop inbound route.",
           "args": {
             "calls": [
-              { "bound": "inbound", "seq": 14, "loop": false },
-              { "bound": "outbound", "seq": 52, "loop": true }
+              {
+                "bound": "inbound",
+                "seq": 14,
+                "loop": false
+              },
+              {
+                "bound": "outbound",
+                "seq": 52,
+                "loop": true
+              }
             ],
-            "reading": { "bound": "inbound", "seq": 52 }
+            "reading": {
+              "bound": "inbound",
+              "seq": 52
+            }
           },
           "expect": "outbound"
         },
@@ -1883,10 +2049,21 @@
           "why": "The other half of the row above: stop 14 is the inbound route.",
           "args": {
             "calls": [
-              { "bound": "outbound", "seq": 52, "loop": true },
-              { "bound": "inbound", "seq": 14, "loop": false }
+              {
+                "bound": "outbound",
+                "seq": 52,
+                "loop": true
+              },
+              {
+                "bound": "inbound",
+                "seq": 14,
+                "loop": false
+              }
             ],
-            "reading": { "bound": "inbound", "seq": 14 }
+            "reading": {
+              "bound": "inbound",
+              "seq": 14
+            }
           },
           "expect": "inbound"
         },
@@ -1895,10 +2072,21 @@
           "why": "Two lists equally far from the count: nothing says the operator is wrong.",
           "args": {
             "calls": [
-              { "bound": "outbound", "seq": 22, "loop": true },
-              { "bound": "inbound", "seq": 18, "loop": false }
+              {
+                "bound": "outbound",
+                "seq": 22,
+                "loop": true
+              },
+              {
+                "bound": "inbound",
+                "seq": 18,
+                "loop": false
+              }
             ],
-            "reading": { "bound": "inbound", "seq": 20 }
+            "reading": {
+              "bound": "inbound",
+              "seq": 20
+            }
           },
           "expect": "inbound"
         },
@@ -1907,10 +2095,21 @@
           "why": "The row above with its lists swapped: the order they are stored in must not decide.",
           "args": {
             "calls": [
-              { "bound": "inbound", "seq": 18, "loop": false },
-              { "bound": "outbound", "seq": 22, "loop": true }
+              {
+                "bound": "inbound",
+                "seq": 18,
+                "loop": false
+              },
+              {
+                "bound": "outbound",
+                "seq": 22,
+                "loop": true
+              }
             ],
-            "reading": { "bound": "inbound", "seq": 20 }
+            "reading": {
+              "bound": "inbound",
+              "seq": 20
+            }
           },
           "expect": "inbound"
         },
@@ -1918,8 +2117,17 @@
           "name": "a-route-that-does-not-loop-is-never-turned",
           "why": "An inbound bus with only an outbound list here stays inbound, however close the count.",
           "args": {
-            "calls": [{ "bound": "outbound", "seq": 20, "loop": false }],
-            "reading": { "bound": "inbound", "seq": 20 }
+            "calls": [
+              {
+                "bound": "outbound",
+                "seq": 20,
+                "loop": false
+              }
+            ],
+            "reading": {
+              "bound": "inbound",
+              "seq": 20
+            }
           },
           "expect": "inbound"
         },
@@ -1928,10 +2136,21 @@
           "why": "The terminus is the first stop and the last. Either way it is the one direction.",
           "args": {
             "calls": [
-              { "bound": "outbound", "seq": 1, "loop": true },
-              { "bound": "outbound", "seq": 69, "loop": true }
+              {
+                "bound": "outbound",
+                "seq": 1,
+                "loop": true
+              },
+              {
+                "bound": "outbound",
+                "seq": 69,
+                "loop": true
+              }
             ],
-            "reading": { "bound": "inbound", "seq": 69 }
+            "reading": {
+              "bound": "inbound",
+              "seq": 69
+            }
           },
           "expect": "outbound"
         },
@@ -1940,7 +2159,10 @@
           "why": "A route the stop lists do not have here keeps what the operator said.",
           "args": {
             "calls": [],
-            "reading": { "bound": "outbound", "seq": 3 }
+            "reading": {
+              "bound": "outbound",
+              "seq": 3
+            }
           },
           "expect": "outbound"
         }

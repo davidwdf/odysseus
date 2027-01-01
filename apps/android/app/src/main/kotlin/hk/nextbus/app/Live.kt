@@ -150,6 +150,13 @@ fun boardingStop(detail: RouteDetail, poleId: String?, at: LatLng?): String? {
     return at?.let { stops.getOrNull(nearestIndex(stops.map { s -> s.location }, it))?.id }
 }
 
+/** A fix less sure than this cannot tell one stop from the next. */
+private const val SURE_M = 120f
+
+/** The index of the stop on this route closest to the rider, or -1 when none is near or the fix is unsure. */
+fun nearestStop(detail: RouteDetail, fix: Fix?): Int =
+    if (fix == null || fix.accuracyM > SURE_M) -1 else nearestIndex(detail.stops.map { it.stop.location }, fix.at)
+
 /** [this] as a screen's state, with [work] running only while the screen is watching. */
 fun <T> MutableStateFlow<T>.whileWatched(
     scope: CoroutineScope,

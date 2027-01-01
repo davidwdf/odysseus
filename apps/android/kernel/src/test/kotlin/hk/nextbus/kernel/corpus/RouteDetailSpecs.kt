@@ -68,28 +68,22 @@ private data class StopEtaArgs(
 )
 
 @Serializable private data class OperatorArgs(val operator: OperatorId)
-@Serializable private data class StopFaresArgs(val fare: String? = null, val routeNo: String? = null)
+@Serializable private data class StopFaresArgs(val fare: String? = null, val operator: OperatorId? = null, val routeNo: String? = null)
 
 private val DETAIL_LABELS = RouteDetailLabels(
     stopCount = { "$it stops" },
     holiday = "hol",
+    via = { "via $it" },
     circularVia = { "Circular via $it" },
     busApproaching = { "Bus approaching $it" },
     busAtStop = { "Bus at $it" },
 )
 
 private val FACT_LABELS = RouteFactLabels(
-    stopCount = { "$it stops" },
-    dayNames = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"),
-    day = {
-        when (it) {
-            ServiceDayType.WEEKDAY -> "Mon – Fri"
-            ServiceDayType.SATURDAY -> "Saturday"
-            ServiceDayType.SUNDAY -> "Sunday & holidays"
-            ServiceDayType.DAILY -> "Every day"
-            else -> "Selected days"
-        }
-    },
+    stopSpan = { from, to -> if (from == to) "Stop $from" else "Stops $from – $to" },
+    service = SERVICE_LABELS,
+    daily = "Daily",
+    otherDays = "Other days",
 )
 
 val routeDetailSpec = spec("route-detail") {
@@ -102,7 +96,7 @@ val routeDetailSpec = spec("route-detail") {
     }
     group("routeDetailView", Matching(mapOf("distanceM" to 0.5))) { a: DetailArgs -> a.view() }
     group("routeFactSheet") { a: DetailArgs ->
-        val opts = RouteFactSheetOptions(a.locale, FACT_LABELS, a.now?.let(::at))
+        val opts = RouteFactSheetOptions(a.locale, FACT_LABELS, a.now?.let(::at), a.detail.holidays.orEmpty())
         routeFactSheet(a.kind!!, a.view(), a.detail.route.service, opts)
     }
     group("routeStopBoard") { a: BoardArgs ->
@@ -110,7 +104,7 @@ val routeDetailSpec = spec("route-detail") {
     }
     group("routeStopEta") { a: StopEtaArgs -> routeStopEta(a.report, a.poleId, a.routeId) }
     group("routeVehicle") { a: OperatorArgs -> routeVehicle(a.operator) }
-    group("stopFares") { a: StopFaresArgs -> stopFares(a.fare, a.routeNo) }
+    group("stopFares") { a: StopFaresArgs -> stopFares(a.fare, a.operator, a.routeNo) }
 }
 
 @Serializable

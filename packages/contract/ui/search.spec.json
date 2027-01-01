@@ -25,8 +25,8 @@
   ],
   "states": {
     "content": {
-      "must": "One row per matching route, each with its number chip and both ends of its journey.",
-      "mustNot": "A row for a route the query does not match, or a journey with one end — a rider chooses between routes by where they go.",
+      "must": "One row per matching route, each with its number chip and where it goes.",
+      "mustNot": "A row for a route the query does not match, or two rows a rider cannot tell apart.",
       "enforcement": {
         "shows": [
           {
@@ -56,29 +56,27 @@
                 "name": "regionTag",
                 "when": "region",
                 "why": "Absent for every operator whose numbers are already unique — and absent for a minibus route the region table has not met yet, because an untagged row is honest where a guessed one is not (ADR-176).",
-                "invariant": "A **word from the catalogue, never the wire code**: the model is handed the label (ADR-054), so neither renderer owns a three-way `HKI`/`KLN`/`NT` table and neither can drift from the other. It also never replaces the journey — the origin and destination stay, because two riders can want the same region and different ends.",
+                "invariant": "A **word from the catalogue, never the wire code**: the model is handed the label (ADR-054), so neither renderer owns a three-way `HKI`/`KLN`/`NT` table and neither can drift from the other. It never replaces the destination, because two riders can want the same region and different ends.",
                 "text": {
                   "field": "region"
                 }
               },
               {
-                "name": "origin",
-                "invariant": "Title-cased by the model, never by the row: the feeds shout and they do not agree with each other about it (ADR-034).",
-                "text": {
-                  "field": "origin"
-                }
-              },
-              {
-                "name": "journeyArrow",
-                "text": {
-                  "literal": "→",
-                  "why": "The renderer supplies the glyph and the kernel supplies both ends. A direction marker rather than a word, so it is not in the catalogue — the same literal `StopRow` declares. It is its **own** node in both renderers, which they were changed to make true: `{origin} → ` as one string is a composition the kernel did not perform, and the projection would have had to spell it out to see it."
-                }
-              },
-              {
                 "name": "destination",
+                "invariant": "Title-cased by the model, never by the row: the feeds shout and they do not agree with each other about it (ADR-034). A loop says \"via\" where it turns back, and the row puts a turning arrow in the place of the straight one.",
                 "text": {
                   "field": "destination"
+                }
+              },
+              {
+                "name": "origin",
+                "when": "origin",
+                "why": "Only where another route has the same number to the same place. Anywhere else a second place name is read first, and taken for where the bus goes.",
+                "text": {
+                  "message": "searchFrom",
+                  "args": {
+                    "origin": "origin"
+                  }
                 }
               }
             ]
@@ -145,28 +143,113 @@
                 "name": "regionTag",
                 "when": "region",
                 "why": "Absent for every operator whose numbers are already unique — and absent for a minibus route the region table has not met yet, because an untagged row is honest where a guessed one is not (ADR-176).",
-                "invariant": "A **word from the catalogue, never the wire code**: the model is handed the label (ADR-054), so neither renderer owns a three-way `HKI`/`KLN`/`NT` table and neither can drift from the other. It also never replaces the journey — the origin and destination stay, because two riders can want the same region and different ends.",
+                "invariant": "A **word from the catalogue, never the wire code**: the model is handed the label (ADR-054), so neither renderer owns a three-way `HKI`/`KLN`/`NT` table and neither can drift from the other. It never replaces the destination, because two riders can want the same region and different ends.",
                 "text": {
                   "field": "region"
                 }
               },
               {
-                "name": "origin",
+                "name": "destination",
+                "invariant": "Title-cased by the model, never by the row: the feeds shout and they do not agree with each other about it (ADR-034). A loop says \"via\" where it turns back, and the row puts a turning arrow in the place of the straight one.",
                 "text": {
-                  "field": "origin"
+                  "field": "destination"
                 }
               },
               {
-                "name": "journeyArrow",
+                "name": "origin",
+                "when": "origin",
+                "why": "Only where another route has the same number to the same place. Anywhere else a second place name is read first, and taken for where the bus goes.",
                 "text": {
-                  "literal": "→",
-                  "why": "As in `content` — the renderer’s glyph, in its own node."
+                  "message": "searchFrom",
+                  "args": {
+                    "origin": "origin"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "keypadLetters",
+            "invariant": "Only the letters that can **continue the current prefix**, in `indexAlphabet`’s stable order — so the row shrinks as a rider types and disappears entirely when no letter can follow. A letter offered here always extends the prefix into some findable number, which is asserted as a corpus property.",
+            "each": "keypad.letters",
+            "of": [
+              {
+                "name": "keypadLetter",
+                "text": {
+                  "field": "char"
+                }
+              }
+            ]
+          },
+          {
+            "name": "keypadDigits",
+            "invariant": "All ten, always, in **keyboard** order (1–5 then 6–0). An unusable key is drawn inert rather than removed, so the grid does not move under a rider’s thumb between taps — and the set and its order are the view’s, precisely so one renderer cannot adopt a phone’s 1-2-3 grid while the other keeps the keyboard’s. Whether a key is *live* is `enabled`, which this projection cannot see: it is a colour, and the suites assert it directly.",
+            "each": "keypad.digits",
+            "of": [
+              {
+                "name": "keypadDigit",
+                "text": {
+                  "field": "char"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sameDestination": {
+      "must": "Each of those rows says where it starts, under where it goes.",
+      "mustNot": "The origin on a row that is already the only one of its kind: a second place name is read first, and taken for the destination.",
+      "enforcement": {
+        "shows": [
+          {
+            "name": "chips",
+            "invariant": "Every operator the **index** carries, then the categories the mode filters by. Which operators exist is the index’s answer, not a hard-coded list (ADR-037), so a fifth operator’s chip appears the day its adapter lands — and a chip is never offered for an operator that cannot produce a result.",
+            "each": "chips",
+            "of": [
+              {
+                "name": "chipLabel",
+                "text": {
+                  "field": "label"
+                }
+              }
+            ]
+          },
+          {
+            "name": "routes",
+            "each": "list.routes",
+            "of": [
+              {
+                "name": "routeNo",
+                "text": {
+                  "field": "routeNo"
+                }
+              },
+              {
+                "name": "regionTag",
+                "when": "region",
+                "why": "Absent for every operator whose numbers are already unique — and absent for a minibus route the region table has not met yet, because an untagged row is honest where a guessed one is not (ADR-176).",
+                "invariant": "A **word from the catalogue, never the wire code**: the model is handed the label (ADR-054), so neither renderer owns a three-way `HKI`/`KLN`/`NT` table and neither can drift from the other. It never replaces the destination, because two riders can want the same region and different ends.",
+                "text": {
+                  "field": "region"
                 }
               },
               {
                 "name": "destination",
+                "invariant": "Title-cased by the model, never by the row: the feeds shout and they do not agree with each other about it (ADR-034). A loop says \"via\" where it turns back, and the row puts a turning arrow in the place of the straight one.",
                 "text": {
                   "field": "destination"
+                }
+              },
+              {
+                "name": "origin",
+                "when": "origin",
+                "why": "Only where another route has the same number to the same place. Anywhere else a second place name is read first, and taken for where the bus goes.",
+                "text": {
+                  "message": "searchFrom",
+                  "args": {
+                    "origin": "origin"
+                  }
                 }
               }
             ]
@@ -287,28 +370,27 @@
                 "name": "regionTag",
                 "when": "region",
                 "why": "Absent for every operator whose numbers are already unique — and absent for a minibus route the region table has not met yet, because an untagged row is honest where a guessed one is not (ADR-176).",
-                "invariant": "A **word from the catalogue, never the wire code**: the model is handed the label (ADR-054), so neither renderer owns a three-way `HKI`/`KLN`/`NT` table and neither can drift from the other. It also never replaces the journey — the origin and destination stay, because two riders can want the same region and different ends.",
+                "invariant": "A **word from the catalogue, never the wire code**: the model is handed the label (ADR-054), so neither renderer owns a three-way `HKI`/`KLN`/`NT` table and neither can drift from the other. It never replaces the destination, because two riders can want the same region and different ends.",
                 "text": {
                   "field": "region"
                 }
               },
               {
-                "name": "origin",
-                "text": {
-                  "field": "origin"
-                }
-              },
-              {
-                "name": "journeyArrow",
-                "text": {
-                  "literal": "→",
-                  "why": "As in `content` — the renderer’s glyph, in its own node."
-                }
-              },
-              {
                 "name": "destination",
+                "invariant": "Title-cased by the model, never by the row: the feeds shout and they do not agree with each other about it (ADR-034). A loop says \"via\" where it turns back, and the row puts a turning arrow in the place of the straight one.",
                 "text": {
                   "field": "destination"
+                }
+              },
+              {
+                "name": "origin",
+                "when": "origin",
+                "why": "Only where another route has the same number to the same place. Anywhere else a second place name is read first, and taken for where the bus goes.",
+                "text": {
+                  "message": "searchFrom",
+                  "args": {
+                    "origin": "origin"
+                  }
                 }
               }
             ]

@@ -50,7 +50,21 @@ const REGION_TAG: SlotNode = {
   when: 'region',
   why: 'Absent for every operator whose numbers are already unique — and absent for a minibus route the region table has not met yet, because an untagged row is honest where a guessed one is not (ADR-176).',
   invariant:
-    'A **word from the catalogue, never the wire code**: the model is handed the label (ADR-054), so neither renderer owns a three-way `HKI`/`KLN`/`NT` table and neither can drift from the other. It also never replaces the journey — the origin and destination stay, because two riders can want the same region and different ends.',
+    'A **word from the catalogue, never the wire code**: the model is handed the label (ADR-054), so neither renderer owns a three-way `HKI`/`KLN`/`NT` table and neither can drift from the other. It never replaces the destination, because two riders can want the same region and different ends.',
+}
+
+const DESTINATION: SlotNode = {
+  name: 'destination',
+  text: { field: 'destination' },
+  invariant:
+    'Title-cased by the model, never by the row: the feeds shout and they do not agree with each other about it (ADR-034). A loop says "via" where it turns back, and the row puts a turning arrow in the place of the straight one.',
+}
+
+const ORIGIN: SlotNode = {
+  name: 'origin',
+  text: { message: 'searchFrom', args: { origin: 'origin' } },
+  when: 'origin',
+  why: 'Only where another route has the same number to the same place. Anywhere else a second place name is read first, and taken for where the bus goes.',
 }
 
 const KEYPAD: SlotNode[] = [
@@ -94,33 +108,15 @@ export const SEARCH_SPEC: ComponentSpec = {
   states: {
     /** A route query with matches — the ordinary shape. */
     content: {
-      must: 'One row per matching route, each with its number chip and both ends of its journey.',
-      mustNot:
-        'A row for a route the query does not match, or a journey with one end — a rider chooses between routes by where they go.',
+      must: 'One row per matching route, each with its number chip and where it goes.',
+      mustNot: 'A row for a route the query does not match, or two rows a rider cannot tell apart.',
       enforcement: {
         shows: [
           CHIPS,
           {
             name: 'routes',
             each: 'list.routes',
-            of: [
-              { name: 'routeNo', text: { field: 'routeNo' } },
-              REGION_TAG,
-              {
-                name: 'origin',
-                text: { field: 'origin' },
-                invariant:
-                  'Title-cased by the model, never by the row: the feeds shout and they do not agree with each other about it (ADR-034).',
-              },
-              {
-                name: 'journeyArrow',
-                text: {
-                  literal: '→',
-                  why: 'The renderer supplies the glyph and the kernel supplies both ends. A direction marker rather than a word, so it is not in the catalogue — the same literal `StopRow` declares. It is its **own** node in both renderers, which they were changed to make true: `{origin} → ` as one string is a composition the kernel did not perform, and the projection would have had to spell it out to see it.',
-                },
-              },
-              { name: 'destination', text: { field: 'destination' } },
-            ],
+            of: [{ name: 'routeNo', text: { field: 'routeNo' } }, REGION_TAG, DESTINATION, ORIGIN],
           },
           ...KEYPAD,
         ],
@@ -131,7 +127,7 @@ export const SEARCH_SPEC: ComponentSpec = {
      * A minibus number that names two different routes — the state the tag exists for.
      *
      * `1` is a real green-minibus route on Hong Kong Island *and* a real one in the New Territories,
-     * and until ADR-176 Search drew them as two identical chips whose only difference was the pair of
+     * and until ADR-176 Search drew them as two identical chips whose only difference was the
      * place names beside them. A rider who knows they want "the 1" knows which region they are
      * standing in; they do not necessarily know its termini.
      */
@@ -146,19 +142,25 @@ export const SEARCH_SPEC: ComponentSpec = {
           {
             name: 'routes',
             each: 'list.routes',
-            of: [
-              { name: 'routeNo', text: { field: 'routeNo' } },
-              REGION_TAG,
-              { name: 'origin', text: { field: 'origin' } },
-              {
-                name: 'journeyArrow',
-                text: {
-                  literal: '→',
-                  why: 'As in `content` — the renderer’s glyph, in its own node.',
-                },
-              },
-              { name: 'destination', text: { field: 'destination' } },
-            ],
+            of: [{ name: 'routeNo', text: { field: 'routeNo' } }, REGION_TAG, DESTINATION, ORIGIN],
+          },
+          ...KEYPAD,
+        ],
+      },
+    },
+
+    /** One number to one place from two starts. */
+    sameDestination: {
+      must: 'Each of those rows says where it starts, under where it goes.',
+      mustNot:
+        'The origin on a row that is already the only one of its kind: a second place name is read first, and taken for the destination.',
+      enforcement: {
+        shows: [
+          CHIPS,
+          {
+            name: 'routes',
+            each: 'list.routes',
+            of: [{ name: 'routeNo', text: { field: 'routeNo' } }, REGION_TAG, DESTINATION, ORIGIN],
           },
           ...KEYPAD,
         ],
@@ -205,19 +207,7 @@ export const SEARCH_SPEC: ComponentSpec = {
           {
             name: 'recentRoutes',
             each: 'list.routes',
-            of: [
-              { name: 'routeNo', text: { field: 'routeNo' } },
-              REGION_TAG,
-              { name: 'origin', text: { field: 'origin' } },
-              {
-                name: 'journeyArrow',
-                text: {
-                  literal: '→',
-                  why: 'As in `content` — the renderer’s glyph, in its own node.',
-                },
-              },
-              { name: 'destination', text: { field: 'destination' } },
-            ],
+            of: [{ name: 'routeNo', text: { field: 'routeNo' } }, REGION_TAG, DESTINATION, ORIGIN],
           },
           ...KEYPAD,
         ],

@@ -31,13 +31,6 @@
       }
     },
     {
-      "name": "destinationArrow",
-      "text": {
-        "literal": "→",
-        "why": "The renderer supplies the glyph, the kernel the destination — as everywhere else in the app."
-      }
-    },
-    {
       "name": "destination",
       "invariant": "Unconditional here, unlike on the pill: the card has the width, so the destination is never displaced by a sentence and a rider always knows which direction they are watching.",
       "text": {

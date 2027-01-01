@@ -12,11 +12,10 @@ import {
   routeFactSheet,
   routeMarkers,
   routeStopBoard,
-  type ServiceDayType,
 } from '@nextbus/core'
-import { t } from '@nextbus/i18n'
+import { serviceLabels, t } from '@nextbus/i18n'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ClockFading, CreditCard, type LucideIcon, MapPin, Repeat, Star } from 'lucide-react'
+import { ClockFading, CreditCard, type LucideIcon, MapPin, Star } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { dataSource } from '../adapters/datasource'
@@ -270,6 +269,7 @@ export function RouteDetail() {
         labels: {
           stopCount: (n) => t(locale, 'stopCount', { n }),
           holiday: t(locale, 'holiday'),
+          via: (place) => t(locale, 'via', { place }),
           circularVia: (place) => t(locale, 'circularVia', { place }),
           busApproaching: (stop) => t(locale, 'busApproaching', { stop }),
           busAtStop: (stop) => t(locale, 'busAtStop', { stop }),
@@ -623,6 +623,7 @@ export function RouteDetail() {
             key={fact.key}
             type="button"
             onClick={() => setFactSheet(fact.key)}
+            aria-label={fact.spoken}
             className="flex items-center gap-1.5 rounded-full border-0 bg-surface px-3 py-1.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus active:opacity-60"
           >
             <FactGlyph fact={fact.key} />
@@ -843,10 +844,15 @@ export function RouteDetail() {
                 // hours table today's row (ADR-171). Read here in the render body, as every other clock on
                 // this screen is — the kernel is forbidden one of its own.
                 now: Date.now(),
+                holidays: query.data?.holidays,
                 labels: {
-                  stopCount: (n) => t(locale, 'stopCount', { n }),
-                  dayNames: t(locale, 'daysShort').split(','),
-                  day: (kind) => t(locale, DAY_LABEL[kind]),
+                  stopSpan: (from, to) =>
+                    from === to
+                      ? t(locale, 'stopNumber', { n: from })
+                      : t(locale, 'stopSpan', { from, to }),
+                  service: serviceLabels(locale),
+                  daily: t(locale, 'dayDaily'),
+                  otherDays: t(locale, 'dayOther'),
                 },
               })}
               locale={locale}
@@ -867,6 +873,7 @@ export function RouteDetail() {
               // percent-decoded by the router and has no such guarantee tomorrow.
               routeId={query.data.route.id}
               routeNo={view.header.routeNo}
+              operator={view.header.operator}
               locale={locale}
               destination={view.header.destination}
               onClose={() => setSheetRow(null)}
@@ -916,8 +923,7 @@ export function RouteDetail() {
  */
 const GLYPH: Record<RouteFactKey, LucideIcon> = {
   fare: CreditCard,
-  freq: Repeat,
-  hours: ClockFading,
+  times: ClockFading,
   stops: MapPin,
 }
 
@@ -926,14 +932,6 @@ function FactGlyph({ fact }: { fact: RouteFactKey }) {
   return <Glyph size={14} className="shrink-0 text-text" aria-hidden />
 }
 
-/**
- * The words the fact sheets' composed strings are built from — the day names an unnamed mask is joined out
- * of, and the passenger classes a concession legend keys.
- *
- * At the injection boundary because the kernel may not import `@nextbus/i18n` (ADR-054): it decides *which*
- * days a pattern runs and *what goes between them*; the catalogue owns the words. The RN screen passes the
- * identical four.
- */
 /**
  * How much of the map's height the floating chrome covers, as a fraction — the back lens and the
  * context card at its expanded size.
@@ -948,17 +946,6 @@ function FactGlyph({ fact }: { fact: RouteFactKey }) {
  * and over-stating it is not a safe direction to err in.
  */
 const CHROME_INSET_FRACTION = 0.14
-
-const DAY_LABEL: Record<
-  ServiceDayType | 'other',
-  'dayWeekday' | 'daySaturday' | 'daySunday' | 'dayDaily' | 'dayOther'
-> = {
-  weekday: 'dayWeekday',
-  saturday: 'daySaturday',
-  sunday: 'daySunday',
-  daily: 'dayDaily',
-  other: 'dayOther',
-}
 
 /**
  * How long a scroll this screen started stays *its own*, in ms. Long enough to cover the burst a

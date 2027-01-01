@@ -119,6 +119,88 @@
         }
       ]
     },
+    "splitStopName": {
+      "doc": "A stop's name as a title and the quieter words after its first comma, for a heading with a line for each. Half of all places have a comma. `detail` is JSON null when there is nothing after it, and then `title` is the input verbatim.",
+      "cases": [
+        {
+          "name": "the-first-comma-divides",
+          "why": "The ordinary shape: a landmark, then its street.",
+          "args": {
+            "label": "Belair Garden, Tai Chung Kiu Road"
+          },
+          "expect": {
+            "title": "Belair Garden",
+            "detail": "Tai Chung Kiu Road"
+          }
+        },
+        {
+          "name": "later-commas-stay-in-the-detail",
+          "why": "About one place in thirty has two.",
+          "args": {
+            "label": "Hiu Kwong Street, opposite Hiu Shun House, Hiu Lai Court"
+          },
+          "expect": {
+            "title": "Hiu Kwong Street",
+            "detail": "opposite Hiu Shun House, Hiu Lai Court"
+          }
+        },
+        {
+          "name": "a-chinese-name-with-an-ascii-comma",
+          "why": "How most Chinese names are published.",
+          "args": {
+            "label": "富豪花園, 大涌橋路"
+          },
+          "expect": {
+            "title": "富豪花園",
+            "detail": "大涌橋路"
+          }
+        },
+        {
+          "name": "a-full-width-comma-divides-too",
+          "why": "Ideographic spaces around it go with it.",
+          "args": {
+            "label": "青匯街，　近　仁愛街市"
+          },
+          "expect": {
+            "title": "青匯街",
+            "detail": "近　仁愛街市"
+          }
+        },
+        {
+          "name": "no-comma-is-all-title",
+          "why": "The other half of places.",
+          "args": {
+            "label": "City One Station"
+          },
+          "expect": {
+            "title": "City One Station",
+            "detail": null
+          }
+        },
+        {
+          "name": "nothing-after-the-comma-is-not-a-detail",
+          "why": "A heading never has an empty second line.",
+          "args": {
+            "label": "Belair Garden, "
+          },
+          "expect": {
+            "title": "Belair Garden, ",
+            "detail": null
+          }
+        },
+        {
+          "name": "nothing-before-the-comma-is-not-a-title",
+          "why": "Nor an empty first one.",
+          "args": {
+            "label": ", Tai Chung Kiu Road"
+          },
+          "expect": {
+            "title": ", Tai Chung Kiu Road",
+            "detail": null
+          }
+        }
+      ]
+    },
     "titleCaseName": {
       "doc": "Title-case an ALL-CAPS English name. Anything already containing a lower-case letter, or containing no Latin letters at all, is returned untouched — the rule only ever de-shouts, it never re-cases text somebody has already cased.",
       "cases": [
@@ -148,11 +230,11 @@
         },
         {
           "name": "a-roman-numeral-stays-upper",
-          "why": "Estates number their phases this way: \"Yoho Mall Ii\" is not a name anyone has seen.",
+          "why": "Estates number their phases this way: \"YOHO Mall Ii\" is not a name anyone has seen.",
           "args": {
             "name": "YOHO MALL II"
           },
-          "expect": "Yoho Mall II"
+          "expect": "YOHO Mall II"
         },
         {
           "name": "known-acronym-stays-upper-trailing",
@@ -281,6 +363,46 @@
             "name": ""
           },
           "expect": ""
+        },
+        {
+          "name": "the-airports-transport-centre-stays-upper",
+          "why": "GTC is the Ground Transportation Centre, where every airport bus stops: \"Airport (Gtc)\" reads as a typo.",
+          "args": {
+            "name": "AIRPORT (GTC)"
+          },
+          "expect": "Airport (GTC)"
+        },
+        {
+          "name": "a-brand-written-in-capitals-stays-upper",
+          "why": "The estate and its station write LOHAS this way.",
+          "args": {
+            "name": "LOHAS PARK STATION"
+          },
+          "expect": "LOHAS Park Station"
+        },
+        {
+          "name": "dotted-initials-stay-upper",
+          "why": "Letters with dots between them are initials, whichever they are: not \"H.k.u.s.t.\".",
+          "args": {
+            "name": "H.K.U.S.T. (SOUTH)"
+          },
+          "expect": "H.K.U.S.T. (South)"
+        },
+        {
+          "name": "dotted-initials-without-the-last-dot",
+          "why": "The feed writes both.",
+          "args": {
+            "name": "H.K.U.S.T (NORTH)"
+          },
+          "expect": "H.K.U.S.T (North)"
+        },
+        {
+          "name": "a-shortened-word-is-not-initials",
+          "why": "One dot at the end of several letters is a word cut short.",
+          "args": {
+            "name": "KONG PUI ST. REST GDN."
+          },
+          "expect": "Kong Pui St. Rest Gdn."
         }
       ]
     },
@@ -397,12 +519,12 @@
           "expect": "CHOI HUNG ESTATE"
         },
         {
-          "name": "only-a-trailing-marker-is-stripped",
-          "why": "A marker followed by more name is part of the name. Dropping it would turn 'circular via Mong Kok' into a destination that reads as a different terminus.",
+          "name": "a-marker-in-the-middle-is-stripped-too",
+          "why": "Two Mong Kok minibuses say how they get there after the marker: \"(Circular)(via Argyle Street)\".",
           "args": {
             "name": "TAI KOK TSUI (CIRCULAR) VIA MONG KOK"
           },
-          "expect": "TAI KOK TSUI (CIRCULAR) VIA MONG KOK"
+          "expect": "TAI KOK TSUI VIA MONG KOK"
         },
         {
           "name": "unbracketed-marker-is-kept",
@@ -435,6 +557,89 @@
             "name": ""
           },
           "expect": ""
+        }
+      ]
+    },
+    "loopVia": {
+      "doc": "The place a loop turns back at, read off its destination. Nothing for a route with two ends.",
+      "cases": [
+        {
+          "name": "a-loop-names-where-it-turns",
+          "why": "The marker goes, because the screen says it is a loop in its own way.",
+          "args": {
+            "destination": {
+              "en": "TAI KOK TSUI (CIRCULAR)",
+              "zh-Hant": "大角咀(循環線)",
+              "zh-Hans": "大角咀(循环线)"
+            },
+            "locale": "en"
+          },
+          "expect": "Tai Kok Tsui"
+        },
+        {
+          "name": "in-the-display-locale",
+          "why": "The place is in the rider’s language, and loses that language’s marker.",
+          "args": {
+            "destination": {
+              "en": "TAI KOK TSUI (CIRCULAR)",
+              "zh-Hant": "大角咀(循環線)",
+              "zh-Hans": "大角咀(循环线)"
+            },
+            "locale": "zh-Hant"
+          },
+          "expect": "大角咀"
+        },
+        {
+          "name": "any-language-may-carry-the-marker",
+          "why": "Minibus CX1 is a loop in Chinese only, and it is the same bus to an English reader.",
+          "args": {
+            "destination": {
+              "en": "HONG KONG PALACE MUSEUM",
+              "zh-Hant": "香港故宮文化博物館 (循環線)",
+              "zh-Hans": "香港故宮文化博物館 (循環線)"
+            },
+            "locale": "en"
+          },
+          "expect": "Hong Kong Palace Museum"
+        },
+        {
+          "name": "a-name-that-is-blank-in-this-language",
+          "why": "There is no place to name, so the screen falls back as it does for any blank destination.",
+          "args": {
+            "destination": {
+              "en": "",
+              "zh-Hant": "大角咀(循環線)",
+              "zh-Hans": "大角咀(循環線)"
+            },
+            "locale": "en"
+          },
+          "expect": null
+        },
+        {
+          "name": "a-route-with-two-ends",
+          "why": "The ordinary case.",
+          "args": {
+            "destination": {
+              "en": "CHOI HUNG",
+              "zh-Hant": "彩虹",
+              "zh-Hans": "彩虹"
+            },
+            "locale": "en"
+          },
+          "expect": null
+        },
+        {
+          "name": "the-short-marker",
+          "why": "KMB 278K.",
+          "args": {
+            "destination": {
+              "en": "FANLING STATION (CIR.)",
+              "zh-Hant": "粉嶺站(循環線)",
+              "zh-Hans": "粉嶺站(循環線)"
+            },
+            "locale": "en"
+          },
+          "expect": "Fanling Station"
         }
       ]
     },

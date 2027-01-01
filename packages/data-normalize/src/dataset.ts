@@ -208,37 +208,50 @@ function hhmm(n: number): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 }
 
+/** A band in "HHMM" numbers, past 2400 after midnight. One that ends where it starts is one departure. */
+interface ServiceBand {
+  start: number
+  end: number
+  headSec: number
+}
+
+/** One service id's bands, from its first bus to its last. */
+function serviceDay(bands: NonNullable<NonNullable<RawRoute['freq']>[string]>): ServiceBand[] {
+  const rows = Object.entries(bands)
+    .map(([from, val]) => {
+      const start = Number(from)
+      const end = val ? Number(val[0]) : start
+      // "2000" to "0000" ends the next day.
+      return { start, end: end < start ? end + 2400 : end, headSec: val ? Number(val[1]) : 0 }
+    })
+    .filter((b) => Number.isFinite(b.start) && Number.isFinite(b.end))
+    .sort((a, b) => a.start - b.start)
+  const [first] = rows
+  const latest = Math.max(...rows.map((b) => b.end))
+  const gap = rows.findIndex((b, k) => k > 0 && rows.slice(0, k).every((a) => a.end < b.start))
+  if (first === undefined || gap < 0 || first.start + 2400 > latest) return rows
+  // Buses after midnight, listed at the top of the day, are the end of the night before.
+  const tail = rows.slice(0, gap).map((b) => ({ ...b, start: b.start + 2400, end: b.end + 2400 }))
+  return [...rows.slice(gap), ...tail]
+}
+
 /** Reduce the GTFS frequency table to a coarse, honest summary: the headway range (minutes)
- *  across all bands, and the daily span (earliest start → latest end). Either may be absent.
- *  A band that starts and ends together is one departure; its frequency means nothing. */
+ *  across all bands, and the daily span (earliest start → latest end). Either may be absent. */
 function summarizeFreq(freq: RawRoute['freq']): Pick<RouteServiceInfo, 'headway' | 'hours'> {
-  if (!freq) return {}
-  let minH = Number.POSITIVE_INFINITY
-  let maxH = 0
-  let minStart = Number.POSITIVE_INFINITY
-  let maxEnd = Number.NEGATIVE_INFINITY
-  for (const bands of Object.values(freq)) {
-    if (!bands) continue
-    for (const [start, val] of Object.entries(bands)) {
-      const s = Number(start)
-      if (Number.isFinite(s)) minStart = Math.min(minStart, s)
-      if (!val) {
-        if (Number.isFinite(s)) maxEnd = Math.max(maxEnd, s)
-        continue
-      }
-      const end = Number(val[0])
-      const head = Number(val[1])
-      if (Number.isFinite(end)) maxEnd = Math.max(maxEnd, end)
-      if (end !== s && Number.isFinite(head) && head > 0) {
-        minH = Math.min(minH, head)
-        maxH = Math.max(maxH, head)
-      }
+  const bands = Object.values(freq ?? {}).flatMap((b) => (b ? serviceDay(b) : []))
+  const heads = bands.filter((b) => b.end !== b.start && b.headSec > 0).map((b) => b.headSec)
+  const out: Pick<RouteServiceInfo, 'headway' | 'hours'> = {}
+  if (heads.length > 0) {
+    out.headway = {
+      min: Math.round(Math.min(...heads) / 60),
+      max: Math.round(Math.max(...heads) / 60),
     }
   }
-  const out: Pick<RouteServiceInfo, 'headway' | 'hours'> = {}
-  if (maxH > 0) out.headway = { min: Math.round(minH / 60), max: Math.round(maxH / 60) }
-  if (minStart < Number.POSITIVE_INFINITY && maxEnd > Number.NEGATIVE_INFINITY) {
-    out.hours = { start: hhmm(minStart), end: hhmm(maxEnd) }
+  if (bands.length > 0) {
+    out.hours = {
+      start: hhmm(Math.min(...bands.map((b) => b.start))),
+      end: hhmm(Math.max(...bands.map((b) => b.end))),
+    }
   }
   return out
 }
@@ -264,18 +277,17 @@ const DAY_TYPE_ORDER: ServiceDayType[] = ['weekday', 'saturday', 'sunday', 'dail
  * Turn the GTFS frequency table into per-day-type profiles by joining each `freq` service id to
  * `serviceDayMap` (ADR-044). One profile per day-type; when several service ids share a day-type
  * (seasonal variants) we keep the richest (most bands) as the representative — the Static tier is
- * a coarse summary, not a promise of every variant. Bands are sorted by clock start; a band with no
- * end upstream is a single departure, which we write as ending when it starts. first/last
- * are the earliest start → latest end (mirrors `summarizeFreq`, so the badge and sheet agree).
+ * a coarse summary, not a promise of every variant. Bands run from the first bus to the
+ * last, past midnight; one with no end upstream is a single departure. first/last are the earliest start → latest end (mirrors `summarizeFreq`, so the badge and sheet agree).
  */
 function buildPatterns(freq: RawRoute['freq'], dayMap: DayMap): FreqPattern[] | undefined {
   if (!freq || !dayMap) return undefined
-  const byType = new Map<ServiceDayType, { mask: string[]; bands: [string, string, string][] }>()
+  const byType = new Map<ServiceDayType, { mask: string[]; bands: ServiceBand[] }>()
   for (const [serviceId, bands] of Object.entries(freq)) {
     const mask = dayMap[serviceId]
     if (!bands || !mask) continue
-    const rows = Object.entries(bands).map(
-      ([start, v]) => [start, v?.[0] ?? start, v?.[1] ?? '0'] as [string, string, string],
+    const rows = serviceDay(bands).filter(
+      (b) => Math.round(b.headSec / 60) > 0 || b.start === b.end,
     )
     if (rows.length === 0) continue
     const dayType = classifyDays(mask)
@@ -284,28 +296,16 @@ function buildPatterns(freq: RawRoute['freq'], dayMap: DayMap): FreqPattern[] | 
   }
   const patterns: FreqPattern[] = []
   for (const [dayType, { mask, bands }] of byType) {
-    const parsed = bands
-      .map(([start, end, head]) => ({
-        startN: Number(start),
-        endN: Number(end),
-        start: hhmm(Number(start)),
-        end: hhmm(Number(end)),
-        headwayMin: Math.round(Number(head) / 60),
-      }))
-      .filter(
-        (b) =>
-          Number.isFinite(b.startN) &&
-          Number.isFinite(b.endN) &&
-          (b.headwayMin > 0 || b.startN === b.endN),
-      )
-      .sort((a, b) => a.startN - b.startN)
-    if (parsed.length === 0) continue
     patterns.push({
       dayType,
       days: mask.map((d) => d === '1'),
-      bands: parsed.map(({ start, end, headwayMin }) => ({ start, end, headwayMin })),
-      first: hhmm(Math.min(...parsed.map((b) => b.startN))),
-      last: hhmm(Math.max(...parsed.map((b) => b.endN))),
+      bands: bands.map((b) => ({
+        start: hhmm(b.start),
+        end: hhmm(b.end),
+        headwayMin: Math.round(b.headSec / 60),
+      })),
+      first: hhmm(Math.min(...bands.map((b) => b.start))),
+      last: hhmm(Math.max(...bands.map((b) => b.end))),
     })
   }
   patterns.sort((a, b) => DAY_TYPE_ORDER.indexOf(a.dayType) - DAY_TYPE_ORDER.indexOf(b.dayType))

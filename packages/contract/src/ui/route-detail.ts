@@ -40,16 +40,11 @@ import { ROUTE_PATH } from './route-path'
  * reader. So `RailBus.label` is the kernel's, the tokens are projected through it, and the same edit that
  * made them checkable closed an accessibility hole nobody had reported (ADR-093 decision 3).
  *
- * ## Where the header's three journey strings are pinned, and why not here
+ * ## Where the header's journey strings are pinned
  *
- * `routeDetailView.header` carries **three** compositions — `origin`, `destination`, and the `label` /
- * `collapsedLabel` pair that joins them with an arrow. All four are corpus-pinned. Only the first two are
- * projected, because the two composed ones are *chrome at a particular size*: `apps/mobile` cross-fades
- * between them inside a collapsing header, and `apps/web` puts the resting one in `document.title` and has
- * no collapsed size at all. Declaring them as slots would fail whichever renderer's chrome did not happen to
- * draw both. Each suite therefore asserts the narrower thing directly — that every journey string the header
- * renders is one the kernel produced — which is the same shape as `Search`'s per-suite `enabled` assertion
- * (ADR-092): *the spec holds what both must show; a suite holds what only one can see.*
+ * `routeDetailView.header` carries `origin`, `destination`, and the `label` that joins them. All three are
+ * corpus-pinned. Only the first two are projected: the third is for a page title or a screen reader, and a
+ * suite asserts it directly.
  */
 
 /** The static-facts strip — every loaded state shows it, and one shows it empty. */
@@ -138,7 +133,7 @@ const STOP_ROWS: SlotNode = {
                 name: 'arrivalHeadway',
                 text: { field: 'label.text' },
                 invariant:
-                  'Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.',
+                  'Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.',
               },
             ],
             departed: [
@@ -252,7 +247,7 @@ export const ROUTE_DETAIL_SPEC: ComponentSpec = {
       // is 1 · N · origin · destination. Where a figure sits in the tree is idiom, exactly as it is for
       // `routeNo`; that both are stated is not.
       invariant:
-        'The **last stop\u2019s** sequence number, and it is stated even for a loop, where the first and last rows are the same pole: the figure belongs to the *row*, not to the place, and the list prints both. What a circular service changes is not its ends but what happens between them — `apps/web` keeps both numbered nodes and swaps the mark on the line for a loop — which is the same substitution the kernel makes in words when the destination becomes \u201cCircular via \u2026\u201d (ADR-046).',
+        'The **last stop\u2019s** sequence number, and it is stated even for a loop, where the first and last rows are the same pole: the figure belongs to the *row*, not to the place, and the list prints both. What a circular service changes is not its ends but what happens between them — `apps/web` keeps both numbered nodes and swaps the mark on the line for a loop — which is the same substitution the kernel makes in words when the destination becomes \u201cvia \u2026\u201d (ADR-046).',
     },
     {
       name: 'viaSeq',
@@ -276,7 +271,7 @@ export const ROUTE_DETAIL_SPEC: ComponentSpec = {
       when: 'header.destination',
       why: 'As `origin` — an empty payload has no far end to name.',
       invariant:
-        'A **finished sentence**, which is the part a renderer must not re-decide: for an ordinary route it is the route’s own name for its end, and for a loop it is the caller’s "Circular via …" line, because a circular service has no second terminus and a faithful "A → A" tells a rider nothing (ADR-046). The kernel picks the place; the catalogue owns the words around it (ADR-054).',
+        'A **finished sentence**, which is the part a renderer must not re-decide: for an ordinary route it is the route’s own name for its end, and for a loop it is the caller’s "via …" line, beside a mark that says it is a loop, because a circular service has no second terminus and a faithful "A → A" tells a rider nothing (ADR-046). The kernel picks the place; the catalogue owns the words around it (ADR-054).',
     },
   ],
 
@@ -348,10 +343,10 @@ export const ROUTE_DETAIL_SPEC: ComponentSpec = {
 
     /** A loop: one journey line and no direction toggle. */
     circular: {
-      must: 'A single "Circular via …" line as the far end, and no way to reverse.',
+      must: 'A single "via …" line as the far end, and no way to reverse.',
       mustNot:
         'An arrow pointing at the loop line, which reads as travelling *to* the loop rather than around it — nor "A → A", which is faithful and tells a rider nothing (ADR-046).',
-      why: 'HK operators carry the loop marker in the destination **name** ("TAI KOK TSUI (CIRCULAR)"), read from the **English** field whatever the display locale because it is the one field the three feeds spell consistently. Upstream ships GMB circulars with a blank `en`, so that is an exposure rather than a tidy assumption, and the corpus pins what a rider then sees.',
+      why: 'HK operators carry the loop marker in the destination **name** ("TAI KOK TSUI (CIRCULAR)"), and any of the three languages may be the one that does (`loopVia`).',
       enforcement: { shows: [FACTS, ROUTE_PATH, FEED_NOTICE, STOP_ROWS, STOP_ACTIONS, RAIL_BUSES] },
     },
 
@@ -663,7 +658,7 @@ export const ROUTE_DETAIL_SPEC: ComponentSpec = {
     },
     {
       target: 'factValue',
-      goes: 'that fact’s detail — the fare-stage timeline, the frequency bands, the service hours, or the route overview (ADR-044)',
+      goes: 'that fact’s detail — the fare-stage timeline, the timetable, or the route overview (ADR-044)',
       note: 'It was `optional: true` for exactly one commit, while `apps/web` drew the strip as inert pills and `RouteFactSheets.tsx` still derived its own content. WP6-6c closed that (ADR-095): the four sheets are `routeFactSheet`’s, both renderers project them, and the pill is a control on both. **What `optional` bought in the meantime is worth keeping in mind** — it made the missing affordance a declaration rather than a silence, and it made the walker require the *text* to be identical either way, which is ADR-069’s overflow rule applied to a whole surface.',
     },
     {

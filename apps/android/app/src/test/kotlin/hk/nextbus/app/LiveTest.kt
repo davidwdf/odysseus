@@ -4,6 +4,7 @@ import hk.nextbus.app.ui.matchBuses
 import hk.nextbus.data.LiveEtas
 import hk.nextbus.kernel.BusMarker
 import hk.nextbus.kernel.FeedNoticeKind
+import hk.nextbus.kernel.LatLng
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -97,6 +98,17 @@ class LiveTest {
         assertEquals("b", boardingStop(line, "b", null))
         assertEquals("y", boardingStop(across, "b", line.stops[1].stop.location))
         assertNull(boardingStop(across, null, null))
+    }
+
+    @Test
+    fun `the nearest stop is named only from a sure fix with a stop in reach`() {
+        val line = route("r", listOf("a", "b", "c"))
+        fun fix(at: LatLng, accuracyM: Float) = Fix(at, accuracyM, NOW, remembered = false)
+        val at = line.stops[1].stop.location
+        assertEquals(1, nearestStop(line, fix(at, 20f)))
+        assertEquals(-1, nearestStop(line, fix(at, 2000f)))
+        assertEquals(-1, nearestStop(line, fix(LatLng(at.lat + 0.1, at.lng), 20f)))
+        assertEquals(-1, nearestStop(line, null))
     }
 
     @Test

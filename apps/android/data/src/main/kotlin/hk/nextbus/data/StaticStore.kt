@@ -89,12 +89,14 @@ class StaticStore(
         val order = poleIds.mapNotNull { placeOf[it] }.distinct()
         val routes = routesAt(order)
         val byPk = places(order).associateBy { it.pk }
-        val holidays = meta()["holidays"]?.split(',')
+        val holidays = holidays()
         order.map { pk ->
             val place = byPk.getValue(pk)
             StopDetail(place.stop, routes[pk].orEmpty(), place.members, holidays = holidays)
         }
     }
+
+    private fun SQLiteConnection.holidays() = meta()["holidays"]?.split(',')
 
     /**
      * A route and its stops in order; a circular may name one pole twice. No `eta` means "not asked"
@@ -127,7 +129,7 @@ class StaticStore(
                 listOf(other),
             ) { RouteRef(it.text(), it.i18n(), it.i18n()) }.firstOrNull()
         }
-        RouteDetail(route, stops, reverse = reverse)
+        RouteDetail(route, stops, reverse = reverse, holidays = holidays())
     }
 
     /** What the Transport Department calls this route in its survey of route lines, if it lists it. */

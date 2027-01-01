@@ -145,8 +145,12 @@ data class SearchRouteRow(
     val id: String,
     val operator: OperatorId,
     val routeNo: String,
-    val origin: String,
+    /** For a loop, "via" where it turns back. */
     val destination: String,
+    /** True for a loop, absent elsewhere. */
+    val circular: Boolean? = null,
+    /** Only where another route has the same number to the same place. */
+    val origin: String? = null,
     val region: String? = null,
 )
 
@@ -191,6 +195,7 @@ class SearchLabels(
     val operator: (OperatorId) -> String,
     val category: (RouteCategory) -> String,
     val region: (GmbRegion) -> String,
+    val via: (place: String) -> String,
 )
 
 data class SearchViewOptions(val locale: Locale, val labels: SearchLabels)
@@ -234,7 +239,7 @@ fun searchView(input: SearchViewInput, opts: SearchViewOptions): SearchView {
         SearchMode.ROUTES -> SearchList.Routes(
             (if (searching) searchRoutes(index.routes, query, filter)
             else resolve(input.recentRouteIds, index.routes) { it.id })
-                .map { routeRow(it, locale, labels) },
+                .map { routeRow(it, index.routes, locale, labels) },
         )
         SearchMode.STOPS -> SearchList.Stops(
             (if (searching) searchStops(index.stops, query, locale, filter.operators)
@@ -269,14 +274,25 @@ private fun <T> resolve(ids: List<String>, records: List<T>, idOf: (T) -> String
     return ids.mapNotNull { byId[it] }
 }
 
-private fun routeRow(route: RouteLite, locale: Locale, labels: SearchLabels) = SearchRouteRow(
-    id = route.id,
-    operator = route.operator,
-    routeNo = route.routeNo,
-    origin = titleCaseName(route.origin[locale]),
-    destination = titleCaseName(route.destination[locale]),
-    region = route.region?.let(labels.region),
-)
+private fun routeRow(route: RouteLite, routes: List<RouteLite>, locale: Locale, labels: SearchLabels): SearchRouteRow {
+    val origin = titleCaseName(route.origin[locale])
+    fun via(of: RouteLite) = loopVia(of.destination, locale)
+    fun nameOf(of: RouteLite) = via(of)?.let(labels.via) ?: titleCaseName(of.destination[locale])
+    val destination = nameOf(route)
+    val ambiguous = routes.any {
+        it.routeNo == route.routeNo && it.region == route.region &&
+            nameOf(it) == destination && titleCaseName(it.origin[locale]) != origin
+    }
+    return SearchRouteRow(
+        id = route.id,
+        operator = route.operator,
+        routeNo = route.routeNo,
+        destination = destination,
+        circular = if (via(route) == null) null else true,
+        origin = origin.takeIf { ambiguous },
+        region = route.region?.let(labels.region),
+    )
+}
 
 fun bumpRecent(list: List<String>, id: String): List<String> =
     (listOf(id) + (list - id)).take(RECENTS_MAX)

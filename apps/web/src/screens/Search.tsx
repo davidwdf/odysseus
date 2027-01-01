@@ -1,6 +1,14 @@
 import { type RouteCategory, type RouteFilter, searchView, toggleSearchChip } from '@nextbus/core'
 import { operatorName, type PlainMessageKey, regionName, t } from '@nextbus/i18n'
-import { ChevronRight, MapPin, Route, Search as SearchIcon, X } from 'lucide-react'
+import {
+  ArrowRight,
+  ChevronRight,
+  MapPin,
+  RotateCw,
+  Route,
+  Search as SearchIcon,
+  X,
+} from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { FilterChips } from '../components/FilterChips'
 import { RouteChip } from '../components/RouteChip'
@@ -119,6 +127,7 @@ export function Search() {
             operator: (op) => operatorName(op, locale),
             category: (c) => t(locale, CATEGORY_LABELS[c]),
             region: (r) => regionName(r, locale),
+            via: (place) => t(locale, 'via', { place }),
           },
         },
       )
@@ -288,14 +297,31 @@ export function Search() {
                           {route.region}
                         </span>
                       ) : null}
-                      {/* Both ends arrive title-cased on the row; the arrow is this renderer's glyph — the
-                          same split `StopRow` makes for its destination. */}
-                      <span className="min-w-0 flex-1 truncate text-body text-text">
-                        <span className="text-subtle">{route.origin}</span>
-                        {/* Its own node, so the projection can declare it as the renderer's glyph rather
-                            than as part of a string the kernel did not compose (ADR-092). */}
-                        <span className="text-subtle"> → </span>
-                        {route.destination}
+                      {route.circular ? (
+                        <RotateCw
+                          role="img"
+                          aria-label={t(locale, 'circular')}
+                          width={16}
+                          height={16}
+                          className="shrink-0 text-muted"
+                        />
+                      ) : (
+                        <ArrowRight
+                          aria-hidden
+                          width={16}
+                          height={16}
+                          className="shrink-0 text-muted"
+                        />
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 text-body text-text">
+                          {route.destination}
+                        </span>
+                        {route.origin ? (
+                          <span className="block truncate text-caption text-muted">
+                            {t(locale, 'searchFrom', { origin: route.origin })}
+                          </span>
+                        ) : null}
                       </span>
                       <ChevronRight
                         aria-hidden

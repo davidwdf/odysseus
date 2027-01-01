@@ -1569,6 +1569,13 @@
             "items": {
               "$ref": "#/components/schemas/EtaFailure"
             }
+          },
+          "holidays": {
+            "description": "Public holidays from yesterday to two weeks ahead, `YYYY-MM-DD`, for reading `service.patterns`. Absent when there are none.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

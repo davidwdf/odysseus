@@ -66,16 +66,7 @@ export const WATCH_PILL_SPEC: ComponentSpec = {
       name: 'subLine',
       oneOf: 'subLine.kind',
       cases: {
-        destination: [
-          {
-            name: 'destinationArrow',
-            text: {
-              literal: '→',
-              why: 'The renderer supplies the glyph and the kernel supplies only the destination, exactly as `StopRow` does — a direction marker rather than a word, so it is not in the catalogue and needs no translation.',
-            },
-          },
-          { name: 'destination', text: { field: 'destination' } },
-        ],
+        destination: [{ name: 'destination', text: { field: 'destination' } }],
         offline: [{ name: 'subOffline', text: { message: 'watchOffline' } }],
         unavailable: [{ name: 'subUnavailable', text: { message: 'etasUnavailable' } }],
         noService: [{ name: 'subNoService', text: { message: 'nothingDue' } }],

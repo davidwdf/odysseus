@@ -47,6 +47,7 @@ const CASES = corpus.groups.searchView.cases as unknown as CorpusCase[]
 /** The corpus case each state is driven from. A missing one is a thrown error, never a skipped state. */
 const FIXTURE: Record<string, string> = {
   content: 'a-route-query-narrows-to-its-matches',
+  sameDestination: 'two-rows-that-would-look-the-same-say-where-they-start',
   stopsMode: 'a-stop-query-splits-the-printed-code-off-each-name',
   recents: 'a-recent-route-is-resolved-against-the-index',
   noMatches: 'a-stop-query-that-matches-nothing',
@@ -261,6 +262,7 @@ async function fixture(state: string): Promise<{ view: unknown; tree: RenderedTr
           operator: (op) => operatorLabel(op),
           category: (cat) => categoryLabel(cat),
           region: (region) => regionLabel(region),
+          via: (place: string) => t(LOCALE, 'via', { place }),
         },
       },
     ) satisfies SearchView,
@@ -326,7 +328,12 @@ describe('apps/web conforms to Search’s published spec, state by state', () =>
       },
       {
         locale: 'en',
-        labels: { operator: operatorLabel, category: categoryLabel, region: regionLabel },
+        labels: {
+          operator: operatorLabel,
+          category: categoryLabel,
+          region: regionLabel,
+          via: (place) => t(LOCALE, 'via', { place }),
+        },
       },
     )
     expect(view.keypad.digits).toHaveLength(10)

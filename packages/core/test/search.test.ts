@@ -191,6 +191,7 @@ describe('search#searchView', () => {
     // The catalogue's own words, so the fixture and `@nextbus/i18n` agree here — unlike the operator
     // row above, whose "Minibus"/"GMB" divergence is a recorded content question (`docs/07`).
     region: (r: string) => ({ HKI: 'HK Island', KLN: 'Kowloon', NT: 'NT' })[r] ?? r,
+    via: (place: string) => `via ${place}`,
   }
   const run = (a: Args) =>
     searchView(
@@ -391,7 +392,10 @@ describe('search#toggleSearchChip', () => {
         recentRouteIds: [],
         recentStopIds: [],
       },
-      { locale: 'en', labels: { operator: (o) => o, category: (c) => c, region: (r) => r } },
+      {
+        locale: 'en',
+        labels: { operator: (o) => o, category: (c) => c, region: (r) => r, via: (p) => p },
+      },
     )
     expect(view.chips.length).toBeGreaterThan(0)
     for (const chip of view.chips) {

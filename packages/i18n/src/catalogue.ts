@@ -1127,12 +1127,8 @@ export const CATALOGUE = {
     'zh-Hant': '數步之內另有站柱 — 請看站牌',
     'zh-Hans': '数步之内另有站柱 — 请看站牌',
   },
-  /** Stop detail: accessible label for the map tap target. */
-  openInMaps: {
-    en: 'Open in Maps',
-    'zh-Hant': '在地圖開啟',
-    'zh-Hans': '在地图打开',
-  },
+  /** Stop detail: walking directions there, in the phone's own maps app. */
+  directions: { en: 'Directions', 'zh-Hant': '前往方法', 'zh-Hans': '前往方法' },
   /** Route detail, when opened from a stop: the route's upcoming arrivals here. */
   arrivalsHere: {
     en: 'Next buses at this stop',
@@ -1167,21 +1163,8 @@ export const CATALOGUE = {
     'zh-Hant': '查看車站',
     'zh-Hans': '查看车站',
   },
-  /**
-   * **Watching a stop** (`proposals/07`) — the sheet action that starts it, and everything the floating
-   * pill and its card say afterwards.
-   *
-   * Two of the pill's four sentences are **not** here on purpose: a board that refused us says
-   * `etasUnavailable` and a board with nothing due says `nothingDue`, which are the same words the stop
-   * card and the route sheet already use for the same two facts. A watch that invented its own wording
-   * for them would be the app disagreeing with itself about what happened — and the rider would have no
-   * way to know the two screens meant the same thing.
-   */
-  watchStop: {
-    en: 'Watch this stop',
-    'zh-Hant': '追蹤此站',
-    'zh-Hans': '追踪此站',
-  },
+  // Watching a stop (`proposals/07`). A board that refused us says `etasUnavailable` and one with nothing due says
+  // `nothingDue`, as the rest of the app does.
   /** Android shows a watch as a notification, so it can do nothing without them. A tap opens the setting. */
   watchNeedsNotifications: {
     en: 'Turn on notifications to watch a stop',
@@ -1200,6 +1183,9 @@ export const CATALOGUE = {
     'zh-Hant': '停止追蹤',
     'zh-Hans': '停止追踪',
   },
+  /** A stop's pill on the route page: keep its next bus in a notification. It turns to `watching` once it is tapped. */
+  watch: { en: 'Watch', 'zh-Hant': '追蹤', 'zh-Hans': '追踪' },
+  watching: { en: 'Watching', 'zh-Hant': '追蹤中', 'zh-Hans': '追踪中' },
   /**
    * The pill's line when the rider's network is gone — shorter than `feedOffline`, which is the card's.
    *
@@ -1313,9 +1299,9 @@ export const CATALOGUE = {
    * of it our data can see, so the sentence claims only the part we can stand behind.
    */
   fareNoJoyYou: {
-    en: 'The $2 Scheme does not cover airport routes.',
-    'zh-Hant': '$2 計劃不適用於機場路線。',
-    'zh-Hans': '$2 计划不适用于机场路线。',
+    en: 'No $2 fare on airport routes. From 65, the operator may charge you less.',
+    'zh-Hant': '機場路線不設 $2 優惠。65 歲或以上，營辦商或另有長者車費。',
+    'zh-Hans': '机场路线不设 $2 优惠。65 岁或以上，营办商或另有长者车费。',
   },
   /**
    * The heading over the fare block in a stop's action sheet.
@@ -1333,6 +1319,9 @@ export const CATALOGUE = {
     'zh-Hant': '由此起',
     'zh-Hans': '由此起',
   },
+  fareHere: { en: '{fare} from here', 'zh-Hant': '由此上車 {fare}', 'zh-Hans': '由此上车 {fare}' },
+  /** In the fare sheet, under what it costs to board at {stop}. */
+  fareFrom: { en: 'From {stop}', 'zh-Hant': '由{stop}起', 'zh-Hans': '由{stop}起' },
   /** Over a map whose tiles did not come. Its route and stops still draw. */
   mapCredit: {
     en: '© OpenStreetMap, Protomaps, HKSAR Government',
@@ -1350,6 +1339,8 @@ export const CATALOGUE = {
     'zh-Hant': '顯示我的位置',
     'zh-Hans': '显示我的位置',
   },
+  /** On a route's list, the stop closest to where the rider is standing. */
+  nearestToYou: { en: 'Nearest to you', 'zh-Hant': '離你最近', 'zh-Hans': '离你最近' },
   /** The expanded header card's chevron, whose content is a glyph and nothing else. */
   routeHideDetails: {
     en: 'Hide route details',
@@ -1431,7 +1422,11 @@ export const CATALOGUE = {
     'zh-Hant': '巴士在{stop}',
     'zh-Hans': '巴士在{stop}',
   },
-  /** Circular-route destination line; `{place}` is the loop's turnaround terminus (ADR-046). */
+  /** Where a loop goes, beside an icon that says it is one. `{place}` is where it turns back. */
+  via: { en: 'via {place}', 'zh-Hant': '經{place}', 'zh-Hans': '经{place}' },
+  /** The name of that icon. */
+  circular: { en: 'Circular', 'zh-Hant': '循環線', 'zh-Hans': '循环线' },
+  /** Both, for a screen reader (ADR-046). */
   circularVia: {
     en: 'Circular via {place}',
     'zh-Hant': '經{place}循環線',
@@ -1453,11 +1448,11 @@ export const CATALOGUE = {
     'zh-Hant': '車費',
     'zh-Hans': '车费',
   },
-  /** Honesty lead: fares drop boarding further along. */
+  /** Over the fare sections. Not "later is cheaper": on a cross-harbour route the fare can rise again. */
   fareSectionalNote: {
-    en: 'Fares are sectional — you pay less boarding further along the route.',
-    'zh-Hant': '車費以分段收費 — 於路線較後位置上車，車費較平。',
-    'zh-Hans': '车费以分段收费 — 在路线较后位置上车，车费较便宜。',
+    en: 'Your fare depends on where you get on',
+    'zh-Hant': '車費視乎在哪個站上車',
+    'zh-Hans': '车费视乎在哪个站上车',
   },
   /** Suffix on the holiday fare pill, e.g. "$13.4 hol". Was a `HOLIDAY` table in `RouteMeta.tsx`. */
   holiday: {
@@ -1466,15 +1461,9 @@ export const CATALOGUE = {
     'zh-Hans': '假日',
   },
   concessionsTitle: {
-    en: 'Estimated concessions',
-    'zh-Hant': '優惠車費（估算）',
-    'zh-Hans': '优惠车费（估算）',
-  },
-  /** Honesty note: concessions are policy, shown as estimates. */
-  concessionsNote: {
-    en: 'Concessions are set by policy, not route data — these figures are estimates.',
-    'zh-Hant': '優惠車費由政策制定，並非路線資料 — 以下數字僅為估算。',
-    'zh-Hans': '优惠车费由政策制定，并非路线数据 — 以下数字仅为估算。',
+    en: 'Concessions',
+    'zh-Hant': '優惠車費',
+    'zh-Hans': '优惠车费',
   },
   fareAdult: {
     en: 'Adult',
@@ -1482,15 +1471,20 @@ export const CATALOGUE = {
     'zh-Hans': '成人',
   },
   fareChild: {
-    en: 'Child (3–11)',
-    'zh-Hant': '小童（3–11 歲）',
-    'zh-Hans': '小童（3–11 岁）',
+    en: 'Child under 12',
+    'zh-Hant': '12 歲以下小童',
+    'zh-Hans': '12 岁以下小童',
   },
-  /** How the child estimate is derived. */
   fareChildNote: {
-    en: 'Roughly half the adult fare.',
-    'zh-Hant': '約為成人車費的一半。',
-    'zh-Hans': '约为成人车费的一半。',
+    en: 'Half the adult fare',
+    'zh-Hant': '成人車費的一半',
+    'zh-Hans': '成人车费的一半',
+  },
+  /** Under a figure with a `~`. */
+  fareChildAbout: {
+    en: 'About half the adult fare. The operator’s own may differ.',
+    'zh-Hant': '約為成人車費的一半，以營辦商公布為準。',
+    'zh-Hans': '约为成人车费的一半，以营办商公布为准。',
   },
   /**
    * **60+, not 65+.** This label said "Elderly 65+ / disabled" from the day it was written until
@@ -1525,25 +1519,44 @@ export const CATALOGUE = {
     'zh-Hans':
       '车费 $10 或以下划一收 $2，超过则收两成。须使用「乐悠咭」或合资格八达通，不适用于现金。',
   },
-  freqTitle: {
-    en: 'Frequency',
-    'zh-Hant': '班次',
-    'zh-Hans': '班次',
+  /** Under a JoyYou fare, which of the Scheme’s two rules made it. */
+  fareAtMostTwo: {
+    en: '$2 at most, on fares up to $10. Eligible Octopus only, not cash.',
+    'zh-Hant': '車費 $10 或以下最多收 $2。只限合資格八達通，不收現金。',
+    'zh-Hans': '车费 $10 或以下最多收 $2。只限合资格八达通，不收现金。',
   },
-  /** Honesty lead: frequencies are scheduled, not live. */
-  freqNote: {
-    en: 'How often buses run — scheduled frequencies, not live.',
-    'zh-Hant': '巴士班次頻率 — 為時間表資料，並非即時。',
-    'zh-Hans': '巴士班次频率 — 为时间表数据，并非实时。',
+  fareFifth: {
+    en: '20 per cent of a fare above $10. Eligible Octopus only, not cash.',
+    'zh-Hant': '車費超過 $10 收兩成。只限合資格八達通，不收現金。',
+    'zh-Hans': '车费超过 $10 收两成。只限合资格八达通，不收现金。',
   },
-  /**
-   * The mark on the band a rider is standing in, and on today's row — the fact sheets' answer to *"which
-   * of these lines is about me, right now"* (ADR-171).
-   *
-   * Two words rather than one, because the two sheets answer different questions: the frequency table has
-   * a band running **now**, and the service-hours table has a row that is **today**. A single "Now" on a
-   * first/last-bus row would claim the bus is running, which at 03:00 it is not.
-   */
+  fareFree: {
+    en: 'The operator lists $0 for this section, usually for changing buses. You may have to pay if you start there.',
+    'zh-Hant': '營辦商在此分段列出 $0，通常供轉車乘客使用。如由該處開始行程，或須付費。',
+    'zh-Hans': '营办商在此分段列出 $0，通常供转车乘客使用。如由该处开始行程，或须付费。',
+  },
+  /** The stops one fare covers, by their number on the route. */
+  stopSpan: {
+    en: 'Stops {from} – {to}',
+    'zh-Hant': '第 {from} – {to} 站',
+    'zh-Hans': '第 {from} – {to} 站',
+  },
+  stopNumber: {
+    en: 'Stop {n}',
+    'zh-Hant': '第 {n} 站',
+    'zh-Hans': '第 {n} 站',
+  },
+  timetableTitle: {
+    en: 'Timetable',
+    'zh-Hant': '班次時間',
+    'zh-Hans': '班次时间',
+  },
+  timetableNote: {
+    en: 'Scheduled times, not live',
+    'zh-Hant': '時間表資料，並非即時',
+    'zh-Hans': '时间表数据，并非实时',
+  },
+  /** On the band that is running, and on today's timetable. At 03:00 there is a today but no now. */
   now: {
     en: 'Now',
     'zh-Hant': '現在',
@@ -1554,20 +1567,25 @@ export const CATALOGUE = {
     'zh-Hant': '今日',
     'zh-Hans': '今天',
   },
-  hoursTitle: {
-    en: 'Service hours',
-    'zh-Hant': '服務時間',
-    'zh-Hans': '服务时间',
-  },
   firstBus: {
-    en: 'First',
-    'zh-Hant': '首班',
-    'zh-Hans': '首班',
+    en: 'First bus',
+    'zh-Hant': '首班車',
+    'zh-Hans': '首班车',
   },
   lastBus: {
-    en: 'Last',
-    'zh-Hant': '尾班',
-    'zh-Hans': '尾班',
+    en: 'Last bus',
+    'zh-Hant': '尾班車',
+    'zh-Hans': '尾班车',
+  },
+  lastBusAt: {
+    en: 'last bus {time}',
+    'zh-Hant': '尾班車 {time}',
+    'zh-Hans': '尾班车 {time}',
+  },
+  onlyBus: {
+    en: 'Only bus',
+    'zh-Hant': '只有一班',
+    'zh-Hans': '只有一班',
   },
   // Day-type labels for frequency/hours patterns.
   dayWeekday: {
@@ -1580,11 +1598,6 @@ export const CATALOGUE = {
     'zh-Hant': '星期六',
     'zh-Hans': '周六',
   },
-  daySunday: {
-    en: 'Sunday',
-    'zh-Hant': '星期日',
-    'zh-Hans': '周日',
-  },
   dayDaily: {
     en: 'Daily',
     'zh-Hant': '每日',
@@ -1594,12 +1607,6 @@ export const CATALOGUE = {
     en: 'Other days',
     'zh-Hant': '其他日子',
     'zh-Hans': '其他日子',
-  },
-  /** Comma-separated short day names, Sunday-first — split by the UI for `other` day masks. */
-  daysShort: {
-    en: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat',
-    'zh-Hant': '日,一,二,三,四,五,六',
-    'zh-Hans': '日,一,二,三,四,五,六',
   },
   /** Day names that stand on their own, Sunday-first and comma-separated: "Sat 07:00". */
   dayNames: {
@@ -1641,6 +1648,8 @@ export const CATALOGUE = {
     'zh-Hant': '由',
     'zh-Hans': '由',
   },
+  /** Under a search result, where another route has the same number to the same place. */
+  searchFrom: { en: 'from {origin}', 'zh-Hant': '由{origin}開出', 'zh-Hans': '由{origin}开出' },
   // Route overview sheet (behind the stop-count badge — ADR-044)
   overviewTitle: {
     en: 'Route overview',

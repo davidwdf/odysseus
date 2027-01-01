@@ -34,7 +34,7 @@ const CATCH_LABEL: Record<CatchBand, PlainMessageKey | null> = {
 }
 
 /**
- * One route's row: chip, "→ destination", and the next-ETA badge.
+ * One route's row: chip, destination, and the next-ETA badge.
  *
  * `stop` says where, on a list that is not kept by place; a row under its own place shows its hashtags there.
  * `onHold` is for a saved row only, and comes with a control that shows when a keyboard reaches it, because
@@ -96,12 +96,7 @@ export function RouteRow({
         ) : null}
       </span>
       <div className="min-w-0 flex-1">
-        {row.headline ? (
-          <div className="truncate text-body text-text">
-            <span className="text-subtle">→ </span>
-            {row.headline}
-          </div>
-        ) : null}
+        {row.headline ? <div className="truncate text-body text-text">{row.headline}</div> : null}
         {row.remark ? <RemarkTag remark={row.remark} /> : null}
         {stop ? (
           <div className="truncate text-caption text-subtle">{stop.label}</div>

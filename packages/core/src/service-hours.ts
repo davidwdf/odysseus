@@ -52,10 +52,14 @@ export function nextServiceStart(
   return today * DAY_MS + Math.min(...starts) * 60_000 - HK_OFFSET_MS
 }
 
-/** A public holiday runs to the Sunday timetable. 1 January 1970 was a Thursday. */
-function runsOn(run: ServiceRun, day: number, holidays: readonly string[]): boolean {
+/** Whose timetable a day runs to, Sunday being 0. [day] counts from 1 January 1970, which was a Thursday. */
+export function timetableDay(day: number, holidays: readonly string[]): number {
   const holiday = holidays.includes(new Date(day * DAY_MS).toISOString().slice(0, 10))
-  return run.days[holiday ? 0 : (day + 4) % 7] === '1'
+  return holiday ? 0 : (day + 4) % 7
+}
+
+function runsOn(run: ServiceRun, day: number, holidays: readonly string[]): boolean {
+  return run.days[timetableDay(day, holidays)] === '1'
 }
 
 /** What sets a line apart from one that runs all day, every day. */
@@ -97,7 +101,8 @@ export function servicePattern(
 /** The sets of days the catalogue has a phrase for. */
 export type ServiceDays = 'weekday' | 'monSat' | 'weekend' | 'saturday' | 'sunday'
 
-const NAMED_DAYS: Record<string, ServiceDays> = {
+/** By day, Sunday first, `1` for those it runs. */
+export const NAMED_DAYS: Record<string, ServiceDays> = {
   '0111110': 'weekday',
   '0111111': 'monSat',
   '1000001': 'weekend',

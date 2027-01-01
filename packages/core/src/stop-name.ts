@@ -30,6 +30,33 @@ const KEEP_UPPER = new Set([
   'PTI',
   'LRT',
   'EKCC',
+  'GTC',
+  'HZMB',
+  'HKU',
+  'HKUST',
+  'HKCEC',
+  'HKFYG',
+  'WKCD',
+  'EMSD',
+  'DHC',
+  'JPC',
+  'CCC',
+  'IVE',
+  'RTHK',
+  'HSBC',
+  'CLP',
+  'CNT',
+  'IFC',
+  'YMCA',
+  'HQ',
+  'TKO',
+  'DB',
+  'UC',
+  'WM',
+  // Names written in capitals.
+  'LOHAS',
+  'MOKO',
+  'YOHO',
   // Phases of an estate. Not XI, which is also a name.
   'II',
   'III',
@@ -39,6 +66,9 @@ const KEEP_UPPER = new Set([
   'VIII',
   'IX',
 ])
+
+/** "H.K.", and not "Gdn.". */
+const INITIALS = /^[A-Za-z](?:\.[A-Za-z])+\.?$/
 
 /**
  * Minor words kept lower-case when *inside* a title (never the first word).
@@ -51,22 +81,33 @@ const SMALL_WORDS = new Set(['of', 'the', 'and', 'to', 'at', 'in', 'for', 'by'])
 // HK circular routes carry the loop marker in the destination name itself, e.g.
 // "TAI KOK TSUI (CIRCULAR)" / "大角咀(循環線)" (ADR-046). We detect that and strip it so the
 // UI can present a proper "Circular via …" treatment instead of a raw suffix.
-const CIRCULAR_SUFFIX = /\s*[（(][^（()]*(?:circular|循環|循环)[^）)]*[)）]\s*$/i
+const CIRCULAR_SUFFIX = /\s*[（(][^（()]*(?:circular|cir\.|循環|循环)[^）)]*[)）]/i
 
 /** Does a route destination name carry the circular-route marker?
  *
  * @spec stop-name#isCircular
  */
 export function isCircular(name: string): boolean {
-  return /circular|循環|循环/i.test(name)
+  return /circular|cir\.|循環|循环/i.test(name)
 }
 
-/** Drop a trailing "(CIRCULAR)" / "(循環線)" marker: "Tai Kok Tsui (Circular)" → "Tai Kok Tsui".
+/** Drop the "(CIRCULAR)" / "(循環線)" marker: "Tai Kok Tsui (Circular)" → "Tai Kok Tsui".
  *
  * @spec stop-name#stripCircular
  */
 export function stripCircular(name: string): string {
   return name.replace(CIRCULAR_SUFFIX, '').trim()
+}
+
+/** Where a loop turns back, or nothing for a route with two ends: "TAI KOK TSUI (CIRCULAR)" → "Tai Kok Tsui".
+ * Any language may be the one that carries the marker.
+ *
+ * @spec stop-name#loopVia
+ */
+export function loopVia(destination: I18nText, locale: Locale): string | undefined {
+  const name = destination[locale]
+  if (!name || !Object.values(destination).some(isCircular)) return undefined
+  return titleCaseName(stripCircular(name))
 }
 
 /** Split a trailing parenthesised stop code: "Foo Bar (ST311)" → { label: "Foo Bar", code: "ST311" }.
@@ -77,6 +118,18 @@ export function splitStopCode(name: string): { label: string; code?: string } {
   const m = name.match(/^(.*\S)\s*\(([^()]+)\)\s*$/)
   if (m?.[1]) return { label: m[1], code: m[2] }
   return { label: name }
+}
+
+/**
+ * "Belair Garden, Tai Chung Kiu Road" → a title and the quieter words after its first comma, for a
+ * heading with a line for each.
+ *
+ * @spec stop-name#splitStopName
+ */
+export function splitStopName(label: string): { title: string; detail?: string } {
+  const m = label.match(/^([^,，]*[^,，\s])\s*[,，]\s*(\S[\s\S]*)$/)
+  if (m?.[1]) return { title: m[1], detail: m[2] }
+  return { title: label }
 }
 
 /**
@@ -179,7 +232,7 @@ export function titleCaseName(name: string): string {
   return name.replace(/[A-Za-z][A-Za-z'’.]*/g, (w) => {
     const wasFirst = first
     first = false
-    if (KEEP_UPPER.has(w.toUpperCase())) return w.toUpperCase()
+    if (KEEP_UPPER.has(w.toUpperCase()) || INITIALS.test(w)) return w.toUpperCase()
     const lower = w.toLowerCase()
     // Minor words stay lower-case unless they lead the title.
     if (!wasFirst && SMALL_WORDS.has(lower)) return lower

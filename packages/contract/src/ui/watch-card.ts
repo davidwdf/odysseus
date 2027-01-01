@@ -54,13 +54,6 @@ export const WATCH_CARD_SPEC: ComponentSpec = {
       why: 'A pole whose upstream name carries no printed flag code.',
     },
     {
-      name: 'destinationArrow',
-      text: {
-        literal: '→',
-        why: 'The renderer supplies the glyph, the kernel the destination — as everywhere else in the app.',
-      },
-    },
-    {
       name: 'destination',
       text: { field: 'destination' },
       invariant:

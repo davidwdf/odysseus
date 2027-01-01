@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import hk.nextbus.app.R
-import hk.nextbus.kernel.StopCardRow
+import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.StopCodeSplit
 import hk.nextbus.kernel.cleanTag
 import hk.nextbus.kernel.tagsInUse
@@ -78,14 +78,23 @@ fun TagPicker(tags: List<String>, favourite: String, modifier: Modifier = Modifi
     }
 }
 
-/** The hashtags of a route held down on Home. */
+/** The hashtags of one saved route at one stop. */
 @Composable
-fun TagSheet(row: StopCardRow, stop: StopCodeSplit, tags: List<String>, favourite: String, onTag: (String) -> Unit, onClose: () -> Unit) =
+fun TagSheet(
+    operator: OperatorId,
+    routeNo: String,
+    destination: String?,
+    stop: StopCodeSplit,
+    tags: List<String>,
+    favourite: String,
+    onTag: (String) -> Unit,
+    onClose: () -> Unit,
+) =
     Sheet(onClose) { _ ->
         Row(Modifier.padding(horizontal = 24.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            RouteChip(row.operator, row.routeNo)
+            RouteChip(operator, routeNo)
             Column(Modifier.weight(1f)) {
-                row.headline?.let { Text(it, style = typography.titleMedium) }
+                destination?.let { Text(it, style = typography.titleMedium) }
                 Text(stop.label, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
             }
         }

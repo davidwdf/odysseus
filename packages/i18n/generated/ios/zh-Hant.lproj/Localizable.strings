@@ -185,17 +185,18 @@
 "poleSideWest" = "西面";
 "poleSideNorthwest" = "西北面";
 "poleTooCloseToTell" = "數步之內另有站柱 — 請看站牌";
-"openInMaps" = "在地圖開啟";
+"directions" = "前往方法";
 "arrivalsHere" = "本站即將到站";
 "save" = "收藏";
 "saved" = "已收藏";
 "addFavorite" = "加入收藏";
 "removeFavorite" = "移除收藏";
 "viewStop" = "查看車站";
-"watchStop" = "追蹤此站";
 "watchNeedsNotifications" = "請開啟通知以追蹤車站";
 "watchChannel" = "追蹤中的車站";
 "stopWatching" = "停止追蹤";
+"watch" = "追蹤";
+"watching" = "追蹤中";
 "watchOffline" = "離線 — 顯示最後取得的時間";
 "watchScheduled" = "原定班次，非實時";
 /* watchLeaveIn: plural — see Localizable.stringsdict */
@@ -206,10 +207,15 @@
 /* {stop} → %1$@ */
 "busApproaching" = "巴士即將到達%1$@";
 "routeShowDetails" = "顯示路線詳情";
-"fareNoJoyYou" = "$2 計劃不適用於機場路線。";
+"fareNoJoyYou" = "機場路線不設 $2 優惠。65 歲或以上，營辦商或另有長者車費。";
 "fareFromHere" = "由此起";
+/* {fare} → %1$@ */
+"fareHere" = "由此上車 %1$@";
+/* {stop} → %1$@ */
+"fareFrom" = "由%1$@起";
 "mapCredit" = "© OpenStreetMap、Protomaps、香港特區政府";
 "mapShowMyLocation" = "顯示我的位置";
+"nearestToYou" = "離你最近";
 "routeHideDetails" = "隱藏路線詳情";
 "routeStopsSheet" = "本路線的車站";
 "riderHere" = "你的位置";
@@ -223,32 +229,42 @@
 /* {stop} → %1$@ */
 "busAtStop" = "巴士在%1$@";
 /* {place} → %1$@ */
+"via" = "經%1$@";
+"circular" = "循環線";
+/* {place} → %1$@ */
 "circularVia" = "經%1$@循環線";
 "favoritesEmpty" = "尚未收藏路線";
 "favoritesEmptyHelp" = "收藏車站的路線後，即可在此快速查看。";
 "fareTitle" = "車費";
-"fareSectionalNote" = "車費以分段收費 — 於路線較後位置上車，車費較平。";
+"fareSectionalNote" = "車費視乎在哪個站上車";
 "holiday" = "假日";
-"concessionsTitle" = "優惠車費（估算）";
-"concessionsNote" = "優惠車費由政策制定，並非路線資料 — 以下數字僅為估算。";
+"concessionsTitle" = "優惠車費";
 "fareAdult" = "成人";
-"fareChild" = "小童（3–11 歲）";
-"fareChildNote" = "約為成人車費的一半。";
+"fareChild" = "12 歲以下小童";
+"fareChildNote" = "成人車費的一半";
+"fareChildAbout" = "約為成人車費的一半，以營辦商公布為準。";
 "fareElderly" = "樂悠咭 60+／殘疾人士";
 "fareElderlyNote" = "車費 $10 或以下劃一收 $2，超過則收兩成。須使用「樂悠咭」或合資格八達通，不適用於現金。";
-"freqTitle" = "班次";
-"freqNote" = "巴士班次頻率 — 為時間表資料，並非即時。";
+"fareAtMostTwo" = "車費 $10 或以下最多收 $2。只限合資格八達通，不收現金。";
+"fareFifth" = "車費超過 $10 收兩成。只限合資格八達通，不收現金。";
+"fareFree" = "營辦商在此分段列出 $0，通常供轉車乘客使用。如由該處開始行程，或須付費。";
+/* {from} → %1$@, {to} → %2$@ */
+"stopSpan" = "第 %1$@ – %2$@ 站";
+/* {n} → %1$@ */
+"stopNumber" = "第 %1$@ 站";
+"timetableTitle" = "班次時間";
+"timetableNote" = "時間表資料，並非即時";
 "now" = "現在";
 "today" = "今日";
-"hoursTitle" = "服務時間";
-"firstBus" = "首班";
-"lastBus" = "尾班";
+"firstBus" = "首班車";
+"lastBus" = "尾班車";
+/* {time} → %1$@ */
+"lastBusAt" = "尾班車 %1$@";
+"onlyBus" = "只有一班";
 "dayWeekday" = "星期一至五";
 "daySaturday" = "星期六";
-"daySunday" = "星期日";
 "dayDaily" = "每日";
 "dayOther" = "其他日子";
-"daysShort" = "日,一,二,三,四,五,六";
 "dayNames" = "星期日,星期一,星期二,星期三,星期四,星期五,星期六";
 "daysMonSat" = "星期一至六";
 "daysWeekend" = "星期六、日及假日";
@@ -256,6 +272,8 @@
 "nightsOnly" = "只在夜間行駛";
 "notRunningNow" = "現時沒有服務";
 "startsFrom" = "由";
+/* {origin} → %1$@ */
+"searchFrom" = "由%1$@開出";
 "overviewTitle" = "路線概覽";
 "overviewJourney" = "全程時間";
 "overviewJourneyNote" = "全程預計時間 — 為時間表資料，並非即時。";
