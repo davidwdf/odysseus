@@ -1,6 +1,7 @@
-import type { CatchBand, Locale, StopCardRow, StopCardView } from '@nextbus/core'
+import type { CatchBand, Locale, StopCardName, StopCardRow, StopCardView } from '@nextbus/core'
 import { type PlainMessageKey, t } from '@nextbus/i18n'
-import { ChevronRight, MapPin } from 'lucide-react'
+import { ChevronRight, Hash, MapPin } from 'lucide-react'
+import { useHold } from '../hooks/useHold'
 import { BearingArrow } from './BearingArrow'
 import { EtaBadge } from './EtaBadge'
 import { RemarkTag } from './RemarkTag'
@@ -32,16 +33,28 @@ const CATCH_LABEL: Record<CatchBand, PlainMessageKey | null> = {
   tight: 'homeLeaveNow',
 }
 
-/** One route's row: chip, "→ destination", and the next-ETA badge. */
-function RouteRow({
+/**
+ * One route's row: chip, "→ destination", and the next-ETA badge.
+ *
+ * `stop` says where, on a list that is not kept by place; a row under its own place shows its hashtags there.
+ * `onHold` is for a saved row only, and comes with a control that shows when a keyboard reaches it, because
+ * holding is not something a keyboard or a screen reader can do.
+ */
+export function RouteRow({
   row,
+  stop,
   locale,
   onPress,
+  onHold,
 }: {
   row: StopCardRow
+  stop?: StopCardName
   locale: Locale
-  onPress?: (row: StopCardRow) => void
+  onPress?: ((row: StopCardRow) => void) | undefined
+  onHold?: ((row: StopCardRow) => void) | undefined
 }) {
+  const tag = row.favourite === undefined || onHold === undefined ? undefined : () => onHold(row)
+  const hold = useHold(tag)
   // Absent on every screen but Home, where it is absent too unless the bus can only just be made.
   const catchLabel = row.catch === undefined ? null : CATCH_LABEL[row.catch]
   const content = (
@@ -90,6 +103,15 @@ function RouteRow({
           </div>
         ) : null}
         {row.remark ? <RemarkTag remark={row.remark} /> : null}
+        {stop ? (
+          <div className="truncate text-caption text-subtle">{stop.label}</div>
+        ) : row.tags ? (
+          <div className="flex gap-1.5 truncate text-caption text-subtle">
+            {row.tags.map((name) => (
+              <span key={name}>{`#${name}`}</span>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   )
@@ -106,13 +128,29 @@ function RouteRow({
   // accessible role come from the element rather than from an ARIA attribute. The RN twin reaches the
   // same place through `Pressable accessibilityRole="button"`; this is the platform half of the line.
   return onPress ? (
-    <button
-      type="button"
-      onClick={() => onPress(row)}
-      className="flex w-full items-center justify-between gap-3 border-0 bg-transparent py-1.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus active:opacity-50"
-    >
-      {inner}
-    </button>
+    <div className="flex items-center">
+      <button
+        type="button"
+        onClick={() => onPress(row)}
+        {...hold}
+        className={`flex min-w-0 flex-1 items-center justify-between gap-3 border-0 bg-transparent py-1.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus active:opacity-50 ${
+          // Or a long press selects the words under it.
+          tag ? 'select-none [-webkit-touch-callout:none]' : ''
+        }`}
+      >
+        {inner}
+      </button>
+      {tag ? (
+        <button
+          type="button"
+          onClick={tag}
+          aria-label={`${t(locale, 'tagEdit')} ${row.routeNo}`}
+          className="sr-only border-0 bg-transparent text-muted focus-visible:not-sr-only focus-visible:ml-2 focus-visible:p-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
+        >
+          <Hash aria-hidden width={18} height={18} />
+        </button>
+      ) : null}
+    </div>
   ) : (
     <div className="flex items-center justify-between gap-3 py-1.5">{inner}</div>
   )
@@ -128,6 +166,7 @@ export function StopCard({
   locale,
   onPress,
   onRoutePress,
+  onRouteHold,
 }: {
   view: StopCardView
   /** For the "+N more" phrase, and only that: the kernel supplies the count, the ICU catalogue the
@@ -135,6 +174,8 @@ export function StopCard({
   locale: Locale
   onPress?: () => void
   onRoutePress?: (row: StopCardRow) => void
+  /** Held down on a saved row: Home's way to its hashtags. */
+  onRouteHold?: (row: StopCardRow) => void
 }) {
   const heading = (
     <div className="flex items-start justify-between gap-3">
@@ -186,6 +227,7 @@ export function StopCard({
             row={row}
             locale={locale}
             onPress={onRoutePress}
+            onHold={onRouteHold}
           />
         ))}
         {/* **A boarding point that would not answer** (ADR-077). Rendered *below* the rows, because the

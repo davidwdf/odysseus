@@ -1,26 +1,36 @@
 // What the screens draw on the map: a stop's poles, and Home's places. A route draws its own line.
 package hk.nextbus.app.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -29,110 +39,144 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import hk.nextbus.app.Fix
 import hk.nextbus.kernel.LatLng
+import hk.nextbus.kernel.LocationMark
 import hk.nextbus.kernel.MapPin
 import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.accuracyRadiusM
 import hk.nextbus.kernel.metresPerPixel
 import hk.nextbus.tokens.NextBusTokens.MapColor
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.abs
 
-fun DrawScope.rider(camera: MapCamera, fix: Fix) {
+fun DrawScope.rider(camera: MapCamera, fix: Fix, mark: LocationMark) {
     val at = camera.at(fix.at)
     accuracyRadiusM(fix.accuracyM.toDouble())?.let {
         val radius = it / metresPerPixel(fix.at.lat, camera.zoom) * density
         drawCircle(MapColor.riderAccuracy, radius.toFloat(), at, alpha = 0.15f)
     }
+    if (mark is LocationMark.Dart) {
+        // The map's top is always north.
+        rotate(mark.bearing.toFloat(), at) {
+            val nose = Path().apply {
+                moveTo(at.x, at.y - 17.dp.toPx())
+                lineTo(at.x + 7.dp.toPx(), at.y - 7.dp.toPx())
+                lineTo(at.x - 7.dp.toPx(), at.y - 7.dp.toPx())
+                close()
+            }
+            drawPath(nose, MapColor.riderHalo, style = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
+            drawPath(nose, MapColor.rider)
+        }
+    }
     drawCircle(MapColor.riderHalo, 9.dp.toPx(), at)
     drawCircle(MapColor.rider, 6.5.dp.toPx(), at)
 }
 
-/** The most dots that can be told apart: a domino's nine. */
-private const val DOTS = 9
-
-/** Where the dots of each count go on a grid of nine, read left to right and down. */
-private val FACES = listOf(
-    listOf(4), listOf(2, 6), listOf(2, 4, 6), listOf(0, 2, 6, 8), listOf(0, 2, 4, 6, 8), listOf(0, 2, 3, 5, 6, 8),
-    listOf(0, 2, 3, 4, 5, 6, 8), listOf(0, 1, 2, 3, 5, 6, 7, 8), (0..8).toList(),
-)
-
-/**
- * A pole in its company's colour. Where a company has several here, each has its own count of dots, as on a
- * die: numbers already mean a stop's place along a route.
- */
-private fun DrawScope.pole(at: Offset, radius: Float, fill: Color, ink: Color, mark: Int?) {
-    drawCircle(fill, radius, at)
-    if (mark == null || mark > DOTS) return
-    val gap = radius * 0.46f
-    FACES[mark - 1].forEach { drawCircle(ink, radius * 0.17f, at + Offset((it % 3 - 1) * gap, (it / 3 - 1) * gap)) }
-}
-
-/** The same mark, beside the pole's heading in a list. */
+/** A pole's livery, beside its heading in a list. */
 @Composable
-fun PoleMark(operator: OperatorId, mark: Int?, modifier: Modifier = Modifier) {
-    val livery = livery(operator)
-    Canvas(modifier.size(22.dp)) { pole(center, size.minDimension / 2, livery.fill, livery.text, mark) }
-}
+fun PoleMark(operator: OperatorId) =
+    Spacer(Modifier.size(12.dp).background(livery(operator).fill, CircleShape))
 
-private val PoleRadius = 11.dp
+private val PinHeight = 22.dp
+private val PinRadius = 8.dp
 
-/** Moves [spots] that are closer than [apart] away from each other, as little as will do. */
-fun spread(spots: List<Offset>, apart: Float): List<Offset> {
-    val out = spots.toMutableList()
-    repeat(40) {
+/** How much bigger the pin of the pole being looked at is. */
+private const val LIT = 0.28f
+
+/** Moves [boxes] that overlap apart, each as little as will do: those side by side go up and down. */
+fun spread(boxes: List<Rect>): List<Rect> {
+    val out = boxes.toMutableList()
+    repeat(60) {
         var still = true
         for (i in out.indices) for (j in i + 1..out.lastIndex) {
-            val gap = out[j] - out[i]
-            val distance = gap.getDistance()
-            if (distance >= apart - 0.5f) continue
+            val (a, b) = out[i] to out[j]
+            val gap = b.center - a.center
+            val deepX = (a.width + b.width) / 2 - abs(gap.x)
+            val deepY = (a.height + b.height) / 2 - abs(gap.y)
+            if (deepX <= 0.5f || deepY <= 0.5f) continue
             still = false
-            // Two on one spot part in a direction of their own.
-            val way = if (distance > 0.01f) gap / distance else (i * 2.4f + j).let { Offset(cos(it), sin(it)) }
-            val step = way * ((apart - distance) / 2)
-            out[i] -= step
-            out[j] += step
+            val step = if (deepX < deepY) Offset(if (gap.x < 0) -deepX / 2 else deepX / 2, 0f)
+            else Offset(0f, if (gap.y < 0) -deepY / 2 else deepY / 2)
+            out[i] = a.translate(-step)
+            out[j] = b.translate(step)
         }
         if (still) return out
     }
     return out
 }
 
-private fun MapCamera.poles(pins: List<MapPin>, density: Density) =
-    spread(pins.map { at(it.location) }, with(density) { (PoleRadius * 2 + 3.dp).toPx() })
+/** A stop's pins: each has the code on its pole, or is a plain dot where it has none. */
+class Pins(val all: List<MapPin>, val codes: List<TextLayoutResult?>, private val density: Density) {
+    /** Where each is drawn. Those too close together for this zoom stand apart. */
+    fun on(camera: MapCamera): List<Rect> = with(density) {
+        val clear = 3.dp.toPx()
+        val boxes = all.mapIndexed { i, pin ->
+            val high = (if (codes[i] == null) PinRadius * 2 else PinHeight).toPx()
+            val wide = codes[i]?.let { it.size.width + 14.dp.toPx() } ?: high
+            Rect(camera.at(pin.location) - Offset(wide / 2, high / 2), Size(wide, high)).inflate(clear / 2)
+        }
+        spread(boxes).map { it.deflate(clear / 2) }
+    }
 
-/** The pole under a tap, if there is one near it. */
-fun MapCamera.poleAt(pins: List<MapPin>, tap: Offset, density: Density): MapPin? =
-    poles(pins, density).withIndex().minByOrNull { (it.value - tap).getDistance() }
-        ?.takeIf { (it.value - tap).getDistance() < with(density) { 26.dp.toPx() } }
-        ?.let { pins[it.index] }
+    /** The one under a tap, or near it. */
+    fun under(tap: Offset, camera: MapCamera): MapPin? = with(density) {
+        fun Rect.away() = Offset(tap.x - tap.x.coerceIn(left, right), tap.y - tap.y.coerceIn(top, bottom)).getDistance()
+        on(camera).withIndex().minByOrNull { it.value.away() }?.takeIf { it.value.away() < 18.dp.toPx() }?.let { all[it.index] }
+    }
+}
 
-/** A stop's poles. Those too close together for this zoom stand apart, each on a line to its true spot. */
 @Composable
-fun PolePins(pins: List<MapPin>, focus: String?) {
+fun rememberPins(pins: List<MapPin>): Pins {
+    val measurer = rememberTextMeasurer()
+    val style = typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+    val density = LocalDensity.current
+    return remember(pins, style, density) {
+        Pins(pins, pins.map { pin -> pin.code?.let { measurer.measure(it, style, maxLines = 1) } }, density)
+    }
+}
+
+/** A stop's poles, each on a line to its true spot where it stands away from it. The one with id [lit] is larger. */
+@Composable
+fun PolePins(pins: Pins, lit: String?) {
     val camera = LocalStage.current.camera
     val measurer = rememberTextMeasurer()
     val label = typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
-    val names = remember(pins, label) { pins.map { pin -> pin.label?.let { measurer.measure(it, label) } } }
-    val liveries = pins.map { pin -> pin.operator?.let { livery(it) } }
+    val names = remember(pins, label) {
+        pins.all.map { pin -> pin.label?.takeIf { pin.code == null }?.let { measurer.measure(it, label) } }
+    }
+    val liveries = pins.all.map { pin -> pin.operator?.let { livery(it) } }
+    val grown = pins.all.map { pin ->
+        key(pin.ids) { animateFloatAsState(if (lit in pin.ids) 1f else 0f, spring(0.55f, Spring.StiffnessMediumLow)) }
+    }
     val land = Color(mapStyle().land)
     val ink = colorScheme.onSurface
     Spacer(
         Modifier.fillMaxSize().clipToBounds().drawBehind {
-            val spots = camera.poles(pins, this)
-            pins.forEachIndexed { i, pin ->
-                val true_ = camera.at(pin.location)
-                if ((spots[i] - true_).getDistance() < 2.dp.toPx()) return@forEachIndexed
-                drawLine(ink, true_, spots[i], 1.5.dp.toPx())
-                drawCircle(ink, 2.5.dp.toPx(), true_)
+            val boxes = pins.on(camera)
+            boxes.forEachIndexed { i, box ->
+                val spot = camera.at(pins.all[i].location)
+                if (box.contains(spot)) return@forEachIndexed
+                drawLine(ink, spot, box.center, 1.5.dp.toPx())
+                drawCircle(ink, 2.5.dp.toPx(), spot)
             }
-            val taken = spots.map { Rect(it, PoleRadius.toPx()) }.toMutableList()
-            pins.indices.sortedBy { pins[it].ids.contains(focus) }.forEach { i ->
-                val chosen = focus != null && focus in pins[i].ids
-                val radius = PoleRadius.toPx() * if (chosen) 1.35f else 1f
-                drawCircle(land, radius + 2.dp.toPx(), spots[i])
-                pole(spots[i], radius, liveries[i]?.fill ?: MapColor.pin, liveries[i]?.text ?: land, pins[i].mark)
+            for (i in boxes.indices.sortedBy { grown[it].value }) {
+                val box = boxes[i]
+                val up = grown[i].value
+                scale(1 + LIT * up, box.center) {
+                    val rim = 2.dp.toPx()
+                    fun pill(by: Float, color: Color, alpha: Float = 1f) = box.inflate(by).let {
+                        drawRoundRect(color, it.topLeft, it.size, CornerRadius(it.height / 2), alpha = alpha)
+                    }
+                    pill(rim * 2, ink, up.coerceIn(0f, 1f))
+                    pill(rim, land)
+                    pill(0f, liveries[i]?.fill ?: MapColor.pin)
+                    pins.codes[i]?.let {
+                        drawText(it, liveries[i]?.text ?: land, box.center - Offset(it.size.width / 2f, it.size.height / 2f))
+                    }
+                }
             }
-            names.forEachIndexed { i, name -> if (name != null) word(name, spots[i], PoleRadius.toPx() + 3.dp.toPx(), ink, land, taken) }
+            val taken = boxes.toMutableList()
+            names.forEachIndexed { i, name ->
+                if (name != null) word(name, boxes[i].center, boxes[i].height / 2 + 3.dp.toPx(), ink, land, taken)
+            }
         },
     )
 }

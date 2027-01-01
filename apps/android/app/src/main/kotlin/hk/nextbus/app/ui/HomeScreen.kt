@@ -9,20 +9,28 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -39,14 +47,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hk.nextbus.app.HomeState
@@ -54,24 +68,27 @@ import hk.nextbus.app.HomeViewModel
 import hk.nextbus.app.LocationAccess
 import hk.nextbus.app.R
 import hk.nextbus.app.coversRows
-import hk.nextbus.kernel.HomeCard
+import hk.nextbus.kernel.HomeElsewhere
+import hk.nextbus.kernel.HomeHero
 import hk.nextbus.kernel.HomeInput
 import hk.nextbus.kernel.StopCardOptions
 import hk.nextbus.kernel.StopCardRow
 import hk.nextbus.kernel.StopCodeSplit
 import hk.nextbus.kernel.haversineMeters
-import hk.nextbus.kernel.homeView
+import hk.nextbus.kernel.nearView
 import hk.nextbus.kernel.snapFix
 import hk.nextbus.kernel.tagView
 import hk.nextbus.kernel.tagsInUse
+import hk.nextbus.tokens.NextBusTokens.Radius
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /** What the search button covers at the end of the list. */
 private val SearchRoom = 88.dp
 
-/** With this many saved and no hashtag yet, there is something to sort. */
-private const val WORTH_TAGGING = 3
+/** What Home can show, besides one hashtag. No hashtag starts with a space. */
+private const val NEAR = " near"
+private const val SAVED = " saved"
 
 /** Further than the list of stops around the rider reaches. */
 private const val NEW_AREA_M = 800.0
@@ -98,19 +115,30 @@ fun HomeScreen(
     // Android blurs an approximate position by a kilometre or two: a distance from it would be invented.
     val at = state.fix?.takeUnless { approximate }?.let { snapFix(it.at) }
     val opts = StopCardOptions(appLocale(), state.times.board.now)
-    val input = HomeInput(state.saved.orEmpty(), state.places, state.around.orEmpty(), at, tags)
-    val view = remember(input, opts) { homeView(input, opts) }
+    val input = HomeInput(state.saved.orEmpty(), state.places, state.around.orEmpty(), at, tags, state.board)
+    val view = remember(input, opts) { nearView(input, opts) }
+    val everything = remember(input, opts) { tagView(input, null, opts) }
     val used = tagsInUse(tags)
+    val lost = state.access == LocationAccess.NONE || !state.locationOn
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
-    val tag = picked?.takeIf { it in used }
-    val tagged = remember(input, opts, tag) { tag?.let { tagView(input, it, opts) } }
+    val chosen = picked?.takeIf { it == NEAR || (everything.isNotEmpty() && (it == SAVED || it in used)) }
+        // Until the rider picks: what is around them, if anything can say what that is.
+        ?: if (lost && everything.isNotEmpty()) SAVED else NEAR
+    val listed = remember(input, opts, chosen) {
+        when (chosen) {
+            NEAR -> null
+            SAVED -> everything
+            // Each row's own hashtags would only say again what the button does.
+            else -> tagView(input, chosen, opts).map { it.copy(row = it.row.copy(tags = null)) }
+        }
+    }
     var held by remember { mutableStateOf<Pair<StopCardRow, StopCodeSplit>?>(null) }
 
     val sheet = rememberSheet()
     val list = rememberLazyListState()
     // At the top it stays at the top, whatever arrives there or moves away.
     SideEffect { if (list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0) list.requestScrollToItem(0) }
-    LaunchedEffect(tag) { list.scrollToItem(0) }
+    LaunchedEffect(chosen) { list.scrollToItem(0) }
     val density = LocalDensity.current
     val stage = LocalStage.current
     val notice = state.times.notice(connected)
@@ -133,15 +161,19 @@ fun HomeScreen(
             }
         }
     }) { head ->
-        val mine = view.catch + view.saved
-        val pins = remember(view, tagged) {
-            val chosen = tagged?.map { it.location }
-            val all = mine.map { it to true } + view.nearby.map { it to false }
+        val pins = remember(view, everything, listed) {
+            val shown = listed?.map { it.location }
+            val starred = everything.map { it.location }.toSet()
+            val near = view.places.map { it.location }.toSet()
+            val all = view.places.map { Triple(it.stopId, it.location, it.name) } +
+                everything.filter { it.location !in near }.distinctBy { it.location }.map { Triple(it.row.stopId, it.location, it.stop) }
             // Five places called the same are told apart by their codes.
-            val named = all.groupingBy { it.first.name.label }.eachCount()
-            all.map { (card, saved) ->
-                val name = card.name.code?.takeIf { named.getValue(card.name.label) > 1 } ?: card.name.label
-                PlacePin(card.stopId, card.location, name, saved, chosen != null && card.location !in chosen)
+            val named = all.groupingBy { it.third.label }.eachCount()
+            all.map { (id, location, name) ->
+                PlacePin(
+                    id, location, name.code?.takeIf { named.getValue(name.label) > 1 } ?: name.label,
+                    saved = location in starred, quiet = shown != null && location !in shown,
+                )
             }
         }
         val low = sheet.detent == Detent.LOW
@@ -150,12 +182,12 @@ fun HomeScreen(
         var area by remember { mutableStateOf(here) }
         LaunchedEffect(here) { if (here != null && area.let { it == null || haversineMeters(it, here) > NEW_AREA_M }) area = here }
         AimMap(
-            key = "$tag ${view.nearby.isNotEmpty()} ${pins.isNotEmpty()} $area $low",
+            key = "$chosen ${state.around.isNullOrEmpty()} ${pins.isNotEmpty()} $area $low",
             onTap = { tap -> stage.camera.placeAt(pins, tap, density)?.let { onStop(it.id) } },
         ) { camera ->
-            val places = tagged?.map { it.location }?.ifEmpty { null }
-                ?: (view.nearby.map { it.location } + listOfNotNull(at)).takeIf { view.nearby.isNotEmpty() }
-                ?: mine.map { it.location }
+            val places = listed?.map { it.location }?.ifEmpty { null }
+                ?: state.around?.map { it.stop.location }?.ifEmpty { null }?.plus(listOfNotNull(at))
+                ?: everything.map { it.location }
             with(density) {
                 camera.framing(
                     places, 52.dp.toPx(), head.toPx(),
@@ -166,47 +198,51 @@ fun HomeScreen(
         Box(Modifier.fillMaxSize()) {
             PlacePins(pins)
             MapSheet(sheet, head) {
-                if (used.isNotEmpty()) TagFilter(used, tag) { picked = it }
+                if (everything.isNotEmpty()) Views(used, chosen) { picked = it }
                 Notice(notice)
                 LazyColumn(Modifier.fillMaxSize(), list, sheetPadding(sheet, SearchRoom)) {
-                    if (tagged != null) {
-                        if (tagged.isEmpty()) item("none") { QuietLine(stringResource(R.string.tagNone)) }
-                        else item("top") { Spacer(Modifier.height(8.dp)) }
-                        itemsIndexed(tagged, { _, it -> "${it.row.favourite}" }) { i, it ->
+                    if (listed != null) {
+                        if (listed.isEmpty()) item("none") { QuietLine(stringResource(R.string.tagNone)) }
+                        else item("top") { Spacer(Modifier.height(10.dp)) }
+                        itemsIndexed(listed, { _, it -> "${it.row.favourite}" }) { i, it ->
                             Column(slides()) {
                                 SavedLine(
                                     it.row, it.stop, state.times.board.silence(listOf(it.row.stopId)),
-                                    i == 0, i == tagged.lastIndex, onRoute, { held = it.row to it.stop },
+                                    i == 0, i == listed.lastIndex, onRoute, { held = it.row to it.stop },
                                 )
                             }
                         }
+                        if (tags.isEmpty()) item("hint") { QuietLine(stringResource(R.string.tagHint), Modifier.padding(top = 8.dp)) }
                         return@LazyColumn
                     }
-                    fun section(title: Int, cards: List<HomeCard>) {
-                        if (cards.isEmpty()) return
-                        item(title) { SectionTitle(stringResource(title)) }
-                        items(cards, { it.stopId }) { card ->
-                            Column(slides()) {
-                                PlaceCard(
-                                    card,
-                                    // Only the saved poles are asked, so only they can keep a card waiting.
-                                    state.times.board.silence(card.rows.map { it.stopId }),
-                                    notice.coversRows,
-                                    { onStop(card.stopId) },
-                                    onRoute,
-                                    { held = it to card.name },
-                                )
-                            }
+                    if (lost) {
+                        item("location") { Location(state, model::recheckAccess) }
+                        return@LazyColumn
+                    }
+                    if (approximate) item("precise") { UsePrecise(model::recheckAccess) }
+                    view.hero?.let { hero ->
+                        item("hero") {
+                            Column(slides()) { NextBus(hero, onRoute) { held = hero.row to hero.stop } }
                         }
                     }
-                    section(R.string.homeCatchIt, view.catch)
-                    section(R.string.homeSaved, view.saved)
-                    if (tags.isEmpty() && mine.sumOf { it.rows.size } >= WORTH_TAGGING) {
-                        item("hint") { QuietLine(stringResource(R.string.tagHint)) }
+                    itemsIndexed(view.places, { _, it -> it.stopId }) { i, card ->
+                        Column(slides()) {
+                            val poles = if (card.stopId == state.board?.stop?.id) state.board!!.stop.poleIds else card.rows.map { it.stopId }
+                            PlaceCard(
+                                card,
+                                state.times.board.silence(poles),
+                                notice.coversRows,
+                                { onStop(card.stopId) },
+                                onRoute,
+                                { held = it to card.name },
+                            )
+                            val far = view.elsewhere
+                            // Under the nearest place, where it is found without scrolling past all the others.
+                            if (i == 0 && far != null) Elsewhere(far) { picked = SAVED }
+                        }
                     }
                     item("location") { Location(state, model::recheckAccess) }
-                    section(R.string.homeAround, view.nearby)
-                    if (state.saved?.isEmpty() == true && view.nearby.isNotEmpty()) {
+                    if (state.saved?.isEmpty() == true && view.places.isNotEmpty()) {
                         item("nothing saved") { QuietLine(stringResource(R.string.homeNothingSavedYet), Modifier.padding(top = 12.dp)) }
                     }
                 }
@@ -229,6 +265,89 @@ fun HomeScreen(
 @Composable
 private fun LazyItemScope.slides() =
     Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null).background(colorScheme.background)
+
+/** Around the rider, everything they saved, or one hashtag of theirs. */
+@Composable
+private fun Views(tags: List<String>, chosen: String, onChoose: (String) -> Unit) = Row(
+    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter).selectableGroup(),
+    Arrangement.spacedBy(8.dp),
+) {
+    Pill(stringResource(R.string.homeNearYou), chosen == NEAR, Role.RadioButton) { onChoose(NEAR) }
+    Pill(stringResource(R.string.homeSaved), chosen == SAVED, Role.RadioButton) { onChoose(SAVED) }
+    tags.forEach { tag -> Pill("#$tag", tag == chosen, Role.RadioButton) { onChoose(tag) } }
+}
+
+/** The rider's next bus, large enough to read on the way out of the door. */
+@Composable
+private fun NextBus(hero: HomeHero, onRoute: (RouteTap) -> Unit, onHold: () -> Unit) {
+    val row = hero.row
+    val ink = colorScheme.onPrimaryContainer
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Gutter)
+            .padding(top = 12.dp, bottom = 6.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(colorScheme.primaryContainer)
+            .combinedClickable(
+                role = Role.Button, onLongClickLabel = stringResource(R.string.tagEdit), onLongClick = onHold,
+            ) { onRoute(RouteTap(row.routeId, row.stopId, row.operator, row.routeNo)) }
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            RouteChip(row.operator, row.routeNo, Modifier.travels(ChipKey(row.stopId, row.routeId)))
+            row.headline?.let { Text(it, color = ink, style = typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        }
+        FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+            EtaText(row.label, row.urgency, typography.headlineMedium.copy(fontSize = 60.sp, lineHeight = 66.sp), ink = ink)
+            val now = hero.leaveInMin == null
+            Text(
+                hero.leaveInMin?.let { stringResource(R.string.homeLeaveIn, "$it") }
+                    ?: stringResource(R.string.homeLeaveNow).replaceFirstChar(Char::uppercase),
+                Modifier
+                    .clip(RoundedCornerShape(Radius.full))
+                    .background(if (now) colorScheme.primary else colorScheme.surface.copy(alpha = 0.6f))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                color = if (now) colorScheme.onPrimary else colorScheme.onSurface,
+                style = typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+            )
+        }
+        val where = listOfNotNull(hero.stop.label, hero.walk, row.remark?.text)
+        Text(where.joinToString(" · "), color = ink, style = typography.bodyMedium)
+        row.tags?.let { tags -> Text(tags.joinToString("  ") { "#$it" }, color = ink, style = typography.bodySmall) }
+    }
+}
+
+/** What the rider saved in other parts of town. */
+@Composable
+private fun Elsewhere(far: HomeElsewhere, onClick: () -> Unit) = Row(
+    Modifier
+        .padding(top = 6.dp, bottom = 4.dp)
+        .grouped(first = true, last = true)
+        .fillMaxWidth()
+        .clickable(role = Role.Button, onClick = onClick)
+        .heightIn(min = 48.dp)
+        .padding(horizontal = 16.dp),
+    Arrangement.spacedBy(10.dp),
+    Alignment.CenterVertically,
+) {
+    Text(
+        pluralStringResource(R.plurals.homeElsewhere, far.count, far.count),
+        Modifier.weight(1f), style = typography.labelLarge,
+    )
+    Text(far.caption, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+    Glyph(R.drawable.ic_chevron, colorScheme.onSurfaceVariant)
+}
+
+/** Android gives an approximate position until the rider says otherwise. */
+@Composable
+private fun UsePrecise(onAnswer: () -> Unit) {
+    val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { onAnswer() }
+    TextButton({ ask.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)) }, Modifier.padding(horizontal = 4.dp)) {
+        Text(stringResource(R.string.usePreciseLocation))
+    }
+}
 
 /** What stands between the rider and the stops around them, if anything does. */
 @Composable
@@ -269,12 +388,7 @@ private fun Location(state: HomeState, onAnswer: () -> Unit) {
             repeat(3) { CardOnItsWay() }
         }
 
-        else -> Column {
-            if (state.access == LocationAccess.APPROXIMATE) {
-                TextButton(request, Modifier.padding(horizontal = 4.dp)) { Text(stringResource(R.string.usePreciseLocation)) }
-            }
-            if (state.around.isEmpty()) QuietLine(stringResource(R.string.nearbyNone))
-        }
+        state.around.isEmpty() -> QuietLine(stringResource(R.string.nearbyNone))
     }
 }
 

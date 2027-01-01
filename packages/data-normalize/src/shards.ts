@@ -478,7 +478,8 @@ export function routeDocFor(index: StaticIndex, id: string): RouteDoc | null {
     // dataset carries one (checked over all 1,154); this is what happens the day one does not.
     if (meta.operator === 'GMB' && (meta.gtfsId === undefined || m.gtfsId !== meta.gtfsId)) continue
     if (!index.routeToStops.get(m.id)?.length) continue
-    if (!best || preferServiceType(m.serviceType, best.serviceType) === m.serviceType) best = m
+    // The first of two alike: `routeMeta` holds a route's usual version before its others.
+    if (!best || preferServiceType(best.serviceType, m.serviceType) !== best.serviceType) best = m
   }
 
   return {

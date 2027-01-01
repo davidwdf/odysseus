@@ -221,10 +221,9 @@ private fun Resources.watchText(view: WatchView): WatchText {
         else -> null
     }
     val times = view.arrivals.mapNotNull { it.label.text() }
-    val towards = "→ ${view.destination}"
     return WatchText(
         title = (listOf(view.routeNo) + if (reading == null) emptyList() else times).joinToString(" · "),
-        line = listOfNotNull(said, towards).joinToString(" · "),
+        line = listOfNotNull(said, view.destination).joinToString(" · "),
         chip = times.firstOrNull().takeIf { reading != null } ?: view.routeNo,
     )
 }

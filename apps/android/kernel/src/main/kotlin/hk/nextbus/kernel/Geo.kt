@@ -96,4 +96,4 @@ fun initialBearingDeg(a: LatLng, b: LatLng): Double {
     return (atan2(y, x) * 180 / PI + 360) % 360
 }
 
-internal fun normalizeDeg(deg: Double): Double = (deg % 360 + 360) % 360
+fun normalizeDeg(deg: Double): Double = (deg % 360 + 360) % 360

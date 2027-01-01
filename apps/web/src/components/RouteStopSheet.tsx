@@ -1,4 +1,5 @@
 import {
+  formatFavoriteRouteKey,
   joyYouEligible,
   type Locale,
   type RouteStopArrival,
@@ -11,6 +12,7 @@ import { JoyYouCard } from '../icons'
 import { usePreferences } from '../lib/preferences'
 import { BottomSheet, SheetAction } from './BottomSheet'
 import { ArrivalSlot } from './RouteStopRow'
+import { TagPicker } from './Tags'
 
 /**
  * What a tap on a stop row opens — the DOM twin of the action sheet in `apps/mobile/app/route/[id].tsx`,
@@ -78,9 +80,10 @@ export function RouteStopSheet({
   onViewStop: () => void
 }) {
   const toggle = usePreferences((s) => s.toggleFavoriteRoute)
-  // `row.saved` is the kernel's answer for this route at this pole — `routeDetailView` computes it from the
-  // same `savedRouteKeys` the screen already passes, so the sheet and the node's star cannot disagree.
-  const saved = row.saved
+  const favourite = formatFavoriteRouteKey(row.stopId, routeId)
+  // The store and not `row.saved`, which is as it was when the sheet opened: the sheet stays open when the
+  // rider saves, so that the hashtags can appear.
+  const saved = usePreferences((s) => s.favoriteRoutes.includes(favourite))
   /**
    * This stop's fares — the kernel's answer (`route-detail#stopFares`), which decides whether there is
    * a fare at all, what the adult figure reads as, and which concessions apply **to this route**: an
@@ -201,9 +204,14 @@ export function RouteStopSheet({
             label={t(locale, saved ? 'removeFavorite' : 'addFavorite')}
             onClick={() => {
               toggle(row.stopId, routeId)
-              close()
+              if (saved) close()
             }}
           />
+          {saved ? (
+            <div className="px-3 pt-1 pb-2">
+              <TagPicker favourite={favourite} />
+            </div>
+          ) : null}
           <SheetAction icon={MapPin} label={t(locale, 'viewStop')} onClick={onViewStop} />
         </>
       )}

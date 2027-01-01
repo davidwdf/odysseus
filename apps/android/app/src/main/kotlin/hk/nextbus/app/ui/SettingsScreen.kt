@@ -69,7 +69,7 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(store: LookStore, location: LocationSource, onClear: () -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(store: LookStore, location: LocationSource, onClear: () -> Unit, onHelp: () -> Unit, onBack: () -> Unit) {
     val saved by store.look.collectAsStateWithLifecycle()
     val look = saved ?: Look()
     val scope = rememberCoroutineScope()
@@ -101,6 +101,8 @@ fun SettingsScreen(store: LookStore, location: LocationSource, onClear: () -> Un
             }
             Heading(stringResource(R.string.settingsData))
             ClearData(onClear)
+            Heading(stringResource(R.string.settingsAbout))
+            Line(stringResource(R.string.settingsFaq), stringResource(R.string.aboutData), onClick = onHelp)
         }
     }
 }

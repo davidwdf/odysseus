@@ -558,6 +558,18 @@
             "locale": "en"
           },
           "expect": null
+        },
+        {
+          "name": "a-code-with-a-letter-after-its-digits-is-borrowed-too",
+          "args": {
+            "name": {
+              "en": "SHATIN CENTRAL BUS TERMINUS",
+              "zh-Hant": "沙田市中心總站 (ST512A)",
+              "zh-Hans": "沙田市中心总站"
+            },
+            "locale": "en"
+          },
+          "expect": "ST512A"
         }
       ]
     }

@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -52,8 +54,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import hk.nextbus.app.Fix
 import hk.nextbus.app.R
+import hk.nextbus.app.compass
+import hk.nextbus.kernel.HeadingSources
 import hk.nextbus.kernel.focusZoom
+import hk.nextbus.kernel.locationMark
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /** The map behind the screens. The one on top says where it looks and what a tap on it does. */
@@ -61,6 +67,7 @@ import kotlinx.coroutines.launch
 class MapStage(val camera: MapCamera) {
     var fix by mutableStateOf<Fix?>(null)
         internal set
+    internal var compassDeg by mutableStateOf<Double?>(null)
     internal var onTap by mutableStateOf<((Offset) -> Unit)?>(null)
 
     /** A list is all the way up, so there is no map to draw. */
@@ -91,13 +98,21 @@ fun Backdrop(stage: MapStage, rider: Flow<Fix>) {
     LaunchedEffect(looks, rider) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { rider.collect { stage.fix = it } }
     }
+    val context = LocalContext.current
+    LaunchedEffect(stage) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            // Only while there is a rider on a map that can be seen.
+            snapshotFlow { stage.fix != null && !stage.covered() }
+                .collectLatest { seen -> if (seen) compass(context, stage.fix!!.at).collect { stage.compassDeg = it } }
+        }
+    }
     val label = stringResource(R.string.mapLabel)
     TileMap(
         stage.camera,
         Modifier.fillMaxSize().semantics { contentDescription = label },
         onTap = { stage.onTap?.invoke(it) },
         hidden = { stage.covered() },
-    ) { stage.fix?.let { rider(stage.camera, it) } }
+    ) { stage.fix?.let { rider(stage.camera, it, locationMark(HeadingSources(stage.compassDeg, it.courseDeg))) } }
 }
 
 /**

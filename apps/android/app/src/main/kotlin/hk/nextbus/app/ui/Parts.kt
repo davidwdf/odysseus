@@ -2,16 +2,6 @@
 package hk.nextbus.app.ui
 
 import androidx.annotation.DrawableRes
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material3.IconButton
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -28,11 +18,14 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -42,18 +35,23 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -61,6 +59,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,10 +68,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -166,7 +168,8 @@ val LocalChipTravel = staticCompositionLocalOf<SharedTransitionScope?> { null }
 /** Carries a route's chip from the tapped row into the route screen's header, and back. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun Modifier.travels(key: ChipKey): Modifier {
+fun Modifier.travels(key: ChipKey?): Modifier {
+    if (key == null) return this
     val travel = LocalChipTravel.current ?: return this
     return with(travel) {
         sharedBounds(
@@ -337,7 +340,8 @@ fun RouteLine(
     routeNo: String,
     destination: String?,
     remark: RemarkView?,
-    chip: ChipKey,
+    /** Null where the same row is on the screen twice: only one of them can carry its chip away. */
+    chip: ChipKey?,
     onClick: () -> Unit,
     first: Boolean,
     last: Boolean,
@@ -358,6 +362,28 @@ fun RouteLine(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
+    StarredChip(operator, routeNo, saved, Modifier.travels(chip), outline)
+    Column(Modifier.weight(1f)) {
+        if (destination != null) {
+            Text(destination, style = typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (remark != null) Remark(remark)
+        if (service != null) ServiceNote(service)
+        note()
+    }
+    time()
+}
+
+/** A route's chip, with the star on its corner once it is a favourite. */
+@Composable
+fun StarredChip(
+    operator: OperatorId,
+    routeNo: String,
+    saved: Boolean,
+    chip: Modifier = Modifier,
+    outline: Boolean = false,
+    small: Boolean = false,
+) {
     val star by starScale(saved)
     val (gold, rim) = colorScheme.primary to colorScheme.surfaceContainer
     val favourite = stringResource(R.string.saved)
@@ -369,17 +395,8 @@ fun RouteLine(
             }
             .then(if (saved) Modifier.semantics { contentDescription = favourite } else Modifier),
     ) {
-        RouteChip(operator, routeNo, Modifier.travels(chip), outline = outline)
+        RouteChip(operator, routeNo, chip, outline = outline, small = small)
     }
-    Column(Modifier.weight(1f)) {
-        if (destination != null) {
-            Text(destination, style = typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-        if (remark != null) Remark(remark)
-        if (service != null) ServiceNote(service)
-        note()
-    }
-    time()
 }
 
 @Composable
@@ -427,7 +444,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) = Text(
     style = typography.labelLarge,
 )
 
-/** A place on Home: the rider's own routes there with times, and every other route as a badge. */
+/** A place on Home: the rider's own routes there with times, and at the nearest place the next to leave. The rest are badges. */
 @Composable
 fun PlaceCard(
     card: HomeCard,
@@ -468,10 +485,10 @@ fun PlaceCard(
         }
     }
     if (card.incomplete && !covered) QuietLine(stringResource(R.string.etasUnavailable))
-    Badges(card, onRoute)
+    Badges(card, onStop, onRoute)
 }
 
-/** One of the rider's own routes. [stop] says where, on a list that is not kept by place. */
+/** A route with its next bus, the rider's own or not. [stop] says where, on a list that is not kept by place. */
 @Composable
 fun SavedLine(
     row: StopCardRow,
@@ -485,8 +502,8 @@ fun SavedLine(
     row.operator, row.routeNo, row.headline, row.remark, ChipKey(row.stopId, row.routeId),
     { onRoute(RouteTap(row.routeId, row.stopId, row.operator, row.routeNo)) },
     first, last,
-    saved = true,
-    held = stringResource(R.string.tagEdit) to onHold,
+    saved = row.saved == true,
+    held = if (row.favourite == null) null else stringResource(R.string.tagEdit) to onHold,
     note = {
         val leave = stringResource(R.string.homeLeaveNow).takeIf { row.catch == CatchBand.TIGHT }
         if (leave != null) {
@@ -496,8 +513,8 @@ fun SavedLine(
                 style = typography.bodySmall.copy(fontWeight = FontWeight.Bold),
             )
         }
-        val more = stop?.label ?: row.tags?.joinToString("  ") { "#$it" }
-        if (more != null) Text(more, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+        val more = (listOfNotNull(stop?.label) + row.tags.orEmpty().map { "#$it" }).joinToString("  ")
+        if (more.isNotEmpty()) Text(more, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
     },
 ) {
     val unasked = row.label is EtaLabelParts.None || row.label is EtaLabelParts.Headway
@@ -507,14 +524,16 @@ fun SavedLine(
 
 /** Routes by number alone, a few of them until the rider asks for the rest. */
 @Composable
-private fun Badges(card: HomeCard, onRoute: (RouteTap) -> Unit) {
+private fun Badges(card: HomeCard, onStop: () -> Unit, onRoute: (RouteTap) -> Unit) {
     if (card.chips.isEmpty()) return
     var open by rememberSaveable(card.stopId) { mutableStateOf(false) }
     FlowRow(Modifier.fillMaxWidth().padding(horizontal = Gutter), Arrangement.spacedBy(6.dp)) {
         (if (open) card.chips + card.moreChips else card.chips).forEach { chip ->
-            key(chip.stopId, chip.routeId) {
-                Badge({ onRoute(RouteTap(chip.routeId, chip.stopId, chip.operator, chip.routeNo)) }) {
-                    RouteChip(chip.operator, chip.routeNo, Modifier.travels(ChipKey(chip.stopId, chip.routeId)), typography.labelMedium, small = true)
+            key(chip.operator, chip.routeNo) {
+                val route = chip.routeId
+                Badge({ if (route == null) onStop() else onRoute(RouteTap(route, chip.stopId, chip.operator, chip.routeNo)) }) {
+                    val travels = if (route == null) Modifier else Modifier.travels(ChipKey(chip.stopId, route))
+                    RouteChip(chip.operator, chip.routeNo, travels, typography.labelMedium, small = true)
                 }
             }
         }
@@ -542,6 +561,21 @@ private fun Badges(card: HomeCard, onRoute: (RouteTap) -> Unit) {
 @Composable
 private fun Badge(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) =
     Box(modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 38.dp), Alignment.Center) { content() }
+
+/** One of several: each on or off for itself, or one at a time as a [Role.RadioButton]. */
+@Composable
+fun Pill(label: String, on: Boolean, role: Role = Role.Checkbox, onToggle: () -> Unit) = Text(
+    label,
+    Modifier
+        .minimumInteractiveComponentSize()
+        .clip(RoundedCornerShape(Radius.full))
+        .background(if (on) colorScheme.primary else colorScheme.surfaceContainerHigh)
+        .toggleable(on, role = role) { onToggle() }
+        .padding(horizontal = 14.dp, vertical = 7.dp),
+    color = if (on) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
+    style = typography.labelLarge,
+    maxLines = 1,
+)
 
 /** One of two or three views. */
 @Composable

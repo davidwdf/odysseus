@@ -30,7 +30,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -40,7 +39,6 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,7 +69,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hk.nextbus.app.R
@@ -88,6 +85,7 @@ import hk.nextbus.kernel.SearchStopRow
 import hk.nextbus.kernel.SearchView
 import hk.nextbus.kernel.SearchViewInput
 import hk.nextbus.kernel.SearchViewOptions
+import hk.nextbus.kernel.isCircular
 import hk.nextbus.kernel.searchView
 import hk.nextbus.kernel.toggleSearchChip
 import hk.nextbus.tokens.NextBusTokens.Radius
@@ -222,17 +220,7 @@ private fun Chips(chips: List<SearchChip>, onToggle: (key: String) -> Unit) = Ro
     Arrangement.spacedBy(8.dp),
 ) {
     chips.forEach { chip ->
-        Text(
-            chip.label,
-            Modifier
-                .minimumInteractiveComponentSize()
-                .clip(RoundedCornerShape(Radius.full))
-                .background(if (chip.active) colorScheme.primary else colorScheme.surfaceContainerHigh)
-                .toggleable(chip.active, role = Role.Checkbox) { onToggle(chip.key) }
-                .padding(horizontal = 14.dp, vertical = 7.dp),
-            color = if (chip.active) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
-            style = typography.labelLarge,
-        )
+        Pill(chip.label, chip.active) { onToggle(chip.key) }
     }
 }
 
@@ -317,16 +305,7 @@ private fun RouteResult(route: SearchRouteRow, first: Boolean, last: Boolean, on
                 Text(it, Modifier.padding(top = 2.dp), colorScheme.onSurfaceVariant, style = typography.bodySmall)
             }
         }
-        Column(Modifier.weight(1f)) {
-            Text(
-                route.origin,
-                color = colorScheme.onSurfaceVariant,
-                style = typography.bodySmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text("→ ${route.destination}", style = typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+        Journey(route.origin, route.destination, isCircular(route.destination), Modifier.weight(1f))
     }
 
 /**

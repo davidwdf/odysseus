@@ -30,6 +30,13 @@
 	<string name="homeSaved">Saved</string>
 	<string name="homeAround">Around you</string>
 	<string name="homeLeaveNow">leave now</string>
+	<string name="homeNearYou">Near you</string>
+	<!-- {n} → %1$s -->
+	<string name="homeLeaveIn">Leave in %1$s min</string>
+	<plurals name="homeElsewhere">
+		<item quantity="one">%1$d saved elsewhere</item>
+		<item quantity="other">%1$d saved elsewhere</item>
+	</plurals>
 	<!-- {n} → %1$s -->
 	<string name="homeMoreLines">+%1$s</string>
 	<string name="homeFewerLines">Show fewer routes</string>
@@ -116,6 +123,10 @@
 	<string name="aboutGmbBody">Real-time arrivals for green minibuses.</string>
 	<string name="aboutLandsd">Lands Department (CSDI Portal)</string>
 	<string name="aboutLandsdBody">Map tiles and place labels, cached by us and credited on every map.</string>
+	<string name="aboutAndroidLandsd">Lands and Transport Departments (CSDI Portal)</string>
+	<string name="aboutAndroidLandsdBody">Street and place names, footbridges and subways on the map, and the line each route follows.</string>
+	<string name="aboutOsm">OpenStreetMap</string>
+	<string name="aboutOsmBody">The map itself: land, water, buildings, roads and railways, prepared by Protomaps. Used under the Open Database Licence.</string>
 	<string name="aboutHkbus">hkbus / hk-bus-crawling</string>
 	<string name="aboutHkbusBody">The consolidated open-data crawl our routes, stops and fares are built from.</string>
 	<string name="aboutLicenceTitle">Licence</string>
@@ -123,10 +134,12 @@
 	<string name="aboutTermsBody">Routes, stops, fares and arrival times from DATA.GOV.HK, used under the Government\'s terms.</string>
 	<string name="aboutCsdiTerms">CSDI Portal Terms and Conditions</string>
 	<string name="aboutCsdiTermsBody">The map tiles and place labels are used under the CSDI Portal’s own terms.</string>
+	<string name="aboutAndroidCsdiTermsBody">Place names, footbridges, subways and route lines are used under the CSDI Portal’s own terms.</string>
 	<string name="aboutVersion">Version</string>
 	<string name="settingsFaq">FAQ</string>
 	<string name="faqFreshnessQ">How fresh are the arrival times?</string>
 	<string name="faqFreshnessA">Live arrival times refresh about once a minute at source — we can never be fresher than that, and a figure we think has gone stale is faded rather than shown as current.</string>
+	<string name="faqAndroidFreshnessA">Live arrival times refresh about once a minute at source, and we can never be fresher than that. When the times on the screen are old, or we could not ask, a line at the top says so.</string>
 	<string name="faqTimingsQ">Are the fares and timings live?</string>
 	<string name="faqTimingsA">No — fares, frequencies and journey times are scheduled reference data, shown as published, not live. Child and elderly fares are the exception: those are not published at all, so we work them out from the fare policy and mark every one with a ~.</string>
 	<string name="faqCoverageQ">Which bus operators are covered?</string>
@@ -135,8 +148,10 @@
 	<string name="faqMergeA">Because nearby stop poles that face the same way are grouped into one place — whichever companies run them. The place is one entry in the list, and inside it each route is listed under the kerb you board it from.</string>
 	<string name="faqOfflineQ">Does the app work offline?</string>
 	<string name="faqOfflineA">Partly. The app opens offline, and route and stop search keeps working from the index saved on your device the first time you used it. Arrivals you have already seen come back from the cache, faded rather than shown as current — a new reading always needs a connection.</string>
+	<string name="faqAndroidOfflineA">Mostly. Every stop, route, fare and timetable is inside the app, and so is the map, so searching and planning need no connection. Arrival times need one, and so does the line a route follows the first time you look at it.</string>
 	<string name="faqMapQ">Why isn\'t there a live bus map?</string>
 	<string name="faqMapA">The route\'s own line is real — the Transport Department surveys and publishes it, and that is what you see drawn on the map. What Hong Kong\'s open data does not publish is live vehicle positions: the feeds give stop-by-stop arrival estimates, so we can\'t honestly show a bus moving along that line. What we can do is place it on the route\'s stop list, between the two stops its own arrival times put it between.</string>
+	<string name="faqAndroidMapA">Hong Kong\'s open data does not say where buses are. It gives arrival times at each stop. On a route we use those times to place each bus between two stops, so its position is an estimate, not a GPS reading. The route\'s own line is surveyed and published by the Transport Department.</string>
 	<string name="faqRemarksQ">What do \"Scheduled\" and \"Last bus\" mean?</string>
 	<string name="faqRemarksA">They are notes from the operator, shown in its own words, so the exact wording varies. Anything about a schedule — \"Scheduled\", say — means the time is timetable-based, i.e. lower confidence than a live estimate; a last-bus note flags the final departure of the day. Other notes are passed through as the operator wrote them.</string>
 	<string name="placeLeavingSoon">Leaving soon</string>

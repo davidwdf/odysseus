@@ -1,17 +1,14 @@
 // Hashtags: the rider's own labels on the routes they saved.
 package hk.nextbus.app.ui
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.OutlinedTextField
@@ -39,20 +36,6 @@ import hk.nextbus.kernel.StopCodeSplit
 import hk.nextbus.kernel.cleanTag
 import hk.nextbus.kernel.tagsInUse
 import hk.nextbus.kernel.tagsOf
-
-/** Everything saved, or what one hashtag is on. */
-@Composable
-fun TagFilter(tags: List<String>, chosen: String?, onChoose: (String?) -> Unit) = Row(
-    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
-    Arrangement.spacedBy(8.dp),
-) {
-    Tag(stringResource(R.string.tagEverything), chosen == null) { onChoose(null) }
-    tags.forEach { tag -> Tag("#$tag", tag == chosen) { onChoose(tag) } }
-}
-
-@Composable
-private fun Tag(text: String, on: Boolean, onClick: () -> Unit) =
-    FilterChip(on, onClick, { Text(text, style = typography.labelLarge) })
 
 /** The hashtags of one saved route, to turn on and off, and a place to write a new one. */
 @Composable
@@ -90,8 +73,8 @@ fun TagPicker(tags: List<String>, favourite: String, modifier: Modifier = Modifi
         return
     }
     FlowRow(modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-        (order + used).distinct().forEach { tag -> Tag("#$tag", tag in mine) { onTag(tag) } }
-        Tag("+ ${stringResource(R.string.tagNew)}", false) { writing = true }
+        (order + used).distinct().forEach { tag -> Pill("#$tag", tag in mine) { onTag(tag) } }
+        Pill("+ ${stringResource(R.string.tagNew)}", false) { writing = true }
     }
 }
 

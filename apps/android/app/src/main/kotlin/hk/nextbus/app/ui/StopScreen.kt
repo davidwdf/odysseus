@@ -2,7 +2,9 @@ package hk.nextbus.app.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.IconButton
@@ -19,6 +22,8 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,11 +49,11 @@ import hk.nextbus.app.StopViewModel
 import hk.nextbus.app.coversRows
 import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.PlaceDetailOptions
+import hk.nextbus.kernel.PlaceDetailView
 import hk.nextbus.kernel.PlaceGroup
 import hk.nextbus.kernel.PlaceRouteRow
 import hk.nextbus.kernel.PlaceRowReadout
 import hk.nextbus.kernel.focusZoom
-import hk.nextbus.kernel.formatFavoriteRouteKey
 import hk.nextbus.kernel.placeDetailView
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -67,13 +72,13 @@ fun StopScreen(
     val locale = appLocale()
     val resources = LocalResources.current
     val board = state.times.board
-    val view = remember(state.detail, board.now, state.here, locale, resources) {
+    val view = remember(state.detail, board.now, state.here, state.saved, locale, resources) {
         state.detail?.let {
             placeDetailView(
                 it,
                 PlaceDetailOptions(
                     locale, board.now, resources.placeLabels(),
-                    here = state.here, arrivedFromPole = from,
+                    here = state.here, arrivedFromPole = from, saved = state.saved,
                 ),
             )
         }
@@ -83,8 +88,11 @@ fun StopScreen(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val camera = LocalStage.current.camera
-    // The pole picked on the map or in the list, larger on the one and named in the other.
-    var focus by rememberSaveable { mutableStateOf(from) }
+    // The pole the rider came from or tapped, until they scroll: then the one whose buses they are looking at.
+    var picked by rememberSaveable { mutableStateOf(from) }
+    LaunchedEffect(list) { list.interactionSource.interactions.collect { if (it is DragInteraction.Start) picked = null } }
+    val read by remember(view) { derivedStateOf { view?.readAt(list) } }
+    val lit = picked ?: read
     val context = LocalContext.current
     UnderHeader({
         val open = stringResource(R.string.openInMaps)
@@ -101,67 +109,76 @@ fun StopScreen(
             if (view != null) StopName(view.name, typography.titleMedium, Modifier.semantics { heading() })
         }
     }) { head ->
-        val pins = view?.pins.orEmpty()
+        val pins = rememberPins(view?.pins.orEmpty())
         val low = sheet.detent == Detent.LOW
         fun below() = camera.size.height - sheet.at(if (low) Detent.LOW else Detent.HALF)
         AimMap(
-            key = "${pins.isNotEmpty()} $low",
+            key = "${pins.all.isNotEmpty()} $low",
             onTap = { tap ->
-                val pin = camera.poleAt(pins, tap, density) ?: return@AimMap
+                val pin = pins.under(tap, camera) ?: return@AimMap
                 val group = view?.groups?.indexOfFirst { it.poleId in pin.ids } ?: -1
-                focus = pin.ids.first()
+                picked = pin.ids.first()
                 if (group >= 0) {
                     scope.launch {
                         if (low) sheet.go(Detent.HALF, density.density)
                         // The heading, past the rows of every group before it.
-                        list.animateScrollToItem(SUMMARY + view!!.groups.take(group).sumOf { it.rows.size + 1 })
+                        list.animateScrollToItem(view!!.headingAt(group))
                     }
                 }
             },
-        ) { with(density) { it.framing(pins.map { pin -> pin.location }, 64.dp.toPx(), head.toPx(), below(), closest = 18.5) } }
+        ) { with(density) { it.framing(pins.all.map { pin -> pin.location }, 64.dp.toPx(), head.toPx(), below(), closest = 18.5) } }
         val notice = state.times.notice(connected)
         val row = @Composable { it: PlaceRouteRow, rows: List<PlaceRouteRow> ->
+            val mine = rows === view?.saved
             PlaceRow(
                 it,
                 first = it === rows.first(),
                 last = it === rows.last(),
-                board.silence(listOf(it.stopId)),
-                it.routeIds.any { id -> formatFavoriteRouteKey(it.stopId, id) in state.saved },
+                // The rider's own rows are here and under their pole, and one chip can only leave from one.
+                travels = mine || it.saved != true,
+                silence = board.silence(listOf(it.stopId)),
             ) { onRoute(RouteTap(it.routeId, it.stopId, it.operator, it.routeNo)) }
         }
         Box(Modifier.fillMaxSize()) {
-            PolePins(pins, focus)
+            PolePins(pins, lit)
             MapSheet(sheet, head) {
                 if (view == null) {
                     if (state.gone) QuietLine(stringResource(R.string.noLongerListed))
                     return@MapSheet
                 }
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 6.dp),
+                    Arrangement.spacedBy(5.dp),
+                ) {
+                    if (view.bearingDeg != null) {
+                        Column(Modifier.padding(top = 2.dp)) { Bearing(view.bearingDeg) }
+                    }
+                    Text(view.summary, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+                }
                 Notice(notice)
                 LazyColumn(Modifier.fillMaxSize(), list, sheetPadding(sheet)) {
-                    item("summary") {
-                        Row(
-                            Modifier.padding(horizontal = Gutter).padding(bottom = 4.dp),
-                            Arrangement.spacedBy(5.dp),
-                        ) {
-                            if (view.bearingDeg != null) {
-                                Column(Modifier.padding(top = 2.dp)) { Bearing(view.bearingDeg) }
-                            }
-                            Text(view.summary, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+                    if (view.saved.isNotEmpty()) {
+                        item("saved") { SectionTitle(stringResource(R.string.placeYourRoutes)) }
+                        items(view.saved, { "saved|${it.stopId}|${it.routeId}" }) { row(it, view.saved) }
+                    }
+                    view.axis?.let { axis ->
+                        item("axis") {
+                            LeavingSoon(axis, view.grouped) { onRoute(RouteTap(it.routeId, it.stopId, it.operator, it.routeNo)) }
                         }
                     }
                     if (view.grouped) {
                         view.groups.forEach { group ->
-                            item(group.poleId) {
+                            stickyHeader(group.poleId) {
                                 // The rows' own poles: a folded one has a board of its own.
                                 val silence = board.silence(group.rows.map { it.stopId } + group.poleId)
-                                val pin = pins.find { group.poleId in it.ids }
+                                val pin = pins.all.find { group.poleId in it.ids }
                                 GroupHeading(
                                     group,
                                     group.rows.first().operator,
-                                    chosen = focus != null && pin != null && focus in pin.ids,
+                                    chosen = pin != null && lit in pin.ids,
                                     silence == Silence.COULD_NOT_ASK && !notice.coversRows,
                                 ) {
-                                    focus = group.poleId
+                                    picked = group.poleId
                                     if (pin != null) {
                                         scope.launch {
                                             camera.glide(camera.looking(pin.location, focusZoom(camera.zoom, MAP_ZOOMS), with(density) { head.toPx() }, below()))
@@ -178,7 +195,10 @@ fun StopScreen(
                         items(view.rows, { "${it.stopId}|${it.routeId}" }) { row(it, view.rows) }
                     }
                     if (view.notRunning.isNotEmpty()) {
-                        item("notRunning") { SectionTitle(stringResource(R.string.notRunningNow)) }
+                        // It takes the last pole's heading away: these lines are from all of them.
+                        stickyHeader("notRunning") {
+                            SectionTitle(stringResource(R.string.notRunningNow), Modifier.fillMaxWidth().background(colorScheme.background))
+                        }
                         items(view.notRunning, { "${it.stopId}|${it.routeId}" }) { row(it, view.notRunning) }
                     }
                 }
@@ -188,8 +208,16 @@ fun StopScreen(
     }
 }
 
-/** How many items come before the first pole's heading. */
-private const val SUMMARY = 1
+/** Where a pole's heading is in the list, after the rider's routes under theirs, the axis and the poles before it. */
+private fun PlaceDetailView.headingAt(group: Int) =
+    (if (saved.isEmpty()) 0 else saved.size + 1) + (if (axis == null) 0 else 1) + groups.take(group).sumOf { it.rows.size + 1 }
+
+/** The pole whose buses are at the top of the list, or the last one once there is no more to scroll. */
+private fun PlaceDetailView.readAt(list: LazyListState): String? = when {
+    !list.canScrollBackward || list.firstVisibleItemIndex >= headingAt(groups.size) -> null
+    !list.canScrollForward -> groups.lastOrNull()
+    else -> groups.withIndex().lastOrNull { headingAt(it.index) <= list.firstVisibleItemIndex }?.value
+}?.poleId
 
 @Composable
 fun BackButton(onBack: () -> Unit) {
@@ -204,6 +232,7 @@ private fun GroupHeading(group: PlaceGroup, operator: OperatorId, chosen: Boolea
     Row(
         Modifier
             .fillMaxWidth()
+            .background(colorScheme.background)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.sheetShowMap), onClick = onClick)
             .semantics(mergeDescendants = true) { heading() }
             .heightIn(min = 48.dp)
@@ -212,7 +241,7 @@ private fun GroupHeading(group: PlaceGroup, operator: OperatorId, chosen: Boolea
         Arrangement.spacedBy(10.dp),
         Alignment.CenterVertically,
     ) {
-        PoleMark(operator, group.mark)
+        PoleMark(operator)
         Column(Modifier.weight(1f)) {
             Text(
                 group.heading,
@@ -237,15 +266,16 @@ private fun PlaceRow(
     row: PlaceRouteRow,
     first: Boolean,
     last: Boolean,
+    travels: Boolean,
     silence: Silence,
-    saved: Boolean,
     onClick: () -> Unit,
 ) =
     RouteLine(
-        row.operator, row.routeNo, row.destination, row.remark, ChipKey(row.stopId, row.routeId), onClick, first, last,
+        row.operator, row.routeNo, row.destination, row.remark, ChipKey(row.stopId, row.routeId).takeIf { travels }, onClick, first, last,
         service = row.service,
         outline = row.readout is PlaceRowReadout.Starts,
-        saved = saved,
+        saved = row.saved == true,
+        note = { row.kerb?.let { Kerb(it) } },
     ) {
         val readout = row.readout
         when {

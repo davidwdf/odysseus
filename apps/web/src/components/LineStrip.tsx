@@ -61,7 +61,7 @@ export function LineStrip({
       {shown.map((chip) =>
         onPress ? (
           <button
-            key={chip.routeId}
+            key={`${chip.operator}|${chip.routeNo}`}
             type="button"
             onClick={() => onPress(chip)}
             className="border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus active:opacity-60"
@@ -69,7 +69,12 @@ export function LineStrip({
             <RouteChip operator={chip.operator} routeNo={chip.routeNo} size="sm" />
           </button>
         ) : (
-          <RouteChip key={chip.routeId} operator={chip.operator} routeNo={chip.routeNo} size="sm" />
+          <RouteChip
+            key={`${chip.operator}|${chip.routeNo}`}
+            operator={chip.operator}
+            routeNo={chip.routeNo}
+            size="sm"
+          />
         ),
       )}
 

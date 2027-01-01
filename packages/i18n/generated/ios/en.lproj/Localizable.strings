@@ -30,6 +30,10 @@
 "homeSaved" = "Saved";
 "homeAround" = "Around you";
 "homeLeaveNow" = "leave now";
+"homeNearYou" = "Near you";
+/* {n} → %1$@ */
+"homeLeaveIn" = "Leave in %1$@ min";
+/* homeElsewhere: plural — see Localizable.stringsdict */
 /* {n} → %1$@ */
 "homeMoreLines" = "+%1$@";
 "homeFewerLines" = "Show fewer routes";
@@ -116,6 +120,10 @@
 "aboutGmbBody" = "Real-time arrivals for green minibuses.";
 "aboutLandsd" = "Lands Department (CSDI Portal)";
 "aboutLandsdBody" = "Map tiles and place labels, cached by us and credited on every map.";
+"aboutAndroidLandsd" = "Lands and Transport Departments (CSDI Portal)";
+"aboutAndroidLandsdBody" = "Street and place names, footbridges and subways on the map, and the line each route follows.";
+"aboutOsm" = "OpenStreetMap";
+"aboutOsmBody" = "The map itself: land, water, buildings, roads and railways, prepared by Protomaps. Used under the Open Database Licence.";
 "aboutHkbus" = "hkbus / hk-bus-crawling";
 "aboutHkbusBody" = "The consolidated open-data crawl our routes, stops and fares are built from.";
 "aboutLicenceTitle" = "Licence";
@@ -123,10 +131,12 @@
 "aboutTermsBody" = "Routes, stops, fares and arrival times from DATA.GOV.HK, used under the Government's terms.";
 "aboutCsdiTerms" = "CSDI Portal Terms and Conditions";
 "aboutCsdiTermsBody" = "The map tiles and place labels are used under the CSDI Portal’s own terms.";
+"aboutAndroidCsdiTermsBody" = "Place names, footbridges, subways and route lines are used under the CSDI Portal’s own terms.";
 "aboutVersion" = "Version";
 "settingsFaq" = "FAQ";
 "faqFreshnessQ" = "How fresh are the arrival times?";
 "faqFreshnessA" = "Live arrival times refresh about once a minute at source — we can never be fresher than that, and a figure we think has gone stale is faded rather than shown as current.";
+"faqAndroidFreshnessA" = "Live arrival times refresh about once a minute at source, and we can never be fresher than that. When the times on the screen are old, or we could not ask, a line at the top says so.";
 "faqTimingsQ" = "Are the fares and timings live?";
 "faqTimingsA" = "No — fares, frequencies and journey times are scheduled reference data, shown as published, not live. Child and elderly fares are the exception: those are not published at all, so we work them out from the fare policy and mark every one with a ~.";
 "faqCoverageQ" = "Which bus operators are covered?";
@@ -135,8 +145,10 @@
 "faqMergeA" = "Because nearby stop poles that face the same way are grouped into one place — whichever companies run them. The place is one entry in the list, and inside it each route is listed under the kerb you board it from.";
 "faqOfflineQ" = "Does the app work offline?";
 "faqOfflineA" = "Partly. The app opens offline, and route and stop search keeps working from the index saved on your device the first time you used it. Arrivals you have already seen come back from the cache, faded rather than shown as current — a new reading always needs a connection.";
+"faqAndroidOfflineA" = "Mostly. Every stop, route, fare and timetable is inside the app, and so is the map, so searching and planning need no connection. Arrival times need one, and so does the line a route follows the first time you look at it.";
 "faqMapQ" = "Why isn't there a live bus map?";
 "faqMapA" = "The route's own line is real — the Transport Department surveys and publishes it, and that is what you see drawn on the map. What Hong Kong's open data does not publish is live vehicle positions: the feeds give stop-by-stop arrival estimates, so we can't honestly show a bus moving along that line. What we can do is place it on the route's stop list, between the two stops its own arrival times put it between.";
+"faqAndroidMapA" = "Hong Kong's open data does not say where buses are. It gives arrival times at each stop. On a route we use those times to place each bus between two stops, so its position is an estimate, not a GPS reading. The route's own line is surveyed and published by the Transport Department.";
 "faqRemarksQ" = "What do \"Scheduled\" and \"Last bus\" mean?";
 "faqRemarksA" = "They are notes from the operator, shown in its own words, so the exact wording varies. Anything about a schedule — \"Scheduled\", say — means the time is timetable-based, i.e. lower confidence than a live estimate; a last-bus note flags the final departure of the day. Other notes are passed through as the operator wrote them.";
 "placeLeavingSoon" = "Leaving soon";

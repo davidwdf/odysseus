@@ -3,7 +3,10 @@ package hk.nextbus.app.ui
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -61,9 +64,14 @@ fun Appearance.isDark() = when (this) {
     Appearance.DARK -> true
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun NextBusTheme(look: Look, content: @Composable () -> Unit) =
-    MaterialTheme(look.tint.scheme(look.appearance.isDark()), typography = Type, content = content)
+fun NextBusTheme(look: Look, content: @Composable () -> Unit) = MaterialExpressiveTheme(
+    look.tint.scheme(look.appearance.isDark()),
+    MotionScheme.expressive(),
+    typography = Type,
+    content = content,
+)
 
 /** The rider's wallpaper gives the colours unless they choose one of ours. */
 @Composable

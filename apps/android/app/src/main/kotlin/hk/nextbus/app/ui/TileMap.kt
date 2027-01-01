@@ -412,4 +412,4 @@ fun MapCredit(modifier: Modifier = Modifier) {
     )
 }
 
-private const val OPENSTREETMAP = "https://www.openstreetmap.org/copyright"
+const val OPENSTREETMAP = "https://www.openstreetmap.org/copyright"

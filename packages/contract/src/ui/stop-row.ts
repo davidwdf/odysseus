@@ -1,4 +1,120 @@
-import type { ComponentSpec } from '@nextbus/ui-spec'
+import type { ComponentSpec, SlotNode } from '@nextbus/ui-spec'
+
+/**
+ * One route's row. `beneath` is the quiet line under its destination: its hashtags where the list is kept by
+ * place, or its stop where it is not.
+ */
+export const rowSlots = (beneath: SlotNode): SlotNode[] => [
+  {
+    name: 'routeNo',
+    text: { field: 'routeNo' },
+    invariant:
+      'The whole id when it cannot be parsed, so an unreadable id still shows the rider something rather than an empty chip.',
+  },
+  {
+    /**
+     * **That the rider saved this route, said in words** (ADR-186).
+     *
+     * The visible mark is `SavedFlag`, which is `aria-hidden` with no text node on purpose — a
+     * word inside a shared decoration would land in every row's projection on one renderer only,
+     * which is the trap ADR-093 found in the bus token. So the *row* says it, and because a
+     * screen reader hearing it is a rider being told something, it is **content** and is declared
+     * here rather than being smuggled past the walker as chrome.
+     *
+     * Visually hidden, which the format has no vocabulary for and does not need one for: a
+     * projection is what a rider can be told, and both renderers must tell them. How each hides it
+     * — `sr-only` here, `accessibilityElementsHidden` and a label on native — is idiom.
+     */
+    name: 'savedFlag',
+    text: { message: 'saved' },
+    when: 'saved',
+    why: 'Only on a row the rider saved at this pole — `savedRows` stamps it, by construction (ADR-042). Absent on every discovery row, which is most of Home.',
+  },
+  {
+    name: 'headlineArrow',
+    text: {
+      literal: '→',
+      why: 'The renderer supplies the glyph; the kernel supplies only the destination. It is a direction marker rather than a word, so it is not in the catalogue and needs no translation.',
+    },
+    when: 'headline',
+    why: 'No arrow without a destination to point at.',
+  },
+  {
+    name: 'headline',
+    text: { field: 'headline' },
+    when: 'headline',
+    why: 'The feed gave neither a destination nor a remark to stand in for one.',
+  },
+  {
+    name: 'remark',
+    text: { field: 'remark.text' },
+    when: 'remark',
+    why: 'Absent when the remark is already standing in as the headline, so the same words never appear twice in one row.',
+  },
+  beneath,
+  {
+    /**
+     * The catchability marker (ADR-192) — on Home, and only on the band that earns it.
+     *
+     * **A `oneOf` rather than a `when`, and the difference is the whole point.** `catch` has two
+     * values and only one of them is drawn: a marker on every catchable row is a marker that says
+     * nothing, so `comfortable` is deliberately silent. `when` is a truthiness path with no way to
+     * say *which* value, so a `when: 'catch'` slot fired on both and failed against a correct
+     * screen — the first draft did exactly that. The discriminant says it exactly, and a third band
+     * added to the kernel becomes a **failure** here rather than a silently ignored variant.
+     *
+     * Twice conditional: `homeView` alone sets `catch`, so on every other screen this projects
+     * nothing at all.
+     */
+    name: 'catchBand',
+    when: 'catch',
+    why: 'Absent on every screen but Home, and on Home absent unless a walk could be measured against a live figure — a bus that can no longer be made carries no band, so a rider is never shown one they were told they would catch.',
+    oneOf: 'catch',
+    cases: {
+      tight: [{ name: 'leaveNow', text: { message: 'homeLeaveNow' } }],
+      comfortable: [],
+    },
+  },
+  {
+    name: 'eta',
+    oneOf: 'label.kind',
+    cases: {
+      mins: [
+        { name: 'etaValue', text: { field: 'label.value' } },
+        { name: 'etaUnit', text: { field: 'label.unit' } },
+      ],
+      due: [{ name: 'etaDue', text: { field: 'label.label' } }],
+      departed: [
+        {
+          name: 'etaDeparted',
+          text: {
+            literal: '—',
+            why: 'An em dash, not a word: the reading exists but names a moment already past, and inventing "gone" would be a claim the feed did not make (ADR-008).',
+          },
+        },
+      ],
+      headway: [
+        {
+          name: 'etaHeadway',
+          text: { field: 'label.text' },
+          invariant:
+            'The **published timetable**, where there is no live reading at all — composed by `formatHeadway`, en-dash range and spacing included. Drawn small and muted rather than as a figure, because it is the *Static* honesty tier (docs/09) and must not read as a bus that has been seen. Reached only by a **saved** route today (WP6-4b): `stopCardView` builds its rows from readings and `etaLabelParts` cannot return this arm, so on Nearby it is unreachable by construction.',
+        },
+      ],
+      none: [
+        {
+          name: 'etaNone',
+          text: {
+            literal: '—',
+            why: 'Neither a reading nor a published frequency. The same dash as `departed` and a different fact — which is why they are separate arms rather than one: a renderer that folded them would lose the ability to say anything else about either later.',
+          },
+        },
+      ],
+    },
+    invariant:
+      'Tabular figures, and no client-side countdown — the value changes only when fresh data arrives (ADR-008). A `label.kind` with no case here is a hard failure rather than a silent skip, so growing the union goes red instead of quietly dropping the readout.',
+  },
+]
 
 /**
  * **The first component spec** (WP6-1) — the compact stop card, the unit Nearby and Favourites are both
@@ -67,116 +183,15 @@ export const STOP_ROW_SPEC: ComponentSpec = {
     {
       name: 'rows',
       each: 'rows',
-      of: [
-        {
-          name: 'routeNo',
-          text: { field: 'routeNo' },
-          invariant:
-            'The whole id when it cannot be parsed, so an unreadable id still shows the rider something rather than an empty chip.',
-        },
-        {
-          /**
-           * **That the rider saved this route, said in words** (ADR-186).
-           *
-           * The visible mark is `SavedFlag`, which is `aria-hidden` with no text node on purpose — a
-           * word inside a shared decoration would land in every row's projection on one renderer only,
-           * which is the trap ADR-093 found in the bus token. So the *row* says it, and because a
-           * screen reader hearing it is a rider being told something, it is **content** and is declared
-           * here rather than being smuggled past the walker as chrome.
-           *
-           * Visually hidden, which the format has no vocabulary for and does not need one for: a
-           * projection is what a rider can be told, and both renderers must tell them. How each hides it
-           * — `sr-only` here, `accessibilityElementsHidden` and a label on native — is idiom.
-           */
-          name: 'savedFlag',
-          text: { message: 'saved' },
-          when: 'saved',
-          why: 'Only on a row the rider saved at this pole — `savedRows` stamps it, by construction (ADR-042). Absent on every discovery row, which is most of Home.',
-        },
-        {
-          name: 'headlineArrow',
-          text: {
-            literal: '→',
-            why: 'The renderer supplies the glyph; the kernel supplies only the destination. It is a direction marker rather than a word, so it is not in the catalogue and needs no translation.',
-          },
-          when: 'headline',
-          why: 'No arrow without a destination to point at.',
-        },
-        {
-          name: 'headline',
-          text: { field: 'headline' },
-          when: 'headline',
-          why: 'The feed gave neither a destination nor a remark to stand in for one.',
-        },
-        {
-          name: 'remark',
-          text: { field: 'remark.text' },
-          when: 'remark',
-          why: 'Absent when the remark is already standing in as the headline, so the same words never appear twice in one row.',
-        },
-        {
-          /**
-           * The catchability marker (ADR-192) — on Home, and only on the band that earns it.
-           *
-           * **A `oneOf` rather than a `when`, and the difference is the whole point.** `catch` has two
-           * values and only one of them is drawn: a marker on every catchable row is a marker that says
-           * nothing, so `comfortable` is deliberately silent. `when` is a truthiness path with no way to
-           * say *which* value, so a `when: 'catch'` slot fired on both and failed against a correct
-           * screen — the first draft did exactly that. The discriminant says it exactly, and a third band
-           * added to the kernel becomes a **failure** here rather than a silently ignored variant.
-           *
-           * Twice conditional: `homeView` alone sets `catch`, so on every other screen this projects
-           * nothing at all.
-           */
-          name: 'catchBand',
-          when: 'catch',
-          why: 'Absent on every screen but Home, and on Home absent unless a walk could be measured against a live figure — a bus that can no longer be made carries no band, so a rider is never shown one they were told they would catch.',
-          oneOf: 'catch',
-          cases: {
-            tight: [{ name: 'leaveNow', text: { message: 'homeLeaveNow' } }],
-            comfortable: [],
-          },
-        },
-        {
-          name: 'eta',
-          oneOf: 'label.kind',
-          cases: {
-            mins: [
-              { name: 'etaValue', text: { field: 'label.value' } },
-              { name: 'etaUnit', text: { field: 'label.unit' } },
-            ],
-            due: [{ name: 'etaDue', text: { field: 'label.label' } }],
-            departed: [
-              {
-                name: 'etaDeparted',
-                text: {
-                  literal: '—',
-                  why: 'An em dash, not a word: the reading exists but names a moment already past, and inventing "gone" would be a claim the feed did not make (ADR-008).',
-                },
-              },
-            ],
-            headway: [
-              {
-                name: 'etaHeadway',
-                text: { field: 'label.text' },
-                invariant:
-                  'The **published timetable**, where there is no live reading at all — composed by `formatHeadway`, en-dash range and spacing included. Drawn small and muted rather than as a figure, because it is the *Static* honesty tier (docs/09) and must not read as a bus that has been seen. Reached only by a **saved** route today (WP6-4b): `stopCardView` builds its rows from readings and `etaLabelParts` cannot return this arm, so on Nearby it is unreachable by construction.',
-              },
-            ],
-            none: [
-              {
-                name: 'etaNone',
-                text: {
-                  literal: '—',
-                  why: 'Neither a reading nor a published frequency. The same dash as `departed` and a different fact — which is why they are separate arms rather than one: a renderer that folded them would lose the ability to say anything else about either later.',
-                },
-              },
-            ],
-          },
-          invariant:
-            'Tabular figures, and no client-side countdown — the value changes only when fresh data arrives (ADR-008). A `label.kind` with no case here is a hard failure rather than a silent skip, so growing the union goes red instead of quietly dropping the readout.',
-        },
-      ],
+      of: rowSlots({
+        name: 'tags',
+        when: 'tagLabels',
+        why: 'Only a saved row the rider has put a hashtag on (ADR-197). Most rows have none.',
+        each: 'tagLabels',
+        of: [{ name: 'tag', text: { field: 'label' } }],
+        invariant:
+          'The rider’s own words with a `#` before each, which is the renderer’s to add. Quieter than the destination: a hashtag is how a rider files a route, not where the bus goes.',
+      }),
       invariant:
         'Capped at the served `maxRows` by `stopCardView`, which computes the overflow count in the same pass. A caller that sliced first would make that count zero — a bug this repo has already shipped once (WP3-1).',
     },

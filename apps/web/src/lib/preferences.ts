@@ -4,8 +4,11 @@ import {
   formatFavoriteRouteKey,
   type Locale,
   mergePreferences,
+  mergeSavedKeys,
   migrateFavouriteKeys,
   migrateRecentStops,
+  toggleTag,
+  untag,
 } from '@nextbus/core'
 import type { Appearance } from '@nextbus/ui'
 import { create } from 'zustand'
@@ -13,7 +16,8 @@ import { type PersistStorage, persist, type StorageValue } from 'zustand/middlew
 import { safeLocalStorage } from '../adapters/storage'
 
 /**
- * The persisted preferences — **all five fields, on the same storage key `apps/mobile` writes** (WP6-4).
+ * The persisted preferences — **the five fields `apps/mobile` wrote, on its storage key** (WP6-4), and the
+ * hashtags on saved routes (ADR-197).
  *
  * ## This store deliberately models more than this app uses, and that is the whole point
  *
@@ -53,6 +57,8 @@ interface Preferences {
   localeOverride: Locale | null
   /** Favourited route-at-stop pairs, keyed by `formatFavoriteRouteKey(memberPoleId, routeId)`. */
   favoriteRoutes: string[]
+  /** The hashtags on them: `<saved key>#<tag>`, in the order they were added (ADR-197). */
+  favouriteTags: string[]
   /** Recently-opened route ids from search, most-recent first — read by Search since WP6-5b. */
   recentRoutes: string[]
   /** Recently-opened stop/place ids from search, most-recent first. */
@@ -62,6 +68,8 @@ interface Preferences {
   toggleFavoriteRoute: (stopId: string, routeId: string) => void
   /** The same for a stop row, which can stand for several routes. */
   toggleFavoriteLine: (stopId: string, routeIds: readonly string[]) => void
+  /** Puts a hashtag on a saved key, or takes it off. */
+  toggleTag: (favourite: string, typed: string) => void
   pushRecentRoute: (routeId: string) => void
   pushRecentStop: (stopId: string) => void
   clearRecentRoutes: () => void
@@ -77,11 +85,46 @@ export function isLineSaved(
   return routeIds.some((id) => saved.includes(formatFavoriteRouteKey(stopId, id)))
 }
 
+/** Without these saved keys, and without the hashtags on them. */
+function withoutSaved(
+  s: Pick<Preferences, 'favoriteRoutes' | 'favouriteTags'>,
+  keys: readonly string[],
+): Pick<Preferences, 'favoriteRoutes' | 'favouriteTags'> {
+  return {
+    favoriteRoutes: s.favoriteRoutes.filter((k) => !keys.includes(k)),
+    favouriteTags: keys.reduce<string[]>(untag, s.favouriteTags),
+  }
+}
+
 /** Exactly what `partialize` writes, and therefore exactly what `migrate` is handed back. */
 type PersistedPreferences = Pick<
   Preferences,
-  'appearance' | 'localeOverride' | 'favoriteRoutes' | 'recentRoutes' | 'recentStops'
+  | 'appearance'
+  | 'localeOverride'
+  | 'favoriteRoutes'
+  | 'favouriteTags'
+  | 'recentRoutes'
+  | 'recentStops'
 >
+
+/** The blob as another writer left it. A build from before hashtags says nothing about them. */
+type StoredBlob = Omit<PersistedPreferences, 'favouriteTags'> & { favouriteTags?: string[] }
+
+/** With this many saved and no hashtag yet, there is something to sort: Android's number. */
+const WORTH_TAGGING = 3
+
+/** Whether to tell the rider that hashtags exist. */
+export function shouldHintTags(saved: readonly string[], tags: readonly string[]): boolean {
+  return tags.length === 0 && saved.length >= WORTH_TAGGING
+}
+
+/** The hashtags to offer: the rider's own, and a few to start from while they have few. */
+export function offeredTags(used: readonly string[], ideas: readonly string[]): string[] {
+  const has = new Set(used.map((tag) => tag.toLowerCase()))
+  return used.length < 3
+    ? [...used, ...ideas.filter((tag) => !has.has(tag.toLowerCase()))]
+    : [...used]
+}
 
 /** The persisted schema version — the kernel's, so both stores stamp the same number. */
 export const PREFERENCES_VERSION = FAVOURITE_KEY_VERSION
@@ -180,7 +223,32 @@ export function migratePreferences(persisted: unknown, version: number): Persist
 let ancestor: PersistedPreferences | null = null
 
 /**
- * The five persisted fields, read off the live store.
+ * `mergePreferences`, and the hashtags by the same rule as the saved keys (`mergeSavedKeys`).
+ *
+ * A blob with no tag list is an older build's, which *did not say* rather than said "none", so this tab
+ * keeps its own. Returns `mine` by identity when nothing changed, as the kernel's rule does.
+ */
+function mergeStored(
+  base: PersistedPreferences | null,
+  mine: PersistedPreferences,
+  theirs: StoredBlob | null,
+): PersistedPreferences {
+  if (theirs === null) return mine
+  const merged = mergePreferences<Appearance>(base, mine, theirs)
+  const tags =
+    theirs.favouriteTags === undefined
+      ? mine.favouriteTags
+      : mergeSavedKeys(base?.favouriteTags ?? [], mine.favouriteTags, theirs.favouriteTags)
+  const same =
+    tags.length === mine.favouriteTags.length &&
+    tags.every((tag, i) => tag === mine.favouriteTags[i])
+  return merged === mine && same
+    ? mine
+    : { ...merged, favouriteTags: same ? mine.favouriteTags : tags }
+}
+
+/**
+ * The persisted fields, read off the live store.
  *
  * Deliberately not `partialize` itself: `shell-parity.test.ts` read the field list out of the *source* of
  * both stores, straight from the destructuring in that option, so it had to stay an inline literal.
@@ -189,9 +257,9 @@ let ancestor: PersistedPreferences | null = null
  * shapes are read at different moments and a `Pick` keeps them in step either way.
  */
 function persistedNow(): PersistedPreferences {
-  const { appearance, localeOverride, favoriteRoutes, recentRoutes, recentStops } =
+  const { appearance, localeOverride, favoriteRoutes, favouriteTags, recentRoutes, recentStops } =
     usePreferences.getState()
-  return { appearance, localeOverride, favoriteRoutes, recentRoutes, recentStops }
+  return { appearance, localeOverride, favoriteRoutes, favouriteTags, recentRoutes, recentStops }
 }
 
 /**
@@ -209,7 +277,7 @@ function persistedNow(): PersistedPreferences {
  */
 export const PREFERENCES_QUARANTINE_KEY = 'nextbus.preferences.quarantine'
 
-function readDisk(): PersistedPreferences | null {
+function readDisk(): StoredBlob | null {
   const raw = safeLocalStorage.getItem(STORAGE_KEY)
   if (raw === null) return null
   try {
@@ -231,6 +299,7 @@ function readDisk(): PersistedPreferences | null {
       appearance: migrated.appearance ?? 'auto',
       localeOverride: migrated.localeOverride ?? null,
       favoriteRoutes: migrated.favoriteRoutes,
+      ...(Array.isArray(migrated.favouriteTags) ? { favouriteTags: migrated.favouriteTags } : {}),
       recentRoutes: Array.isArray(migrated.recentRoutes) ? migrated.recentRoutes : [],
       recentStops: Array.isArray(migrated.recentStops) ? migrated.recentStops : [],
     }
@@ -268,7 +337,7 @@ const mergingStorage: PersistStorage<PersistedPreferences> = {
   },
   setItem: (name, value) => {
     const mine = value.state
-    const merged = mergePreferences<Appearance>(ancestor, mine, readDisk())
+    const merged = mergeStored(ancestor, mine, readDisk())
     // Read, merge, write, adopt — one task, no suspension point, which is what keeps `theirs` above a
     // snapshot taken after `ancestor` was written. The ancestor moves **with the bytes**, here and
     // nowhere else, so that it always names something the disk actually holds.
@@ -314,6 +383,7 @@ export const usePreferences = create<Preferences>()(
       appearance: 'auto',
       localeOverride: null,
       favoriteRoutes: [],
+      favouriteTags: [],
       recentRoutes: [],
       recentStops: [],
       setAppearance: (appearance) => set({ appearance }),
@@ -321,21 +391,19 @@ export const usePreferences = create<Preferences>()(
       toggleFavoriteRoute: (stopId, routeId) =>
         set((s) => {
           const key = formatFavoriteRouteKey(stopId, routeId)
-          return {
-            favoriteRoutes: s.favoriteRoutes.includes(key)
-              ? s.favoriteRoutes.filter((k) => k !== key)
-              : [...s.favoriteRoutes, key],
-          }
+          return s.favoriteRoutes.includes(key)
+            ? withoutSaved(s, [key])
+            : { favoriteRoutes: [...s.favoriteRoutes, key] }
         }),
       toggleFavoriteLine: (stopId, routeIds) =>
         set((s) => {
           const keys = routeIds.map((id) => formatFavoriteRouteKey(stopId, id))
-          return {
-            favoriteRoutes: isLineSaved(s.favoriteRoutes, stopId, routeIds)
-              ? s.favoriteRoutes.filter((k) => !keys.includes(k))
-              : [...s.favoriteRoutes, ...keys.slice(0, 1)],
-          }
+          return isLineSaved(s.favoriteRoutes, stopId, routeIds)
+            ? withoutSaved(s, keys)
+            : { favoriteRoutes: [...s.favoriteRoutes, ...keys.slice(0, 1)] }
         }),
+      toggleTag: (favourite, typed) =>
+        set((s) => ({ favouriteTags: toggleTag(s.favouriteTags, favourite, typed) })),
       // `bumpRecent` is the kernel's, corpus-pinned: most-recent first, de-duplicated, capped. Two stores
       // writing one blob must not disagree about any of the three (ADR-089).
       pushRecentRoute: (routeId) =>
@@ -354,8 +422,8 @@ export const usePreferences = create<Preferences>()(
        *
        * zustand writes this output as the *whole* blob, so a field dropped here is not un-persisted —
        * it is **deleted from a rider's storage on the next write**, silently, with no error anywhere.
-       * That is `docs/07`'s highest-severity defect and the reason this store models five fields it only
-       * reads two of.
+       * That is `docs/07`'s highest-severity defect and the reason this store models every field on the blob, including
+       * the ones nothing here reads.
        *
        * What used to catch a dropped field was `test/shell-parity.test.ts`, reading the field list out of
        * both stores' source. **That suite died with `apps/mobile` (ADR-157) and nothing replaced it**, so
@@ -368,12 +436,14 @@ export const usePreferences = create<Preferences>()(
         appearance,
         localeOverride,
         favoriteRoutes,
+        favouriteTags,
         recentRoutes,
         recentStops,
       }): PersistedPreferences => ({
         appearance,
         localeOverride,
         favoriteRoutes,
+        favouriteTags,
         recentRoutes,
         recentStops,
       }),
@@ -401,7 +471,7 @@ ancestor = persistedNow()
  */
 export function adoptRemotePreferences(): void {
   const mine = persistedNow()
-  const merged = mergePreferences<Appearance>(ancestor, mine, readDisk())
+  const merged = mergeStored(ancestor, mine, readDisk())
   if (merged !== mine) usePreferences.setState(merged)
 }
 

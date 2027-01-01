@@ -30,6 +30,12 @@
 	<string name="homeSaved">已收藏</string>
 	<string name="homeAround">附近</string>
 	<string name="homeLeaveNow">要出發了</string>
+	<string name="homeNearYou">附近</string>
+	<!-- {n} → %1$s -->
+	<string name="homeLeaveIn">%1$s 分鐘後出發</string>
+	<plurals name="homeElsewhere">
+		<item quantity="other">其他地方有 %1$d 條收藏路線</item>
+	</plurals>
 	<!-- {n} → %1$s -->
 	<string name="homeMoreLines">+%1$s</string>
 	<string name="homeFewerLines">顯示較少路線</string>
@@ -116,6 +122,10 @@
 	<string name="aboutGmbBody">綠色專線小巴的即時到站時間。</string>
 	<string name="aboutLandsd">地政總署（空間數據共享平台）</string>
 	<string name="aboutLandsdBody">地圖圖磚及地名標籤，由我們自行快取，並在每幅地圖上標示來源。</string>
+	<string name="aboutAndroidLandsd">地政總署及運輸署（空間數據共享平台）</string>
+	<string name="aboutAndroidLandsdBody">地圖上的街道名、地名、行人天橋及隧道，以及每條路線的走線。</string>
+	<string name="aboutOsm">OpenStreetMap</string>
+	<string name="aboutOsmBody">地圖本身：陸地、水域、建築物、道路及鐵路，由 Protomaps 整理，按開放資料庫授權條款（ODbL）使用。</string>
 	<string name="aboutHkbus">hkbus / hk-bus-crawling</string>
 	<string name="aboutHkbusBody">我們的路線、車站及車費資料，建基於這個開放資料整合專案。</string>
 	<string name="aboutLicenceTitle">授權條款</string>
@@ -123,10 +133,12 @@
 	<string name="aboutTermsBody">路線、車站、車費及到站時間來自 DATA.GOV.HK，按政府使用條款使用。</string>
 	<string name="aboutCsdiTerms">空間數據共享平台使用條款</string>
 	<string name="aboutCsdiTermsBody">地圖圖磚及地名標籤按空間數據共享平台的使用條款使用。</string>
+	<string name="aboutAndroidCsdiTermsBody">地名、行人天橋、隧道及路線走線按空間數據共享平台的使用條款使用。</string>
 	<string name="aboutVersion">版本</string>
 	<string name="settingsFaq">常見問題</string>
 	<string name="faqFreshnessQ">到站時間有多新？</string>
 	<string name="faqFreshnessA">即時到站時間在來源端約每分鐘更新一次 — 我們不可能比來源更快；當某個數字可能已過時，我們會將它調淡，而不會當作最新資料顯示。</string>
+	<string name="faqAndroidFreshnessA">即時到站時間的來源大約每分鐘更新一次，我們不可能比它更新。畫面上的時間過舊，或我們未能查詢時，頂部會有一行提示。</string>
 	<string name="faqTimingsQ">車費與班次是即時的嗎？</string>
 	<string name="faqTimingsA">不是 — 車費、班次頻率及行車時間屬時間表參考資料，按發布內容顯示，並非即時。小童及長者車費則屬例外：這些數字並無公開發布，我們按車費政策推算，並在每個數字前加上 ~ 標示。</string>
 	<string name="faqCoverageQ">涵蓋哪些巴士公司？</string>
@@ -135,8 +147,10 @@
 	<string name="faqMergeA">因為我們會把方向相同的鄰近站柱合併為一個地點 — 不論由哪些公司營運。該地點在列表中只佔一項；進入地點後，每條路線會列在你上車的那支站柱之下。</string>
 	<string name="faqOfflineQ">App 可以離線使用嗎？</string>
 	<string name="faqOfflineA">部分可以。App 可離線開啟，路線及車站搜尋亦可繼續使用（索引在首次使用時已下載至裝置）。之前看過的到站時間會從快取重現，並以淡色顯示，不會當作最新資料 — 要取得新的讀數則必須連接網絡。</string>
+	<string name="faqAndroidOfflineA">大部分可以。所有車站、路線、車費、班次及地圖都已內置於 App，搜尋及查閱毋須連接網絡。到站時間，以及首次查看某條路線的走線，則需要連接網絡。</string>
 	<string name="faqMapQ">為何沒有即時巴士地圖？</string>
 	<string name="faqMapA">路線本身的走線是真實的 — 由運輸署實地測繪並公開發布，地圖上畫的就是它。香港的開放資料沒有提供的，是即時車輛位置：資料只有逐站到站時間估算，因此我們無法如實顯示巴士在走線上移動。我們能做的，是根據各站的到站時間，把巴士標示在路線的車站列表上、它應在的兩站之間。</string>
+	<string name="faqAndroidMapA">香港的開放資料沒有提供巴士的位置，只有各站的到站時間。在路線頁，我們按這些時間把巴士放在兩站之間，因此位置是估算，並非 GPS 定位。路線本身的走線則由運輸署測繪及發布。</string>
 	<string name="faqRemarksQ">「預定班次」和「尾班車」是什麼意思？</string>
 	<string name="faqRemarksA">這些是巴士公司的提示，按對方原文顯示，因此措辭並不固定。凡提到「原定」「預定」或「未開出」，即表示該時間根據時間表（準確度低於即時估算）；「尾班車」則標示當天最後一班車。其他提示會照原文顯示。</string>
 	<string name="placeLeavingSoon">即將開出</string>

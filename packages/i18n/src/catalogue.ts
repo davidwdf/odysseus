@@ -200,6 +200,23 @@ export const CATALOGUE = {
     'zh-Hant': '要出發了',
     'zh-Hans': '要出发了',
   },
+  // ── Home by distance, on Android.
+  homeNearYou: {
+    en: 'Near you',
+    'zh-Hant': '附近',
+    'zh-Hans': '附近',
+  },
+  homeLeaveIn: {
+    en: 'Leave in {n} min',
+    'zh-Hant': '{n} 分鐘後出發',
+    'zh-Hans': '{n} 分钟后出发',
+  },
+  /** Saved routes too far off to be listed around the rider. */
+  homeElsewhere: {
+    en: '{n, plural, one{# saved elsewhere} other{# saved elsewhere}}',
+    'zh-Hant': '{n, plural, other{其他地方有 # 條收藏路線}}',
+    'zh-Hans': '{n, plural, other{其他地方有 # 条收藏路线}}',
+  },
   /**
    * The chip strip's overflow badge — a **tappable** count that expands the strip in place.
    *
@@ -624,6 +641,29 @@ export const CATALOGUE = {
     'zh-Hant': '地圖圖磚及地名標籤，由我們自行快取，並在每幅地圖上標示來源。',
     'zh-Hans': '地图图块及地名标签，由我们自行缓存，并在每幅地图上标示来源。',
   },
+  aboutAndroidLandsd: {
+    en: 'Lands and Transport Departments (CSDI Portal)',
+    'zh-Hant': '地政總署及運輸署（空間數據共享平台）',
+    'zh-Hans': '地政总署及运输署（空间数据共享平台）',
+  },
+  aboutAndroidLandsdBody: {
+    en: 'Street and place names, footbridges and subways on the map, and the line each route follows.',
+    'zh-Hant': '地圖上的街道名、地名、行人天橋及隧道，以及每條路線的走線。',
+    'zh-Hans': '地图上的街道名、地名、行人天桥及隧道，以及每条路线的走线。',
+  },
+  aboutOsm: {
+    en: 'OpenStreetMap',
+    'zh-Hant': 'OpenStreetMap',
+    'zh-Hans': 'OpenStreetMap',
+    untranslated: 'The project’s own name, which its licence asks for as written.',
+  },
+  aboutOsmBody: {
+    en: 'The map itself: land, water, buildings, roads and railways, prepared by Protomaps. Used under the Open Database Licence.',
+    'zh-Hant':
+      '地圖本身：陸地、水域、建築物、道路及鐵路，由 Protomaps 整理，按開放資料庫授權條款（ODbL）使用。',
+    'zh-Hans':
+      '地图本身：陆地、水域、建筑物、道路及铁路，由 Protomaps 整理，按开放数据库许可协议（ODbL）使用。',
+  },
   // Where the static tier actually comes from. ADR-021's decision says to attribute the consolidation and
   // ADR-038's follow-up list repeats it; neither was actioned until WP6-7.
   aboutHkbus: {
@@ -667,6 +707,11 @@ export const CATALOGUE = {
     'zh-Hant': '地圖圖磚及地名標籤按空間數據共享平台的使用條款使用。',
     'zh-Hans': '地图图块及地名标签按空间数据共享平台的使用条款使用。',
   },
+  aboutAndroidCsdiTermsBody: {
+    en: 'Place names, footbridges, subways and route lines are used under the CSDI Portal’s own terms.',
+    'zh-Hant': '地名、行人天橋、隧道及路線走線按空間數據共享平台的使用條款使用。',
+    'zh-Hans': '地名、行人天桥、隧道及路线走线按空间数据共享平台的使用条款使用。',
+  },
   aboutVersion: {
     en: 'Version',
     'zh-Hant': '版本',
@@ -693,6 +738,14 @@ export const CATALOGUE = {
       '即時到站時間在來源端約每分鐘更新一次 — 我們不可能比來源更快；當某個數字可能已過時，我們會將它調淡，而不會當作最新資料顯示。',
     'zh-Hans':
       '实时到站时间在来源端约每分钟更新一次 — 我们不可能比来源更快；当某个数字可能已过时，我们会将它调淡，而不会当作最新数据显示。',
+  },
+  // The Android app's own answers, where it does not do what the web app does.
+  faqAndroidFreshnessA: {
+    en: 'Live arrival times refresh about once a minute at source, and we can never be fresher than that. When the times on the screen are old, or we could not ask, a line at the top says so.',
+    'zh-Hant':
+      '即時到站時間的來源大約每分鐘更新一次，我們不可能比它更新。畫面上的時間過舊，或我們未能查詢時，頂部會有一行提示。',
+    'zh-Hans':
+      '实时到站时间的来源大约每分钟更新一次，我们不可能比它更新。画面上的时间过旧，或我们未能查询时，顶部会有一行提示。',
   },
   faqTimingsQ: {
     en: 'Are the fares and timings live?',
@@ -758,6 +811,13 @@ export const CATALOGUE = {
     'zh-Hans':
       '部分可以。App 可离线打开，路线及车站搜索也可继续使用（索引在首次使用时已下载至设备）。之前看过的到站时间会从缓存重现，并以淡色显示，不会当作最新数据 — 要取得新的读数则必须连接网络。',
   },
+  faqAndroidOfflineA: {
+    en: 'Mostly. Every stop, route, fare and timetable is inside the app, and so is the map, so searching and planning need no connection. Arrival times need one, and so does the line a route follows the first time you look at it.',
+    'zh-Hant':
+      '大部分可以。所有車站、路線、車費、班次及地圖都已內置於 App，搜尋及查閱毋須連接網絡。到站時間，以及首次查看某條路線的走線，則需要連接網絡。',
+    'zh-Hans':
+      '大部分可以。所有车站、路线、车费、班次及地图都已内置于 App，搜索及查阅无需连接网络。到站时间，以及首次查看某条路线的走线，则需要连接网络。',
+  },
   faqMapQ: {
     en: "Why isn't there a live bus map?",
     'zh-Hant': '為何沒有即時巴士地圖？',
@@ -779,6 +839,13 @@ export const CATALOGUE = {
       '路線本身的走線是真實的 — 由運輸署實地測繪並公開發布，地圖上畫的就是它。香港的開放資料沒有提供的，是即時車輛位置：資料只有逐站到站時間估算，因此我們無法如實顯示巴士在走線上移動。我們能做的，是根據各站的到站時間，把巴士標示在路線的車站列表上、它應在的兩站之間。',
     'zh-Hans':
       '路线本身的走线是真实的 — 由运输署实地测绘并公开发布，地图上画的就是它。香港的开放数据没有提供的，是实时车辆位置：数据只有逐站到站时间估算，因此我们无法如实显示巴士在走线上移动。我们能做的，是根据各站的到站时间，把巴士标示在路线的车站列表上、它应在的两站之间。',
+  },
+  faqAndroidMapA: {
+    en: "Hong Kong's open data does not say where buses are. It gives arrival times at each stop. On a route we use those times to place each bus between two stops, so its position is an estimate, not a GPS reading. The route's own line is surveyed and published by the Transport Department.",
+    'zh-Hant':
+      '香港的開放資料沒有提供巴士的位置，只有各站的到站時間。在路線頁，我們按這些時間把巴士放在兩站之間，因此位置是估算，並非 GPS 定位。路線本身的走線則由運輸署測繪及發布。',
+    'zh-Hans':
+      '香港的开放数据没有提供巴士的位置，只有各站的到站时间。在路线页，我们按这些时间把巴士放在两站之间，因此位置是估算，并非 GPS 定位。路线本身的走线则由运输署测绘及发布。',
   },
   faqRemarksQ: {
     en: 'What do "Scheduled" and "Last bus" mean?',

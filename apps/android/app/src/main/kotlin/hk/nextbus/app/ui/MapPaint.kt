@@ -61,7 +61,7 @@ private fun ColorScheme.mapStyle(density: Float): MapStyle {
         major = if (dark) lerp(surfaceContainer, outline, 0.42f).toArgb() else surfaceContainerLowest.toArgb(),
         edge = if (dark) surfaceContainerLowest.toArgb() else lerp(outlineVariant, outline, 0.35f).toArgb(),
         rail = lerp(land, outline, 0.8f).toArgb(),
-        walk = lerp(land, tertiary, if (dark) 0.6f else 0.55f).toArgb(),
+        walk = lerp(land, outline, if (dark) 0.5f else 0.45f).toArgb(),
         words = onSurfaceVariant.toArgb(),
         waterWords = lerp(water, if (dark) primary else onPrimaryContainer, 0.6f).toArgb(),
         density = density,
@@ -107,7 +107,7 @@ private fun width(kind: MapKind): FloatArray? = when (kind) {
     MapKind.STREAM -> floatArrayOf(0f, 0f, 0.8f, 1.6f, 4f)
     MapKind.RUNWAY -> floatArrayOf(1.5f, 4f, 10f, 34f, 120f)
     MapKind.RAIL, MapKind.RAIL_TUNNEL, MapKind.RAIL_BRIDGE -> floatArrayOf(0.4f, 0.7f, 1f, 1.6f, 2.4f)
-    MapKind.FOOTBRIDGE, MapKind.SUBWAY_WALK -> floatArrayOf(0f, 0f, 0.8f, 2.4f, 5.5f)
+    MapKind.FOOTBRIDGE, MapKind.SUBWAY_WALK -> floatArrayOf(0f, 0f, 0.5f, 1.4f, 3.4f)
     else -> null
 }
 

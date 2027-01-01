@@ -3422,7 +3422,6 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
-                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -3453,7 +3452,6 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
-                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -3515,7 +3513,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN511 · TN510",
-                "mark": 2
+                "code": "TN511 · TN510"
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -3525,7 +3523,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN510",
-                "mark": 1
+                "code": "TN510"
               }
             ],
             "incomplete": false
@@ -3743,7 +3741,6 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
-                "mark": 2,
                 "crowded": false,
                 "rows": [
                   {
@@ -3773,7 +3770,6 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
-                "mark": 2,
                 "crowded": false,
                 "rows": [
                   {
@@ -3815,7 +3811,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN511 · TN510",
-                "mark": 2
+                "code": "TN511 · TN510"
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -3825,7 +3821,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN510",
-                "mark": 1
+                "code": "TN510"
               }
             ],
             "incomplete": false
@@ -4029,7 +4025,6 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
-                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4060,7 +4055,6 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
-                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4122,7 +4116,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN511 · TN510",
-                "mark": 2
+                "code": "TN511 · TN510"
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -4132,7 +4126,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN510",
-                "mark": 1
+                "code": "TN510"
               }
             ],
             "incomplete": false
@@ -4566,7 +4560,6 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
-                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4597,7 +4590,6 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
-                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4659,7 +4651,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN511 · TN510",
-                "mark": 2
+                "code": "TN511 · TN510"
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -4669,7 +4661,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN510",
-                "mark": 1
+                "code": "TN510"
               }
             ],
             "incomplete": true
@@ -4874,7 +4866,6 @@
               {
                 "poleId": "KMB:AFB9321F7CD2C2E4",
                 "heading": "KMB · TN510",
-                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4899,7 +4890,6 @@
               {
                 "poleId": "KMB:775642281FBFE336",
                 "heading": "KMB · TN511",
-                "mark": 2,
                 "crowded": false,
                 "walk": "1 min walk",
                 "rows": [
@@ -4967,7 +4957,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN511 · TN510",
-                "mark": 2
+                "code": "TN511 · TN510"
               },
               {
                 "ids": ["KMB:DC5B5F4350685442"],
@@ -4977,7 +4967,7 @@
                 },
                 "operator": "KMB",
                 "label": "TN510",
-                "mark": 1
+                "code": "TN510"
               }
             ],
             "incomplete": false
@@ -5123,7 +5113,6 @@
               {
                 "poleId": "KMB:CDA6257743B1D479",
                 "heading": "KMB · East side",
-                "mark": 1,
                 "crowded": false,
                 "rows": [
                   {
@@ -5142,7 +5131,6 @@
               {
                 "poleId": "KMB:E499DA804188827F",
                 "heading": "KMB · West side",
-                "mark": 2,
                 "crowded": false,
                 "rows": [
                   {
@@ -5177,8 +5165,7 @@
                   "lat": 22.28188,
                   "lng": 114.16165
                 },
-                "operator": "KMB",
-                "mark": 1
+                "operator": "KMB"
               },
               {
                 "ids": ["KMB:E499DA804188827F"],
@@ -5186,8 +5173,7 @@
                   "lat": 22.28193,
                   "lng": 114.16148
                 },
-                "operator": "KMB",
-                "mark": 2
+                "operator": "KMB"
               },
               {
                 "ids": ["KMB:EFFD42714E298795"],
@@ -5195,8 +5181,7 @@
                   "lat": 22.28194,
                   "lng": 114.1612
                 },
-                "operator": "KMB",
-                "mark": 3
+                "operator": "KMB"
               }
             ],
             "incomplete": false
@@ -5323,7 +5308,6 @@
               {
                 "poleId": "GMB:20004547",
                 "heading": "Minibus",
-                "mark": 1,
                 "distinctName": "Queen Mary Hospital, Pok Fu Lam Road",
                 "crowded": false,
                 "rows": [
@@ -5343,7 +5327,6 @@
               {
                 "poleId": "GMB:20014891",
                 "heading": "Minibus",
-                "mark": 2,
                 "distinctName": "POK FU LAM ROAD, near Queen Mary Hospital Wing H",
                 "crowded": false,
                 "rows": [
@@ -5379,8 +5362,7 @@
                   "lat": 22.26969,
                   "lng": 114.13057
                 },
-                "operator": "GMB",
-                "mark": 1
+                "operator": "GMB"
               },
               {
                 "ids": ["GMB:20014891"],
@@ -5388,8 +5370,7 @@
                   "lat": 22.26963,
                   "lng": 114.1306
                 },
-                "operator": "GMB",
-                "mark": 2
+                "operator": "GMB"
               }
             ],
             "incomplete": false
@@ -5516,7 +5497,6 @@
               {
                 "poleId": "KMB:A8CD8C1198907526",
                 "heading": "KMB",
-                "mark": 1,
                 "crowded": true,
                 "rows": [
                   {
@@ -5535,7 +5515,6 @@
               {
                 "poleId": "KMB:F0B6112380784741",
                 "heading": "KMB",
-                "mark": 2,
                 "crowded": true,
                 "rows": [
                   {
@@ -5570,8 +5549,7 @@
                   "lat": 22.28647,
                   "lng": 114.15402
                 },
-                "operator": "KMB",
-                "mark": 1
+                "operator": "KMB"
               },
               {
                 "ids": ["KMB:F0B6112380784741"],
@@ -5579,8 +5557,7 @@
                   "lat": 22.28645,
                   "lng": 114.15406
                 },
-                "operator": "KMB",
-                "mark": 2
+                "operator": "KMB"
               }
             ],
             "incomplete": false
@@ -5946,7 +5923,6 @@
               {
                 "poleId": "MTR:LAK",
                 "heading": "MTR · Southwest side",
-                "mark": 1,
                 "crowded": false,
                 "rows": [
                   {
@@ -5965,7 +5941,6 @@
               {
                 "poleId": "MTR:TUC",
                 "heading": "MTR · Northeast side",
-                "mark": 2,
                 "crowded": false,
                 "rows": [
                   {
@@ -5992,8 +5967,7 @@
                   "lat": 22.3,
                   "lng": 114.1
                 },
-                "operator": "MTR",
-                "mark": 1
+                "operator": "MTR"
               },
               {
                 "ids": ["MTR:TUC"],
@@ -6001,8 +5975,7 @@
                   "lat": 22.301,
                   "lng": 114.101
                 },
-                "operator": "MTR",
-                "mark": 2
+                "operator": "MTR"
               }
             ],
             "incomplete": false
@@ -6600,25 +6573,25 @@
                 {
                   "kind": "minute",
                   "minute": 2,
-                  "at": 304,
-                  "stretched": true
-                },
-                {
-                  "kind": "minute",
-                  "minute": 4,
-                  "at": 543,
+                  "at": 217,
                   "stretched": false
                 },
                 {
                   "kind": "minute",
+                  "minute": 4,
+                  "at": 651,
+                  "stretched": true
+                },
+                {
+                  "kind": "minute",
                   "minute": 6,
-                  "at": 717,
+                  "at": 782,
                   "stretched": false
                 },
                 {
                   "kind": "minute",
                   "minute": 8,
-                  "at": 891,
+                  "at": 913,
                   "stretched": false
                 },
                 {
@@ -6645,7 +6618,7 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "at": 456
+                  "at": 326
                 },
                 {
                   "routeId": "KMB:13D:outbound:1",
@@ -6662,7 +6635,7 @@
                     "unit": "min"
                   },
                   "urgency": "normal",
-                  "at": 456
+                  "at": 586
                 },
                 {
                   "routeId": "KMB:81:outbound:1",
@@ -7032,7 +7005,6 @@
               {
                 "poleId": "KMB:ST510",
                 "heading": "KMB · ST510",
-                "mark": 1,
                 "crowded": false,
                 "rows": [
                   {
@@ -7078,7 +7050,6 @@
               {
                 "poleId": "KMB:ST511",
                 "heading": "KMB · ST511",
-                "mark": 2,
                 "crowded": false,
                 "rows": [
                   {
@@ -7324,7 +7295,7 @@
                 },
                 "operator": "KMB",
                 "label": "ST510",
-                "mark": 1
+                "code": "ST510"
               },
               {
                 "ids": ["KMB:ST511"],
@@ -7334,7 +7305,7 @@
                 },
                 "operator": "KMB",
                 "label": "ST511",
-                "mark": 2
+                "code": "ST511"
               },
               {
                 "ids": ["GMB:GM1247"],
@@ -7343,7 +7314,8 @@
                   "lng": 114.1714
                 },
                 "operator": "GMB",
-                "label": "GM1247"
+                "label": "GM1247",
+                "code": "GM1247"
               }
             ],
             "incomplete": false

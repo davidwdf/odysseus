@@ -37,11 +37,12 @@ private val PENDING = emptyList<String>()
 /** Rules this app has no use for, and why. */
 private val NOT_ON_ANDROID = listOf(
     "The phone polls the operators, so it holds no socket: no frames, shards, reconnects or targets." to
-        "applyLiveFrame diffEtas acceptTargets liveTargetsKey liveReconnectDelayMs liveShardFor " +
-        "liveSocketUrl routeWatchName",
+        "live#applyLiveFrame live#diffEtas live#acceptTargets live#liveTargetsKey live#liveReconnectDelayMs " +
+        "live#liveShardFor live#liveSocketUrl live#routeWatchName",
     "The poll is a flat 30 s, so nothing schedules a server's rounds." to
-        "nextLiveCadenceMs nextRouteRoundMs",
-).flatMap { (_, groups) -> groups.split(" ").map { "live#$it" } }
+        "live#nextLiveCadenceMs live#nextRouteRoundMs",
+    "Its Home goes by distance (home#nearView), on trial before the web app takes it up." to "home#homeView",
+).flatMap { (_, groups) -> groups.split(" ") }
 
 class CorpusTest {
     @TestFactory

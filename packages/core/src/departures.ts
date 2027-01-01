@@ -221,46 +221,31 @@ export function departureAxis(
   // Swift's `sort` is not, so the same corpus row would order two buses differently on iOS.
   placed.sort((a, b) => a.seconds - b.seconds || a.i - b.i)
 
-  // The marks the ruler is built from: the origin, every instant something is due at, and the window's
-  // end. Two buses due at the same second share one mark and therefore one slot — they are one clump, and
-  // drawing them apart would claim an order the data does not have.
-  const instants = [...new Set(placed.map((p) => p.seconds))]
-  const marks = [...new Set([0, ...instants, windowSec])].sort((a, b) => a - b)
+  // Every bus is a beat of its own, those due in the same second included: they all have to be read, and
+  // several buses are often Due at once. The origin and the window's end are beats without a bus.
+  const lead = (placed[0] as { seconds: number }).seconds > 0 ? 1 : 0
+  const beats = [...(lead === 1 ? [0] : []), ...placed.map((p) => p.seconds), windowSec]
 
-  // Each occupied mark gets an equal share of `AXIS_PACKED`; the remainder stretches with the clock. A
-  // departure at the origin is already at the top and reserves nothing above itself, so it is not counted
-  // — otherwise a place where the first bus is Due would leave a slot's worth of unused axis at the end.
-  const slotted = instants.filter((s) => s > 0).length
-  const slot = slotted === 0 ? 0 : AXIS_PACKED / slotted
+  // Each bus gets an equal share of `AXIS_PACKED` above it; the remainder stretches with the clock. A bus
+  // at the top of the axis has nothing above it, so it reserves nothing.
+  const slotted = placed.length - 1 + lead
+  const slot = AXIS_PACKED / slotted
   const free = FULL - slot * slotted
-  // `marks` always holds the origin and the window end, so the last entry exists.
-  const spanTotal = marks[marks.length - 1] as number
 
-  /** Where each mark lands, cumulatively. `at[i]` is the position of `marks[i]`. */
+  /** Where each beat lands, cumulatively. `at[i]` is the position of `beats[i]`. */
   const at: number[] = [0]
-  for (let i = 1; i < marks.length; i++) {
-    const from = marks[i - 1] as number
-    const to = marks[i] as number
-    const need = instants.includes(to) ? slot : 0
-    // `spanTotal` is zero only when every mark is the origin, which cannot happen: `windowSec` is always a
-    // mark and is always positive. Guarding it would be a branch no corpus row could reach.
-    const grown = need + (free * (to - from)) / spanTotal
-    at.push((at[i - 1] as number) + grown)
+  for (let i = 1; i < beats.length; i++) {
+    const elapsed = (beats[i] as number) - (beats[i - 1] as number)
+    const need = i - lead < placed.length ? slot : 0
+    at.push((at[i - 1] as number) + (need + (free * elapsed) / windowSec))
   }
 
-  /**
-   * Per-mille, rounded once here so every consumer sees the same integer.
-   *
-   * The bracket is found by walking rather than by searching-then-falling-back, which is not a style
-   * choice: `marks` always holds at least the origin and the window's end, every input is inside them,
-   * and a `return` for the outside case would be a line no corpus row could reach — the shape the 100 %
-   * branch threshold is there to refuse.
-   */
+  /** Per-mille, for a ruler mark: any moment after the origin, up to the window's end. */
   const positionOf = (seconds: number): AxisPosition => {
     let i = 1
-    while (i < marks.length - 1 && seconds > (marks[i] as number)) i++
-    const from = marks[i - 1] as number
-    const to = marks[i] as number
+    while (seconds > (beats[i] as number)) i++
+    const from = beats[i - 1] as number
+    const to = beats[i] as number
     const a = at[i - 1] as number
     const b = at[i] as number
     return Math.round(a + ((seconds - from) / (to - from)) * (b - a))
@@ -268,7 +253,7 @@ export function departureAxis(
 
   // ── The honesty cue ──────────────────────────────────────────────────────────────────────────
   //
-  // A uniform ruler draws one second as `FULL / spanTotal`. A tick is marked where the band **between it
+  // A uniform ruler draws one second as `FULL / windowSec`. A tick is marked where the band **between it
   // and the tick above it** is drawn more than `AXIS_STRETCH_FACTOR` wider than that, because that band is
   // what a reader actually measures against — the mark-to-mark spans the layout is built from are invisible.
   //
@@ -277,13 +262,13 @@ export function departureAxis(
   // both would put a cue on almost every tick of a busy axis, which is a cue on nothing. Stretch is the one
   // worth the ink because it is the direction that invents time a rider does not have — a band that looks
   // roomy and is not. Compression understates a wait, and the figure on the token says the real one.
-  const uniform = FULL / spanTotal
+  const uniform = FULL / windowSec
   const stretchThreshold = (uniform * AXIS_STRETCH_FACTOR) / FULL
 
   // The origin is stated rather than computed: it is always at 0, and it has nothing above it to be
   // stretched relative to. Every later mark is measured against the one before it, so the loop below
   // needs no "is there a previous" arm — a branch nothing could reach.
-  const ticks: DepartureTick[] = [{ kind: 'due', minute: 0, at: positionOf(0), stretched: false }]
+  const ticks: DepartureTick[] = [{ kind: 'due', minute: 0, at: 0, stretched: false }]
   let previous = { seconds: 0, at: 0 }
   const addTick = (minute: number): void => {
     const seconds = minute * 60
@@ -309,14 +294,14 @@ export function departureAxis(
     windowMin,
     ticks,
     stretched: ticks.some((tick) => tick.stretched),
-    tokens: placed.map(({ row, seconds }) => ({
+    tokens: placed.map(({ row, seconds }, i) => ({
       ...row,
       seconds,
       // `arrivalIso` is what put the row in `placed` at all, so it is present; the `as` records that
       // rather than an `?? ''` arm no payload can reach — the shape a 100 % branch threshold refuses.
       label: etaLabelParts(row.arrivalIso as string, opts.now, opts.locale),
       urgency: etaUrgency(row.arrivalIso, opts.now),
-      at: positionOf(seconds),
+      at: Math.round(at[i + lead] as number),
     })),
   }
 }

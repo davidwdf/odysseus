@@ -8,6 +8,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.hardware.GeomagneticField
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationManager
 import android.net.ConnectivityManager
@@ -20,7 +25,9 @@ import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.location.LocationRequestCompat
 import hk.nextbus.kernel.LatLng
+import hk.nextbus.kernel.normalizeDeg
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.nanoseconds
@@ -67,7 +74,14 @@ fun online(context: Context, scope: CoroutineScope): StateFlow<Boolean> {
 enum class LocationAccess { NONE, APPROXIMATE, PRECISE }
 
 /** [remembered] is a position from before the rider opened the app, not a reading taken now. */
-data class Fix(val at: LatLng, val accuracyM: Float, val takenAt: Long, val remembered: Boolean)
+data class Fix(
+    val at: LatLng,
+    val accuracyM: Float,
+    val takenAt: Long,
+    val remembered: Boolean,
+    /** Which way they are moving, clockwise from north, where the phone can tell. */
+    val courseDeg: Double? = null,
+)
 
 /** Better, or simply later by enough that the old one no longer says where the rider is. */
 fun Fix.replaces(held: Fix?): Boolean =
@@ -161,6 +175,44 @@ class LocationSource(private val context: Context) {
             accuracyM = if (hasAccuracy()) accuracy else Float.MAX_VALUE,
             takenAt = SystemClock.elapsedRealtime().milliseconds.minus(age).inWholeMilliseconds,
             remembered = age > 2.minutes,
+            courseDeg = if (hasBearing() && age < 20.seconds) bearing.toDouble() else null,
         )
     }
 }
+
+/** Which way the top of the phone points, clockwise from true north at [at]; null while the compass is no use. */
+fun compass(context: Context, at: LatLng): Flow<Double?> = callbackFlow {
+    val manager = context.getSystemService<SensorManager>()!!
+    val sensor = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+    val display = ContextCompat.getDisplayOrDefault(context)
+    val north = GeomagneticField(at.lat.toFloat(), at.lng.toFloat(), 0f, System.currentTimeMillis()).declination
+    val listener = object : SensorEventListener {
+        private val turn = FloatArray(9)
+        private val angles = FloatArray(3)
+        private var told: Double? = null
+        private var trusted = true
+
+        override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {
+            trusted = accuracy != SensorManager.SENSOR_STATUS_UNRELIABLE
+            if (!trusted) tell(null)
+        }
+
+        override fun onSensorChanged(event: SensorEvent) {
+            if (!trusted) return
+            SensorManager.getRotationMatrixFromVector(turn, event.values)
+            SensorManager.getOrientation(turn, angles)
+            // The sensor speaks of the phone held upright, whichever way the screen is turned.
+            val deg = normalizeDeg(Math.toDegrees(angles[0].toDouble()) + north + display.rotation * 90)
+            // A hand is never still, and each change draws the map again.
+            val moved = told?.let { abs(normalizeDeg(deg - it + 180) - 180) }
+            if (moved == null || moved >= 3) tell(deg)
+        }
+
+        private fun tell(deg: Double?) {
+            told = deg
+            trySend(deg)
+        }
+    }
+    if (sensor == null) trySend(null) else manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+    awaitClose { manager.unregisterListener(listener) }
+}.conflate()

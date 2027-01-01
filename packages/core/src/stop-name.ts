@@ -113,7 +113,8 @@ export function poleNameKey(label: string): string {
 }
 
 /**
- * What a printed operator flag code looks like: Latin letters then digits, and nothing else.
+ * What a printed operator flag code looks like: Latin letters then digits, and a letter
+ * after them on a few dozen (`ST512A`).
  *
  * Two letters minimum and two digits minimum, which is the shape every real one has (`MK356`, `ED522`,
  * `YT956`). The gate is what makes borrowing one from another locale safe, and it was measured rather
@@ -123,7 +124,10 @@ export function poleNameKey(label: string): string {
  * reason (`CTB:001027` is `(Macao Ferry)` in English and `(港澳碼頭)` in Chinese). One letter is
  * excluded deliberately: `TAI LAM TUNNEL BBI (A5)` names an interchange, not a pole.
  */
-const FLAG_CODE = /^[A-Za-z]{2,4}\d{2,5}$/
+const FLAG_CODE = /^[A-Za-z]{2,4}\d{2,5}[A-Za-z]?$/
+
+/** Whether this is a code, and not a name that was in brackets. */
+export const isFlagCode = (text: string): boolean => FLAG_CODE.test(text)
 
 /** Every locale, in the order a borrow tries them. Fixed, so three platforms agree on the answer. */
 const LOCALE_ORDER: readonly Locale[] = ['en', 'zh-Hant', 'zh-Hans']
@@ -157,7 +161,7 @@ export function poleFlagCode(name: I18nText, locale: Locale): string | undefined
   for (const other of LOCALE_ORDER) {
     if (other === locale) continue
     const code = splitStopCode(name[other]).code
-    if (code !== undefined && FLAG_CODE.test(code)) return code
+    if (code !== undefined && isFlagCode(code)) return code
   }
   return undefined
 }

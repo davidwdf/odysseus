@@ -43,16 +43,13 @@ the `DataSource` interface and the UI do not change.
 - [ ] **Android:** offline with no earlier times still says "showing the last times we had"; listen through
       TalkBack; check the LWB chip's contrast; the bundled dataset only updates with the app;
       measure the start-up time on a phone (an emulator cannot tell).
-- [ ] **The feed lists 39 routes twice under one id** (36 Citybus, 3 KMB; `CTB:11` outbound is one), with different
-      stops. We keep the last list for the route and both for the stops, so 413 stop pages on the web name a route whose
-      own page does not call there, and one version's stops are lost. Android counts only the kept list. Needs an
-      identity for the second version. Found 2026-12-31.
-- [ ] **Home can show the same number twice** ("56A 56A"): two lines, two destinations, one badge each and nothing to
-      tell them apart. One badge that opens the stop's page would do. Web too.
-- [ ] **Hashtags and pin dots have no web screen.** The rules are in `packages/core` (ADR-197, `MapPin.mark`).
-- [ ] **Android lacks from the web's redesign:** the "Leaving soon" axis and "your routes here" on a stop's page (left out
-      for now: they repeat times the list shows), shareable links, the FAQ, today's row marked in the timetable sheet,
-      and the heading arrow. A swap also loses the focused stop.
+- [x] **The feed lists 39 routes twice under one id.** Fixed 2026-12-31 (`settleRepeats` in `packages/data-normalize`).
+      Copies with no timetable are dropped. Where both are real (Citybus), the one that runs most days keeps the plain
+      id and the other gets its own.
+- [ ] **Three Android designs for the web**, once the owner has lived with them: Home by distance (`home#nearView`, which
+      then retires `homeView`), a route header with the destination alone, and a pole's code on its pin (`MapPin.code`).
+- [ ] **Web:** MapLibre writes over a marker's own `transform`, so a stop page's chosen pin may not grow. Check on screen.
+- [ ] **Shareable links from Android.** They need the web app at a public address.
 - [ ] **Light Rail (LRT) & MTR heavy rail** — different domain (rail), but the canonical model can host it.
 - [ ] **Ferries** (Star Ferry / franchised ferries) — if scope expands beyond buses.
 

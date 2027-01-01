@@ -1015,6 +1015,66 @@ function buildPlaces(
 }
 
 /**
+ * The feed lists about 60 KMB and Citybus routes twice under one number, direction and service type.
+ *
+ *  · **A copy with neither a timetable nor a Transport Department id** is the operator's own listing that
+ *    the crawler failed to match. It is dropped: kept, it hid the A21's fares and hours.
+ *  · **Citybus runs both of what is left**, a loop and a short working say. The one that runs on more days,
+ *    then the longer, keeps the plain id; the other's id ends in its Transport Department id.
+ *  · **KMB answers for one**, because its live feed is asked by service type. It is the feed's first, checked
+ *    against KMB's own stop lists on 2026-12-31.
+ *
+ * `ordered` puts second versions last, so whatever takes the first of two alike takes the usual one.
+ */
+function settleRepeats(data: RawDataset): {
+  ordered: RawRoute[]
+  versions: Map<RawRoute, Map<string, string>>
+} {
+  const entries = Object.values(data.routeList)
+  const groups = new Map<string, { co: string; same: RawRoute[] }>()
+  for (const entry of entries) {
+    for (const co of entry.co) {
+      const dir = entry.bound[co]
+      if ((co !== 'kmb' && co !== 'ctb') || !dir || !entry.stops?.[co]?.length) continue
+      const key = `${co}|${entry.route}|${toBound(dir)}|${entry.serviceType}`
+      const group = groups.get(key)
+      if (group) group.same.push(entry)
+      else groups.set(key, { co, same: [entry] })
+    }
+  }
+  const daysRun = ({ freq }: RawRoute) =>
+    [0, 1, 2, 3, 4, 5, 6].filter((day) =>
+      Object.keys(freq ?? {}).some((id) => data.serviceDayMap?.[id]?.[day] === '1'),
+    ).length
+  const versions = new Map<RawRoute, Map<string, string>>()
+  const mark = (entry: RawRoute, co: string, version: string) => {
+    const held = versions.get(entry) ?? new Map<string, string>()
+    versions.set(entry, held.set(co, version))
+  }
+  for (const { co, same } of groups.values()) {
+    if (same.length === 1) continue
+    const known = same.filter((e) => e.gtfsId || Object.keys(e.freq ?? {}).length > 0)
+    const kept = known.length > 0 ? known : same
+    if (co === 'ctb') {
+      const length = (e: RawRoute) => e.stops.ctb?.length ?? 0
+      kept.sort((a, b) => daysRun(b) - daysRun(a) || length(b) - length(a))
+    }
+    for (const entry of same) {
+      if (entry === kept[0]) continue
+      const second = co === 'ctb' && kept.includes(entry) && entry.gtfsId
+      mark(entry, co, second ? `${entry.serviceType}-${entry.gtfsId}` : 'drop')
+    }
+  }
+  return {
+    ordered: [
+      ...entries.filter((e) => !versions.has(e)),
+      ...entries.filter((e) => versions.has(e)),
+    ],
+    versions,
+  }
+}
+
+/**
  * The consolidated dataset's own deadline (ADR-138) — the one upstream call in this package that
  * does not go through `fetchUpstream`, because `UPSTREAM_TIMEOUT_MS` is a hang detector sized for a
  * ~1 kB ETA board and this body is 8.3 MB. Sixty seconds is still a hang detector, not a latency
@@ -1067,13 +1127,16 @@ export async function fetchConsolidatedIndex(
     return id
   }
 
-  for (const entry of Object.values(data.routeList)) {
+  const { ordered: entries, versions } = settleRepeats(data)
+  for (const entry of entries) {
     for (const co of entry.co) {
       const operator = CO_TO_OPERATOR[co]
       if (!operator) continue // skip NLB/MTR-Bus/rail/etc — out of v1 scope
       const dir = entry.bound[co]
       const seq = entry.stops?.[co]
       if (!dir || !seq?.length) continue
+      const version = versions.get(entry)?.get(co)
+      if (version === 'drop') continue
       const bound = toBound(dir)
       // GMB public numbers repeat across regions, so the number+bound isn't unique; fold the
       // globally-unique route_id (`gtfsId`) into the id's last field to disambiguate, and it
@@ -1085,7 +1148,7 @@ export async function fetchConsolidatedIndex(
       // string-typed majority). Coercing here can't move an id: it was already stringified by
       // `canonicalRouteId`'s template.
       const variant = String(gmbId ?? entry.serviceType)
-      const routeId = canonicalRouteId(operator, entry.route, bound, variant)
+      const routeId = canonicalRouteId(operator, entry.route, bound, version ?? variant)
       const serviceType = operator === 'GMB' ? '1' : variant
       const ref: IndexRouteRef = { id: routeId, operator, route: entry.route, bound, serviceType }
       if (gmbId) gmbCanonicalByLive.set(`${gmbId}:${bound}`, routeId)
