@@ -14,10 +14,11 @@ import kotlin.math.abs
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-private const val TRAVEL_MS = 700
-
 /** How long the back of a bus waits after the front has set off. */
 private const val STRETCH_MS = 170
+
+/** Long enough to follow a bus round its corners, and no longer however far it has come. */
+private fun travelMs(stops: Float) = (900 + 700 * stops).toInt().coerceAtMost(2600)
 
 /** At a stop, or midway into it. The bus at the first stop is waiting there, not approaching. */
 val BusMarker.railPosition: Float get() = if (atStop || toIndex == 0) toIndex.toFloat() else toIndex - 0.5f
@@ -72,8 +73,9 @@ class Tokens {
                 val token = matches[i]?.let(held::get) ?: Token(at, 0f).also(all::add)
                 launch { token.alpha.animateTo(1f, tween(Motion.slow)) }
                 if (token.at.targetValue != at || token.at.value != at) {
-                    launch { token.at.animateTo(at, tween(TRAVEL_MS, easing = FastOutSlowInEasing)) }
-                    launch { token.tail.animateTo(at, tween(TRAVEL_MS, STRETCH_MS, FastOutSlowInEasing)) }
+                    val time = travelMs(abs(at - token.at.value))
+                    launch { token.at.animateTo(at, tween(time, easing = FastOutSlowInEasing)) }
+                    launch { token.tail.animateTo(at, tween(time, STRETCH_MS, FastOutSlowInEasing)) }
                 }
             }
         }

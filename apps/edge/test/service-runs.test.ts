@@ -75,6 +75,21 @@ describe('when a route sets off', () => {
     ])
   })
 
+  it('ends a day after midnight, however the feed writes it', async () => {
+    // Minibuses write midnight as "0000", and list the buses after it at the top of the day.
+    const service = await serviceOf({
+      ALL: { '0000': ['0115', '900'], '0530': ['2030', '240'], '2030': ['0000', '300'] },
+    })
+    expect(service?.hours).toEqual({ start: '05:30', end: '01:15' })
+    const [day] = service?.patterns ?? []
+    expect([day?.first, day?.last]).toEqual(['05:30', '01:15'])
+    expect(day?.bands.map((b) => [b.start, b.end])).toEqual([
+      ['05:30', '20:30'],
+      ['20:30', '00:00'],
+      ['00:00', '01:15'],
+    ])
+  })
+
   it('reads the public holidays as dates', async () => {
     expect((await indexWith({})).holidays).toEqual(['2027-01-01'])
   })

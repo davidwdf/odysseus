@@ -608,6 +608,8 @@ export function formatFare(fare: string): string {
  * **original** upstream strings as the min/max values (no float maths on the figures
  * themselves, see RouteServiceInfo). Returns undefined when no usable fare is present.
  *
+ * A $0 is left out while anything else is priced: it is what KMB lists where riders change buses.
+ *
  * @spec eta#fareRange
  */
 export function fareRange(
@@ -615,10 +617,10 @@ export function fareRange(
 ): { min: string; max: string } | undefined {
   let min: string | undefined
   let max: string | undefined
-  for (const f of fares) {
-    if (f == null || f === '') continue
+  const usable = fares.filter((f) => f != null && f !== '' && !Number.isNaN(Number(f)))
+  const priced = usable.filter((f) => Number(f) !== 0)
+  for (const f of priced.length > 0 ? priced : usable) {
     const n = Number(f)
-    if (Number.isNaN(n)) continue
     if (min === undefined || n < Number(min)) min = f
     if (max === undefined || n > Number(max)) max = f
   }
@@ -626,17 +628,14 @@ export function fareRange(
 }
 
 /**
- * Sectional fare for display, framed **high → low** to mirror the route's own direction:
- * the dearest fare is paid boarding at the origin, less from each later stage — "$6.7 → $5.8".
- * Uses the same arrow as the `A → B` route label so the framing reads as "origin → later stops".
- * Collapses to a single figure when the fare is flat across the route.
+ * A route's fares as a plain range, "$5.8 – $6.7", or a single figure when the fare is flat.
  *
  * @spec eta#formatFareRange
  */
 export function formatFareRange(range: { min: string; max: string }): string {
   return range.min === range.max
     ? formatFare(range.max)
-    : `${formatFare(range.max)} → ${formatFare(range.min)}`
+    : `${formatFare(range.min)} – ${formatFare(range.max)}`
 }
 
 /** A contiguous run of stops sharing one boarding fare — a "fare stage". `fromSeq`/`toSeq` are
@@ -783,6 +782,15 @@ export function formatJourney(min: number, locale: Locale): string {
     : `${ABOUT_LABEL[locale]} ${min} ${MIN_LABEL[locale]}`
 }
 
+/** The headway without its "every", for where there is only room for the figure: "10 – 25 min".
+ *
+ * @spec eta#formatInterval
+ */
+export function formatInterval(headway: { min: number; max: number }, locale: Locale): string {
+  const span = headway.min === headway.max ? `${headway.min}` : `${headway.min} – ${headway.max}`
+  return `${span} ${MIN_LABEL[locale]}`
+}
+
 /** Typical headway, e.g. "every 10 – 25 min" / "每 10 – 25 分鐘". A coarse range from the GTFS
  *  frequency bands — honest, not a fabricated single figure. The en dash is spaced so it doesn't
  *  read as touching the digits on both sides.
@@ -790,10 +798,7 @@ export function formatJourney(min: number, locale: Locale): string {
  * @spec eta#formatHeadway
  */
 export function formatHeadway(headway: { min: number; max: number }, locale: Locale): string {
-  const span = headway.min === headway.max ? `${headway.min}` : `${headway.min} – ${headway.max}`
-  return locale === 'en'
-    ? `${EVERY_LABEL.en} ${span} ${MIN_LABEL.en}`
-    : `${EVERY_LABEL[locale]} ${span} ${MIN_LABEL[locale]}`
+  return `${EVERY_LABEL[locale]} ${formatInterval(headway, locale)}`
 }
 
 const FIXED_TIMES_LABEL: Record<Locale, string> = {

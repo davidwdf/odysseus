@@ -23,13 +23,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
@@ -53,21 +54,27 @@ fun DrawScope.rider(camera: MapCamera, fix: Fix, mark: LocationMark) {
         val radius = it / metresPerPixel(fix.at.lat, camera.zoom) * density
         drawCircle(MapColor.riderAccuracy, radius.toFloat(), at, alpha = 0.15f)
     }
-    if (mark is LocationMark.Dart) {
-        // The map's top is always north.
-        rotate(mark.bearing.toFloat(), at) {
-            val nose = Path().apply {
-                moveTo(at.x, at.y - 17.dp.toPx())
-                lineTo(at.x + 7.dp.toPx(), at.y - 7.dp.toPx())
-                lineTo(at.x - 7.dp.toPx(), at.y - 7.dp.toPx())
-                close()
-            }
-            drawPath(nose, MapColor.riderHalo, style = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
-            drawPath(nose, MapColor.rider)
-        }
-    }
+    // The map's top is always north.
+    if (mark is LocationMark.Dart) return arrow(at, 17.dp.toPx(), mark.bearing.toFloat(), MapColor.riderHalo)
     drawCircle(MapColor.riderHalo, 9.dp.toPx(), at)
     drawCircle(MapColor.rider, 6.5.dp.toPx(), at)
+}
+
+private val ARROW by lazy { PathParser().parsePathString("M12 2 20 21.500 12 17.500 4 21.500Z").toPath() }
+
+/** The rider, as an arrow [height] long that turns about its middle, cut clear of what is under it by [rim]. */
+fun DrawScope.arrow(centre: Offset, height: Float, bearing: Float, rim: Color, scale: Float = 1f) {
+    if (scale <= 0f) return
+    val unit = height * scale / 19.5f
+    translate(centre.x - 12 * unit, centre.y - 12.5f * unit) {
+        scale(unit, Offset.Zero) {
+            rotate(bearing, Offset(12f, 12.5f)) {
+                drawPath(ARROW, rim, style = Stroke(6f, join = StrokeJoin.Round))
+                drawPath(ARROW, MapColor.rider, style = Stroke(1.5f, join = StrokeJoin.Round))
+                drawPath(ARROW, MapColor.rider)
+            }
+        }
+    }
 }
 
 /** A pole's livery, beside its heading in a list. */

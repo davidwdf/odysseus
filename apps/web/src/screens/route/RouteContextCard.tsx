@@ -1,5 +1,5 @@
 import type { RouteDetailView } from '@nextbus/core'
-import { ArrowRight } from 'lucide-react'
+import { RotateCw } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { JourneyRail } from '../../components/JourneyRail'
 import { MarqueeText } from '../../components/MarqueeText'
@@ -239,7 +239,7 @@ export function RouteContextCard({
             // **`w-full min-w-0`, and both halves are load-bearing.** A flex item does not shrink below
             // its content unless it is told it may, so without these the row laid itself out at its
             // natural width — 307 px inside a 254 px pill — and the pill clipped 26 px off each end: the
-            // arrow and the chevron, gone, with the destination sitting flush to both edges. It read as a
+            // chevron gone, with the destination sitting flush to both edges. It read as a
             // marquee with no furniture rather than as a row that had overflowed, which is how it
             // survived a screenshot.
             // **Present but unseen while the card is still leaving.** It has to be in flow from the
@@ -249,13 +249,9 @@ export function RouteContextCard({
             <div
               className={`flex w-full min-w-0 items-center gap-1.5 ${leaving ? 'opacity-0' : ''}`}
             >
-              {/* **An arrow, from the number to where it is going.** A badge beside a place name states
-                  two facts and no relation between them, and the relation is the point of a route. Not
-                  on a circular service, where an arrow to a destination you are also leaving from would
-                  be a claim rather than a shorthand — the line ADR-160 draws about the $2 Scheme. */}
-              {header.circular ? null : (
-                <ArrowRight size={14} aria-hidden className="shrink-0 text-subtle" />
-              )}
+              {header.circular ? (
+                <RotateCw aria-hidden width={14} height={14} className="shrink-0 text-muted" />
+              ) : null}
               <span data-island-line className="min-w-0 text-label font-semibold text-text">
                 <MarqueeText>{header.destination}</MarqueeText>
               </span>

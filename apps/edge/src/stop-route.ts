@@ -758,6 +758,8 @@ export async function routeDetail(ds: DatasetSource, id: string): Promise<RouteD
     liveArrivals = 'perStopOnly'
   }
 
+  const holidays = holidaysNear(await ds.holidays(), Date.now())
+
   return {
     route,
     stops: doc.stops.map((s) => {
@@ -780,5 +782,6 @@ export async function routeDetail(ds: DatasetSource, id: string): Promise<RouteD
     // "we have nothing to say" must not be the same bytes on the wire.
     ...(liveArrivals === undefined ? {} : { liveArrivals }),
     ...(doc.reverse ? { reverse: doc.reverse } : {}),
+    ...(holidays.length > 0 ? { holidays } : {}),
   }
 }

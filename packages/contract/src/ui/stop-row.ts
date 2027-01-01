@@ -31,15 +31,6 @@ export const rowSlots = (beneath: SlotNode): SlotNode[] => [
     why: 'Only on a row the rider saved at this pole — `savedRows` stamps it, by construction (ADR-042). Absent on every discovery row, which is most of Home.',
   },
   {
-    name: 'headlineArrow',
-    text: {
-      literal: '→',
-      why: 'The renderer supplies the glyph; the kernel supplies only the destination. It is a direction marker rather than a word, so it is not in the catalogue and needs no translation.',
-    },
-    when: 'headline',
-    why: 'No arrow without a destination to point at.',
-  },
-  {
     name: 'headline',
     text: { field: 'headline' },
     when: 'headline',

@@ -185,17 +185,18 @@
 "poleSideWest" = "West side";
 "poleSideNorthwest" = "Northwest side";
 "poleTooCloseToTell" = "Another stop a few steps away — check the sign";
-"openInMaps" = "Open in Maps";
+"directions" = "Directions";
 "arrivalsHere" = "Next buses at this stop";
 "save" = "Save";
 "saved" = "Saved";
 "addFavorite" = "Add to favourites";
 "removeFavorite" = "Remove from favourites";
 "viewStop" = "View stop";
-"watchStop" = "Watch this stop";
 "watchNeedsNotifications" = "Turn on notifications to watch a stop";
 "watchChannel" = "Watched stop";
 "stopWatching" = "Stop watching";
+"watch" = "Watch";
+"watching" = "Watching";
 "watchOffline" = "Offline — showing the last times";
 "watchScheduled" = "Timetabled, not live";
 /* watchLeaveIn: plural — see Localizable.stringsdict */
@@ -206,10 +207,15 @@
 /* {stop} → %1$@ */
 "busApproaching" = "Bus approaching %1$@";
 "routeShowDetails" = "Show route details";
-"fareNoJoyYou" = "The $2 Scheme does not cover airport routes.";
+"fareNoJoyYou" = "No $2 fare on airport routes. From 65, the operator may charge you less.";
 "fareFromHere" = "From here";
+/* {fare} → %1$@ */
+"fareHere" = "%1$@ from here";
+/* {stop} → %1$@ */
+"fareFrom" = "From %1$@";
 "mapCredit" = "© OpenStreetMap, Protomaps, HKSAR Government";
 "mapShowMyLocation" = "Show my location";
+"nearestToYou" = "Nearest to you";
 "routeHideDetails" = "Hide route details";
 "routeStopsSheet" = "Stops on this route";
 "riderHere" = "Your location";
@@ -223,32 +229,42 @@
 /* {stop} → %1$@ */
 "busAtStop" = "Bus at %1$@";
 /* {place} → %1$@ */
+"via" = "via %1$@";
+"circular" = "Circular";
+/* {place} → %1$@ */
 "circularVia" = "Circular via %1$@";
 "favoritesEmpty" = "No saved routes yet";
 "favoritesEmptyHelp" = "Save a route at a stop and it will appear here for quick access.";
 "fareTitle" = "Fares";
-"fareSectionalNote" = "Fares are sectional — you pay less boarding further along the route.";
+"fareSectionalNote" = "Your fare depends on where you get on";
 "holiday" = "hol";
-"concessionsTitle" = "Estimated concessions";
-"concessionsNote" = "Concessions are set by policy, not route data — these figures are estimates.";
+"concessionsTitle" = "Concessions";
 "fareAdult" = "Adult";
-"fareChild" = "Child (3–11)";
-"fareChildNote" = "Roughly half the adult fare.";
+"fareChild" = "Child under 12";
+"fareChildNote" = "Half the adult fare";
+"fareChildAbout" = "About half the adult fare. The operator’s own may differ.";
 "fareElderly" = "JoyYou 60+ / disabled";
 "fareElderlyNote" = "$2 up to a $10 fare, then 20 per cent of it. Needs a JoyYou or eligible Octopus — not cash.";
-"freqTitle" = "Frequency";
-"freqNote" = "How often buses run — scheduled frequencies, not live.";
+"fareAtMostTwo" = "$2 at most, on fares up to $10. Eligible Octopus only, not cash.";
+"fareFifth" = "20 per cent of a fare above $10. Eligible Octopus only, not cash.";
+"fareFree" = "The operator lists $0 for this section, usually for changing buses. You may have to pay if you start there.";
+/* {from} → %1$@, {to} → %2$@ */
+"stopSpan" = "Stops %1$@ – %2$@";
+/* {n} → %1$@ */
+"stopNumber" = "Stop %1$@";
+"timetableTitle" = "Timetable";
+"timetableNote" = "Scheduled times, not live";
 "now" = "Now";
 "today" = "Today";
-"hoursTitle" = "Service hours";
-"firstBus" = "First";
-"lastBus" = "Last";
+"firstBus" = "First bus";
+"lastBus" = "Last bus";
+/* {time} → %1$@ */
+"lastBusAt" = "last bus %1$@";
+"onlyBus" = "Only bus";
 "dayWeekday" = "Mon – Fri";
 "daySaturday" = "Saturday";
-"daySunday" = "Sunday";
 "dayDaily" = "Daily";
 "dayOther" = "Other days";
-"daysShort" = "Sun,Mon,Tue,Wed,Thu,Fri,Sat";
 "dayNames" = "Sun,Mon,Tue,Wed,Thu,Fri,Sat";
 "daysMonSat" = "Mon – Sat";
 "daysWeekend" = "Sat, Sun and holidays";
@@ -256,6 +272,8 @@
 "nightsOnly" = "Nights only";
 "notRunningNow" = "Not running now";
 "startsFrom" = "from";
+/* {origin} → %1$@ */
+"searchFrom" = "from %1$@";
 "overviewTitle" = "Route overview";
 "overviewJourney" = "Full journey";
 "overviewJourneyNote" = "Typical end-to-end time — scheduled, not live.";

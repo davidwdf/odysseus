@@ -1,7 +1,7 @@
 import {
   formatFavoriteRouteKey,
-  joyYouEligible,
   type Locale,
+  type OperatorId,
   type RouteStopArrival,
   type RouteStopRowView,
   stopFares,
@@ -53,6 +53,7 @@ export function RouteStopSheet({
   row,
   routeId,
   routeNo,
+  operator,
   destination,
   locale,
   arrivals,
@@ -64,6 +65,7 @@ export function RouteStopSheet({
   row: RouteStopRowView
   routeId: string
   routeNo?: string
+  operator: OperatorId
   destination: string
   locale: Locale
   /**
@@ -89,7 +91,7 @@ export function RouteStopSheet({
    * a fare at all, what the adult figure reads as, and which concessions apply **to this route**: an
    * airport route is excluded from the $2 Scheme, so the JoyYou estimate is omitted rather than wrong.
    */
-  const fares = stopFares(row.fare, routeNo)
+  const fares = stopFares(row.fare, { routeNo, operator })
 
   return (
     <BottomSheet
@@ -114,10 +116,7 @@ export function RouteStopSheet({
                 {routeNo}
               </span>
             ) : null}
-            <span className="min-w-0 flex-1 truncate text-caption text-muted">
-              <span className="text-subtle">→ </span>
-              {destination}
-            </span>
+            <span className="min-w-0 flex-1 truncate text-caption text-muted">{destination}</span>
           </div>
         </div>
       }
@@ -188,10 +187,7 @@ export function RouteStopSheet({
               })}
             </div>
           ) : null}
-          {/* Only where the Scheme does not reach — an `A`/`NA` airport route — so it costs nothing on
-              the routes where it would be noise. An absent line would read as a bug in the app rather
-              than a fact about the route, and the rider would board the A21 expecting to pay $2. */}
-          {fares && !joyYouEligible(routeNo) ? (
+          {fares?.concessions.some((figure) => figure.rule === 'notCovered') ? (
             <p className="m-0 px-3 pt-1 text-caption text-subtle">{t(locale, 'fareNoJoyYou')}</p>
           ) : null}
           {/* **Information above, things you can do below.** The sheet had four kinds of content in one

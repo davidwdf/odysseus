@@ -148,6 +148,7 @@ async function mountCase(name: string): Promise<RouteDetailPayload> {
 const LABELS = {
   stopCount: (n: number) => `${n} stops`,
   holiday: 'hol',
+  via: (place: string) => `via ${place}`,
   circularVia: (place: string) => `Circular via ${place}`,
   busApproaching: (stop: string) => `Bus approaching ${stop}`,
   busAtStop: (stop: string) => `Bus at ${stop}`,
@@ -366,6 +367,7 @@ describe('the sheet’s four arms, in order', () => {
           row={row}
           routeId="CTB:962:outbound:1"
           routeNo="962"
+          operator="KMB"
           destination="Causeway Bay"
           locale={LOCALE}
           onClose={() => {}}

@@ -1,7 +1,7 @@
 package hk.nextbus.app.ui
 
+import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.DragInteraction
@@ -47,6 +47,7 @@ import hk.nextbus.app.R
 import hk.nextbus.app.Silence
 import hk.nextbus.app.StopViewModel
 import hk.nextbus.app.coversRows
+import hk.nextbus.kernel.LatLng
 import hk.nextbus.kernel.OperatorId
 import hk.nextbus.kernel.PlaceDetailOptions
 import hk.nextbus.kernel.PlaceDetailView
@@ -95,18 +96,9 @@ fun StopScreen(
     val lit = picked ?: read
     val context = LocalContext.current
     UnderHeader({
-        val open = stringResource(R.string.openInMaps)
-        val place = state.found?.stop
-        FloatingHeader(
-            onBack,
-            if (place == null || view == null) null
-            else Triple(R.drawable.ic_map, open) {
-                val at = "${place.location.lat},${place.location.lng}"
-                val geo = "geo:$at?q=$at(${Uri.encode(view.name.label)})".toUri()
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, geo)) }
-            },
-        ) {
-            if (view != null) StopName(view.name, typography.titleMedium, Modifier.semantics { heading() })
+        FloatingHeader(onBack, null) {
+            // Above several poles, the code of one would be wrong for the rest.
+            if (view != null) StopTitle(if (view.grouped) view.name.copy(code = null) else view.name)
         }
     }) { head ->
         val pins = rememberPins(view?.pins.orEmpty())
@@ -147,13 +139,15 @@ fun StopScreen(
                     return@MapSheet
                 }
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 6.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = Gutter),
                     Arrangement.spacedBy(5.dp),
+                    Alignment.CenterVertically,
                 ) {
-                    if (view.bearingDeg != null) {
-                        Column(Modifier.padding(top = 2.dp)) { Bearing(view.bearingDeg) }
+                    if (view.bearingDeg != null) Bearing(view.bearingDeg)
+                    Text(view.summary, Modifier.weight(1f), colorScheme.onSurfaceVariant, style = typography.bodySmall)
+                    state.found?.stop?.let { place ->
+                        PillButton(stringResource(R.string.directions), R.drawable.ic_walk) { context.walkTo(place.location) }
                     }
-                    Text(view.summary, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
                 }
                 Notice(notice)
                 LazyColumn(Modifier.fillMaxSize(), list, sheetPadding(sheet)) {
@@ -206,6 +200,13 @@ fun StopScreen(
             MapFoot(sheet) { with(density) { head.toPx() } }
         }
     }
+}
+
+/** The way there on foot, from Google Maps, or the spot alone in whatever maps app there is. */
+private fun Context.walkTo(to: LatLng) {
+    val at = "${to.lat},${to.lng}"
+    val uris = listOf("https://www.google.com/maps/dir/?api=1&destination=$at&travelmode=walking", "geo:$at?q=$at")
+    uris.any { runCatching { startActivity(Intent(Intent.ACTION_VIEW, it.toUri())) }.isSuccess }
 }
 
 /** Where a pole's heading is in the list, after the rider's routes under theirs, the axis and the poles before it. */

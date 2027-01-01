@@ -3,6 +3,8 @@ package hk.nextbus.app.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -14,6 +16,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -57,11 +60,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -86,6 +92,7 @@ import hk.nextbus.app.RouteState
 import hk.nextbus.app.RouteViewModel
 import hk.nextbus.app.Silence
 import hk.nextbus.app.coversRows
+import hk.nextbus.app.nearestStop
 import hk.nextbus.kernel.BusMarker
 import hk.nextbus.kernel.FeedNotice
 import hk.nextbus.kernel.LiveArrivals
@@ -104,8 +111,10 @@ import hk.nextbus.kernel.focusZoom
 import hk.nextbus.kernel.formatFavoriteRouteKey
 import hk.nextbus.kernel.routeDetailView
 import hk.nextbus.kernel.routeMarkers
+import hk.nextbus.kernel.tagsOf
 import hk.nextbus.tokens.NextBusTokens.Motion
 import hk.nextbus.tokens.NextBusTokens.Radius
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -140,7 +149,10 @@ fun RouteScreen(
     }
     val found = state.found
     val sheet = rememberSheet()
-    var tappedStop by rememberSaveable { mutableStateOf<Int?>(null) }
+    // Until the rider picks another, the stop they came from.
+    var picked by rememberSaveable(found?.route?.id) { mutableStateOf<Int?>(null) }
+    var opened by rememberSaveable { mutableStateOf(false) }
+    var tagging by rememberSaveable { mutableStateOf(false) }
     var tappedFact by rememberSaveable { mutableStateOf<RouteFactKey?>(null) }
 
     if (view == null || found == null) {
@@ -151,36 +163,55 @@ fun RouteScreen(
     }
     LaunchedEffect(found.route.id) { model.trace() }
     val notice = board.notice(view.lastUpdatedIso, connected)
+    val chosen = picked ?: view.hereIndex
+    val actionsAt = { row: RouteStopRowView ->
+        StopActions(
+            tags = tagsOf(tags, formatFavoriteRouteKey(row.stopId, found.route.id)),
+            watching = state.isWatching(row.stopId),
+            onFavourite = { model.toggleFavourite(row.stopId) },
+            onTags = { tagging = true },
+            onWatch = { model.toggleWatch(row.stopId) },
+            onMore = { opened = true },
+        )
+    }
     UnderHeader({
         Header(
             view.header, tap, notice, sheet.detent != Detent.FULL, { sheet.opened }, onBack, model::reverse,
         )
     }) { head ->
-        Stops(state, found, view, board, notice, sheet, head) { fact, seq ->
-            if (fact != null) tappedFact = fact
-            if (seq != null) tappedStop = seq
-        }
-    }
-    view.stops.find { it.seq == tappedStop }?.let { row ->
-        val favourite = formatFavoriteRouteKey(row.stopId, found.route.id)
-        StopSheet(
-            row = row,
-            header = view.header,
-            silence = board.silence(listOf(row.stopId)),
-            tags = tags,
-            favourite = favourite,
-            onTag = { onTag(favourite, it) },
-            watching = state.isWatching(row.stopId),
-            onWatch = { model.toggleWatch(row.stopId) },
-            onFavourite = { model.toggleFavourite(row.stopId) },
-            onStop = { onStop(row.stopId) },
-            onClose = { tappedStop = null },
+        Stops(
+            state, found, view, board, notice, sheet, head, chosen,
+            onPick = { picked = it },
+            onFact = { tappedFact = it },
+            actions = actionsAt,
         )
     }
-    tappedFact?.let { FactSheet(it, view, found.route.service, board.now) { tappedFact = null } }
+    val row = view.stops.getOrNull(chosen)
+    if (tagging && row != null) {
+        val favourite = formatFavoriteRouteKey(row.stopId, found.route.id)
+        TagSheet(
+            view.header.operator, view.header.routeNo, view.header.destination, row.name, tags, favourite,
+            { onTag(favourite, it) },
+        ) { tagging = false }
+    }
+    if (opened && row != null) {
+        val favourite = formatFavoriteRouteKey(row.stopId, found.route.id)
+        StopSheet(
+            row, view.header,
+            actionsAt(row),
+            tags, favourite, { onTag(favourite, it) },
+            onStop = { onStop(row.stopId) },
+            onClose = { opened = false },
+        ) {
+            val silence = board.silence(listOf(row.stopId))
+            if (row.arrivals.isEmpty() && (row.incomplete == true || silence == Silence.COULD_NOT_ASK)) Unavailable()
+            else Times(row, silence, view.liveArrivals == LiveArrivals.ANSWERED, large = true, ink = colorScheme.onPrimaryContainer)
+        }
+    }
+    tappedFact?.let { FactSheet(it, view.copy(hereIndex = chosen), found.route.service, found.holidays.orEmpty(), board.now) { tappedFact = null } }
 }
 
-/** How close the map comes to the rider's stop: near enough to see the bus come round the last corner. */
+/** How close the map comes to the stop that is picked out: near enough to see the bus come round the last corner. */
 private val APPROACH = 15.0..17.0
 
 /** The list of stops in its sheet, and the one line that is drawn over both it and the map. */
@@ -194,7 +225,11 @@ private fun Stops(
     sheet: SheetState,
     /** What the header covers. */
     head: Dp,
-    onTap: (fact: RouteFactKey?, seq: Int?) -> Unit,
+    /** The index of the stop that is picked out, or -1. */
+    chosen: Int,
+    onPick: (Int) -> Unit,
+    onFact: (RouteFactKey) -> Unit,
+    actions: (RouteStopRowView) -> StopActions,
 ) {
     val route = found.route.id
     val places = remember(found) { found.stops.map { it.stop.location } }
@@ -208,52 +243,64 @@ private fun Stops(
         tween(Motion.slow),
         label = "known",
     )
-    val hereIndex = view.hereIndex
-    val here = view.stops.getOrNull(hereIndex)
-    // Below the map, the list rests with the rider's stop second from the top, and the one before it in sight.
-    val rest = (hereIndex - 1).coerceAtLeast(0)
+    val stage = LocalStage.current
+    val nearest by remember(found, stage) { derivedStateOf { nearestStop(found, stage.fix) } }
+    val here = view.stops.getOrNull(chosen)
+    val focus = if (here == null) nearest else chosen
+    // Below the map, the list rests with that stop second from the top, and the one before it in sight.
+    val rest = (focus - 1).coerceAtLeast(0)
     val list = rememberSaveable(route, saver = LazyListState.Saver) { LazyListState(firstVisibleItemIndex = rest) }
     val low = sheet.detent == Detent.LOW
     val listed = sheet.detent == Detent.FULL
-    LaunchedEffect(sheet.detent, route) { if (sheet.detent == Detent.HALF && here != null) list.animateScrollToItem(rest) }
+    LaunchedEffect(sheet.detent, route) { if (sheet.detent == Detent.HALF && focus >= 0) list.animateScrollToItem(rest) }
     val buses = state.buses?.markers
     val tokens = rememberBuses(route, buses)
     val resources = LocalResources.current
     val labels = remember(resources) { resources.routeLabels() }
 
     val density = LocalDensity.current
-    val camera = LocalStage.current.camera
+    val camera = stage.camera
     val scope = rememberCoroutineScope()
     fun below() = camera.size.height - sheet.at(if (low) Detent.LOW else Detent.HALF)
     val above = with(density) { head.toPx() }
+    // What is over the list in its sheet, so the line knows where the list starts.
+    var over by remember { mutableIntStateOf(0) }
+    val listTop = { sheet.y + with(density) { HandleHeight.toPx() } + over }
+    val bar = navigationBar()
+    fun pick(i: Int, onMap: Boolean) {
+        onPick(i)
+        scope.launch {
+            val view = camera.looking(places[i], focusZoom(camera.zoom, MAP_ZOOMS), above, below())
+            if (listed) camera.cut(view) else camera.glide(view)
+        }
+        scope.launch {
+            if (onMap) return@launch list.animateScrollToItem((i - 1).coerceAtLeast(0))
+            // It opens where it is, and the list makes room if that is at the foot of the screen.
+            delay(Motion.slow.toLong())
+            val row = list.layoutInfo.visibleItemsInfo.find { it.index == i } ?: return@launch
+            val beyond = listTop() + row.offset + row.size - (camera.size.height - with(density) { (bar + 12.dp).toPx() })
+            if (beyond > 0) list.animateScrollBy(beyond)
+        }
+    }
     AimMap(
         key = "$route $low",
         covered = { sheet.opened <= 0f },
         onTap = { tap ->
-            places.indices.minByOrNull { (camera.at(shape, it) - tap).getDistance() }
-                ?.takeIf { (camera.at(shape, it) - tap).getDistance() < with(density) { 28.dp.toPx() } }
-                ?.let {
-                    // Clear of the sheet that comes up.
-                    scope.launch {
-                        camera.glide(camera.looking(places[it], focusZoom(camera.zoom, MAP_ZOOMS), 0f, camera.size.height / 2))
-                    }
-                    onTap(null, view.stops[it].seq)
-                }
+            places.indices.minByOrNull { (camera.stopAt(shape, it, density) - tap).getDistance() }
+                ?.takeIf { (camera.stopAt(shape, it, density) - tap).getDistance() < with(density) { 28.dp.toPx() } }
+                ?.let { pick(it, onMap = true) }
         },
     ) {
         val margin = with(density) { 40.dp.toPx() }
-        if (low || here == null) {
+        if (low || focus < 0) {
             it.framing(places, margin, above, below())
         } else {
-            val near = places.subList((hereIndex - 2).coerceAtLeast(0), (hereIndex + 2).coerceAtMost(places.size))
+            val near = places.subList((focus - 2).coerceAtLeast(0), (focus + 2).coerceAtMost(places.size))
             val zoom = it.framing(near, margin, above, below())?.zoom ?: APPROACH.start
-            it.looking(places[hereIndex], zoom.coerceIn(APPROACH), above, below())
+            it.looking(places[focus], zoom.coerceIn(APPROACH), above, below())
         }
     }
 
-    // What is over the list in its sheet, so the line knows where the list starts.
-    var over by remember { mutableIntStateOf(0) }
-    val listTop = { sheet.y + with(density) { HandleHeight.toPx() } + over }
     val carded = { ramp(0.25f, 0.9f, sheet.lowered) }
     Box(Modifier.fillMaxSize()) {
         MapSheet(sheet, head) {
@@ -264,15 +311,14 @@ private fun Stops(
                         .graphicsLayer { alpha = 1 - carded() }
                         .then(if (low) Modifier.clearAndSetSemantics {} else Modifier),
                 ) {
-                    Box(Modifier.onSizeChanged { over = it.height }) { Facts(view.facts) { onTap(it, null) } }
+                    Box(Modifier.onSizeChanged { over = it.height }) { Facts(view.facts, onFact) }
                     LazyColumn(Modifier.fillMaxSize(), list, sheetPadding(sheet, if (here == null) 16.dp else 144.dp)) {
                         itemsIndexed(view.stops, key = { _, row -> row.seq }) { i, row ->
                             val bus = buses?.find { it.toIndex == i }
                             StopRow(
                                 row = row,
-                                index = i,
-                                count = view.stops.size,
-                                mapped = { sheet.opened },
+                                chosen = i == chosen,
+                                nearest = i == nearest,
                                 silence = board.silence(listOf(row.stopId)),
                                 answered = view.liveArrivals == LiveArrivals.ANSWERED,
                                 covered = notice.coversRows,
@@ -280,15 +326,16 @@ private fun Stops(
                                     if (it.isAtStop) labels.busAtStop(row.name.label)
                                     else labels.busApproaching(row.name.label)
                                 },
-                            ) { onTap(null, row.seq) }
+                                actions = if (i == chosen) actions(row) else null,
+                            ) { pick(i, onMap = false) }
                         }
                     }
                 }
                 val card by remember(sheet) { derivedStateOf { sheet.lowered > 0.25f } }
                 if (card) {
                     Box(Modifier.fillMaxWidth().graphicsLayer { alpha = carded() }.background(colorScheme.background)) {
-                        if (here == null) Facts(view.facts) { onTap(it, null) }
-                        else Here(here, board, view, Modifier.fillMaxWidth().clickable(role = Role.Button) { onTap(null, here.seq) })
+                        if (here == null) Facts(view.facts, onFact)
+                        else Here(here, board, view, Modifier.fillMaxWidth().clickable(role = Role.Button) { scope.launch { sheet.go(Detent.HALF, density.density) } })
                     }
                 }
             }
@@ -298,7 +345,8 @@ private fun Stops(
             kinds = kinds,
             known = { known },
             guessed = surveyed == null,
-            here = hereIndex,
+            chosen = chosen,
+            nearest = nearest,
             tokens = tokens,
             vehicle = view.vehicle,
             saved = view.stops.map { it.saved },
@@ -308,9 +356,10 @@ private fun Stops(
             sheet = sheet,
             camera = camera,
             mapped = { sheet.opened },
-            words = remember(view.stops, hereIndex) {
-                listOf(hereIndex, 0, view.stops.lastIndex).filter { it >= 0 }.distinct()
-                    .map { StopWord(it, view.stops[it].name.label, above = it == hereIndex) }
+            carded = carded,
+            words = remember(view.stops, chosen, nearest) {
+                listOf(chosen, nearest, 0, view.stops.lastIndex).filter { it >= 0 }.distinct()
+                    .map { StopWord(it, view.stops[it].name.label, above = it == chosen) }
             },
             modifier = Modifier.fillMaxSize(),
         )
@@ -329,11 +378,10 @@ private fun Stops(
                 )
             }
         }
-        val bar = navigationBar()
-        val away by remember(hereIndex, bar) {
-            derivedStateOf { list.wayTo(hereIndex, with(density) { bar.toPx() }) }
+        val away by remember(chosen, bar) {
+            derivedStateOf { list.wayTo(chosen, with(density) { bar.toPx() }) }
         }
-        // In the list, and not on the way up to it, the rider's stop waits at the edge it went off.
+        // In the list, and not on the way up to it, the stop that is picked out waits at the edge it went off.
         val arrived by remember(sheet) { derivedStateOf { sheet.opened < 0.02f } }
         for (edge in listOf(Way.UP, Way.DOWN)) {
             val side = if (edge == Way.UP) -1 else 1
@@ -348,7 +396,7 @@ private fun Stops(
             ) {
                 if (here != null) {
                     Surface(
-                        { scope.launch { list.animateScrollToItem(hereIndex) } },
+                        { scope.launch { list.animateScrollToItem(chosen) } },
                         Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(28.dp),
                         color = colorScheme.surfaceContainerHigh,
@@ -360,7 +408,7 @@ private fun Stops(
     }
 }
 
-/** The rider's stop and its times, away from the list. */
+/** The stop that is picked out and its times, away from the list. */
 @Composable
 private fun Here(here: RouteStopRowView, board: Board, view: RouteDetailView, modifier: Modifier = Modifier) =
     Column(modifier.heightIn(min = 104.dp).padding(horizontal = 20.dp, vertical = 14.dp)) {
@@ -382,11 +430,6 @@ private fun LazyListState.wayTo(index: Int, foot: Float): Way {
         middle > info.viewportSize.height - info.beforeContentPadding - foot -> Way.DOWN
         else -> Way.HERE
     }
-}
-
-private fun MapCamera.at(shape: RouteShape, stop: Int): Offset {
-    val (x, y) = shape.point(stop.toFloat())
-    return at(x, y)
 }
 
 private val BusMarker.isAtStop get() = railPosition == toIndex.toFloat()
@@ -432,12 +475,13 @@ private fun Header(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 HeaderChip(tap, header.operator, header.routeNo)
+                Towards(header.circular, Modifier.padding(start = 9.dp).clearAndSetSemantics {})
                 var asked by remember { mutableIntStateOf(0) }
                 AnimatedContent(
                     header.destination,
                     Modifier
                         .weight(1f)
-                        .padding(start = 10.dp)
+                        .padding(start = 7.dp)
                         .pointerInput(Unit) { detectTapGestures { asked++ } }
                         .clearAndSetSemantics {
                             heading()
@@ -497,6 +541,7 @@ private fun Facts(facts: List<RouteFact>, onFact: (RouteFactKey) -> Unit) = Row(
             Glyph(fact.key.glyph, colorScheme.onSurfaceVariant, 14.dp)
             Text(
                 listOfNotNull(fact.value, fact.note).joinToString(" · "),
+                fact.spoken?.let { Modifier.semantics { contentDescription = it } } ?: Modifier,
                 color = colorScheme.onSurfaceVariant,
                 style = typography.bodySmall,
             )
@@ -507,76 +552,95 @@ private fun Facts(facts: List<RouteFact>, onFact: (RouteFactKey) -> Unit) = Row(
 private val RouteFactKey.glyph
     get() = when (this) {
         RouteFactKey.FARE -> R.drawable.ic_fare
-        RouteFactKey.FREQ -> R.drawable.ic_frequency
-        RouteFactKey.HOURS -> R.drawable.ic_clock
+        RouteFactKey.TIMES -> R.drawable.ic_clock
         RouteFactKey.STOPS -> R.drawable.ic_pin
     }
 
-/** The rider's own stop opens up; every other is a line with the next bus where the eye runs down. */
+/** The stop that is picked out opens up, and a second tap shows everything about it. Every other is a line with the next buses. */
 @Composable
 private fun StopRow(
     row: RouteStopRowView,
-    index: Int,
-    count: Int,
-    mapped: () -> Float,
+    chosen: Boolean,
+    /** To the rider. */
+    nearest: Boolean,
     silence: Silence,
     answered: Boolean,
     covered: Boolean,
     bus: String?,
+    /** Given to the stop that is picked out. */
+    actions: StopActions?,
     onClick: () -> Unit,
-) = Row(
-    Modifier
-        .fillMaxWidth()
-        .then(
-            if (row.here) {
-                Modifier
-                    .padding(end = 10.dp)
-                    .clip(RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp))
-                    .background(colorScheme.surfaceContainerHigh)
-            } else {
-                Modifier
+) {
+    val ground by animateColorAsState(if (chosen) colorScheme.surfaceContainerHigh else colorScheme.surfaceContainerHigh.copy(alpha = 0f), tween(Motion.base))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(end = 10.dp)
+            .clip(RowShape)
+            .background(ground)
+            .clickable(
+                onClickLabel = if (actions != null) stringResource(R.string.routeStopActions, row.name.label) else null,
+                role = Role.Button,
+                onClick = actions?.onMore ?: onClick,
+            )
+            .semantics { if (chosen) selected = true }
+            .animateContentSize(tween(Motion.slow))
+            .heightIn(min = NodeCentreY * 2),
+    ) {
+        val favourite = if (row.saved) stringResource(R.string.saved) else null
+        val closest = if (nearest) stringResource(R.string.nearestToYou) else null
+        Spacer(
+            Modifier.width(RailWidth).semantics {
+                contentDescription = listOfNotNull("${row.seq}", closest, favourite, bus).joinToString()
             },
         )
-        .clickable(
-            onClickLabel = stringResource(R.string.routeStopActions, row.name.label),
-            role = Role.Button,
-            onClick = onClick,
-        )
-        .semantics { if (row.here) selected = true }
-        .thread(index, count, row.here, mapped)
-        .heightIn(min = NodeCentreY * 2),
-) {
-    val favourite = if (row.saved) stringResource(R.string.saved) else null
-    Spacer(
-        Modifier.width(RailWidth).semantics {
-            contentDescription = listOfNotNull("${row.seq}", favourite, bus).joinToString()
-        },
-    )
-    val name = if (row.here) typography.titleMedium else typography.bodyLarge
-    // The number stands beside the first line of the name, whatever size the rider reads at.
-    val above = NodeCentreY - with(LocalDensity.current) { name.lineHeight.toDp() } / 2
-    Column(
-        Modifier.weight(1f).padding(top = above.coerceAtLeast(0.dp), bottom = if (row.here) 14.dp else 8.dp, end = Gutter),
-    ) {
-        StopName(row.name, name)
-        Times(row, silence, answered, large = row.here)
-        if (row.incomplete == true && !covered) Unavailable()
+        val name = if (chosen) typography.titleMedium else typography.bodyLarge
+        // The number stands beside the first line of the name, whatever size the rider reads at.
+        val above = NodeCentreY - with(LocalDensity.current) { name.lineHeight.toDp() } / 2
+        Column(Modifier.weight(1f).padding(top = above.coerceAtLeast(0.dp), bottom = 8.dp, end = if (actions == null) Gutter else 10.dp)) {
+            if (actions == null) {
+                StopName(row.name, name)
+                Times(row, silence, answered, large = false)
+            } else {
+                val ask = rememberWatchAsk(actions.watching, actions.onWatch)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StopName(row.name, name, Modifier.weight(1f))
+                    Glyph(R.drawable.ic_more, colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 4.dp))
+                }
+                val more = listOfNotNull(
+                    row.fareLabel?.let { stringResource(R.string.fareHere, it) },
+                    actions.tags.joinToString(" ") { "#$it" }.ifEmpty { null },
+                )
+                if (more.isNotEmpty()) Text(more.joinToString("  ·  "), color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { Times(row, silence, answered, large = true) }
+                    StopTools(row.saved, actions, ask)
+                }
+                if (ask.refused) {
+                    PillButton(stringResource(R.string.watchNeedsNotifications), R.drawable.ic_watch, colorScheme.surface, onClick = ask.openSettings)
+                }
+            }
+            if (row.incomplete == true && !covered) Unavailable()
+        }
     }
 }
+
+private val RowRound = 28.dp
+private val RowShape = RoundedCornerShape(topEnd = RowRound, bottomEnd = RowRound)
 
 @Composable
 private fun Unavailable() =
     Text(stringResource(R.string.etasUnavailable), color = colorScheme.onSurfaceVariant, style = typography.bodyMedium)
 
 /**
- * The next bus, and smaller, the ones after it. [large] is for the rider's own stop. [answered] is false
+ * The next bus, and smaller, the ones after it. [large] is for the stop that is picked out. [answered] is false
  * while the whole feed is missing.
  */
 @Composable
-private fun Times(row: RouteStopRowView, silence: Silence, answered: Boolean, large: Boolean) {
+private fun Times(row: RouteStopRowView, silence: Silence, answered: Boolean, large: Boolean, ink: Color? = null) {
     val waiting = silence == Silence.WAITING
     when {
-        row.arrivals.isNotEmpty() -> Arrivals(row.arrivals, large)
+        row.arrivals.isNotEmpty() -> Arrivals(row.arrivals, large, ink)
         // As tall as the times that will take its place.
         waiting || (silence == Silence.NO_BUSES && answered) -> Row(
             Modifier.height(with(LocalDensity.current) { nextStyle(large).lineHeight.toDp() }),
@@ -594,12 +658,12 @@ private fun nextStyle(large: Boolean) =
     else typography.titleLarge
 
 @Composable
-fun Arrivals(arrivals: List<RouteStopArrival>, large: Boolean = false) =
+fun Arrivals(arrivals: List<RouteStopArrival>, large: Boolean = false, ink: Color? = null) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(if (large) 20.dp else 14.dp)) {
         arrivals.forEachIndexed { i, arrival ->
             Box(Modifier.alignByBaseline()) {
                 val later = if (large) typography.titleLarge else typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
-                EtaText(arrival.label, arrival.urgency, if (i == 0) nextStyle(large) else later)
+                EtaText(arrival.label, arrival.urgency, if (i == 0) nextStyle(large) else later, ink = ink)
             }
         }
     }

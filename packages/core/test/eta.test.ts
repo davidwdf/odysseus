@@ -28,6 +28,7 @@ import {
   formatFareRange,
   formatFrequency,
   formatHeadway,
+  formatInterval,
   formatJourney,
   formatRelative,
   formatServiceHours,
@@ -310,6 +311,16 @@ describe('eta#formatHeadway', () => {
   )) {
     it(c.name, () => {
       expect(formatHeadway(c.args.headway, c.args.locale)).toBe(c.expect)
+    })
+  }
+})
+
+describe('eta#formatInterval', () => {
+  for (const c of cases<{ headway: { min: number; max: number }; locale: Locale }, string>(
+    'formatInterval',
+  )) {
+    it(c.name, () => {
+      expect(formatInterval(c.args.headway, c.args.locale)).toBe(c.expect)
     })
   }
 })

@@ -197,17 +197,18 @@
 	<string name="poleSideWest">West side</string>
 	<string name="poleSideNorthwest">Northwest side</string>
 	<string name="poleTooCloseToTell">Another stop a few steps away — check the sign</string>
-	<string name="openInMaps">Open in Maps</string>
+	<string name="directions">Directions</string>
 	<string name="arrivalsHere">Next buses at this stop</string>
 	<string name="save">Save</string>
 	<string name="saved">Saved</string>
 	<string name="addFavorite">Add to favourites</string>
 	<string name="removeFavorite">Remove from favourites</string>
 	<string name="viewStop">View stop</string>
-	<string name="watchStop">Watch this stop</string>
 	<string name="watchNeedsNotifications">Turn on notifications to watch a stop</string>
 	<string name="watchChannel">Watched stop</string>
 	<string name="stopWatching">Stop watching</string>
+	<string name="watch">Watch</string>
+	<string name="watching">Watching</string>
 	<string name="watchOffline">Offline — showing the last times</string>
 	<string name="watchScheduled">Timetabled, not live</string>
 	<plurals name="watchLeaveIn">
@@ -224,10 +225,15 @@
 	<!-- {stop} → %1$s -->
 	<string name="busApproaching">Bus approaching %1$s</string>
 	<string name="routeShowDetails">Show route details</string>
-	<string name="fareNoJoyYou">The $2 Scheme does not cover airport routes.</string>
+	<string name="fareNoJoyYou">No $2 fare on airport routes. From 65, the operator may charge you less.</string>
 	<string name="fareFromHere">From here</string>
+	<!-- {fare} → %1$s -->
+	<string name="fareHere">%1$s from here</string>
+	<!-- {stop} → %1$s -->
+	<string name="fareFrom">From %1$s</string>
 	<string name="mapCredit">© OpenStreetMap, Protomaps, HKSAR Government</string>
 	<string name="mapShowMyLocation">Show my location</string>
+	<string name="nearestToYou">Nearest to you</string>
 	<string name="routeHideDetails">Hide route details</string>
 	<string name="routeStopsSheet">Stops on this route</string>
 	<string name="riderHere">Your location</string>
@@ -241,32 +247,42 @@
 	<!-- {stop} → %1$s -->
 	<string name="busAtStop">Bus at %1$s</string>
 	<!-- {place} → %1$s -->
+	<string name="via">via %1$s</string>
+	<string name="circular">Circular</string>
+	<!-- {place} → %1$s -->
 	<string name="circularVia">Circular via %1$s</string>
 	<string name="favoritesEmpty">No saved routes yet</string>
 	<string name="favoritesEmptyHelp">Save a route at a stop and it will appear here for quick access.</string>
 	<string name="fareTitle">Fares</string>
-	<string name="fareSectionalNote">Fares are sectional — you pay less boarding further along the route.</string>
+	<string name="fareSectionalNote">Your fare depends on where you get on</string>
 	<string name="holiday">hol</string>
-	<string name="concessionsTitle">Estimated concessions</string>
-	<string name="concessionsNote">Concessions are set by policy, not route data — these figures are estimates.</string>
+	<string name="concessionsTitle">Concessions</string>
 	<string name="fareAdult">Adult</string>
-	<string name="fareChild">Child (3–11)</string>
-	<string name="fareChildNote">Roughly half the adult fare.</string>
+	<string name="fareChild">Child under 12</string>
+	<string name="fareChildNote">Half the adult fare</string>
+	<string name="fareChildAbout">About half the adult fare. The operator’s own may differ.</string>
 	<string name="fareElderly">JoyYou 60+ / disabled</string>
 	<string name="fareElderlyNote">$2 up to a $10 fare, then 20 per cent of it. Needs a JoyYou or eligible Octopus — not cash.</string>
-	<string name="freqTitle">Frequency</string>
-	<string name="freqNote">How often buses run — scheduled frequencies, not live.</string>
+	<string name="fareAtMostTwo">$2 at most, on fares up to $10. Eligible Octopus only, not cash.</string>
+	<string name="fareFifth">20 per cent of a fare above $10. Eligible Octopus only, not cash.</string>
+	<string name="fareFree">The operator lists $0 for this section, usually for changing buses. You may have to pay if you start there.</string>
+	<!-- {from} → %1$s, {to} → %2$s -->
+	<string name="stopSpan">Stops %1$s – %2$s</string>
+	<!-- {n} → %1$s -->
+	<string name="stopNumber">Stop %1$s</string>
+	<string name="timetableTitle">Timetable</string>
+	<string name="timetableNote">Scheduled times, not live</string>
 	<string name="now">Now</string>
 	<string name="today">Today</string>
-	<string name="hoursTitle">Service hours</string>
-	<string name="firstBus">First</string>
-	<string name="lastBus">Last</string>
+	<string name="firstBus">First bus</string>
+	<string name="lastBus">Last bus</string>
+	<!-- {time} → %1$s -->
+	<string name="lastBusAt">last bus %1$s</string>
+	<string name="onlyBus">Only bus</string>
 	<string name="dayWeekday">Mon – Fri</string>
 	<string name="daySaturday">Saturday</string>
-	<string name="daySunday">Sunday</string>
 	<string name="dayDaily">Daily</string>
 	<string name="dayOther">Other days</string>
-	<string name="daysShort">Sun,Mon,Tue,Wed,Thu,Fri,Sat</string>
 	<string name="dayNames">Sun,Mon,Tue,Wed,Thu,Fri,Sat</string>
 	<string name="daysMonSat">Mon – Sat</string>
 	<string name="daysWeekend">Sat, Sun and holidays</string>
@@ -274,6 +290,8 @@
 	<string name="nightsOnly">Nights only</string>
 	<string name="notRunningNow">Not running now</string>
 	<string name="startsFrom">from</string>
+	<!-- {origin} → %1$s -->
+	<string name="searchFrom">from %1$s</string>
 	<string name="overviewTitle">Route overview</string>
 	<string name="overviewJourney">Full journey</string>
 	<string name="overviewJourneyNote">Typical end-to-end time — scheduled, not live.</string>

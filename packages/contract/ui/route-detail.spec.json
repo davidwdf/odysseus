@@ -31,7 +31,7 @@
       "name": "destinationSeq",
       "when": "header.destinationSeq",
       "why": "As `originSeq` — an empty payload has no numbered far end, and a loop that knows where it turns has none to number either (see `viaSeq`).",
-      "invariant": "The **last stop’s** sequence number, and it is stated even for a loop, where the first and last rows are the same pole: the figure belongs to the *row*, not to the place, and the list prints both. What a circular service changes is not its ends but what happens between them — `apps/web` keeps both numbered nodes and swaps the mark on the line for a loop — which is the same substitution the kernel makes in words when the destination becomes “Circular via …” (ADR-046).",
+      "invariant": "The **last stop’s** sequence number, and it is stated even for a loop, where the first and last rows are the same pole: the figure belongs to the *row*, not to the place, and the list prints both. What a circular service changes is not its ends but what happens between them — `apps/web` keeps both numbered nodes and swaps the mark on the line for a loop — which is the same substitution the kernel makes in words when the destination becomes “via …” (ADR-046).",
       "text": {
         "field": "header.destinationSeq"
       }
@@ -58,7 +58,7 @@
       "name": "destination",
       "when": "header.destination",
       "why": "As `origin` — an empty payload has no far end to name.",
-      "invariant": "A **finished sentence**, which is the part a renderer must not re-decide: for an ordinary route it is the route’s own name for its end, and for a loop it is the caller’s \"Circular via …\" line, because a circular service has no second terminus and a faithful \"A → A\" tells a rider nothing (ADR-046). The kernel picks the place; the catalogue owns the words around it (ADR-054).",
+      "invariant": "A **finished sentence**, which is the part a renderer must not re-decide: for an ordinary route it is the route’s own name for its end, and for a loop it is the caller’s \"via …\" line, beside a mark that says it is a loop, because a circular service has no second terminus and a faithful \"A → A\" tells a rider nothing (ADR-046). The kernel picks the place; the catalogue owns the words around it (ADR-054).",
       "text": {
         "field": "header.destination"
       }
@@ -222,7 +222,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -452,7 +452,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -682,7 +682,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -911,7 +911,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -984,9 +984,9 @@
       }
     },
     "circular": {
-      "must": "A single \"Circular via …\" line as the far end, and no way to reverse.",
+      "must": "A single \"via …\" line as the far end, and no way to reverse.",
       "mustNot": "An arrow pointing at the loop line, which reads as travelling *to* the loop rather than around it — nor \"A → A\", which is faithful and tells a rider nothing (ADR-046).",
-      "why": "HK operators carry the loop marker in the destination **name** (\"TAI KOK TSUI (CIRCULAR)\"), read from the **English** field whatever the display locale because it is the one field the three feeds spell consistently. Upstream ships GMB circulars with a blank `en`, so that is an exposure rather than a tidy assumption, and the corpus pins what a rider then sees.",
+      "why": "HK operators carry the loop marker in the destination **name** (\"TAI KOK TSUI (CIRCULAR)\"), and any of the three languages may be the one that does (`loopVia`).",
       "enforcement": {
         "shows": [
           {
@@ -1141,7 +1141,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -1371,7 +1371,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -1600,7 +1600,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -1829,7 +1829,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -2058,7 +2058,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -2288,7 +2288,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -2517,7 +2517,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -2747,7 +2747,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -2976,7 +2976,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -3205,7 +3205,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -3434,7 +3434,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -3663,7 +3663,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -3892,7 +3892,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -4122,7 +4122,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -4352,7 +4352,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -4581,7 +4581,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -4841,7 +4841,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -5065,7 +5065,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -5281,7 +5281,7 @@
                       "headway": [
                         {
                           "name": "arrivalHeadway",
-                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `freq` pill.",
+                          "invariant": "Unreachable on this screen and declared anyway, because the union carries the arm: `upcoming` yields arrivals and a published frequency is not one. Declared rather than omitted so that a renderer falling through to the dash — losing a real sentence — is a spec failure rather than a silent one. The screen-level equivalent is the facts strip’s `times` pill.",
                           "text": {
                             "field": "label.text"
                           }
@@ -5372,7 +5372,7 @@
     },
     {
       "target": "factValue",
-      "goes": "that fact’s detail — the fare-stage timeline, the frequency bands, the service hours, or the route overview (ADR-044)",
+      "goes": "that fact’s detail — the fare-stage timeline, the timetable, or the route overview (ADR-044)",
       "note": "It was `optional: true` for exactly one commit, while `apps/web` drew the strip as inert pills and `RouteFactSheets.tsx` still derived its own content. WP6-6c closed that (ADR-095): the four sheets are `routeFactSheet`’s, both renderers project them, and the pill is a control on both. **What `optional` bought in the meantime is worth keeping in mind** — it made the missing affordance a declaration rather than a silence, and it made the walker require the *text* to be identical either way, which is ADR-069’s overflow rule applied to a whole surface."
     },
     {

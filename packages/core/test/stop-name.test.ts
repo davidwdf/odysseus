@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import corpus from '../spec/stop-name.spec.json'
 import {
   isCircular,
+  loopVia,
   poleFlagCode,
   poleNameKey,
   splitStopCode,
+  splitStopName,
   stripCircular,
   titleCaseName,
 } from '../src/stop-name'
@@ -23,6 +25,18 @@ describe('stop-name#splitStopCode', () => {
       // The absent `code` is normalized to JSON `null` here rather than in the rule, so the corpus
       // stays readable by an XCTest or JUnit suite that has no `undefined` to compare against.
       expect({ label: got.label, code: got.code ?? null }).toEqual(c.expect)
+    })
+  }
+})
+
+describe('stop-name#splitStopName', () => {
+  for (const c of specCases<{ label: string }, { title: string; detail: string | null }>(
+    corpus,
+    'splitStopName',
+  )) {
+    it(c.name, () => {
+      const got = splitStopName(c.args.label)
+      expect({ title: got.title, detail: got.detail ?? null }).toEqual(c.expect)
     })
   }
 })
@@ -50,6 +64,17 @@ describe('stop-name#isCircular', () => {
   for (const c of specCases<{ name: string }, boolean>(corpus, 'isCircular')) {
     it(c.name, () => {
       expect(isCircular(c.args.name)).toBe(c.expect)
+    })
+  }
+})
+
+describe('stop-name#loopVia', () => {
+  for (const c of specCases<{ destination: I18nText; locale: Locale }, string | null>(
+    corpus,
+    'loopVia',
+  )) {
+    it(c.name, () => {
+      expect(loopVia(c.args.destination, c.args.locale) ?? null).toBe(c.expect)
     })
   }
 })

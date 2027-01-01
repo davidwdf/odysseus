@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -80,6 +82,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -116,6 +119,7 @@ import hk.nextbus.kernel.ServiceMark
 import hk.nextbus.kernel.StopCardRow
 import hk.nextbus.kernel.StopCodeSplit
 import hk.nextbus.kernel.bearingOctantDeg
+import hk.nextbus.kernel.splitStopName
 import hk.nextbus.tokens.NextBusTokens.Motion
 import hk.nextbus.tokens.NextBusTokens.Radius
 import kotlinx.serialization.Serializable
@@ -123,8 +127,8 @@ import kotlinx.serialization.Serializable
 val Gutter = 16.dp
 
 @Composable
-fun Glyph(@DrawableRes id: Int, tint: Color, size: Dp = 20.dp, modifier: Modifier = Modifier) =
-    Icon(painterResource(id), contentDescription = null, modifier = modifier.size(size), tint = tint)
+fun Glyph(@DrawableRes id: Int, tint: Color, size: Dp = 20.dp, modifier: Modifier = Modifier, says: String? = null) =
+    Icon(painterResource(id), contentDescription = says, modifier = modifier.size(size), tint = tint)
 
 @Composable
 fun RouteChip(
@@ -289,6 +293,24 @@ fun StopName(name: StopCodeSplit, style: TextStyle, modifier: Modifier = Modifie
     )
 }
 
+/** A stop's name as a header: a line for the place, and a quieter one for where in it. Either slides if it is long. */
+@Composable
+fun StopTitle(name: StopCodeSplit, modifier: Modifier = Modifier) {
+    val (title, detail) = splitStopName(name.label)
+    val more = listOfNotNull(detail, name.code).joinToString("  ")
+    val spoken = listOfNotNull(name.label, name.code).joinToString()
+    var asked by remember(name) { mutableIntStateOf(0) }
+    Column(
+        modifier.fillMaxWidth().pointerInput(Unit) { detectTapGestures { asked++ } }.clearAndSetSemantics {
+            heading()
+            contentDescription = spoken
+        },
+    ) {
+        Marquee(title, typography.titleMedium, asked)
+        if (more.isNotEmpty()) Marquee(more, typography.bodySmall, asked, colorScheme.onSurfaceVariant)
+    }
+}
+
 private val STAR = PathParser().parsePathString(
     "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 " +
         "3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 " +
@@ -325,12 +347,12 @@ fun starScale(saved: Boolean): State<Float> {
 
 /** One piece of a rounded group: round where the group ends, nearly square where it goes on. */
 @Composable
-fun Modifier.grouped(first: Boolean, last: Boolean, inset: Dp = Gutter): Modifier {
+fun Modifier.grouped(first: Boolean, last: Boolean, inset: Dp = Gutter, ground: Color = colorScheme.surfaceContainer): Modifier {
     val top = if (first) 20.dp else 4.dp
     val bottom = if (last) 20.dp else 4.dp
     return padding(horizontal = inset, vertical = 1.dp)
         .clip(RoundedCornerShape(top, top, bottom, bottom))
-        .background(colorScheme.surfaceContainer)
+        .background(ground)
 }
 
 /** One route: chip, destination, time. A piece of a [grouped] list. */
@@ -562,20 +584,57 @@ private fun Badges(card: HomeCard, onStop: () -> Unit, onRoute: (RouteTap) -> Un
 private fun Badge(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) =
     Box(modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 38.dp), Alignment.Center) { content() }
 
+/** Stands between a route's number and where it goes: an arrow, or a turning one for a loop. */
+@Composable
+fun Towards(circular: Boolean, modifier: Modifier = Modifier) = Glyph(
+    if (circular) R.drawable.ic_loop else R.drawable.ic_to,
+    colorScheme.onSurfaceVariant, 15.dp, modifier,
+    if (circular) stringResource(R.string.circular) else null,
+)
+
 /** One of several: each on or off for itself, or one at a time as a [Role.RadioButton]. */
 @Composable
-fun Pill(label: String, on: Boolean, role: Role = Role.Checkbox, onToggle: () -> Unit) = Text(
-    label,
+fun Pill(
+    label: String,
+    on: Boolean,
+    role: Role = Role.Checkbox,
+    @DrawableRes glyph: Int? = null,
+    ground: Color = colorScheme.surfaceContainerHigh,
+    ink: Color = colorScheme.onSurfaceVariant,
+    /** For a screen reader, where a colour says more than the label. */
+    spoken: String? = null,
+    onToggle: () -> Unit,
+) = PillFace(label, glyph, if (on) colorScheme.onPrimary else ink, if (on) colorScheme.primary else ground) {
+    toggleable(on, role = role) { onToggle() }
+        .then(if (spoken == null) Modifier else Modifier.semantics { contentDescription = spoken })
+}
+
+/** The same shape for something to do. */
+@Composable
+fun PillButton(
+    label: String,
+    @DrawableRes glyph: Int? = null,
+    ground: Color = colorScheme.surfaceContainerHigh,
+    /** What a tap does, for a screen reader, where the label does not say. */
+    spoken: String? = null,
+    onClick: () -> Unit,
+) = PillFace(label, glyph, colorScheme.onSurfaceVariant, ground) { clickable(onClickLabel = spoken, role = Role.Button, onClick = onClick) }
+
+@Composable
+private fun PillFace(label: String, glyph: Int?, ink: Color, ground: Color, action: Modifier.() -> Modifier) = Row(
     Modifier
         .minimumInteractiveComponentSize()
         .clip(RoundedCornerShape(Radius.full))
-        .background(if (on) colorScheme.primary else colorScheme.surfaceContainerHigh)
-        .toggleable(on, role = role) { onToggle() }
-        .padding(horizontal = 14.dp, vertical = 7.dp),
-    color = if (on) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
-    style = typography.labelLarge,
-    maxLines = 1,
-)
+        .background(ground)
+        .action()
+        .padding(start = if (glyph == null) 14.dp else 11.dp, end = 14.dp)
+        .padding(vertical = 7.dp),
+    Arrangement.spacedBy(6.dp),
+    Alignment.CenterVertically,
+) {
+    if (glyph != null) Glyph(glyph, ink, 16.dp)
+    Text(label, color = ink, style = typography.labelLarge, maxLines = 1)
+}
 
 /** One of two or three views. */
 @Composable

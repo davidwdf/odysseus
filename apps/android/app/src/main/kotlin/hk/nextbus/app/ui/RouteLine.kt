@@ -1,11 +1,19 @@
 // A route's one drawing: a channel down the list, or a line along the road, or anything between the two.
 package hk.nextbus.app.ui
 
+import android.provider.Settings
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.EaseInOutSine
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -15,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Paint
@@ -32,12 +41,14 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
@@ -53,6 +64,7 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.coroutines.delay
 
 /** Where the channel and its stops sit in a row of the list. */
 val RailCentreX = 32.dp
@@ -93,6 +105,9 @@ private fun routeInk(style: MapStyle): RouteInk {
     }
 }
 
+/** How far out a star or an arrow sits from its stop, in half stops: clear of the number. */
+private const val CORNER = 1.04f
+
 /** A name written on the map beside its stop, where one before it has not taken the room. */
 class StopWord(val index: Int, val text: String, val above: Boolean)
 
@@ -108,8 +123,9 @@ fun RouteLine(
     known: () -> Float,
     /** The road is a guess, and is dashed to say so. */
     guessed: Boolean,
-    /** The index of the rider's stop, or -1. */
-    here: Int,
+    /** The index of the stop that is picked out, and of the one nearest the rider, which has a small arrow. Each may be -1. */
+    chosen: Int,
+    nearest: Int,
     tokens: Tokens,
     vehicle: RouteVehicle,
     /** Which stops are favourites on this route. */
@@ -122,6 +138,8 @@ fun RouteLine(
     sheet: SheetState,
     camera: MapCamera,
     mapped: () -> Float,
+    /** How far a card has taken the list's place. */
+    carded: () -> Float,
     words: List<StopWord>,
     modifier: Modifier = Modifier,
 ) {
@@ -136,32 +154,106 @@ fun RouteLine(
     val numbers = remember(kinds.size, figure) { kinds.indices.map { measurer.measure("${it + 1}", figure) } }
     val label = typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
     val names = remember(words, label) { words.map { it to measurer.measure(it.text, label, maxLines = 1) } }
+    val ahead = rememberAhead { mapped() >= 1f && !sheet.moving }
     Spacer(
         modifier.clipToBounds().drawBehind {
             val m = ease(mapped())
-            val laid = Laid(this, shape, rows(list, firstStop, kinds.size, listTop()), camera, mapped())
+            val rows = rows(list, firstStop, kinds.size, listTop())
+            val laid = Laid(this, shape, rows, camera, mapped())
+            /** By the number of the nearest stop: on its right, unless the star is there. */
+            fun rider(stop: Offset, out: Float, scale: Float) {
+                val side = if (saved.getOrElse(nearest) { false }) -out else out
+                arrow(stop + Offset(side * 1.08f, -out * 1.02f), 12.dp.toPx(), 45f, ink.node, scale)
+            }
             fun route() {
                 line(laid, m, known(), guessed, ink, style)
                 chevrons(laid, m, known(), tokens, ink)
-                buses(laid, m, known(), tokens, ink, style, painter, kinds, numbers, here)
-                val out = lerp(ListRadius.toPx(), laid.mapRadius(this), m) * 0.78f
+                buses(laid, m, known(), tokens, ink, style, painter, kinds, numbers, chosen)
+                val out = lerp(ListRadius.toPx(), laid.mapRadius, m) * CORNER
                 stars.forEachIndexed { i, star ->
-                    if (star.value > 0f) star(laid.at(i.toFloat()) + Offset(out, -out), star.value, ink.bus, lerp(ink.node, Color(style.land), m))
+                    if (star.value > 0f) star(laid.stop(i) + Offset(out, -out), star.value, ink.bus, lerp(ink.node, Color(style.land), m))
                 }
+                // The map has the rider's own mark.
+                if (m < 1f && nearest >= 0) rider(laid.stop(nearest), out, 1 - m)
                 if (m > 0.5f) names(laid, names, (m - 0.5f) * 2, ink, style)
+            }
+            fun layer(alpha: Float, top: Float, draw: () -> Unit) {
+                if (alpha <= 0f) return
+                val canvas = drawContext.canvas
+                if (alpha < 1f) canvas.saveLayer(Rect(0f, top, size.width, size.height), Paint().apply { this.alpha = alpha })
+                clipRect(top = top) { draw() }
+                if (alpha < 1f) canvas.restore()
             }
             // On the map it is behind the sheet, and on its way there it lets go of the list.
             if (mapped() > 0f) clipRect(bottom = sheet.y) { route() }
-            val held = 1 - ramp(0.5f, 0.92f, mapped())
-            if (held > 0f) {
-                val top = lerp(listTop(), sheet.y, (mapped() / 0.05f).coerceIn(0f, 1f))
-                val canvas = drawContext.canvas
-                if (held < 1f) canvas.saveLayer(Rect(0f, top, size.width, size.height), Paint().apply { alpha = held })
-                clipRect(top = top) { route() }
-                if (held < 1f) canvas.restore()
+            layer(1 - ramp(0.5f, 0.92f, mapped()), lerp(listTop(), sheet.y, (mapped() / 0.05f).coerceIn(0f, 1f))) { route() }
+            layer(ramp(0.55f, 1f, mapped()) * (1 - carded()), listTop()) {
+                val beside = Laid(this, shape, rows, camera, 0f)
+                rail(beside, tokens, ink, painter, kinds, numbers, chosen)
+                stars.forEachIndexed { i, star ->
+                    val out = RailRadius.toPx() * CORNER
+                    if (star.value > 0f) star(beside.at(i.toFloat()) + Offset(out, -out), star.value, ink.bus, ink.node)
+                }
+                if (nearest >= 0) rider(beside.at(nearest.toFloat()), RailRadius.toPx() * CORNER, 1f)
             }
         },
     )
+    Spacer(
+        modifier.clipToBounds().drawBehind {
+            val t = ahead.value
+            if (t > 0f && t < 1f) clipRect(bottom = sheet.y) { ahead(Laid(this, shape, FloatArray(0), camera, 1f), t, known(), tokens, ink) }
+        },
+    )
+}
+
+/** Runs from 0 to 1 and rests, over and over, while [seen]. It stays at 0 with animations turned off. */
+@Composable
+private fun rememberAhead(seen: () -> Boolean): Animatable<Float, AnimationVector1D> {
+    val run = remember { Animatable(0f) }
+    val resolver = LocalContext.current.contentResolver
+    val playing by remember {
+        val still = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        derivedStateOf { !still && seen() }
+    }
+    LaunchedEffect(playing) {
+        run.snapTo(0f)
+        while (playing) {
+            delay(1400)
+            run.animateTo(1f, tween(1800, easing = EaseInOutSine))
+            run.snapTo(0f)
+        }
+    }
+    return run
+}
+
+/**
+ * A chevron that leaves each bus for its next stop. The bus itself keeps still between readings: we know which
+ * way it is going, and not how far it has got.
+ */
+private fun DrawScope.ahead(laid: Laid, t: Float, known: Float, tokens: Tokens, ink: RouteInk) {
+    val stroke = Stroke(2.4f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    for (token in tokens.all) {
+        val u = token.at.value
+        val next = ceil(u)
+        if (token.at.isRunning || next - u < 0.4f) continue
+        val length = laid.length(floor(u).toInt())
+        val from = u + 17.dp.toPx() / length
+        val to = next - (laid.mapRadius + 8.dp.toPx()) / length
+        if (to - from < 12.dp.toPx() / length) continue
+        val at = lerp(from, to, t)
+        val alpha = ramp(0f, 0.2f, t) * (1 - ramp(0.8f, 1f, t)) * known * token.alpha.value
+        chevron(laid, at, 0.85f * density, ink.chevronOnLine, alpha, stroke)
+    }
+}
+
+private fun DrawScope.chevron(laid: Laid, u: Float, scale: Float, color: Color, alpha: Float, stroke: Stroke) {
+    val at = laid.at(u)
+    val way = laid.at(u + 0.02f) - laid.at(u - 0.02f)
+    translate(at.x, at.y) {
+        rotate(atan2(way.y, way.x) * 180 / PI.toFloat(), Offset.Zero) {
+            scale(scale, Offset.Zero) { drawPath(CHEVRONS, color, alpha, stroke) }
+        }
+    }
 }
 
 private fun ease(x: Float) = if (x < 0.5f) 4 * x * x * x else 1 - (2 - 2 * x).let { it * it * it } / 2
@@ -196,6 +288,7 @@ private class Laid(
     private val camera: MapCamera,
     private val mapped: Float,
 ) {
+    private val gap = with(scope) { KerbGap.toPx() }
     private val x = with(scope) { RailCentreX.toPx() }
     private val height = scope.size.height
     val last = shape.last
@@ -206,13 +299,15 @@ private class Laid(
         return at(on, wx, wy)
     }
 
+    /** How far this part of the route has gone to the map. The first stop sets off before the last, so the line unrolls. */
+    private fun along(u: Float) = ease((mapped * 1.45f - u / last * 0.45f).coerceIn(0f, 1f))
+
     private fun at(u: Float, wx: Double, wy: Double): Offset {
         if (mapped >= 1f) return camera.at(wx, wy)
         val i = floor(u).toInt().coerceAtMost(last - 1)
         val row = Offset(x, lerp(rows[i], rows[i + 1], u - i))
-        // The first stop sets off before the last, so the line unrolls.
-        val e = ease((mapped * 1.45f - u / last * 0.45f).coerceIn(0f, 1f))
-        return if (e == 0f) row else androidx.compose.ui.geometry.lerp(row, camera.at(wx, wy), e)
+        val e = along(u)
+        return if (e == 0f) row else lerp(row, camera.at(wx, wy), e)
     }
 
     fun path(from: Float, to: Float): Path = Path().apply {
@@ -255,11 +350,34 @@ private class Laid(
         return gone.coerceAtLeast(1f)
     }
 
-    /** Half a stop's width on the map: a number's room when they are far enough apart, or else a dot. */
-    fun mapRadius(scope: DrawScope): Float = with(scope) {
-        val apart = (shape.spacing * camera.span()).toFloat()
-        lerp(4.5.dp.toPx(), 10.dp.toPx(), ramp(12.dp.toPx(), 34.dp.toPx(), apart))
+    /** Half a stop's width on the map. */
+    val mapRadius = with(scope) { camera.stopRadius(shape, this) }
+
+    /** Stop [i]: in the channel, or beside the line on its own side of the road. */
+    fun stop(i: Int): Offset {
+        val u = i.toFloat()
+        return at(u) + shape.kerbs[i] * (along(u) * (mapRadius + gap))
     }
+}
+
+/** A number's room when the stops are far enough apart on the map, or else a dot. */
+private fun MapCamera.stopRadius(shape: RouteShape, density: Density): Float = with(density) {
+    val apart = (shape.spacing * span()).toFloat()
+    lerp(4.5.dp.toPx(), 10.dp.toPx(), ramp(12.dp.toPx(), 34.dp.toPx(), apart))
+}
+
+private val KerbGap = 1.5.dp
+
+/** Where stop [i] is drawn with the map open. */
+fun MapCamera.stopAt(shape: RouteShape, i: Int, density: Density): Offset {
+    val (x, y) = shape.point(i.toFloat())
+    return at(x, y) + shape.kerbs[i] * (stopRadius(shape, density) + with(density) { KerbGap.toPx() })
+}
+
+/** How nearly a bus is at stop [i]: 1 when it is. */
+private fun Token.standing(i: Int): Float {
+    val head = at.value
+    return 1 - ramp(0.02f, 0.34f, maxOf(abs(head - i), abs(minOf(tail.value, head) - i)))
 }
 
 private fun DrawScope.round(width: Float, cap: StrokeCap = StrokeCap.Round, dash: PathEffect? = null) =
@@ -293,14 +411,10 @@ private fun DrawScope.chevrons(laid: Laid, m: Float, known: Float, tokens: Token
             val at = laid.at(u)
             if (at.x < -20 || at.y < -20 || at.x > this.size.width + 20 || at.y > this.size.height + 20) continue
             val clear = tokens.all.minOfOrNull { abs((it.at.value + it.tail.value) / 2 - u) } ?: 9f
-            val alpha = ramp(0.2f, 0.42f, clear) * lerp(1f, known, m) * if (k == count / 2) 1f else ramp(0.7f, 1f, m)
+            // On the map a bus has its stretch of the line to itself.
+            val alpha = ramp(lerp(0.2f, 0.46f, m), lerp(0.42f, 0.5f, m), clear) * lerp(1f, known, m) * if (k == count / 2) 1f else ramp(0.7f, 1f, m)
             if (alpha < 0.02f) continue
-            val way = laid.at(u + 0.02f) - laid.at(u - 0.02f)
-            translate(at.x, at.y) {
-                rotate(atan2(way.y, way.x) * 180 / PI.toFloat(), Offset.Zero) {
-                    scale(size, Offset.Zero) { drawPath(CHEVRONS, color, alpha, stroke) }
-                }
-            }
+            chevron(laid, u, size, color, alpha, stroke)
         }
     }
 }
@@ -328,10 +442,10 @@ private fun DrawScope.buses(
     vehicle: Painter,
     kinds: List<StopMarkerKind>,
     numbers: List<TextLayoutResult>,
-    here: Int,
+    chosen: Int,
 ) {
     val land = Color(style.land)
-    val outer = lerp(ListRadius.toPx(), laid.mapRadius(this), m)
+    val outer = lerp(ListRadius.toPx(), laid.mapRadius, m)
     val inner = outer - lerp(ListRim.toPx(), 2.dp.toPx(), m)
     val bead = ListRadius.toPx() - ListRim.toPx()
 
@@ -342,17 +456,18 @@ private fun DrawScope.buses(
         val tail = minOf(token.tail.value, head)
         val middle = (head + tail) / 2
         val near = middle.roundToInt().coerceIn(0, laid.last)
-        val there = 1 - ramp(0.02f, 0.34f, maxOf(abs(head - near), abs(tail - near)))
+        val there = token.standing(near)
         val spare = 3.dp.toPx() * (1 - there) / laid.length(floor(middle).toInt())
-        val moving = abs(middle - near) > 0.08f
-        val leg = floor(middle).coerceIn(0f, laid.last - 1f)
+        // Halfway between two stops this is all of the stretch. It draws in to each stop on the way through.
+        val half = abs(middle - near)
         Bus(
-            middle = laid.at(lerp(middle, if (moving) leg + 0.5f else near.toFloat(), m)),
+            // It pulls in to the kerb, over the stop, and back out to the road.
+            middle = lerp(laid.at(middle), laid.stop(near), there),
             stop = near,
             there = there,
             alpha = token.alpha.value,
-            from = lerp(tail - spare, if (moving) leg else near.toFloat(), m).coerceIn(0f, laid.last.toFloat()),
-            to = lerp(head + spare, if (moving) leg + 1 else near.toFloat(), m).coerceIn(0f, laid.last.toFloat()),
+            from = lerp(tail - spare, middle - half, m).coerceIn(0f, laid.last.toFloat()),
+            to = lerp(head + spare, middle + half, m).coerceIn(0f, laid.last.toFloat()),
         )
     }
     fun body(bus: Bus) {
@@ -366,18 +481,18 @@ private fun DrawScope.buses(
     val written = lerp(1f, ramp(8.4f.dp.toPx(), 9.dp.toPx(), outer), m)
     val shrunk = lerp(1f, 0.82f, m)
     for (i in kinds.indices.reversed()) {
-        val at = laid.at(i.toFloat())
+        val at = laid.stop(i)
         if (at.x < -60 || at.y < -60 || at.x > size.width + 60 || at.y > size.height + 60) continue
-        val chosen = i == here
-        val grown = if (chosen) lerp(1f, 1.2f, m) else 1f
+        val picked = i == chosen
+        val grown = if (picked) lerp(1f, 1.2f, m) else 1f
         if (m > 0f) drawPath(stopShape(kinds[i], at, outer * grown + 1.5.dp.toPx()), land, m)
         drawPath(stopShape(kinds[i], at, outer * grown), rim)
-        drawPath(stopShape(kinds[i], at, inner * grown), if (chosen) ink.text else ink.node)
+        drawPath(stopShape(kinds[i], at, inner * grown), if (picked) ink.text else ink.node)
         if (written > 0.02f) {
             val number = numbers[i]
             scale(shrunk * grown, at) {
                 drawText(
-                    number, if (chosen) ink.node else ink.text,
+                    number, if (picked) ink.node else ink.text,
                     at - Offset(number.size.width / 2f, number.size.height / 2f), written,
                 )
             }
@@ -389,7 +504,7 @@ private fun DrawScope.buses(
         if (at.x < -60 || at.y < -60 || at.x > size.width + 60 || at.y > size.height + 60) continue
         if (m == 0f) body(bus)
         if (m < 1f && bus.there > 0f) {
-            val shape = stopShape(kinds[bus.stop], laid.at(bus.stop.toFloat()), inner * lerp(0.8f, 1f, bus.there))
+            val shape = stopShape(kinds[bus.stop], laid.stop(bus.stop), inner * lerp(0.8f, 1f, bus.there))
             drawPath(shape, ink.bus, bus.alpha * bus.there * (1 - m))
         }
         if (m > 0f) {
@@ -399,6 +514,52 @@ private fun DrawScope.buses(
         val side = lerp(19.dp.toPx(), 16.dp.toPx(), m)
         translate(at.x - side / 2, at.y - side / 2) {
             with(vehicle) { draw(Size(side, side), bus.alpha, ColorFilter.tint(ink.onBus)) }
+        }
+    }
+}
+
+/** Half of a stop beside the list. */
+private val RailRadius = 11.dp
+
+/** The route beside its list while it is also on the map: the same line, stops and buses, and slim. */
+private fun DrawScope.rail(
+    laid: Laid,
+    tokens: Tokens,
+    ink: RouteInk,
+    vehicle: Painter,
+    kinds: List<StopMarkerKind>,
+    numbers: List<TextLayoutResult>,
+    chosen: Int,
+) {
+    val width = round(4.dp.toPx())
+    val end = laid.last.toFloat()
+    drawPath(laid.path(0f, end), ink.line, style = width)
+    for (token in tokens.all) {
+        val middle = (token.at.value + token.tail.value) / 2
+        val half = abs(middle - middle.roundToInt())
+        if (half > 0.01f) {
+            drawPath(laid.path((middle - half).coerceAtLeast(0f), (middle + half).coerceAtMost(end)), ink.bus, token.alpha.value, width)
+        }
+    }
+    val radius = RailRadius.toPx()
+    for (i in kinds.indices) {
+        val at = laid.at(i.toFloat())
+        if (at.y < -60 || at.y > size.height + 60) continue
+        drawPath(stopShape(kinds[i], at, radius), ink.line)
+        drawPath(stopShape(kinds[i], at, radius - 2.dp.toPx()), if (i == chosen) ink.text else ink.node)
+        val number = numbers[i]
+        scale(0.9f, at) {
+            drawText(number, if (i == chosen) ink.node else ink.text, at - Offset(number.size.width / 2f, number.size.height / 2f))
+        }
+    }
+    for (token in tokens.all) {
+        val at = laid.at((token.at.value + token.tail.value) / 2)
+        if (at.y < -60 || at.y > size.height + 60) continue
+        drawCircle(ink.node, 12.5.dp.toPx(), at, token.alpha.value)
+        drawCircle(ink.bus, 11.dp.toPx(), at, token.alpha.value)
+        val side = 16.dp.toPx()
+        translate(at.x - side / 2, at.y - side / 2) {
+            with(vehicle) { draw(Size(side, side), token.alpha.value, ColorFilter.tint(ink.onBus)) }
         }
     }
 }
@@ -428,11 +589,11 @@ fun stopShape(kind: StopMarkerKind, centre: Offset, radius: Float) = Path().appl
 }
 
 private fun DrawScope.names(laid: Laid, words: List<Pair<StopWord, TextLayoutResult>>, alpha: Float, ink: RouteInk, style: MapStyle) {
-    val away = laid.mapRadius(this) * 1.2f + 5.dp.toPx()
+    val away = laid.mapRadius * 1.2f + 5.dp.toPx()
     val edge = 8.dp.toPx()
     val taken = ArrayList<Rect>()
     for ((word, text) in words) {
-        val at = laid.at(word.index.toFloat())
+        val at = laid.stop(word.index)
         if (at.x < 0 || at.y < 0 || at.x > size.width || at.y > size.height) continue
         val corner = Offset(
             (at.x - text.size.width / 2f).coerceIn(edge, maxOf(edge, size.width - edge - text.size.width)),
@@ -444,26 +605,5 @@ private fun DrawScope.names(laid: Laid, words: List<Pair<StopWord, TextLayoutRes
         drawText(text, Color(style.land), corner, alpha, drawStyle = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
         // Said outright, or the outline above is kept for this one too.
         drawText(text, ink.text, corner, alpha, drawStyle = Fill)
-    }
-}
-
-/** What is left in the list once its line is on the map: the stops' numbers on a thread. */
-@Composable
-fun Modifier.thread(index: Int, count: Int, here: Boolean, mapped: () -> Float): Modifier {
-    val measurer = rememberTextMeasurer(cacheSize = 1)
-    val style = typography.bodySmall.copy(fontSize = 11.sp / LocalDensity.current.fontScale, fontWeight = FontWeight.Bold)
-    val number = remember(index, style) { measurer.measure("${index + 1}", style) }
-    val (line, ink) = colorScheme.outlineVariant to colorScheme.onSurfaceVariant
-    val (full, paper) = colorScheme.onSurface to colorScheme.background
-    return drawBehind {
-        val alpha = ramp(0.55f, 1f, mapped())
-        if (alpha == 0f) return@drawBehind
-        val at = Offset(RailCentreX.toPx(), NodeCentreY.toPx())
-        val radius = 11.dp.toPx()
-        val width = 1.5.dp.toPx()
-        if (index > 0) drawLine(line, Offset(at.x, 0f), at - Offset(0f, radius), width, alpha = alpha)
-        if (index < count - 1) drawLine(line, at + Offset(0f, radius), Offset(at.x, size.height), width, alpha = alpha)
-        if (here) drawCircle(full, radius, at, alpha) else drawCircle(line, radius, at, alpha, Stroke(width))
-        drawText(number, if (here) paper else ink, at - Offset(number.size.width / 2f, number.size.height / 2f), alpha)
     }
 }

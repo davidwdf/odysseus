@@ -41,4 +41,15 @@ class RouteShapeTest {
         )
         shape.legs.forEach { assertEquals(shape.legs[0].length, it.length, it.length * 0.01) }
     }
+
+    @Test
+    fun `a stop is on the left of the road, each way along it`() {
+        val road = listOf(PathPoint(114.10, 22.30), PathPoint(114.12, 22.30), PathPoint(114.10, 22.30))
+        val kerbs = routeShape(
+            listOf(LatLng(22.30, 114.10), LatLng(22.3001, 114.11), LatLng(22.30, 114.12), LatLng(22.2999, 114.11), LatLng(22.30, 114.10)),
+            road,
+        ).kerbs
+        // Up the screen is less than 0: going east the kerb is to the north, and coming back to the south.
+        assertEquals(listOf(-1f, -1f, -1f, 1f, 1f), kerbs.map { it.y })
+    }
 }

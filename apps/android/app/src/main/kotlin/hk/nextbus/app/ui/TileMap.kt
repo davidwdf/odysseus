@@ -260,7 +260,7 @@ private fun MapCamera.reading(): Reading? {
     return Reading(step, (x * span / (size.width / 3)).roundToInt(), (y * span / (size.height / 3)).roundToInt(), size)
 }
 
-/** Hong Kong, in the app's colours, with [over] drawn on it. */
+/** Hong Kong, in the app's colours. */
 @Composable
 fun TileMap(
     camera: MapCamera,
@@ -268,7 +268,6 @@ fun TileMap(
     onTap: (Offset) -> Unit,
     /** Nothing of it can be seen, so nothing is drawn. */
     hidden: () -> Boolean = { false },
-    over: DrawScope.() -> Unit = {},
 ) {
     val tiles = LocalTiles.current
     val locale = appLocale()
@@ -317,7 +316,6 @@ fun TileMap(
                         brush.draw(canvas.nativeCanvas, word, at.x, at.y)
                     }
                 }
-                over()
             },
     )
 }

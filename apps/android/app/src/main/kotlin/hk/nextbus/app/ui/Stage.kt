@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,9 +38,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -112,7 +115,7 @@ fun Backdrop(stage: MapStage, rider: Flow<Fix>) {
         Modifier.fillMaxSize().semantics { contentDescription = label },
         onTap = { stage.onTap?.invoke(it) },
         hidden = { stage.covered() },
-    ) { stage.fix?.let { rider(stage.camera, it, locationMark(HeadingSources(stage.compassDeg, it.courseDeg))) } }
+    )
 }
 
 /**
@@ -148,10 +151,20 @@ fun AimMap(key: Any?, covered: () -> Boolean = { false }, onTap: (Offset) -> Uni
     }
 }
 
-/** What the map says about itself, and the way back to the rider. Over the sheet's edge. */
+/**
+ * The rider, over whatever else is on the map, and at the sheet's edge the way back to them and what the map
+ * says about itself.
+ */
 @Composable
 fun BoxScope.MapFoot(sheet: SheetState, above: () -> Float) {
     val stage = LocalStage.current
+    Spacer(
+        Modifier.fillMaxSize().drawBehind {
+            val fix = stage.fix
+            if (fix == null || sheet.opened == 0f) return@drawBehind
+            clipRect(bottom = sheet.y) { rider(stage.camera, fix, locationMark(HeadingSources(stage.compassDeg, fix.courseDeg))) }
+        },
+    )
     val scope = rememberCoroutineScope()
     OverSheet(sheet) {
         Column(Modifier.padding(end = 12.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.End) {

@@ -24,10 +24,12 @@ import type {
   EtaReport,
   I18nText,
   Locale,
+  OperatorId,
   ResolvedClientPolicy,
   RouteDetail as RouteDetailPayload,
 } from '../src/types'
 import { at, specCases } from './corpus'
+import { SERVICE_LABELS } from './service-labels'
 
 // One `describe` per `@spec` group in ../spec/route-detail.spec.json. JSON `null` becomes the
 // language's absent value at the boundary (see test/corpus.ts) — here that is an absent `?stop=`
@@ -113,6 +115,7 @@ describe('route-detail#routeDetailView', () => {
   const LABELS = {
     stopCount: (n: number) => `${n} stops`,
     holiday: 'hol',
+    via: (place: string) => `via ${place}`,
     circularVia: (place: string) => `Circular via ${place}`,
     busApproaching: (stop: string) => `Bus approaching ${stop}`,
     busAtStop: (stop: string) => `Bus at ${stop}`,
@@ -300,10 +303,10 @@ describe('route-detail#routeDetailView', () => {
         v.facts.some((f) => f.note !== undefined),
       ),
       'a fare span': views.some((v) =>
-        v.facts.some((f) => f.key === 'fare' && f.value.includes('→')),
+        v.facts.some((f) => f.key === 'fare' && f.value.includes('–')),
       ),
       'a single fare': views.some((v) =>
-        v.facts.some((f) => f.key === 'fare' && !f.value.includes('→')),
+        v.facts.some((f) => f.key === 'fare' && !f.value.includes('–')),
       ),
       'no facts strip at all': views.some((v) => v.facts.length === 0),
       'a stop-count pill': views.some((v) => v.facts.some((f) => f.key === 'stops')),
@@ -343,12 +346,13 @@ describe('route-detail#stopFares', () => {
   interface FareArgs {
     fare?: string | null
     routeNo?: string
+    operator?: OperatorId
   }
   type Fares = ReturnType<typeof stopFares>
 
   for (const c of specCases<FareArgs, Fares>(corpus, 'stopFares')) {
     it(c.name, () => {
-      expect(stopFares(c.args.fare, c.args.routeNo)).toEqual(c.expect ?? undefined)
+      expect(stopFares(c.args.fare, c.args)).toEqual(c.expect ?? undefined)
     })
   }
 
@@ -358,12 +362,12 @@ describe('route-detail#stopFares', () => {
     // than the adult one is not a rounding artefact, it is the rule inverted. It shipped once, as $2.0
     // against a $0 interchange leg.
     for (const c of specCases<FareArgs, Fares>(corpus, 'stopFares')) {
-      const out = stopFares(c.args.fare, c.args.routeNo)
+      const out = stopFares(c.args.fare, c.args)
       if (!out) continue
       const adult = Number(out.adult.replace('$', ''))
       if (!Number.isFinite(adult)) continue
-      for (const figure of out.concessions) {
-        expect(Number(figure.fare.replace('~$', ''))).toBeLessThanOrEqual(adult)
+      for (const figure of out.concessions.filter((f) => f.rule !== 'notCovered')) {
+        expect(Number(figure.fare.replace(/^~?\$/, ''))).toBeLessThanOrEqual(adult)
       }
     }
   })
@@ -483,16 +487,11 @@ describe('route-detail#routeFactSheet', () => {
   // any of the eight decisions it makes — where a fare stage starts, which concessions are explained, how an
   // unnamed day mask is named, which whole-route figures are estimates — is a corpus diff.
   const LABELS = {
-    stopCount: (n: number) => `${n} stops`,
-    dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    day: (kind: string) =>
-      ({
-        weekday: 'Mon – Fri',
-        saturday: 'Saturday',
-        sunday: 'Sunday & holidays',
-        daily: 'Every day',
-        other: 'Selected days',
-      })[kind] ?? kind,
+    stopSpan: (from: number, to: number) =>
+      from === to ? `Stop ${from}` : `Stops ${from} – ${to}`,
+    service: SERVICE_LABELS,
+    daily: 'Daily',
+    otherDays: 'Other days',
   }
 
   interface Args {
@@ -501,6 +500,8 @@ describe('route-detail#routeFactSheet', () => {
     locale: Locale
     /** The rider's clock. `null` in a case is a caller that has none — see the sheet's `now` option. */
     now: string | null
+    /** The pole the rider boards at, in the case that marks its price. */
+    arrivedFromStop?: string
   }
 
   const rows = () => specCases<Args, RouteFactSheetView>(corpus, 'routeFactSheet')
@@ -515,11 +516,17 @@ describe('route-detail#routeFactSheet', () => {
         // arrival times, and a case about an unmarked table is not a case about an empty schematic.
         now: at(a.now ?? FALLBACK_NOW),
         labels: VIEW_LABELS,
+        ...(a.arrivedFromStop === undefined ? {} : { arrivedFromStop: a.arrivedFromStop }),
       }),
       a.detail.route.service,
       // **The same instant the view was built at.** A sheet marked "now" against a different clock from the
       // screen behind it would be the drift this repo keeps closing, one function apart.
-      { locale: a.locale, labels: LABELS, ...(a.now === null ? {} : { now: at(a.now) }) },
+      {
+        locale: a.locale,
+        labels: LABELS,
+        holidays: a.detail.holidays,
+        ...(a.now === null ? {} : { now: at(a.now) }),
+      },
     )
 
   /** Only for the view, in the one case that withholds the clock from the sheet. */
@@ -529,6 +536,7 @@ describe('route-detail#routeFactSheet', () => {
   const VIEW_LABELS = {
     stopCount: (n: number) => `${n} stops`,
     holiday: 'hol',
+    via: (place: string) => `via ${place}`,
     circularVia: (place: string) => `Circular via ${place}`,
     busApproaching: (stop: string) => `Bus approaching ${stop}`,
     busAtStop: (stop: string) => `Bus at ${stop}`,
@@ -570,7 +578,7 @@ describe('route-detail#routeFactSheet', () => {
     // contradicting itself one tap later — and the two answers came from two functions with the same guard
     // (`fareRange` and `fareStages` reject an identical set), which is the shape a value-only corpus row
     // cannot police. Stated as *the sheet opens with the figure the pill leads with*: a sectional pill reads
-    // "$24.2 → $2.3" and its dearest stage is $24.2; a fallback pill reads "$13.4" and its single
+    // "$2.3 – $24.2" and its dearest stage is $24.2; a fallback pill reads "$13.4" and its single
     // whole-route stage is $13.4. A port that fell back to some other figure keeps both sides non-empty and
     // still fails here.
     for (const c of rows()) {
@@ -592,7 +600,7 @@ describe('route-detail#routeFactSheet', () => {
         `${c.name}: a fare pill reading "${pill.value}" over an empty sheet`,
       ).toBeDefined()
       expect(
-        pill.value.startsWith(first?.fare ?? ''),
+        pill.value.split(' – ').includes(first?.fare ?? ''),
         `${c.name}: the pill reads "${pill.value}" and the sheet opens with "${first?.fare}"`,
       ).toBe(true)
     }
@@ -621,8 +629,8 @@ describe('route-detail#routeFactSheet', () => {
     if (sheet.kind !== 'fare') throw new Error('unreachable: a fare sheet was asked for')
     expect(sheet.stages.map((stage) => stage.concessions)).toEqual([
       [
-        { class: 'child', fare: '~$0.8' },
-        { class: 'elderly', fare: '~$1.5' },
+        { class: 'child', fare: '$0.8', rule: 'half' },
+        { class: 'elderly', fare: '$1.5', rule: 'atMostTwo' },
       ],
     ])
   })
@@ -635,6 +643,7 @@ describe('route-detail#routeFactSheet', () => {
     const found = rows().find(
       (c) =>
         c.args.kind === 'fare' &&
+        c.args.detail.route.operator !== 'GMB' &&
         c.args.detail.stops.length > 0 &&
         c.args.detail.route.service?.fareFull !== undefined &&
         c.args.detail.stops.every((s) => s.fare === undefined || Number.isNaN(Number(s.fare))),
@@ -654,8 +663,6 @@ describe('route-detail#routeFactSheet', () => {
         sheet.stages.flatMap((stage) => stage.concessions.map((figure) => figure.class)),
       )
       expect([...sheet.concessions].sort(), c.name).toEqual([...shown].sort())
-      // Both or neither, per stage — the two come from one parse, so a stage with exactly one is impossible.
-      for (const stage of sheet.stages) expect([0, 2], c.name).toContain(stage.concessions.length)
     }
   })
 
@@ -719,12 +726,9 @@ describe('route-detail#routeFactSheet', () => {
     // block, so a port that wired one fallback and forgot the other looks right on every route with patterns.
     for (const c of rows()) {
       const sheet = sheetFor(c.args)
-      if (sheet.kind === 'freq') {
-        expect(sheet.days.length > 0 && sheet.headway !== undefined, c.name).toBe(false)
-      }
-      if (sheet.kind === 'hours') {
-        expect(sheet.days.length > 0 && sheet.span !== undefined, c.name).toBe(false)
-      }
+      if (sheet.kind !== 'times') continue
+      expect(sheet.days.length > 0 && sheet.headway !== undefined, c.name).toBe(false)
+      expect(sheet.now !== undefined && sheet.span !== undefined, c.name).toBe(false)
     }
   })
 
@@ -746,24 +750,43 @@ describe('route-detail#routeFactSheet', () => {
       ),
       'a concession legend': sheets.some((s) => s.kind === 'fare' && s.concessions.length > 0),
       'no concession legend': sheets.some((s) => s.kind === 'fare' && s.concessions.length === 0),
-      'a frequency table': sheets.some((s) => s.kind === 'freq' && s.days.length > 0),
-      'a frequency fallback': sheets.some((s) => s.kind === 'freq' && s.headway !== undefined),
-      'a frequency sheet with neither': sheets.some(
-        (s) => s.kind === 'freq' && s.days.length === 0 && s.headway === undefined,
+      'a stop priced for the rider partway along a stage': sheets.some(
+        (s) =>
+          s.kind === 'fare' &&
+          s.rider !== undefined &&
+          s.stages[s.rider.stage]?.fromSeq !== s.rider.seq,
       ),
-      'an hours table': sheets.some((s) => s.kind === 'hours' && s.days.length > 0),
-      'an hours fallback': sheets.some((s) => s.kind === 'hours' && s.span !== undefined),
-      'a multi-band day': sheets.some(
-        (s) => s.kind === 'freq' && s.days.some((day) => day.bands.length > 1),
+      'a stage at no charge': sheets.some((s) => s.kind === 'fare' && s.free === true),
+      'an estimated figure': sheets.some((s) => s.kind === 'fare' && s.estimates === true),
+      'a timetable': sheets.some((s) => s.kind === 'times' && s.days.length > 0),
+      'a timetable with a bus running now': sheets.some(
+        (s) => s.kind === 'times' && s.now !== undefined,
+      ),
+      'a timetable that starts later': sheets.some(
+        (s) => s.kind === 'times' && s.next !== undefined,
+      ),
+      'a route the $2 Scheme leaves out': sheets.some(
+        (s) => s.kind === 'fare' && s.notCovered === true,
+      ),
+      'a timetable with none running': sheets.some(
+        (s) => s.kind === 'times' && s.days.length > 0 && s.span !== undefined,
+      ),
+      'a coarse range': sheets.some((s) => s.kind === 'times' && s.headway !== undefined),
+      'a timetable with nothing to say': sheets.some(
+        (s) =>
+          s.kind === 'times' &&
+          s.days.length === 0 &&
+          s.headway === undefined &&
+          s.span === undefined,
+      ),
+      'a day with one bus': sheets.some(
+        (s) => s.kind === 'times' && s.days.some((d) => d.last === undefined),
       ),
       'a day named from its mask': sheets.some(
-        (s) =>
-          (s.kind === 'freq' || s.kind === 'hours') && s.days.some((d) => d.day.includes(' · ')),
+        (s) => s.kind === 'times' && s.days.some((d) => d.day.includes(' · ')),
       ),
       'a mask that names nothing': sheets.some(
-        (s) =>
-          (s.kind === 'freq' || s.kind === 'hours') &&
-          s.days.some((d) => d.day === 'Selected days'),
+        (s) => s.kind === 'times' && s.days.some((d) => d.day === 'Other days'),
       ),
       'an overview with a journey time': sheets.some(
         (s) => s.kind === 'stops' && s.stats.some((r) => r.stat === 'journey'),

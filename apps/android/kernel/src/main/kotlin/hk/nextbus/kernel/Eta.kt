@@ -277,7 +277,9 @@ fun formatFare(fare: String): String = "$$fare"
 data class FareRange(val min: String, val max: String)
 
 fun fareRange(fares: List<String?>): FareRange? {
-    val priced = fares.filterNotNull().filter { isFare(it) }
+    val usable = fares.filterNotNull().filter { isFare(it) }
+    // A $0 is what KMB lists where riders change buses.
+    val priced = usable.filter { jsNumber(it) != 0.0 }.ifEmpty { usable }
     if (priced.isEmpty()) return null
     return FareRange(min = priced.minBy { jsNumber(it)!! }, max = priced.maxBy { jsNumber(it)!! })
 }
@@ -286,7 +288,7 @@ private fun isFare(fare: String): Boolean = fare.isNotEmpty() && jsNumber(fare) 
 
 fun formatFareRange(range: FareRange): String =
     if (range.min == range.max) formatFare(range.max)
-    else "${formatFare(range.max)} → ${formatFare(range.min)}"
+    else "${formatFare(range.min)} – ${formatFare(range.max)}"
 
 @Serializable
 data class FareStage(val fare: String, val fromSeq: Int, val toSeq: Int)
@@ -329,10 +331,13 @@ fun formatJourney(min: Double, locale: Locale): String {
     return if (locale == Locale.EN) "~$minutes" else "${ABOUT_LABEL[locale]} $minutes"
 }
 
-fun formatHeadway(headway: HeadwayRange, locale: Locale): String {
-    val span =
-        if (headway.min == headway.max) "${headway.min}" else "${headway.min} – ${headway.max}"
-    return "${EVERY_LABEL[locale]} $span ${MIN_LABEL[locale]}"
+fun formatHeadway(headway: HeadwayRange, locale: Locale): String =
+    "${EVERY_LABEL[locale]} ${formatInterval(headway, locale)}"
+
+/** The headway without its "every", for where there is only room for the figure. */
+fun formatInterval(headway: HeadwayRange, locale: Locale): String {
+    val span = if (headway.min == headway.max) "${headway.min}" else "${headway.min} – ${headway.max}"
+    return "$span ${MIN_LABEL[locale]}"
 }
 
 private val FIXED_TIMES_LABEL = I18nText("Fixed times", "定時班次", "定时班次")

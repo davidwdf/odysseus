@@ -78,10 +78,7 @@ export function PlaceRow({
           ) : null}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-body text-text">
-            <span className="text-subtle">→ </span>
-            {row.destination}
-          </span>
+          <span className="block truncate text-body text-text">{row.destination}</span>
           {row.remark ? <RemarkTag remark={row.remark} /> : null}
           {row.service ? (
             <span className="mt-0.5 flex items-center gap-1 text-caption text-subtle">

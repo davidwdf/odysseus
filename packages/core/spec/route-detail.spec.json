@@ -398,8 +398,8 @@
           }
         },
         {
-          "name": "the-loop-marker-is-read-in-english-and-stripped-in-the-display-locale",
-          "why": "Two different fields in one rule: the '(CIRCULAR)' flag is looked for in `en` because that is the field the three feeds spell consistently, while the place shown to the rider comes from the display locale and loses its own '(循環線)' suffix. A port that detected and stripped in the same locale would either miss the loop on a Chinese UI or leave the marker in the rendered name.",
+          "name": "a-loop-is-named-in-the-display-locale",
+          "why": "The place shown comes from the display locale and loses its own \"(循環線)\".",
           "args": {
             "stopNames": [
               {
@@ -436,9 +436,9 @@
           }
         },
         {
-          "name": "a-blank-english-destination-hides-the-loop",
+          "name": "a-blank-english-destination-does-not-hide-the-loop",
           "knownDefect": true,
-          "why": "WRONG, and recorded so all three platforms are wrong in the same way. Upstream really ships GMB circulars with a blank `en` while the Chinese reads '大角咀(循環線)' — the same blank the search corpus pins. The marker is looked for in `en`, so the loop goes undetected and the header names the far end with its marker still on it, reading '福全街 -> 大角咀(循環線)'. Fixing it means detecting the marker in whichever name is present rather than in `en` alone, at which point `expect` becomes an origin of '福全街' and a destination of { kind: circular, via: '大角咀' }. Left as-is here because the fix belongs with the stop-name rules, not with the header.",
+          "why": "The operators do not agree on which language carries the marker, so any of them will do.",
           "args": {
             "stopNames": [
               {
@@ -469,8 +469,8 @@
           "expect": {
             "origin": "福全街",
             "destination": {
-              "kind": "terminus",
-              "name": "大角咀(循環線)"
+              "kind": "circular",
+              "via": "大角咀"
             }
           }
         },
@@ -778,23 +778,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -1089,23 +1085,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -1372,8 +1364,7 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "reverseId": "KMB:264X:inbound:1",
               "originSeq": 1,
               "destinationSeq": 5
@@ -1381,15 +1372,12 @@
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -1652,23 +1640,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -1948,23 +1932,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -2247,23 +2227,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -2570,23 +2546,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -2709,7 +2681,7 @@
         },
         {
           "name": "a-circular-route-heads-its-own-loop-line-and-offers-no-toggle",
-          "why": "A loop ends where it began, so \"A → A\" tells a rider nothing and an arrow pointing at the loop line reads as travelling *to* the loop. Both header labels collapse to the one sentence, `circular` is set, and there is no `reverseId` — three facts a renderer previously derived separately in `RouteHeader`, where a `circular ?` branch was written twice.",
+          "why": "A loop ends where it began, so \"A → A\" tells a rider nothing and a dash to the loop line reads as travelling *to* the loop. The header's label collapses to the one sentence, `circular` is set, and there is no `reverseId` — three facts a renderer previously derived separately in `RouteHeader`, where a `circular ?` branch was written twice.",
           "args": {
             "detail": {
               "route": {
@@ -2848,10 +2820,9 @@
               "operator": "GMB",
               "routeNo": "78",
               "origin": "Tin Shui Wai",
-              "destination": "Circular via Tin Shui Wai",
+              "destination": "via Tin Shui Wai",
               "circular": true,
               "label": "Circular via Tin Shui Wai",
-              "collapsedLabel": "Circular via Tin Shui Wai",
               "originSeq": 1,
               "destinationSeq": 4
             },
@@ -2861,12 +2832,9 @@
                 "value": "$5.8"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -3082,10 +3050,9 @@
               "operator": "GMB",
               "routeNo": "78",
               "origin": "Tin Shui Wai",
-              "destination": "Circular via Ravana Garden",
+              "destination": "via Ravana Garden",
               "circular": true,
               "label": "Circular via Ravana Garden",
-              "collapsedLabel": "Circular via Ravana Garden",
               "originSeq": 1,
               "viaSeq": 3
             },
@@ -3095,12 +3062,9 @@
                 "value": "$5.8"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -3315,10 +3279,9 @@
               "operator": "GMB",
               "routeNo": "78",
               "origin": "Tin Shui Wai",
-              "destination": "Circular via ",
+              "destination": "via ",
               "circular": true,
               "label": "Circular via ",
-              "collapsedLabel": "Circular via ",
               "originSeq": 1,
               "destinationSeq": 4
             },
@@ -3328,12 +3291,9 @@
                 "value": "$5.8"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -3584,8 +3544,7 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "reverseId": "KMB:264X:inbound:1",
               "originSeq": 1,
               "destinationSeq": 5
@@ -3593,15 +3552,12 @@
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -3855,23 +3811,19 @@
               "origin": "天水圍",
               "destination": "中環",
               "circular": false,
-              "label": "天水圍 → 中環",
-              "collapsedLabel": "→ 中環",
+              "label": "天水圍 – 中環",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "每 10 – 25 分鐘"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 分鐘 · 05:30 – 00:15",
+                "spoken": "每 10 – 25 分鐘 · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -4002,8 +3954,7 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai – Central"
             },
             "facts": [
               {
@@ -4011,12 +3962,9 @@
                 "value": "$13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               }
             ],
             "stops": [],
@@ -4030,7 +3978,7 @@
         },
         {
           "name": "the-fare-pill-falls-back-from-a-sectional-span-to-the-origin-fare",
-          "why": "HK fares are sectional and the span is framed dearest → cheapest, because boarding later costs less. A route whose stops carry no per-stop fares still has one number worth printing (`service.fareFull`), and that fallback lived in `RouteMeta.tsx` where a second renderer would have had to find it. Both halves are in the corpus: this row has no per-stop fares, the rows above have them.",
+          "why": "HK fares are sectional and they print as a range. A route whose stops carry no per-stop fares still has one number worth printing (`service.fareFull`), and that fallback lived in `RouteMeta.tsx` where a second renderer would have had to find it. Both halves are in the corpus: this row has no per-stop fares, the rows above have them.",
           "args": {
             "detail": {
               "route": {
@@ -4190,8 +4138,7 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
@@ -4201,12 +4148,9 @@
                 "value": "$13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -4449,8 +4393,7 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
@@ -4461,12 +4404,9 @@
                 "note": "$15.6 hol"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -4696,8 +4636,7 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
@@ -4954,23 +4893,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -5274,23 +5209,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -5612,23 +5543,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -5904,23 +5831,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -6188,8 +6111,7 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
@@ -6439,23 +6361,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai → Causeway Bay",
-              "collapsedLabel": "→ Causeway Bay",
+              "label": "Tin Shui Wai – Causeway Bay",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -6710,23 +6628,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central",
+              "label": "Tin Shui Wai – Central",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -7034,23 +6948,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai → Causeway Bay",
-              "collapsedLabel": "→ Causeway Bay",
+              "label": "Tin Shui Wai – Causeway Bay",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -7409,23 +7319,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai → Causeway Bay",
-              "collapsedLabel": "→ Causeway Bay",
+              "label": "Tin Shui Wai – Causeway Bay",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -7774,23 +7680,19 @@
               "origin": "Tin Shui Wai",
               "destination": "Causeway Bay",
               "circular": false,
-              "label": "Tin Shui Wai → Causeway Bay",
-              "collapsedLabel": "→ Causeway Bay",
+              "label": "Tin Shui Wai – Causeway Bay",
               "originSeq": 1,
               "destinationSeq": 5
             },
             "facts": [
               {
                 "key": "fare",
-                "value": "$13.4 → $6.9"
+                "value": "$6.9 – $13.4"
               },
               {
-                "key": "freq",
-                "value": "every 10 – 25 min"
-              },
-              {
-                "key": "hours",
-                "value": "05:30 – 00:15"
+                "key": "times",
+                "value": "10 – 25 min · 05:30 – 00:15",
+                "spoken": "every 10 – 25 min · 05:30 – 00:15"
               },
               {
                 "key": "stops",
@@ -7919,8 +7821,7 @@
               "origin": "Tin Shui Wai",
               "destination": "Central",
               "circular": false,
-              "label": "Tin Shui Wai → Central",
-              "collapsedLabel": "→ Central"
+              "label": "Tin Shui Wai – Central"
             },
             "facts": [
               {
@@ -7928,12 +7829,8 @@
                 "value": "$11.7"
               },
               {
-                "key": "freq",
-                "value": "Fixed times"
-              },
-              {
-                "key": "hours",
-                "value": "20:00"
+                "key": "times",
+                "value": "Fixed times · 20:00"
               }
             ],
             "stops": [],
@@ -7948,7 +7845,7 @@
       ]
     },
     "routeFactSheet": {
-      "doc": "One of the four fact sheets a static pill opens (ADR-044), derived once: the sectional-fare timeline with its concession estimates, the per-day-type frequency bands, the first/last hours, and the whole-route overview. Eight decisions that lived in `apps/mobile/components/RouteFactSheets.tsx` (WP6-6c) — which is why that file was the one surface `check-no-derivation` still did not police. `labels` is a fixture supplied by each platform’s suite; what these rows pin is the COMPOSITION, chiefly the `~` that marks an estimate and the ` · ` that joins an unnamed day mask. `view` is `routeDetailView`’s output for the same payload, so a timeline cannot name a stop differently from the schematic above it. A **ninth** decision joined them afterwards and had lived nowhere: what the fare timeline opens with when the per-stop fares are unreadable, which was nothing at all under a pill showing a fare. It now falls back to the whole-route fare that pill is printing — one stage, the origin as its boarding stop, and silence about sections the data cannot describe.",
+      "doc": "What a fact pill opens: the fares by section, the timetable, or the whole-route overview. `labels` is a fixture from each platform’s suite. `view` is `routeDetailView`’s output for the same payload, so the sheet cannot name a stop differently from the list.",
       "cases": [
         {
           "name": "the-fare-timeline-steps-down-and-names-where-you-board-for-each-price",
@@ -8118,15 +8015,17 @@
                 "toSeq": 2,
                 "fare": "$13.4",
                 "boardingStop": "Tin Shui Wai Station",
-                "covers": "2 stops",
+                "span": "Stops 1 – 2",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$6.7"
+                    "fare": "$6.7",
+                    "rule": "half"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$2.7"
+                    "fare": "$2.7",
+                    "rule": "fifth"
                   }
                 ]
               },
@@ -8135,15 +8034,17 @@
                 "toSeq": 3,
                 "fare": "$11.2",
                 "boardingStop": "Kingswood Richly Plaza",
-                "covers": "1 stops",
+                "span": "Stop 3",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$5.6"
+                    "fare": "$5.6",
+                    "rule": "half"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$2.2"
+                    "fare": "$2.2",
+                    "rule": "fifth"
                   }
                 ]
               },
@@ -8152,31 +8053,682 @@
                 "toSeq": 4,
                 "fare": "$6.9",
                 "boardingStop": "Tsuen Wan Station",
-                "covers": "1 stops",
+                "span": "Stop 4",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$3.5"
+                    "fare": "$3.5",
+                    "rule": "half"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$2.0"
+                    "fare": "$2",
+                    "rule": "atMostTwo"
                   }
                 ]
               }
             ],
-            "concessions": ["child", "elderly"]
+            "concessions": ["child", "elderly"],
+            "rider": {
+              "seq": 1,
+              "stop": "Tin Shui Wai Station",
+              "stage": 0
+            },
+            "last": {
+              "seq": 5,
+              "stop": "Central"
+            }
           }
         },
         {
-          "name": "every-fare-stage-carries-both-concession-estimates-or-neither",
-          "why": "Both or neither, because both come from the same parse. Two independent optionals would let a renderer draw a child figure beside a missing elderly one, which reads as \"no elderly concession on this route\" rather than \"we could not work it out\". Each figure carries its own `~`: these are policy-derived estimates, not route data, and ADR-008 forbids presenting an estimate as a reading — so the mark that says so is composed here where one renderer cannot drop it.",
+          "name": "the-price-from-the-riders-own-stop-is-marked",
+          "why": "One price on the sheet is the one this rider pays. It is the stage their stop is in, not the stage that starts there.",
           "args": {
             "kind": "fare",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
                 "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  }
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T14:00:00+08:00",
+            "arrivedFromStop": "KMB:18492910339E23AA"
+          },
+          "expect": {
+            "kind": "fare",
+            "stages": [
+              {
+                "fromSeq": 1,
+                "toSeq": 2,
+                "fare": "$13.4",
+                "boardingStop": "Tin Shui Wai Station",
+                "span": "Stops 1 – 2",
+                "concessions": [
+                  {
+                    "class": "child",
+                    "fare": "$6.7",
+                    "rule": "half"
+                  },
+                  {
+                    "class": "elderly",
+                    "fare": "$2.7",
+                    "rule": "fifth"
+                  }
+                ],
+                "here": true
+              },
+              {
+                "fromSeq": 3,
+                "toSeq": 3,
+                "fare": "$11.2",
+                "boardingStop": "Kingswood Richly Plaza",
+                "span": "Stop 3",
+                "concessions": [
+                  {
+                    "class": "child",
+                    "fare": "$5.6",
+                    "rule": "half"
+                  },
+                  {
+                    "class": "elderly",
+                    "fare": "$2.2",
+                    "rule": "fifth"
+                  }
+                ]
+              },
+              {
+                "fromSeq": 4,
+                "toSeq": 4,
+                "fare": "$6.9",
+                "boardingStop": "Tsuen Wan Station",
+                "span": "Stop 4",
+                "concessions": [
+                  {
+                    "class": "child",
+                    "fare": "$3.5",
+                    "rule": "half"
+                  },
+                  {
+                    "class": "elderly",
+                    "fare": "$2",
+                    "rule": "atMostTwo"
+                  }
+                ]
+              }
+            ],
+            "concessions": ["child", "elderly"],
+            "rider": {
+              "seq": 2,
+              "stop": "Tin Shui Wai Park",
+              "stage": 0
+            },
+            "last": {
+              "seq": 5,
+              "stop": "Central"
+            }
+          }
+        },
+        {
+          "name": "a-minibus-has-no-child-fare-to-show",
+          "why": "Each minibus route sets its own child fare, from full fare to about 70 per cent of it, and no feed carries them. The $2 Scheme covers every route.",
+          "args": {
+            "kind": "fare",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "GMB",
+                "routeNo": "65A",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "7.3",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  }
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T14:00:00+08:00"
+          },
+          "expect": {
+            "kind": "fare",
+            "stages": [
+              {
+                "fromSeq": 1,
+                "toSeq": 5,
+                "fare": "$7.3",
+                "boardingStop": "Tin Shui Wai Station",
+                "span": "Stops 1 – 5",
+                "concessions": [
+                  {
+                    "class": "elderly",
+                    "fare": "$2",
+                    "rule": "atMostTwo"
+                  }
+                ]
+              }
+            ],
+            "concessions": ["elderly"],
+            "rider": {
+              "seq": 1,
+              "stop": "Tin Shui Wai Station",
+              "stage": 0
+            }
+          }
+        },
+        {
+          "name": "a-section-at-no-charge-has-no-concessions-and-says-so",
+          "why": "KMB lists $0 at the Shing Mun Tunnels interchange, for riders changing buses. Nobody pays less than nothing, so the stage has no figures, and the sheet is told to explain it.",
+          "args": {
+            "kind": "fare",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  }
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "0"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T14:00:00+08:00"
+          },
+          "expect": {
+            "kind": "fare",
+            "stages": [
+              {
+                "fromSeq": 1,
+                "toSeq": 2,
+                "fare": "$13.4",
+                "boardingStop": "Tin Shui Wai Station",
+                "span": "Stops 1 – 2",
+                "concessions": [
+                  {
+                    "class": "child",
+                    "fare": "$6.7",
+                    "rule": "half"
+                  },
+                  {
+                    "class": "elderly",
+                    "fare": "$2.7",
+                    "rule": "fifth"
+                  }
+                ]
+              },
+              {
+                "fromSeq": 3,
+                "toSeq": 3,
+                "fare": "$0",
+                "boardingStop": "Kingswood Richly Plaza",
+                "span": "Stop 3",
+                "concessions": []
+              },
+              {
+                "fromSeq": 4,
+                "toSeq": 4,
+                "fare": "$6.9",
+                "boardingStop": "Tsuen Wan Station",
+                "span": "Stop 4",
+                "concessions": [
+                  {
+                    "class": "child",
+                    "fare": "$3.5",
+                    "rule": "half"
+                  },
+                  {
+                    "class": "elderly",
+                    "fare": "$2",
+                    "rule": "atMostTwo"
+                  }
+                ]
+              }
+            ],
+            "concessions": ["child", "elderly"],
+            "rider": {
+              "seq": 1,
+              "stop": "Tin Shui Wai Station",
+              "stage": 0
+            },
+            "last": {
+              "seq": 5,
+              "stop": "Central"
+            },
+            "free": true
+          }
+        },
+        {
+          "name": "each-concession-says-which-rule-made-it",
+          "why": "Each figure says which rule made it, so the words beside it are about that fare: $24.2 is charged a fifth, and $9.9 no more than $2. Citybus has the `~`, since its child fare is not published to us.",
+          "args": {
+            "kind": "fare",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "CTB",
                 "routeNo": "264X",
                 "bound": "outbound",
                 "serviceType": "1",
@@ -8336,15 +8888,17 @@
                 "toSeq": 2,
                 "fare": "$24.2",
                 "boardingStop": "Tin Shui Wai Station",
-                "covers": "2 stops",
+                "span": "Stops 1 – 2",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$12.1"
+                    "fare": "~$12.1",
+                    "rule": "aboutHalf"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$4.8"
+                    "fare": "$4.8",
+                    "rule": "fifth"
                   }
                 ]
               },
@@ -8353,15 +8907,17 @@
                 "toSeq": 3,
                 "fare": "$9.9",
                 "boardingStop": "Kingswood Richly Plaza",
-                "covers": "1 stops",
+                "span": "Stop 3",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$5.0"
+                    "fare": "~$5",
+                    "rule": "aboutHalf"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$2.0"
+                    "fare": "$2",
+                    "rule": "atMostTwo"
                   }
                 ]
               },
@@ -8370,20 +8926,267 @@
                 "toSeq": 4,
                 "fare": "$2.3",
                 "boardingStop": "Tsuen Wan Station",
-                "covers": "1 stops",
+                "span": "Stop 4",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$1.2"
+                    "fare": "~$1.2",
+                    "rule": "aboutHalf"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$2.0"
+                    "fare": "$2",
+                    "rule": "atMostTwo"
                   }
                 ]
               }
             ],
-            "concessions": ["child", "elderly"]
+            "concessions": ["child", "elderly"],
+            "rider": {
+              "seq": 1,
+              "stop": "Tin Shui Wai Station",
+              "stage": 0
+            },
+            "last": {
+              "seq": 5,
+              "stop": "Central"
+            },
+            "estimates": true
+          }
+        },
+        {
+          "name": "an-airport-route-says-the-two-dollar-scheme-leaves-it-out",
+          "why": "A21. With no card at all a JoyYou holder would take the gap for a fault, and expect to pay $2.",
+          "args": {
+            "kind": "fare",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "CTB",
+                "routeNo": "A21",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  }
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "24.2"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "24.2"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "9.9"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "2.3"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T14:00:00+08:00"
+          },
+          "expect": {
+            "kind": "fare",
+            "stages": [
+              {
+                "fromSeq": 1,
+                "toSeq": 2,
+                "fare": "$24.2",
+                "boardingStop": "Tin Shui Wai Station",
+                "span": "Stops 1 – 2",
+                "concessions": [
+                  {
+                    "class": "child",
+                    "fare": "~$12.1",
+                    "rule": "aboutHalf"
+                  },
+                  {
+                    "class": "elderly",
+                    "fare": "–",
+                    "rule": "notCovered"
+                  }
+                ]
+              },
+              {
+                "fromSeq": 3,
+                "toSeq": 3,
+                "fare": "$9.9",
+                "boardingStop": "Kingswood Richly Plaza",
+                "span": "Stop 3",
+                "concessions": [
+                  {
+                    "class": "child",
+                    "fare": "~$5",
+                    "rule": "aboutHalf"
+                  },
+                  {
+                    "class": "elderly",
+                    "fare": "–",
+                    "rule": "notCovered"
+                  }
+                ]
+              },
+              {
+                "fromSeq": 4,
+                "toSeq": 4,
+                "fare": "$2.3",
+                "boardingStop": "Tsuen Wan Station",
+                "span": "Stop 4",
+                "concessions": [
+                  {
+                    "class": "child",
+                    "fare": "~$1.2",
+                    "rule": "aboutHalf"
+                  },
+                  {
+                    "class": "elderly",
+                    "fare": "–",
+                    "rule": "notCovered"
+                  }
+                ]
+              }
+            ],
+            "concessions": ["child", "elderly"],
+            "rider": {
+              "seq": 1,
+              "stop": "Tin Shui Wai Station",
+              "stage": 0
+            },
+            "last": {
+              "seq": 5,
+              "stop": "Central"
+            },
+            "estimates": true,
+            "notCovered": true
           }
         },
         {
@@ -8554,20 +9357,27 @@
                 "toSeq": 5,
                 "fare": "$13.4",
                 "boardingStop": "Tin Shui Wai Station",
-                "covers": "5 stops",
+                "span": "Stops 1 – 5",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$6.7"
+                    "fare": "$6.7",
+                    "rule": "half"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$2.7"
+                    "fare": "$2.7",
+                    "rule": "fifth"
                   }
                 ]
               }
             ],
-            "concessions": ["child", "elderly"]
+            "concessions": ["child", "elderly"],
+            "rider": {
+              "seq": 1,
+              "stop": "Tin Shui Wai Station",
+              "stage": 0
+            }
           }
         },
         {
@@ -8868,15 +9678,17 @@
                 "toSeq": 2,
                 "fare": "$13.4",
                 "boardingStop": "Tin Shui Wai Station",
-                "covers": "2 stops",
+                "span": "Stops 1 – 2",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$6.7"
+                    "fare": "$6.7",
+                    "rule": "half"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$2.7"
+                    "fare": "$2.7",
+                    "rule": "fifth"
                   }
                 ]
               },
@@ -8885,15 +9697,17 @@
                 "toSeq": 3,
                 "fare": "$11.2",
                 "boardingStop": "Kingswood Richly Plaza",
-                "covers": "1 stops",
+                "span": "Stop 3",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$5.6"
+                    "fare": "$5.6",
+                    "rule": "half"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$2.2"
+                    "fare": "$2.2",
+                    "rule": "fifth"
                   }
                 ]
               },
@@ -8902,27 +9716,38 @@
                 "toSeq": 4,
                 "fare": "$6.9",
                 "boardingStop": "Tsuen Wan Station",
-                "covers": "1 stops",
+                "span": "Stop 4",
                 "concessions": [
                   {
                     "class": "child",
-                    "fare": "~$3.5"
+                    "fare": "$3.5",
+                    "rule": "half"
                   },
                   {
                     "class": "elderly",
-                    "fare": "~$2.0"
+                    "fare": "$2",
+                    "rule": "atMostTwo"
                   }
                 ]
               }
             ],
-            "concessions": ["child", "elderly"]
+            "concessions": ["child", "elderly"],
+            "rider": {
+              "seq": 1,
+              "stop": "Tin Shui Wai Station",
+              "stage": 0
+            },
+            "last": {
+              "seq": 5,
+              "stop": "Central"
+            }
           }
         },
         {
           "name": "the-frequency-sheet-breaks-the-coarse-pill-into-its-own-bands",
           "why": "The pill says \"every 10 – 25 min\" because that is all a pill can honestly say; this sheet is where the peak band that produced the 10 and the off-peak one that produced the 25 are visible. A single-headway band is formatted as a **degenerate range** rather than by a second rule, which is what keeps \"every 4 min\" here and \"every 10 – 25 min\" on the pill in one voice.",
           "args": {
-            "kind": "freq",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -9117,10 +9942,12 @@
             "now": "2026-08-05T14:00:00+08:00"
           },
           "expect": {
-            "kind": "freq",
+            "kind": "times",
             "days": [
               {
                 "day": "Mon – Fri",
+                "first": "05:30",
+                "last": "00:15",
                 "bands": [
                   {
                     "hours": "05:30 – 07:00",
@@ -9139,7 +9966,9 @@
                 "today": true
               },
               {
-                "day": "Sunday & holidays",
+                "day": "Sun and holidays",
+                "first": "06:10",
+                "last": "23:50",
                 "bands": [
                   {
                     "hours": "06:10 – 23:50",
@@ -9147,14 +9976,2286 @@
                   }
                 ]
               }
-            ]
+            ],
+            "now": {
+              "headway": "every 15 min",
+              "last": "00:15"
+            }
+          }
+        },
+        {
+          "name": "neighbouring-bands-with-close-headways-are-one-band",
+          "why": "89X's weekday. Its fifteen bands say what five do: neighbours are joined while their headways stay within five minutes, and the longest is at most twice the shortest. The exact headway now is still given.",
+          "args": {
+            "kind": "times",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        {
+                          "start": "05:50",
+                          "end": "07:05",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "07:05",
+                          "end": "08:05",
+                          "headwayMin": 10
+                        },
+                        {
+                          "start": "08:05",
+                          "end": "09:05",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "09:05",
+                          "end": "09:50",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "09:50",
+                          "end": "15:10",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "15:10",
+                          "end": "15:27",
+                          "headwayMin": 17
+                        },
+                        {
+                          "start": "15:27",
+                          "end": "15:45",
+                          "headwayMin": 18
+                        },
+                        {
+                          "start": "15:45",
+                          "end": "16:00",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "16:00",
+                          "end": "17:00",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "17:00",
+                          "end": "18:10",
+                          "headwayMin": 10
+                        },
+                        {
+                          "start": "18:10",
+                          "end": "19:10",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "19:10",
+                          "end": "19:55",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "19:55",
+                          "end": "20:15",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "20:15",
+                          "end": "21:30",
+                          "headwayMin": 25
+                        },
+                        {
+                          "start": "21:30",
+                          "end": "00:00",
+                          "headwayMin": 30
+                        }
+                      ],
+                      "first": "05:50",
+                      "last": "00:00"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T17:30:00+08:00"
+          },
+          "expect": {
+            "kind": "times",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "first": "05:50",
+                "last": "00:00",
+                "bands": [
+                  {
+                    "hours": "05:50 – 09:50",
+                    "headway": "every 10 – 15 min"
+                  },
+                  {
+                    "hours": "09:50 – 16:00",
+                    "headway": "every 15 – 20 min"
+                  },
+                  {
+                    "hours": "16:00 – 19:55",
+                    "headway": "every 10 – 15 min",
+                    "now": true
+                  },
+                  {
+                    "hours": "19:55 – 21:30",
+                    "headway": "every 20 – 25 min"
+                  },
+                  {
+                    "hours": "21:30 – 00:00",
+                    "headway": "every 30 min"
+                  }
+                ],
+                "today": true
+              }
+            ],
+            "now": {
+              "headway": "every 10 min",
+              "last": "00:00"
+            }
+          }
+        },
+        {
+          "name": "a-band-that-ends-at-midnight-is-running-before-it",
+          "why": "The wire ends this band at \"00:00\", which is before it starts. It is the end of the day, not the start of it.",
+          "args": {
+            "kind": "times",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        {
+                          "start": "05:50",
+                          "end": "07:05",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "07:05",
+                          "end": "08:05",
+                          "headwayMin": 10
+                        },
+                        {
+                          "start": "08:05",
+                          "end": "09:05",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "09:05",
+                          "end": "09:50",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "09:50",
+                          "end": "15:10",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "15:10",
+                          "end": "15:27",
+                          "headwayMin": 17
+                        },
+                        {
+                          "start": "15:27",
+                          "end": "15:45",
+                          "headwayMin": 18
+                        },
+                        {
+                          "start": "15:45",
+                          "end": "16:00",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "16:00",
+                          "end": "17:00",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "17:00",
+                          "end": "18:10",
+                          "headwayMin": 10
+                        },
+                        {
+                          "start": "18:10",
+                          "end": "19:10",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "19:10",
+                          "end": "19:55",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "19:55",
+                          "end": "20:15",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "20:15",
+                          "end": "21:30",
+                          "headwayMin": 25
+                        },
+                        {
+                          "start": "21:30",
+                          "end": "00:00",
+                          "headwayMin": 30
+                        }
+                      ],
+                      "first": "05:50",
+                      "last": "00:00"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T22:15:00+08:00"
+          },
+          "expect": {
+            "kind": "times",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "first": "05:50",
+                "last": "00:00",
+                "bands": [
+                  {
+                    "hours": "05:50 – 09:50",
+                    "headway": "every 10 – 15 min"
+                  },
+                  {
+                    "hours": "09:50 – 16:00",
+                    "headway": "every 15 – 20 min"
+                  },
+                  {
+                    "hours": "16:00 – 19:55",
+                    "headway": "every 10 – 15 min"
+                  },
+                  {
+                    "hours": "19:55 – 21:30",
+                    "headway": "every 20 – 25 min"
+                  },
+                  {
+                    "hours": "21:30 – 00:00",
+                    "headway": "every 30 min",
+                    "now": true
+                  }
+                ],
+                "today": true
+              }
+            ],
+            "now": {
+              "headway": "every 30 min",
+              "last": "00:00"
+            }
+          }
+        },
+        {
+          "name": "when-nothing-is-running-the-sheet-says-when-it-next-sets-off",
+          "why": "03:00, and the first bus is at 05:50. Today’s hours alone would leave the rider to work that out.",
+          "args": {
+            "kind": "times",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        {
+                          "start": "05:50",
+                          "end": "07:05",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "07:05",
+                          "end": "08:05",
+                          "headwayMin": 10
+                        },
+                        {
+                          "start": "08:05",
+                          "end": "09:05",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "09:05",
+                          "end": "09:50",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "09:50",
+                          "end": "15:10",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "15:10",
+                          "end": "15:27",
+                          "headwayMin": 17
+                        },
+                        {
+                          "start": "15:27",
+                          "end": "15:45",
+                          "headwayMin": 18
+                        },
+                        {
+                          "start": "15:45",
+                          "end": "16:00",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "16:00",
+                          "end": "17:00",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "17:00",
+                          "end": "18:10",
+                          "headwayMin": 10
+                        },
+                        {
+                          "start": "18:10",
+                          "end": "19:10",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "19:10",
+                          "end": "19:55",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "19:55",
+                          "end": "20:15",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "20:15",
+                          "end": "21:30",
+                          "headwayMin": 25
+                        },
+                        {
+                          "start": "21:30",
+                          "end": "00:00",
+                          "headwayMin": 30
+                        }
+                      ],
+                      "first": "05:50",
+                      "last": "00:00"
+                    }
+                  ],
+                  "runs": [
+                    {
+                      "days": "0111110",
+                      "from": 350,
+                      "to": 1440
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T03:00:00+08:00"
+          },
+          "expect": {
+            "kind": "times",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "first": "05:50",
+                "last": "00:00",
+                "bands": [
+                  {
+                    "hours": "05:50 – 09:50",
+                    "headway": "every 10 – 15 min"
+                  },
+                  {
+                    "hours": "09:50 – 16:00",
+                    "headway": "every 15 – 20 min"
+                  },
+                  {
+                    "hours": "16:00 – 19:55",
+                    "headway": "every 10 – 15 min"
+                  },
+                  {
+                    "hours": "19:55 – 21:30",
+                    "headway": "every 20 – 25 min"
+                  },
+                  {
+                    "hours": "21:30 – 00:00",
+                    "headway": "every 30 min"
+                  }
+                ],
+                "today": true
+              }
+            ],
+            "next": "from 05:50",
+            "span": "05:50 – 00:00"
+          }
+        },
+        {
+          "name": "a-route-that-does-not-run-today-names-the-day-it-does",
+          "why": "A Mon – Fri route on a Saturday. There are no hours to show for today.",
+          "args": {
+            "kind": "times",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        {
+                          "start": "05:50",
+                          "end": "07:05",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "07:05",
+                          "end": "08:05",
+                          "headwayMin": 10
+                        },
+                        {
+                          "start": "08:05",
+                          "end": "09:05",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "09:05",
+                          "end": "09:50",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "09:50",
+                          "end": "15:10",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "15:10",
+                          "end": "15:27",
+                          "headwayMin": 17
+                        },
+                        {
+                          "start": "15:27",
+                          "end": "15:45",
+                          "headwayMin": 18
+                        },
+                        {
+                          "start": "15:45",
+                          "end": "16:00",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "16:00",
+                          "end": "17:00",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "17:00",
+                          "end": "18:10",
+                          "headwayMin": 10
+                        },
+                        {
+                          "start": "18:10",
+                          "end": "19:10",
+                          "headwayMin": 12
+                        },
+                        {
+                          "start": "19:10",
+                          "end": "19:55",
+                          "headwayMin": 15
+                        },
+                        {
+                          "start": "19:55",
+                          "end": "20:15",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "20:15",
+                          "end": "21:30",
+                          "headwayMin": 25
+                        },
+                        {
+                          "start": "21:30",
+                          "end": "00:00",
+                          "headwayMin": 30
+                        }
+                      ],
+                      "first": "05:50",
+                      "last": "00:00"
+                    }
+                  ],
+                  "runs": [
+                    {
+                      "days": "0111110",
+                      "from": 350,
+                      "to": 1440
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-08T12:00:00+08:00"
+          },
+          "expect": {
+            "kind": "times",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "first": "05:50",
+                "last": "00:00",
+                "bands": [
+                  {
+                    "hours": "05:50 – 09:50",
+                    "headway": "every 10 – 15 min"
+                  },
+                  {
+                    "hours": "09:50 – 16:00",
+                    "headway": "every 15 – 20 min"
+                  },
+                  {
+                    "hours": "16:00 – 19:55",
+                    "headway": "every 10 – 15 min"
+                  },
+                  {
+                    "hours": "19:55 – 21:30",
+                    "headway": "every 20 – 25 min"
+                  },
+                  {
+                    "hours": "21:30 – 00:00",
+                    "headway": "every 30 min"
+                  }
+                ]
+              }
+            ],
+            "next": "Mon 05:50"
+          }
+        },
+        {
+          "name": "departures-that-keep-to-no-interval-are-listed-together",
+          "why": "Some routes publish times and no headway. The first and last have rows of their own, so the list between leaves them out, and a day with one bus has no last. Headways of 20 and 5 are not one band.",
+          "args": {
+            "kind": "times",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        {
+                          "start": "07:10",
+                          "end": "07:10",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "07:30",
+                          "end": "07:30",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "07:55",
+                          "end": "07:55",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "08:20",
+                          "end": "08:20",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "17:00",
+                          "end": "19:00",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "19:00",
+                          "end": "19:20",
+                          "headwayMin": 5
+                        },
+                        {
+                          "start": "19:40",
+                          "end": "19:40",
+                          "headwayMin": 1
+                        }
+                      ],
+                      "first": "07:10",
+                      "last": "19:40"
+                    },
+                    {
+                      "dayType": "sunday",
+                      "days": [true, false, false, false, false, false, false],
+                      "bands": [
+                        {
+                          "start": "09:15",
+                          "end": "09:15",
+                          "headwayMin": 1
+                        }
+                      ],
+                      "first": "09:15",
+                      "last": "09:15"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-05T14:00:00+08:00"
+          },
+          "expect": {
+            "kind": "times",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "first": "07:10",
+                "last": "19:40",
+                "bands": [
+                  {
+                    "hours": "07:30 · 07:55 · 08:20"
+                  },
+                  {
+                    "hours": "17:00 – 19:00",
+                    "headway": "every 20 min"
+                  },
+                  {
+                    "hours": "19:00 – 19:20",
+                    "headway": "every 5 min"
+                  }
+                ],
+                "today": true
+              },
+              {
+                "day": "Sun and holidays",
+                "first": "09:15",
+                "bands": []
+              }
+            ],
+            "span": "07:10 – 19:40"
+          }
+        },
+        {
+          "name": "a-day-with-one-bus-opens-with-its-time",
+          "why": "One bus runs on a Sunday. Its hours are that one time, not a range from it to itself.",
+          "args": {
+            "kind": "times",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        {
+                          "start": "07:10",
+                          "end": "07:10",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "07:30",
+                          "end": "07:30",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "07:55",
+                          "end": "07:55",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "08:20",
+                          "end": "08:20",
+                          "headwayMin": 1
+                        },
+                        {
+                          "start": "17:00",
+                          "end": "19:00",
+                          "headwayMin": 20
+                        },
+                        {
+                          "start": "19:00",
+                          "end": "19:20",
+                          "headwayMin": 5
+                        },
+                        {
+                          "start": "19:40",
+                          "end": "19:40",
+                          "headwayMin": 1
+                        }
+                      ],
+                      "first": "07:10",
+                      "last": "19:40"
+                    },
+                    {
+                      "dayType": "sunday",
+                      "days": [true, false, false, false, false, false, false],
+                      "bands": [
+                        {
+                          "start": "09:15",
+                          "end": "09:15",
+                          "headwayMin": 1
+                        }
+                      ],
+                      "first": "09:15",
+                      "last": "09:15"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-09T08:00:00+08:00"
+          },
+          "expect": {
+            "kind": "times",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "first": "07:10",
+                "last": "19:40",
+                "bands": [
+                  {
+                    "hours": "07:30 · 07:55 · 08:20"
+                  },
+                  {
+                    "hours": "17:00 – 19:00",
+                    "headway": "every 20 min"
+                  },
+                  {
+                    "hours": "19:00 – 19:20",
+                    "headway": "every 5 min"
+                  }
+                ]
+              },
+              {
+                "day": "Sun and holidays",
+                "first": "09:15",
+                "bands": [],
+                "today": true
+              }
+            ],
+            "span": "09:15"
+          }
+        },
+        {
+          "name": "the-week-starts-on-a-monday-and-its-days-are-named-together",
+          "why": "Green minibus 36X: the feed lists Sunday first, and the other six days as a set it has no name for. Six names in a row are hard to read.",
+          "args": {
+            "kind": "times",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "sunday",
+                      "days": [true, false, false, false, false, false, false],
+                      "bands": [
+                        {
+                          "start": "08:30",
+                          "end": "23:15",
+                          "headwayMin": 20
+                        }
+                      ],
+                      "first": "08:30",
+                      "last": "23:15"
+                    },
+                    {
+                      "dayType": "other",
+                      "days": [false, true, true, true, true, true, true],
+                      "bands": [
+                        {
+                          "start": "07:30",
+                          "end": "23:15",
+                          "headwayMin": 15
+                        }
+                      ],
+                      "first": "07:30",
+                      "last": "23:15"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-09T08:00:00+08:00"
+          },
+          "expect": {
+            "kind": "times",
+            "days": [
+              {
+                "day": "Mon – Sat",
+                "first": "07:30",
+                "last": "23:15",
+                "bands": [
+                  {
+                    "hours": "07:30 – 23:15",
+                    "headway": "every 15 min"
+                  }
+                ]
+              },
+              {
+                "day": "Sun and holidays",
+                "first": "08:30",
+                "last": "23:15",
+                "bands": [
+                  {
+                    "hours": "08:30 – 23:15",
+                    "headway": "every 20 min"
+                  }
+                ],
+                "today": true
+              }
+            ],
+            "span": "08:30 – 23:15"
+          }
+        },
+        {
+          "name": "one-timetable-for-every-day-is-daily",
+          "why": "Many routes keep one timetable all week, and it is always today’s.",
+          "args": {
+            "kind": "times",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "daily",
+                      "days": [true, true, true, true, true, true, true],
+                      "bands": [
+                        {
+                          "start": "07:30",
+                          "end": "23:15",
+                          "headwayMin": 15
+                        }
+                      ],
+                      "first": "07:30",
+                      "last": "23:15"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-09T08:00:00+08:00"
+          },
+          "expect": {
+            "kind": "times",
+            "days": [
+              {
+                "day": "Daily",
+                "first": "07:30",
+                "last": "23:15",
+                "bands": [
+                  {
+                    "hours": "07:30 – 23:15",
+                    "headway": "every 15 min",
+                    "now": true
+                  }
+                ],
+                "today": true
+              }
+            ],
+            "now": {
+              "headway": "every 15 min",
+              "last": "23:15"
+            }
+          }
+        },
+        {
+          "name": "a-band-that-starts-after-midnight-belongs-to-the-day-before",
+          "why": "It starts before the first bus, so it can only be the end of the night before.",
+          "args": {
+            "kind": "times",
+            "detail": {
+              "route": {
+                "id": "KMB:264X:outbound:1",
+                "operator": "KMB",
+                "routeNo": "264X",
+                "bound": "outbound",
+                "serviceType": "1",
+                "origin": {
+                  "en": "TIN SHUI WAI",
+                  "zh-Hant": "天水圍",
+                  "zh-Hans": "天水圍"
+                },
+                "destination": {
+                  "en": "CENTRAL",
+                  "zh-Hant": "中環",
+                  "zh-Hans": "中環"
+                },
+                "service": {
+                  "fareFull": "13.4",
+                  "journeyMin": 62,
+                  "headway": {
+                    "min": 10,
+                    "max": 25
+                  },
+                  "hours": {
+                    "start": "05:30",
+                    "end": "00:15"
+                  },
+                  "patterns": [
+                    {
+                      "dayType": "weekday",
+                      "days": [false, true, true, true, true, true, false],
+                      "bands": [
+                        {
+                          "start": "05:30",
+                          "end": "20:30",
+                          "headwayMin": 4
+                        },
+                        {
+                          "start": "20:30",
+                          "end": "00:00",
+                          "headwayMin": 5
+                        },
+                        {
+                          "start": "00:00",
+                          "end": "01:15",
+                          "headwayMin": 15
+                        }
+                      ],
+                      "first": "05:30",
+                      "last": "01:15"
+                    }
+                  ]
+                }
+              },
+              "stops": [
+                {
+                  "seq": 1,
+                  "stop": {
+                    "id": "KMB:AFB9321F7CD2C2E4",
+                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
+                    "name": {
+                      "en": "TIN SHUI WAI STATION (TN511)",
+                      "zh-Hant": "天水圍站",
+                      "zh-Hans": "天水圍站"
+                    },
+                    "location": {
+                      "lat": 22.4483,
+                      "lng": 113.9987
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AFB9321F7CD2C2E4"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 2,
+                  "stop": {
+                    "id": "KMB:18492910339E23AA",
+                    "poleIds": ["KMB:18492910339E23AA"],
+                    "name": {
+                      "en": "TIN SHUI WAI PARK (TN510)",
+                      "zh-Hant": "天水圍公園",
+                      "zh-Hans": "天水圍公園"
+                    },
+                    "location": {
+                      "lat": 22.4571,
+                      "lng": 114.0016
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "18492910339E23AA"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "13.4"
+                },
+                {
+                  "seq": 3,
+                  "stop": {
+                    "id": "KMB:5BB4A5D9AAF9D5C1",
+                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
+                    "name": {
+                      "en": "KINGSWOOD RICHLY PLAZA",
+                      "zh-Hant": "嘉湖銀座",
+                      "zh-Hans": "嘉湖銀座"
+                    },
+                    "location": {
+                      "lat": 22.4614,
+                      "lng": 113.9989
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "5BB4A5D9AAF9D5C1"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "11.2"
+                },
+                {
+                  "seq": 4,
+                  "stop": {
+                    "id": "KMB:AC7B0FE9E1D5A1B7",
+                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
+                    "name": {
+                      "en": "TSUEN WAN STATION",
+                      "zh-Hant": "荃灣站",
+                      "zh-Hans": "荃灣站"
+                    },
+                    "location": {
+                      "lat": 22.3687,
+                      "lng": 114.1156
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "AC7B0FE9E1D5A1B7"
+                      }
+                    ]
+                  },
+                  "eta": null,
+                  "fare": "6.9"
+                },
+                {
+                  "seq": 5,
+                  "stop": {
+                    "id": "KMB:9E2A7C1F3B4D5E60",
+                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
+                    "name": {
+                      "en": "CENTRAL (EXCHANGE SQUARE)",
+                      "zh-Hant": "中環（交易廣場）",
+                      "zh-Hans": "中環（交易廣場）"
+                    },
+                    "location": {
+                      "lat": 22.2849,
+                      "lng": 114.1577
+                    },
+                    "sources": [
+                      {
+                        "operator": "KMB",
+                        "operatorStopId": "9E2A7C1F3B4D5E60"
+                      }
+                    ]
+                  },
+                  "eta": null
+                }
+              ]
+            },
+            "locale": "en",
+            "now": "2026-08-06T00:30:00+08:00"
+          },
+          "expect": {
+            "kind": "times",
+            "days": [
+              {
+                "day": "Mon – Fri",
+                "first": "05:30",
+                "last": "01:15",
+                "bands": [
+                  {
+                    "hours": "05:30 – 00:00",
+                    "headway": "every 4 – 5 min"
+                  },
+                  {
+                    "hours": "00:00 – 01:15",
+                    "headway": "every 15 min",
+                    "now": true
+                  }
+                ],
+                "today": true
+              }
+            ],
+            "now": {
+              "headway": "every 15 min",
+              "last": "01:15"
+            }
           }
         },
         {
           "name": "without-a-clock-the-frequency-table-marks-nothing",
           "why": "The sheet's `now` is optional, and its absence is an answer rather than a default: a caller that has no clock — a test, a native port before it wires one, a screenshot — gets exactly the table this sheet showed before it could mark anything. The control for the two cases below it: if `today` or `now` ever appeared without a clock, the mark would be a guess about the rider's day.",
           "args": {
-            "kind": "freq",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -9349,10 +12450,12 @@
             "now": null
           },
           "expect": {
-            "kind": "freq",
+            "kind": "times",
             "days": [
               {
                 "day": "Mon – Fri",
+                "first": "05:30",
+                "last": "00:15",
                 "bands": [
                   {
                     "hours": "05:30 – 07:00",
@@ -9369,7 +12472,9 @@
                 ]
               },
               {
-                "day": "Sunday & holidays",
+                "day": "Sun and holidays",
+                "first": "06:10",
+                "last": "23:50",
                 "bands": [
                   {
                     "hours": "06:10 – 23:50",
@@ -9384,7 +12489,7 @@
           "name": "after-midnight-the-running-band-is-yesterdays",
           "why": "**01:00 on a Saturday is served by Friday's late band**, and a rule that only looked at today's pattern would mark nothing on exactly the nights a rider most needs to know whether a bus is still coming. `FreqBand` carries `\"25:30\"` for 01:30 next day for this reason, so the test is whether a band covers *now + 24 h* on a day the pattern ran. Note what each row gets: the weekday row is **not** today — it is Saturday — and yet its last band is the one running, while Saturday's own row is today and has no band running at all. The two marks answer different questions and this case is where they disagree.",
           "args": {
-            "kind": "freq",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -9574,10 +12679,12 @@
             "now": "2026-08-01T01:00:00+08:00"
           },
           "expect": {
-            "kind": "freq",
+            "kind": "times",
             "days": [
               {
                 "day": "Mon – Fri",
+                "first": "05:30",
+                "last": "01:30",
                 "bands": [
                   {
                     "hours": "05:30 – 22:00",
@@ -9592,6 +12699,8 @@
               },
               {
                 "day": "Saturday",
+                "first": "06:00",
+                "last": "23:00",
                 "bands": [
                   {
                     "hours": "06:00 – 23:00",
@@ -9600,14 +12709,18 @@
                 ],
                 "today": true
               }
-            ]
+            ],
+            "now": {
+              "headway": "every 20 min",
+              "last": "01:30"
+            }
           }
         },
         {
           "name": "without-a-frequency-table-the-sheet-falls-back-to-the-coarse-range",
           "why": "Most of the dataset. The fallback is the same string the pill shows, and it appears **only** when there is no table — a sheet that showed both would state one fact twice at two fidelities and invite a rider to wonder which is right.",
           "args": {
-            "kind": "freq",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -9764,8 +12877,9 @@
             "now": "2026-08-05T14:00:00+08:00"
           },
           "expect": {
-            "kind": "freq",
+            "kind": "times",
             "days": [],
+            "span": "05:30 – 00:15",
             "headway": "every 10 – 25 min"
           }
         },
@@ -9773,7 +12887,7 @@
           "name": "with-neither-a-table-nor-a-range-the-frequency-sheet-is-empty",
           "why": "Reachable, which is the point: the pill that opens this sheet is the **stop count**’s in that case, so a route with no frequency data at all can still get here. Empty rather than a placeholder — the Static tier shows what the open data says (ADR-036).",
           "args": {
-            "kind": "freq",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -9921,15 +13035,15 @@
             "now": "2026-08-05T14:00:00+08:00"
           },
           "expect": {
-            "kind": "freq",
+            "kind": "times",
             "days": []
           }
         },
         {
-          "name": "the-hours-sheet-gives-each-day-type-its-own-first-and-last",
-          "why": "The coarse span on the pill is the earliest first and the latest last across every day type, so a rider reading \"05:30 – 00:15\" cannot tell that Sunday starts 40 minutes later. This sheet is where the true edges are, per day type, and the times are printed as upstream publishes them (a \"24:15\" is a service that runs past midnight, not a typo).",
+          "name": "a-public-holiday-runs-to-the-sunday-timetable",
+          "why": "A Wednesday that is a public holiday. Marking Mon – Fri as today would give a rider the wrong buses all day.",
           "args": {
-            "kind": "hours",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -10118,199 +13232,59 @@
                   },
                   "eta": null
                 }
-              ]
+              ],
+              "holidays": ["2026-08-05"]
             },
             "locale": "en",
             "now": "2026-08-05T14:00:00+08:00"
           },
           "expect": {
-            "kind": "hours",
+            "kind": "times",
             "days": [
               {
                 "day": "Mon – Fri",
                 "first": "05:30",
                 "last": "00:15",
-                "today": true
+                "bands": [
+                  {
+                    "hours": "05:30 – 07:00",
+                    "headway": "every 12 min"
+                  },
+                  {
+                    "hours": "07:00 – 09:30",
+                    "headway": "every 4 min"
+                  },
+                  {
+                    "hours": "09:30 – 00:15",
+                    "headway": "every 15 min"
+                  }
+                ]
               },
               {
-                "day": "Sunday & holidays",
+                "day": "Sun and holidays",
                 "first": "06:10",
-                "last": "23:50"
-              }
-            ]
-          }
-        },
-        {
-          "name": "without-a-pattern-table-the-hours-sheet-falls-back-to-the-coarse-span",
-          "why": "The same fallback rule as the frequency sheet, and it is stated as its own row rather than assumed symmetric: the two sheets read different fields of the same block, and a port that wired one fallback and forgot the other would look right on every route that has patterns.",
-          "args": {
-            "kind": "hours",
-            "detail": {
-              "route": {
-                "id": "KMB:264X:outbound:1",
-                "operator": "KMB",
-                "routeNo": "264X",
-                "bound": "outbound",
-                "serviceType": "1",
-                "origin": {
-                  "en": "TIN SHUI WAI",
-                  "zh-Hant": "天水圍",
-                  "zh-Hans": "天水圍"
-                },
-                "destination": {
-                  "en": "CENTRAL",
-                  "zh-Hant": "中環",
-                  "zh-Hans": "中環"
-                },
-                "service": {
-                  "fareFull": "13.4",
-                  "journeyMin": 62,
-                  "headway": {
-                    "min": 10,
-                    "max": 25
-                  },
-                  "hours": {
-                    "start": "05:30",
-                    "end": "00:15"
+                "last": "23:50",
+                "bands": [
+                  {
+                    "hours": "06:10 – 23:50",
+                    "headway": "every 20 min",
+                    "now": true
                   }
-                }
-              },
-              "stops": [
-                {
-                  "seq": 1,
-                  "stop": {
-                    "id": "KMB:AFB9321F7CD2C2E4",
-                    "poleIds": ["KMB:AFB9321F7CD2C2E4"],
-                    "name": {
-                      "en": "TIN SHUI WAI STATION (TN511)",
-                      "zh-Hant": "天水圍站",
-                      "zh-Hans": "天水圍站"
-                    },
-                    "location": {
-                      "lat": 22.4483,
-                      "lng": 113.9987
-                    },
-                    "sources": [
-                      {
-                        "operator": "KMB",
-                        "operatorStopId": "AFB9321F7CD2C2E4"
-                      }
-                    ]
-                  },
-                  "eta": null,
-                  "fare": "13.4"
-                },
-                {
-                  "seq": 2,
-                  "stop": {
-                    "id": "KMB:18492910339E23AA",
-                    "poleIds": ["KMB:18492910339E23AA"],
-                    "name": {
-                      "en": "TIN SHUI WAI PARK (TN510)",
-                      "zh-Hant": "天水圍公園",
-                      "zh-Hans": "天水圍公園"
-                    },
-                    "location": {
-                      "lat": 22.4571,
-                      "lng": 114.0016
-                    },
-                    "sources": [
-                      {
-                        "operator": "KMB",
-                        "operatorStopId": "18492910339E23AA"
-                      }
-                    ]
-                  },
-                  "eta": null,
-                  "fare": "13.4"
-                },
-                {
-                  "seq": 3,
-                  "stop": {
-                    "id": "KMB:5BB4A5D9AAF9D5C1",
-                    "poleIds": ["KMB:5BB4A5D9AAF9D5C1"],
-                    "name": {
-                      "en": "KINGSWOOD RICHLY PLAZA",
-                      "zh-Hant": "嘉湖銀座",
-                      "zh-Hans": "嘉湖銀座"
-                    },
-                    "location": {
-                      "lat": 22.4614,
-                      "lng": 113.9989
-                    },
-                    "sources": [
-                      {
-                        "operator": "KMB",
-                        "operatorStopId": "5BB4A5D9AAF9D5C1"
-                      }
-                    ]
-                  },
-                  "eta": null,
-                  "fare": "11.2"
-                },
-                {
-                  "seq": 4,
-                  "stop": {
-                    "id": "KMB:AC7B0FE9E1D5A1B7",
-                    "poleIds": ["KMB:AC7B0FE9E1D5A1B7"],
-                    "name": {
-                      "en": "TSUEN WAN STATION",
-                      "zh-Hant": "荃灣站",
-                      "zh-Hans": "荃灣站"
-                    },
-                    "location": {
-                      "lat": 22.3687,
-                      "lng": 114.1156
-                    },
-                    "sources": [
-                      {
-                        "operator": "KMB",
-                        "operatorStopId": "AC7B0FE9E1D5A1B7"
-                      }
-                    ]
-                  },
-                  "eta": null,
-                  "fare": "6.9"
-                },
-                {
-                  "seq": 5,
-                  "stop": {
-                    "id": "KMB:9E2A7C1F3B4D5E60",
-                    "poleIds": ["KMB:9E2A7C1F3B4D5E60"],
-                    "name": {
-                      "en": "CENTRAL (EXCHANGE SQUARE)",
-                      "zh-Hant": "中環（交易廣場）",
-                      "zh-Hans": "中環（交易廣場）"
-                    },
-                    "location": {
-                      "lat": 22.2849,
-                      "lng": 114.1577
-                    },
-                    "sources": [
-                      {
-                        "operator": "KMB",
-                        "operatorStopId": "9E2A7C1F3B4D5E60"
-                      }
-                    ]
-                  },
-                  "eta": null
-                }
-              ]
-            },
-            "locale": "en",
-            "now": "2026-08-05T14:00:00+08:00"
-          },
-          "expect": {
-            "kind": "hours",
-            "days": [],
-            "span": "05:30 – 00:15"
+                ],
+                "today": true
+              }
+            ],
+            "now": {
+              "headway": "every 20 min",
+              "last": "23:50"
+            }
           }
         },
         {
           "name": "an-unnamed-day-mask-is-named-by-the-days-it-runs",
           "why": "THE COMPOSITION IN THIS GROUP. `dayType: \"other\"` means the dataset’s mask matches none of the four named types, and the honest answer is to name the days — **Sunday-first, in the mask’s own order, joined with the app’s separator**. That was `.map().filter(Boolean).join(\" · \")` in a renderer: three decisions (which days, in what order, with what between them) for one answer, and a second renderer would have picked a comma.",
           "args": {
-            "kind": "freq",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -10482,10 +13456,12 @@
             "now": "2026-08-05T14:00:00+08:00"
           },
           "expect": {
-            "kind": "freq",
+            "kind": "times",
             "days": [
               {
                 "day": "Tue · Thu · Sat",
+                "first": "07:20",
+                "last": "08:40",
                 "bands": [
                   {
                     "hours": "07:20 – 08:40",
@@ -10500,7 +13476,7 @@
           "name": "a-mask-that-names-no-days-falls-back-to-the-generic-word",
           "why": "The other side of the composition, and it is not defensive: an all-false mask is a pattern the dataset carries and nobody can describe, so the generic word is the only honest label. A port that joined an empty list would print an empty heading above a real band table.",
           "args": {
-            "kind": "hours",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -10672,12 +13648,18 @@
             "now": "2026-08-05T14:00:00+08:00"
           },
           "expect": {
-            "kind": "hours",
+            "kind": "times",
             "days": [
               {
-                "day": "Selected days",
+                "day": "Other days",
                 "first": "09:00",
-                "last": "18:00"
+                "last": "18:00",
+                "bands": [
+                  {
+                    "hours": "09:00 – 18:00",
+                    "headway": "every 30 min"
+                  }
+                ]
               }
             ]
           }
@@ -11132,7 +14114,7 @@
           "name": "the-whole-sheet-is-composed-in-the-readers-own-locale",
           "why": "The frequency sheet in `zh-Hant`: `formatHeadway` says 每 … 分鐘 while `formatServiceHours` — a clock span — is identical in every locale. The day names are the caller’s and the separator between them is the kernel’s, which is the split that keeps a Chinese heading from being joined with an English comma.",
           "args": {
-            "kind": "freq",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -11327,10 +14309,12 @@
             "now": "2026-08-05T14:00:00+08:00"
           },
           "expect": {
-            "kind": "freq",
+            "kind": "times",
             "days": [
               {
                 "day": "Mon – Fri",
+                "first": "05:30",
+                "last": "00:15",
                 "bands": [
                   {
                     "hours": "05:30 – 07:00",
@@ -11349,7 +14333,9 @@
                 "today": true
               },
               {
-                "day": "Sunday & holidays",
+                "day": "Sun and holidays",
+                "first": "06:10",
+                "last": "23:50",
                 "bands": [
                   {
                     "hours": "06:10 – 23:50",
@@ -11357,14 +14343,18 @@
                   }
                 ]
               }
-            ]
+            ],
+            "now": {
+              "headway": "每 15 分鐘",
+              "last": "00:15"
+            }
           }
         },
         {
           "name": "a-single-departure-is-a-time-with-no-frequency",
           "why": "A band that starts and ends together is one departure. The feed still gives it a frequency, usually 1, which means nothing.",
           "args": {
-            "kind": "freq",
+            "kind": "times",
             "detail": {
               "route": {
                 "id": "KMB:264X:outbound:1",
@@ -11540,14 +14530,13 @@
             "now": "2026-08-05T14:00:00+08:00"
           },
           "expect": {
-            "kind": "freq",
+            "kind": "times",
             "days": [
               {
                 "day": "Mon – Fri",
+                "first": "05:40",
+                "last": "21:30",
                 "bands": [
-                  {
-                    "hours": "05:40"
-                  },
                   {
                     "hours": "06:50 – 21:30",
                     "headway": "every 20 min",
@@ -11556,7 +14545,11 @@
                 ],
                 "today": true
               }
-            ]
+            ],
+            "now": {
+              "headway": "every 20 min",
+              "last": "21:30"
+            }
           }
         }
       ]
@@ -11978,25 +14971,52 @@
       ]
     },
     "stopFares": {
-      "doc": "What it costs to board ONE stop — the adult fare plus the child and elderly estimates — for the fare block in that stop's action sheet. Undefined where the stop has no boarding fare at all, which is the ordinary case on a terminus and on every GMB stop (ADR-047), and an EMPTY concession list where the fare exists but cannot be parsed into estimates.",
+      "doc": "What it costs to board ONE stop: the adult fare and the concessions. Undefined where the stop has no boarding fare, as at a terminus, and no concessions where the fare cannot be read or is nothing.",
       "cases": [
         {
           "name": "an-ordinary-fare-prices-all-three",
-          "why": "The everyday case. The adult figure is printed as-is; both concessions carry the `~` that marks them estimates (ADR-008), because HK open data has no fares-by-passenger-type and these are computed from policy rather than read from the feed.",
+          "why": "KMB publishes half fare for children, and the $2 Scheme is a published rule, so neither figure is an estimate.",
           "args": {
             "fare": "6.7",
-            "routeNo": "1"
+            "routeNo": "1",
+            "operator": "KMB"
           },
           "expect": {
             "adult": "$6.7",
             "concessions": [
               {
                 "class": "child",
-                "fare": "~$3.4"
+                "fare": "$3.4",
+                "rule": "half"
               },
               {
                 "class": "elderly",
-                "fare": "~$2.0"
+                "fare": "$2",
+                "rule": "atMostTwo"
+              }
+            ]
+          }
+        },
+        {
+          "name": "a-citybus-child-fare-is-an-estimate",
+          "why": "KMB publishes half fare for children. Citybus is taken to do the same, and the `~` says it is taken.",
+          "args": {
+            "fare": "6.7",
+            "routeNo": "1",
+            "operator": "CTB"
+          },
+          "expect": {
+            "adult": "$6.7",
+            "concessions": [
+              {
+                "class": "child",
+                "fare": "~$3.4",
+                "rule": "aboutHalf"
+              },
+              {
+                "class": "elderly",
+                "fare": "$2",
+                "rule": "atMostTwo"
               }
             ]
           }
@@ -12006,41 +15026,36 @@
           "why": "$18.9 is above the $2 Scheme's $10 threshold, so the elderly figure is 20% of it rather than the flat $2 — the rule that changed on 3 April 2026. Pinned here as well as on `eta#estimateElderlyFare` because this is the shape a rider actually sees, and a screen that showed $2.0 on an airport route would be wrong by $1.80.",
           "args": {
             "fare": "18.9",
-            "routeNo": "1"
+            "routeNo": "1",
+            "operator": "KMB"
           },
           "expect": {
             "adult": "$18.9",
             "concessions": [
               {
                 "class": "child",
-                "fare": "~$9.5"
+                "fare": "$9.5",
+                "rule": "half"
               },
               {
                 "class": "elderly",
-                "fare": "~$3.8"
+                "fare": "$3.8",
+                "rule": "fifth"
               }
             ]
           }
         },
         {
           "name": "a-free-section-is-free-for-everyone",
-          "why": "A bus-bus interchange leg costs $0 on routes like 49X. The Scheme CAPS what a concessionary rider pays rather than inventing a charge, so nobody is quoted $2.0 for a free ride — the defect `estimateElderlyFare` was fixed for, reachable from here.",
+          "why": "KMB lists $0 at a bus-bus interchange. There is nothing to take a concession off.",
           "args": {
             "fare": "0",
-            "routeNo": "1"
+            "routeNo": "1",
+            "operator": "KMB"
           },
           "expect": {
             "adult": "$0",
-            "concessions": [
-              {
-                "class": "child",
-                "fare": "~$0.0"
-              },
-              {
-                "class": "elderly",
-                "fare": "~$0.0"
-              }
-            ]
+            "concessions": []
           }
         },
         {
@@ -12048,7 +15063,8 @@
           "why": "A terminus has no boarding fare and GMB fares are dropped upstream. Undefined rather than a zero or an empty object, so the sheet omits the whole block instead of rendering a heading over nothing.",
           "args": {
             "fare": null,
-            "routeNo": "1"
+            "routeNo": "1",
+            "operator": "KMB"
           },
           "expect": null
         },
@@ -12057,7 +15073,8 @@
           "why": "An upstream whitespace-only cell survives `fareStages`' looser test, so it reaches here. Treated as absent, because `Number(' ')` is 0 and a screen that trusted it would print a confident `$` with nothing after it.",
           "args": {
             "fare": "   ",
-            "routeNo": "1"
+            "routeNo": "1",
+            "operator": "KMB"
           },
           "expect": null
         },
@@ -12066,7 +15083,8 @@
           "why": "The both-or-neither rule made visible: the wire string is unvalidated (ADR-052 decision 2), and a fare we cannot take a percentage of still has an adult figure worth showing. Two `~$undefined`s would be worse than an absence, so the list is empty and the renderer needs an arm for it.",
           "args": {
             "fare": "n/a",
-            "routeNo": "1"
+            "routeNo": "1",
+            "operator": "KMB"
           },
           "expect": {
             "adult": "$n/a",
@@ -12074,18 +15092,25 @@
           }
         },
         {
-          "name": "an-airport-route-drops-the-joyyou-figure",
-          "why": "The A21 is excluded from the $2 Scheme (`eta#joyYouEligible`), so the elderly figure is OMITTED rather than estimated. A concession that does not apply is not a worse estimate of one that does: on this route the difference is $27.70, and the child halving is untouched because it is the operator's concession rather than the Government's.",
+          "name": "an-airport-route-has-a-dash-for-the-joyyou-figure",
+          "why": "The A21 is excluded from the $2 Scheme (`eta#joyYouEligible`), so the elderly figure is a dash rather than an estimate, and its rule says why. A concession that does not apply is not a worse estimate of one that does: on this route the difference is $27.70, and the child halving is untouched because it is the operator's concession rather than the Government's.",
           "args": {
             "fare": "34.6",
-            "routeNo": "A21"
+            "routeNo": "A21",
+            "operator": "KMB"
           },
           "expect": {
             "adult": "$34.6",
             "concessions": [
               {
                 "class": "child",
-                "fare": "~$17.3"
+                "fare": "$17.3",
+                "rule": "half"
+              },
+              {
+                "class": "elderly",
+                "fare": "–",
+                "rule": "notCovered"
               }
             ]
           }
@@ -12095,18 +15120,21 @@
           "why": "E22 also serves the airport and IS covered — the exclusion names the letter, not the destination. Pinned beside the A21 case so a future narrowing of the rule to \"airport routes\" fails here rather than in the hands of a rider who was denied a concession.",
           "args": {
             "fare": "14.0",
-            "routeNo": "E22"
+            "routeNo": "E22",
+            "operator": "KMB"
           },
           "expect": {
             "adult": "$14.0",
             "concessions": [
               {
                 "class": "child",
-                "fare": "~$7.0"
+                "fare": "$7",
+                "rule": "half"
               },
               {
                 "class": "elderly",
-                "fare": "~$2.8"
+                "fare": "$2.8",
+                "rule": "fifth"
               }
             ]
           }

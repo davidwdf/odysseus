@@ -9,7 +9,6 @@ import hk.nextbus.kernel.RouteCategory
 import hk.nextbus.kernel.RouteDetailLabels
 import hk.nextbus.kernel.RouteFactLabels
 import hk.nextbus.kernel.SearchLabels
-import hk.nextbus.kernel.ServiceDayType
 import hk.nextbus.kernel.ServiceDays
 import hk.nextbus.kernel.ServiceLabels
 
@@ -37,19 +36,19 @@ fun Resources.placeLabels() = PlaceDetailLabels(
     service = serviceLabels(),
 )
 
+private fun Resources.serviceDays(days: ServiceDays) = getString(
+    when (days) {
+        ServiceDays.WEEKDAY -> R.string.dayWeekday
+        ServiceDays.MON_SAT -> R.string.daysMonSat
+        ServiceDays.WEEKEND -> R.string.daysWeekend
+        ServiceDays.SATURDAY -> R.string.daySaturday
+        ServiceDays.SUNDAY -> R.string.daysSunday
+    },
+)
+
 private fun Resources.serviceLabels() = ServiceLabels(
     nights = getString(R.string.nightsOnly),
-    days = {
-        getString(
-            when (it) {
-                ServiceDays.WEEKDAY -> R.string.dayWeekday
-                ServiceDays.MON_SAT -> R.string.daysMonSat
-                ServiceDays.WEEKEND -> R.string.daysWeekend
-                ServiceDays.SATURDAY -> R.string.daySaturday
-                ServiceDays.SUNDAY -> R.string.daysSunday
-            },
-        )
-    },
+    days = ::serviceDays,
     dayNames = getString(R.string.dayNames).split(','),
     from = getString(R.string.startsFrom),
 )
@@ -57,28 +56,23 @@ private fun Resources.serviceLabels() = ServiceLabels(
 fun Resources.routeLabels() = RouteDetailLabels(
     stopCount = ::stopCount,
     holiday = getString(R.string.holiday),
+    via = { getString(R.string.via, it) },
     circularVia = { getString(R.string.circularVia, it) },
     busApproaching = { getString(R.string.busApproaching, it) },
     busAtStop = { getString(R.string.busAtStop, it) },
 )
 
 fun Resources.factLabels() = RouteFactLabels(
-    stopCount = ::stopCount,
-    dayNames = getString(R.string.daysShort).split(','),
-    day = {
-        getString(
-            when (it) {
-                ServiceDayType.WEEKDAY -> R.string.dayWeekday
-                ServiceDayType.SATURDAY -> R.string.daySaturday
-                ServiceDayType.SUNDAY -> R.string.daySunday
-                ServiceDayType.DAILY -> R.string.dayDaily
-                else -> R.string.dayOther
-            },
-        )
+    stopSpan = { from, to ->
+        if (from == to) getString(R.string.stopNumber, from) else getString(R.string.stopSpan, from, to)
     },
+    service = serviceLabels(),
+    daily = getString(R.string.dayDaily),
+    otherDays = getString(R.string.dayOther),
 )
 
 fun Resources.searchLabels() = SearchLabels(
+    via = { getString(R.string.via, it) },
     operator = ::operatorName,
     category = {
         getString(

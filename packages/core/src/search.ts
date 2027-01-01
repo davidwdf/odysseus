@@ -12,7 +12,7 @@ import type { z } from 'zod'
 // under local aliases because this module's own exports are the *search* rules, and a reader looking for
 // `displayName` should be sent to the module that declares it.
 import { displayName as displayNameOf } from './stop-card'
-import { titleCaseName as titleCaseNameOf } from './stop-name'
+import { loopVia, titleCaseName as titleCaseNameOf } from './stop-name'
 import type { GmbRegion, Locale, OperatorId } from './types'
 
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
@@ -380,15 +380,18 @@ export interface SearchChip {
   active: boolean
 }
 
-/** One route in the result list: the chip, and where it runs, both ends title-cased. */
+/** One route in the result list: the chip, and where it goes. */
 export interface SearchRouteRow {
   /** The canonical route id to open. */
   id: string
   operator: OperatorId
   routeNo: string
-  /** "Tin Shui Wai Town Centre", title-cased — the renderer supplies the arrow between them. */
-  origin: string
+  /** "Tin Shui Wai Town Centre", title-cased. For a loop, "via" where it turns back. */
   destination: string
+  /** True for a loop, and absent elsewhere. */
+  circular?: true
+  /** Where it starts, only where another route has the same number to the same place. */
+  origin?: string
   /**
    * "Hong Kong Island" / "Kowloon" / "New Territories" — **present only where the number alone is
    * ambiguous**, which today means a green minibus (ADR-176).
@@ -399,7 +402,7 @@ export interface SearchRouteRow {
    *
    * Absent — rather than an empty string — for every KMB/CTB row and for a minibus route the
    * region table has not met. A row that cannot say which `1` it is says nothing, and that is the
-   * honest answer: the origin and destination beside it are still doing the work they did before.
+   * honest answer: the destination beside it is still doing the work it did before.
    */
   region?: string
 }
@@ -435,6 +438,8 @@ export interface SearchLabels {
   category: (category: RouteCategory) => string
   /** The rider-facing name of a GMB region — see `SearchRouteRow.region`. */
   region: (region: GmbRegion) => string
+  /** "via Ravana Garden": where a loop goes. */
+  via: (place: string) => string
 }
 
 export interface SearchViewOptions {
@@ -538,7 +543,7 @@ export function searchView(input: SearchViewInput, opts: SearchViewOptions): Sea
               // than a record — keeping the id and rendering a blank row is the failure this avoids, and
               // silently dropping it is right because the rider's next search will simply not offer it.
               resolve(input.recentRouteIds, index.routes)
-          ).map((route) => routeRow(route, locale, labels)),
+          ).map((route) => routeRow(route, index.routes, locale, labels)),
         }
       : {
           kind: 'stops',
@@ -575,16 +580,32 @@ function resolve<T extends { id: string }>(ids: readonly string[], records: read
   })
 }
 
-function routeRow(route: RouteLite, locale: Locale, labels: SearchLabels): SearchRouteRow {
+function routeRow(
+  route: RouteLite,
+  routes: readonly RouteLite[],
+  locale: Locale,
+  labels: SearchLabels,
+): SearchRouteRow {
+  const origin = titleCaseNameOf(route.origin[locale])
+  const nameOf = (r: RouteLite) => {
+    const via = loopVia(r.destination, locale)
+    return via === undefined ? titleCaseNameOf(r.destination[locale]) : labels.via(via)
+  }
+  const destination = nameOf(route)
+  const ambiguous = routes.some(
+    (other) =>
+      other.routeNo === route.routeNo &&
+      other.region === route.region &&
+      nameOf(other) === destination &&
+      titleCaseNameOf(other.origin[locale]) !== origin,
+  )
   return {
     id: route.id,
     operator: route.operator,
     routeNo: route.routeNo,
-    // Title-cased here rather than in the row, because the feeds shout and they do not agree with each
-    // other about it (ADR-034) — and because the arrow between these two is the renderer's literal, so
-    // handing it two finished strings is what stops two renderers composing the pair differently.
-    origin: titleCaseNameOf(route.origin[locale]),
-    destination: titleCaseNameOf(route.destination[locale]),
+    destination,
+    ...(loopVia(route.destination, locale) === undefined ? {} : { circular: true }),
+    ...(ambiguous ? { origin } : {}),
     // **The tag follows the field, not the operator** (ADR-176). Writing `route.operator === 'GMB'`
     // here would be this file deciding which operators have ambiguous numbers — a fact that lives
     // upstream, in whether the index sent a `region` at all. The day a fourth operator needs one,

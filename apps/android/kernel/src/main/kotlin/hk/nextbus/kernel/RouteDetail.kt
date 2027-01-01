@@ -1,13 +1,13 @@
 // The Route detail screen: header, facts, the stop schematic, and the sheet behind each fact.
 package hk.nextbus.kernel
 
+import java.time.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** A bus due at the first stop is only drawn this close to leaving; before that it is a timetable. */
 const val ORIGIN_BUS_DEPARTS_WITHIN_SEC = 120
 
-private const val JOURNEY_ARROW = "→"
 private const val DAY_SEPARATOR = " · "
 
 /** The arrivals still to come. */
@@ -56,11 +56,8 @@ fun routeTerminusNames(
         own?.get(locale)?.ifEmpty { null }?.let(::titleCaseName) ?: stop?.let { cleanStopName(it[locale]) }.orEmpty()
     return RouteHeaderNames(
         named(route?.origin, stopNames.firstOrNull()),
-        if (route != null && isCircular(route.destination.en)) {
-            RouteTerminus.Circular(titleCaseName(stripCircular(route.destination[locale])))
-        } else {
-            RouteTerminus.Terminus(named(route?.destination, stopNames.lastOrNull()))
-        },
+        route?.let { loopVia(it.destination, locale) }?.let(RouteTerminus::Circular)
+            ?: RouteTerminus.Terminus(named(route?.destination, stopNames.lastOrNull())),
     )
 }
 
@@ -68,13 +65,18 @@ fun routeTerminusNames(
 @Serializable
 enum class RouteFactKey {
     @SerialName("fare") FARE,
-    @SerialName("freq") FREQ,
-    @SerialName("hours") HOURS,
+    @SerialName("times") TIMES,
     @SerialName("stops") STOPS,
 }
 
 @Serializable
-data class RouteFact(val key: RouteFactKey, val value: String, val note: String? = null)
+data class RouteFact(
+    val key: RouteFactKey,
+    val value: String,
+    /** [value] in full, for a screen reader, where it is shortened. */
+    val spoken: String? = null,
+    val note: String? = null,
+)
 
 @Serializable
 data class RouteStopArrival(
@@ -122,7 +124,6 @@ data class RouteJourneyHeader(
     val destination: String,
     val circular: Boolean,
     val label: String,
-    val collapsedLabel: String,
     /** The numbers of the two ends. A loop has [viaSeq], where it turns, in place of its last stop. */
     val originSeq: Int? = null,
     val destinationSeq: Int? = null,
@@ -196,6 +197,9 @@ data class RouteDetailView(
 class RouteDetailLabels(
     val stopCount: (Int) -> String,
     val holiday: String,
+    /** Where a loop goes, beside an icon that says it is one. */
+    val via: (place: String) -> String,
+    /** The same for a screen reader, which has no icon. */
     val circularVia: (place: String) -> String,
     val busApproaching: (stop: String) -> String,
     val busAtStop: (stop: String) -> String,
@@ -220,10 +224,9 @@ fun routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): RouteDetailV
         RouteEnds(route.origin, route.destination),
         locale,
     )
-    val circular = ends.destination is RouteTerminus.Circular
-    val destination = when (val far = ends.destination) {
-        is RouteTerminus.Circular -> labels.circularVia(far.via)
-        is RouteTerminus.Terminus -> far.name
+    val (destination, label) = when (val far = ends.destination) {
+        is RouteTerminus.Circular -> labels.via(far.via) to labels.circularVia(far.via)
+        is RouteTerminus.Terminus -> far.name to "${ends.origin} – ${far.name}"
     }
     val hereIndex = if (opts.flipped) -1 else stops.indexOfFirst { it.stop.id == opts.arrivedFromStop }
     val saved = opts.savedRouteKeys.toSet()
@@ -256,9 +259,8 @@ fun routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): RouteDetailV
             routeNo = route.routeNo,
             origin = ends.origin,
             destination = destination,
-            circular = circular,
-            label = if (circular) destination else "${ends.origin} $JOURNEY_ARROW $destination",
-            collapsedLabel = if (circular) destination else "$JOURNEY_ARROW $destination",
+            circular = ends.destination is RouteTerminus.Circular,
+            label = label,
             originSeq = rows.firstOrNull()?.seq,
             destinationSeq = if (viaSeq == null) rows.lastOrNull()?.seq else null,
             viaSeq = viaSeq,
@@ -296,16 +298,20 @@ private fun routeFacts(
     if (service == null) return emptyList()
     val fare = fareRange(stops.map { it.fare })?.let(::formatFareRange)
         ?: service.fareFull?.takeIf { it.isNotEmpty() }?.let(::formatFare)
+    val span = service.hours?.let {
+        if (service.headway == null && it.start == it.end) formatServiceTime(it.start) else formatServiceHours(it)
+    }
+    fun times(often: String) = listOfNotNull(often, span).joinToString(DAY_SEPARATOR)
     return listOfNotNull(
         fare?.let { value ->
             val holiday = service.fareFullHoliday?.let { "${formatFare(it)} ${labels.holiday}" }
-            RouteFact(RouteFactKey.FARE, value, holiday)
+            RouteFact(RouteFactKey.FARE, value, note = holiday)
         },
-        formatFrequency(service.headway, service.hours, locale)
-            ?.let { RouteFact(RouteFactKey.FREQ, it) },
-        service.hours?.let {
-            val once = service.headway == null && it.start == it.end
-            RouteFact(RouteFactKey.HOURS, if (once) formatServiceTime(it.start) else formatServiceHours(it))
+        // One pill, because they open one sheet.
+        formatFrequency(service.headway, service.hours, locale)?.let { often ->
+            val full = times(often)
+            service.headway?.let { RouteFact(RouteFactKey.TIMES, times(formatInterval(it, locale)), spoken = full) }
+                ?: RouteFact(RouteFactKey.TIMES, full)
         },
         if (stops.isEmpty()) null
         else RouteFact(RouteFactKey.STOPS, labels.stopCount(stops.size)),
@@ -320,7 +326,19 @@ enum class ConcessionClass {
 
 /** An estimate, and [fare] says so with a `~`. */
 @Serializable
-data class ConcessionFigure(@SerialName("class") val klass: ConcessionClass, val fare: String)
+enum class ConcessionRule {
+    @SerialName("half") HALF,
+    @SerialName("aboutHalf") ABOUT_HALF,
+    @SerialName("atMostTwo") AT_MOST_TWO,
+    @SerialName("fifth") FIFTH,
+
+    /** The $2 Scheme leaves airport routes out, and [ConcessionFigure.fare] is a dash. */
+    @SerialName("notCovered") NOT_COVERED,
+}
+
+/** [fare] has a `~` where the operator's own rule is not known to us. */
+@Serializable
+data class ConcessionFigure(@SerialName("class") val klass: ConcessionClass, val fare: String, val rule: ConcessionRule)
 
 @Serializable
 data class FareStageRow(
@@ -328,8 +346,11 @@ data class FareStageRow(
     val toSeq: Int,
     val fare: String,
     val boardingStop: String,
-    val covers: String,
+    /** The stops it covers, in words. */
+    val span: String,
     val concessions: List<ConcessionFigure>,
+    /** True where the rider boards, absent elsewhere. */
+    val here: Boolean? = null,
 )
 
 @Serializable
@@ -342,33 +363,60 @@ enum class RouteStatKind {
 @Serializable
 data class RouteStatRow(val stat: RouteStatKind, val value: String, val estimate: Boolean)
 
-/** A single departure has no [headway], and [hours] is its time. [now] is true or absent. */
+/** Departures that keep to no interval have no [headway], and [hours] is their times. [now] is true or absent. */
 @Serializable
-data class FreqBandRow(val hours: String, val headway: String? = null, val now: Boolean? = null)
+data class TimesBandRow(val hours: String, val headway: String? = null, val now: Boolean? = null)
 
-/** [today] is true or absent. */
+/** [last] is absent where the first bus is the only one. [today] is true or absent. */
 @Serializable
-data class FreqDayRow(val day: String, val bands: List<FreqBandRow>, val today: Boolean? = null)
+data class TimesDayRow(
+    val day: String,
+    val first: String,
+    val last: String? = null,
+    val bands: List<TimesBandRow>,
+    val today: Boolean? = null,
+)
+
+/** The exact interval now, and the last bus of the day it belongs to. */
+@Serializable
+data class TimesNow(val headway: String, val last: String)
+
+/** Where the rider boards, and the index of the stage that prices it. */
+@Serializable
+data class FareRider(val seq: Int, val stop: String, val stage: Int)
 
 @Serializable
-data class HoursDayRow(val day: String, val first: String, val last: String, val today: Boolean? = null)
+data class FareLast(val seq: Int, val stop: String)
 
 @Serializable
 sealed interface RouteFactSheetView {
     @Serializable
     @SerialName("fare")
-    data class Fare(val stages: List<FareStageRow>, val concessions: List<ConcessionClass>) :
-        RouteFactSheetView
+    data class Fare(
+        val stages: List<FareStageRow>,
+        val concessions: List<ConcessionClass>,
+        /** At the first stage's stop where the rider's own has no fare. */
+        val rider: FareRider? = null,
+        /** The last stop, where nobody boards. Absent where a stage already reaches it. */
+        val last: FareLast? = null,
+        /** True where a stage is listed at $0, which is what an operator publishes for changing buses. */
+        val free: Boolean? = null,
+        /** True where a figure has a `~`. */
+        val estimates: Boolean? = null,
+        val notCovered: Boolean? = null,
+    ) : RouteFactSheetView
 
-    /** [headway] stands in only when there is no table. */
+    /** [span] is today's hours when nothing is running [now]. Without a table it is the route's, and so is [headway]. */
     @Serializable
-    @SerialName("freq")
-    data class Freq(val days: List<FreqDayRow>, val headway: String? = null) : RouteFactSheetView
-
-    /** [span] stands in only when there is no table. */
-    @Serializable
-    @SerialName("hours")
-    data class Hours(val days: List<HoursDayRow>, val span: String? = null) : RouteFactSheetView
+    @SerialName("times")
+    data class Times(
+        val days: List<TimesDayRow>,
+        val now: TimesNow? = null,
+        /** "from 06:00", "Mon 07:00": when it next sets off, where the timetable says it is not running. */
+        val next: String? = null,
+        val span: String? = null,
+        val headway: String? = null,
+    ) : RouteFactSheetView
 
     @Serializable
     @SerialName("stops")
@@ -376,14 +424,22 @@ sealed interface RouteFactSheetView {
 }
 
 class RouteFactLabels(
-    val stopCount: (Int) -> String,
-    /** Seven short names, Sunday first. */
-    val dayNames: List<String>,
-    val day: (ServiceDayType) -> String,
+    /** "Stops 2 – 6", or "Stop 1" where the two are the same. */
+    val stopSpan: (from: Int, to: Int) -> String,
+    val service: ServiceLabels,
+    val daily: String,
+    /** For a pattern that says no days at all. */
+    val otherDays: String,
 )
 
 /** Without [now], epoch milliseconds, no day or band is marked. */
-data class RouteFactSheetOptions(val locale: Locale, val labels: RouteFactLabels, val now: Long? = null)
+data class RouteFactSheetOptions(
+    val locale: Locale,
+    val labels: RouteFactLabels,
+    val now: Long? = null,
+    /** A public holiday runs to the Sunday timetable. */
+    val holidays: List<String> = emptyList(),
+)
 
 fun routeFactSheet(
     kind: RouteFactKey,
@@ -392,8 +448,7 @@ fun routeFactSheet(
     opts: RouteFactSheetOptions,
 ): RouteFactSheetView = when (kind) {
     RouteFactKey.FARE -> fareSheet(view, service, opts.labels)
-    RouteFactKey.FREQ -> freqSheet(service, opts.locale, opts.labels, opts.now)
-    RouteFactKey.HOURS -> hoursSheet(service, opts.labels, opts.now)
+    RouteFactKey.TIMES -> timesSheet(service, opts)
     RouteFactKey.STOPS -> RouteFactSheetView.Stops(routeStats(view, service, opts.locale))
 }
 
@@ -415,92 +470,157 @@ private fun fareSheet(
             toSeq = it.toSeq,
             fare = formatFare(it.fare),
             boardingStop = view.stops[it.fromSeq - 1].name.label,
-            covers = labels.stopCount(it.toSeq - it.fromSeq + 1),
-            concessions = concessionFigures(it.fare, view.header.routeNo),
+            span = labels.stopSpan(it.fromSeq, it.toSeq),
+            concessions = concessionFigures(it.fare, view.header.operator, view.header.routeNo),
+            here = if (view.hereIndex + 1 in it.fromSeq..it.toSeq) true else null,
         )
     }
-    val shown = stages.flatMap { stage -> stage.concessions.map { it.klass } }
-    return RouteFactSheetView.Fare(stages, ConcessionClass.entries.filter { it in shown })
+    val figures = stages.flatMap { it.concessions }
+    val own = stages.indexOfFirst { it.here == true }
+    return RouteFactSheetView.Fare(
+        stages,
+        ConcessionClass.entries.filter { klass -> figures.any { it.klass == klass } },
+        rider = when {
+            own >= 0 -> FareRider(view.hereIndex + 1, view.stops[view.hereIndex].name.label, own)
+            else -> stages.firstOrNull()?.let { FareRider(it.fromSeq, it.boardingStop, 0) }
+        },
+        last = view.stops.lastOrNull()
+            ?.takeIf { stages.isNotEmpty() && stages.all { it.toSeq < view.stops.size } }
+            ?.let { FareLast(view.stops.size, it.name.label) },
+        free = if (view.stops.any { isFree(it.fare) }) true else null,
+        estimates = if (figures.any { it.rule == ConcessionRule.ABOUT_HALF }) true else null,
+        notCovered = if (figures.any { it.rule == ConcessionRule.NOT_COVERED }) true else null,
+    )
 }
 
 @Serializable
 data class StopFares(val adult: String, val concessions: List<ConcessionFigure>)
 
-fun stopFares(fare: String?, routeNo: String? = null): StopFares? {
+fun stopFares(fare: String?, operator: OperatorId? = null, routeNo: String? = null): StopFares? {
     if (fare == null || fare.jsTrim().isEmpty()) return null
-    return StopFares(formatFare(fare), concessionFigures(fare, routeNo))
+    return StopFares(formatFare(fare), concessionFigures(fare, operator, routeNo))
 }
 
-private fun concessionFigures(adultFare: String, routeNo: String?): List<ConcessionFigure> {
-    fun figure(klass: ConcessionClass, fare: String?) =
-        fare?.let { ConcessionFigure(klass, "~${formatFare(it)}") }
+private fun isFree(fare: String?) = fare != null && fare.jsTrim().isNotEmpty() && jsNumber(fare) == 0.0
+
+/** KMB publishes half fare for children, and Citybus is taken to do the same. Each minibus route sets its own. */
+private fun concessionFigures(adultFare: String, operator: OperatorId?, routeNo: String?): List<ConcessionFigure> {
+    val child = estimateChildFare(adultFare)
+    val elderly = estimateElderlyFare(adultFare)
+    if (child == null || elderly == null || isFree(adultFare)) return emptyList()
+    fun plain(fare: String) = formatFare(fare.removeSuffix(".0"))
     return listOfNotNull(
-        figure(ConcessionClass.CHILD, estimateChildFare(adultFare)),
-        figure(
-            ConcessionClass.ELDERLY,
-            if (joyYouEligible(routeNo)) estimateElderlyFare(adultFare) else null,
+        when (operator) {
+            OperatorId.GMB -> null
+            OperatorId.KMB -> ConcessionFigure(ConcessionClass.CHILD, plain(child), ConcessionRule.HALF)
+            else -> ConcessionFigure(ConcessionClass.CHILD, "~${plain(child)}", ConcessionRule.ABOUT_HALF)
+        },
+        // Said on the card, or a holder would board an airport bus and expect to pay $2.
+        if (!joyYouEligible(routeNo)) ConcessionFigure(ConcessionClass.ELDERLY, "–", ConcessionRule.NOT_COVERED)
+        else ConcessionFigure(
+            ConcessionClass.ELDERLY, plain(elderly),
+            if (jsNumber(adultFare)!! > 10) ConcessionRule.FIFTH else ConcessionRule.AT_MOST_TWO,
         ),
     )
 }
 
-private fun freqSheet(
-    service: RouteServiceInfo?,
-    locale: Locale,
-    labels: RouteFactLabels,
-    now: Long?,
-): RouteFactSheetView {
-    val clock = now?.let(::hongKongClock)
-    val days = service?.patterns.orEmpty().map { pattern ->
-        FreqDayRow(
-            day = dayLabel(pattern, labels),
-            bands = pattern.bands.map {
-                val isNow = if (clock?.isIn(pattern, it) == true) true else null
-                if (it.start == it.end) FreqBandRow(formatServiceTime(it.start), now = isNow)
-                else FreqBandRow(
-                    hours = formatServiceHours(ServiceHours(it.start, it.end)),
-                    headway = formatHeadway(HeadwayRange(it.headwayMin, it.headwayMin), locale),
-                    now = isNow,
-                )
-            },
-            today = clock?.isToday(pattern),
-        )
+/** Headways this close are one band to a rider. 89X has fifteen bands a day, some a minute apart. */
+private const val SAME_BAND_MIN = 5
+
+/** Neighbouring bands joined while their headways stay close, and departures with no interval listed together. */
+private fun timesBands(pattern: FreqPattern, locale: Locale, clock: HongKongClock?): List<TimesBandRow> {
+    class Joined(val hours: ServiceHours, val headway: HeadwayRange, val now: Boolean)
+
+    val joined = mutableListOf<Any>()
+    val ends = listOf(pattern.first, pattern.last).map(::formatServiceTime)
+    for (band in pattern.bands) {
+        val before = joined.lastOrNull()
+        if (band.start == band.end) {
+            val time = formatServiceTime(band.start)
+            // The first and last bus have rows of their own.
+            if (time in ends) continue
+            if (before is String) joined[joined.lastIndex] = "$before · $time" else joined += time
+            continue
+        }
+        val now = clock?.isIn(pattern, band) == true
+        if (before is Joined && before.hours.end == band.start) {
+            val low = minOf(before.headway.min, band.headwayMin)
+            val high = maxOf(before.headway.max, band.headwayMin)
+            if (high - low <= SAME_BAND_MIN && high <= 2 * low) {
+                joined[joined.lastIndex] =
+                    Joined(ServiceHours(before.hours.start, band.end), HeadwayRange(low, high), before.now || now)
+                continue
+            }
+        }
+        joined += Joined(ServiceHours(band.start, band.end), HeadwayRange(band.headwayMin, band.headwayMin), now)
     }
-    val frequency = formatFrequency(service?.headway, service?.hours, locale)
-    return RouteFactSheetView.Freq(days, frequency.takeIf { days.isEmpty() })
+    return joined.map {
+        if (it is Joined) TimesBandRow(formatServiceHours(it.hours), formatHeadway(it.headway, locale), if (it.now) true else null)
+        else TimesBandRow(it as String)
+    }
 }
 
-private fun hoursSheet(service: RouteServiceInfo?, labels: RouteFactLabels, now: Long?): RouteFactSheetView {
-    val clock = now?.let(::hongKongClock)
-    val days = service?.patterns.orEmpty()
-        .map { HoursDayRow(dayLabel(it, labels), it.first, it.last, clock?.isToday(it)) }
-    return RouteFactSheetView.Hours(
-        days,
-        service?.hours?.takeIf { days.isEmpty() }?.let(::formatServiceHours),
+private fun timesSheet(
+    service: RouteServiceInfo?,
+    opts: RouteFactSheetOptions,
+): RouteFactSheetView {
+    val locale = opts.locale
+    val clock = opts.now?.let { hongKongClock(it, opts.holidays) }
+    val next = opts.now?.let { now ->
+        nextServiceStart(service?.runs, service?.journeyMin, now, opts.holidays)
+            ?.let { serviceStartText(it, now, opts.labels.service) }
+    }
+    // The week starts on a Monday: some feeds list the Sunday timetable first.
+    val patterns = service?.patterns.orEmpty().sortedBy(::firstDay)
+    val running = patterns.firstNotNullOfOrNull { pattern ->
+        pattern.bands.find { clock?.isIn(pattern, it) == true }?.let {
+            TimesNow(formatHeadway(HeadwayRange(it.headwayMin, it.headwayMin), locale), formatServiceTime(pattern.last))
+        }
+    }
+    val hours =
+        if (patterns.isEmpty()) service?.hours
+        else patterns.find { clock?.isToday(it) == true }?.let { ServiceHours(it.first, it.last) }
+    return RouteFactSheetView.Times(
+        days = patterns.map {
+            TimesDayRow(
+                day = dayLabel(it, opts.labels),
+                first = formatServiceTime(it.first),
+                last = if (it.first == it.last) null else formatServiceTime(it.last),
+                bands = timesBands(it, locale, clock),
+                today = clock?.isToday(it),
+            )
+        },
+        now = running,
+        next = next?.let { "${it.day} ${it.time}" },
+        span = hours?.takeIf { running == null }
+            ?.let { if (it.start == it.end) formatServiceTime(it.start) else formatServiceHours(it) },
+        headway = if (patterns.isEmpty()) formatFrequency(service?.headway, service?.hours, locale) else null,
     )
 }
 
 private const val DAY_MIN = 24 * 60
 
-/** Hong Kong's weekday, Sunday first, and minutes past midnight. */
-private class HongKongClock(val day: Int, val minutes: Int) {
-    fun isToday(pattern: FreqPattern): Boolean? = if (runs(pattern, day)) true else null
+/** Whose timetables today and yesterday run to, Sunday being 0, and the minutes past midnight in Hong Kong. */
+private class HongKongClock(val today: Int, val yesterday: Int, val minutes: Int) {
+    fun isToday(pattern: FreqPattern): Boolean? = if (runs(pattern, today)) true else null
 
-    /** A band past midnight belongs to the day before. */
+    /** A band that ends before it starts, or starts before the first bus, runs past midnight and belongs to the day before. */
     fun isIn(pattern: FreqPattern, band: FreqBand): Boolean {
-        val start = minutesOf(band.start) ?: return false
-        val end = minutesOf(band.end) ?: return false
-        return (runs(pattern, day) && minutes in start until end) ||
-            (runs(pattern, (day + 6) % 7) && minutes + DAY_MIN in start until end)
+        val first = minutesOf(pattern.first) ?: return false
+        val start = minutesOf(band.start)?.let { if (it < first) it + DAY_MIN else it } ?: return false
+        val end = minutesOf(band.end)?.let { if (it < start) it + DAY_MIN else it } ?: return false
+        return (runs(pattern, today) && minutes in start until end) ||
+            (runs(pattern, yesterday) && minutes + DAY_MIN in start until end)
     }
 
     private fun runs(pattern: FreqPattern, day: Int) = pattern.days.getOrElse(day) { false }
 }
 
-private fun hongKongClock(now: Long): HongKongClock {
+private fun hongKongClock(now: Long, holidays: List<String>): HongKongClock {
     val local = now.floorDiv(60_000L) + 8 * 60
     val days = local.floorDiv(DAY_MIN.toLong())
-    // 1 January 1970 was a Thursday.
-    return HongKongClock((days + 4).mod(7), (local - days * DAY_MIN).toInt())
+    val day = LocalDate.ofEpochDay(days)
+    return HongKongClock(timetableDay(day, holidays), timetableDay(day.minusDays(1), holidays), (local - days * DAY_MIN).toInt())
 }
 
 private fun minutesOf(time: String): Int? =
@@ -520,8 +640,12 @@ private fun routeStats(
 )
 
 private fun dayLabel(pattern: FreqPattern, labels: RouteFactLabels): String {
-    if (pattern.dayType != ServiceDayType.OTHER) return labels.day(pattern.dayType)
-    return labels.dayNames.filterIndexed { i, _ -> pattern.days.getOrElse(i) { false } }
-        .joinToString(DAY_SEPARATOR)
-        .ifEmpty { labels.day(ServiceDayType.OTHER) }
+    val running = (0..6).filter { pattern.days.getOrElse(it) { false } }
+    if (running.size == 7) return labels.daily
+    val mask = (0..6).joinToString("") { if (it in running) "1" else "0" }
+    return ServiceDays.entries.find { it.mask == mask }?.let(labels.service.days)
+        ?: running.joinToString(DAY_SEPARATOR) { labels.service.dayNames[it] }.ifEmpty { labels.otherDays }
 }
+
+/** The first day it runs, Monday being 0. */
+private fun firstDay(pattern: FreqPattern) = listOf(1, 2, 3, 4, 5, 6, 0).indexOfFirst { pattern.days.getOrElse(it) { false } }

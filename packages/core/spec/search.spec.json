@@ -2035,7 +2035,7 @@
         },
         {
           "name": "a-route-query-narrows-to-its-matches",
-          "why": "The ordinary route search. The rows carry both ends of the journey **title-cased**, because the feeds shout and do not agree about it — and the arrow between them is the renderer’s literal, so handing it two finished strings is what stops two renderers composing the pair differently.",
+          "why": "The ordinary route search. A row says where the route goes, **title-cased**, because the feeds shout and do not agree about it, and says nothing of where it starts: a rider reads the first name they meet as the destination.",
           "args": {
             "index": {
               "version": "a5b3b5ab71a0a6ae",
@@ -2242,8 +2242,8 @@
                   "id": "KMB:284:outbound:1",
                   "operator": "KMB",
                   "routeNo": "284",
-                  "origin": "Shatin Central",
-                  "destination": "Ravana Garden (Circular)"
+                  "destination": "via Ravana Garden",
+                  "circular": true
                 }
               ]
             },
@@ -3731,14 +3731,12 @@
                   "id": "CTB:N11:inbound:1",
                   "operator": "CTB",
                   "routeNo": "N11",
-                  "origin": "Airport (Ground Transportation Centre)",
                   "destination": "Central (Macao Ferry)"
                 },
                 {
                   "id": "KMB:1:outbound:1",
                   "operator": "KMB",
                   "routeNo": "1",
-                  "origin": "Chuk Yuen Estate",
                   "destination": "Star Ferry"
                 }
               ]
@@ -3964,7 +3962,6 @@
                   "id": "KMB:1:outbound:1",
                   "operator": "KMB",
                   "routeNo": "1",
-                  "origin": "Chuk Yuen Estate",
                   "destination": "Star Ferry"
                 }
               ]
@@ -4391,7 +4388,6 @@
                   "id": "CTB:969:inbound:1",
                   "operator": "CTB",
                   "routeNo": "969",
-                  "origin": "Causeway Bay (Moreton Terrace)",
                   "destination": "Tin Shui Wai Town Centre"
                 }
               ]
@@ -4595,7 +4591,7 @@
         },
         {
           "name": "two-minibus-1s-are-told-apart-by-region",
-          "why": "**The tag ADR-047 left as a follow-up, and the case it exists for.** `1` is a real green-minibus route on Hong Kong Island and a *different* real one in the New Territories — GMB `route_code` is only unique within a region — so Search drew two identical `1` chips whose only difference was the pair of place names beside them. Both minibus rows now carry a region; the KMB `1` in the same result list carries none, because its number is already unique and a label that never varies says nothing. The word is the caller's (`labels.region`), never the wire's `HKI`/`NT` code, so neither renderer owns a three-way table (ADR-054). Real data: route ids 2006408 and 2002337 from the live build, with their own termini.",
+          "why": "**The tag ADR-047 left as a follow-up, and the case it exists for.** `1` is a real green-minibus route on Hong Kong Island and a *different* real one in the New Territories — GMB `route_code` is only unique within a region — so Search drew two identical `1` chips whose only difference was the place names beside them. Both minibus rows now carry a region; the KMB `1` in the same result list carries none, because its number is already unique and a label that never varies says nothing. The word is the caller's (`labels.region`), never the wire's `HKI`/`NT` code, so neither renderer owns a three-way table (ADR-054). Real data: route ids 2006408 and 2002337 from the live build, with their own termini.",
           "args": {
             "index": {
               "version": "regions01",
@@ -4759,7 +4755,6 @@
                   "id": "GMB:1:outbound:2006408",
                   "operator": "GMB",
                   "routeNo": "1",
-                  "origin": "The Peak (Public Transport Terminus)",
                   "destination": "Central (Hong Kong Station Public Transport Interchange)",
                   "region": "HK Island"
                 },
@@ -4767,7 +4762,6 @@
                   "id": "GMB:1:outbound:2002337",
                   "operator": "GMB",
                   "routeNo": "1",
-                  "origin": "Sai Kung",
                   "destination": "Kowloon Bay (Telford Gardens)",
                   "region": "NT"
                 },
@@ -4775,7 +4769,570 @@
                   "id": "KMB:1:outbound:1",
                   "operator": "KMB",
                   "routeNo": "1",
-                  "origin": "Chuk Yuen Estate",
+                  "destination": "Star Ferry"
+                }
+              ]
+            },
+            "source": "results"
+          }
+        },
+        {
+          "name": "two-rows-that-would-look-the-same-say-where-they-start",
+          "why": "The same number to the same place twice, from two starts: only there does a row name its origin. The way back, the minibus with its region and the 26M are each already different.",
+          "args": {
+            "index": {
+              "version": "origins01",
+              "routes": [
+                {
+                  "id": "KMB:26:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "SHUN TIN",
+                    "zh-Hant": "順天",
+                    "zh-Hans": "順天"
+                  },
+                  "destination": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026"
+                },
+                {
+                  "id": "KMB:26:outbound:2",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "CHOI HUNG STATION",
+                    "zh-Hant": "彩虹站",
+                    "zh-Hans": "彩虹站"
+                  },
+                  "destination": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026"
+                },
+                {
+                  "id": "KMB:26:inbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "bound": "inbound",
+                  "origin": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "destination": {
+                    "en": "SHUN TIN",
+                    "zh-Hant": "順天",
+                    "zh-Hans": "順天"
+                  },
+                  "sortKey": "0026"
+                },
+                {
+                  "id": "GMB:26:outbound:1",
+                  "operator": "GMB",
+                  "routeNo": "26",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "Kwun Tong",
+                    "zh-Hant": "觀塘",
+                    "zh-Hans": "觀塘"
+                  },
+                  "destination": {
+                    "en": "Star Ferry",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026",
+                  "region": "KLN"
+                },
+                {
+                  "id": "KMB:26M:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26M",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "KWUN TONG",
+                    "zh-Hant": "觀塘",
+                    "zh-Hans": "觀塘"
+                  },
+                  "destination": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026M"
+                }
+              ],
+              "stops": []
+            },
+            "mode": "routes",
+            "query": "26",
+            "filter": {
+              "operators": [],
+              "categories": []
+            },
+            "recentRouteIds": [],
+            "recentStopIds": [],
+            "locale": "en"
+          },
+          "expect": {
+            "chips": [
+              {
+                "key": "operator:GMB",
+                "label": "Minibus",
+                "active": false
+              },
+              {
+                "key": "operator:KMB",
+                "label": "KMB",
+                "active": false
+              },
+              {
+                "key": "category:night",
+                "label": "Night",
+                "active": false
+              },
+              {
+                "key": "category:airport",
+                "label": "Airport",
+                "active": false
+              },
+              {
+                "key": "category:express",
+                "label": "Express",
+                "active": false
+              }
+            ],
+            "keypad": {
+              "digits": [
+                {
+                  "char": "1",
+                  "enabled": false
+                },
+                {
+                  "char": "2",
+                  "enabled": false
+                },
+                {
+                  "char": "3",
+                  "enabled": false
+                },
+                {
+                  "char": "4",
+                  "enabled": false
+                },
+                {
+                  "char": "5",
+                  "enabled": false
+                },
+                {
+                  "char": "6",
+                  "enabled": false
+                },
+                {
+                  "char": "7",
+                  "enabled": false
+                },
+                {
+                  "char": "8",
+                  "enabled": false
+                },
+                {
+                  "char": "9",
+                  "enabled": false
+                },
+                {
+                  "char": "0",
+                  "enabled": false
+                }
+              ],
+              "letters": [
+                {
+                  "char": "M",
+                  "enabled": true
+                }
+              ],
+              "backspace": true
+            },
+            "list": {
+              "kind": "routes",
+              "routes": [
+                {
+                  "id": "GMB:26:outbound:1",
+                  "operator": "GMB",
+                  "routeNo": "26",
+                  "destination": "Star Ferry",
+                  "region": "Kowloon"
+                },
+                {
+                  "id": "KMB:26:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "destination": "Star Ferry",
+                  "origin": "Shun Tin"
+                },
+                {
+                  "id": "KMB:26:outbound:2",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "destination": "Star Ferry",
+                  "origin": "Choi Hung Station"
+                },
+                {
+                  "id": "KMB:26:inbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "destination": "Shun Tin"
+                },
+                {
+                  "id": "KMB:26M:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26M",
+                  "destination": "Star Ferry"
+                }
+              ]
+            },
+            "source": "results"
+          }
+        },
+        {
+          "name": "a-recent-says-where-it-starts-though-its-twin-is-not-listed",
+          "why": "The rider cannot see the other one, which is why the row has to say which of the two it is.",
+          "args": {
+            "index": {
+              "version": "origins01",
+              "routes": [
+                {
+                  "id": "KMB:26:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "SHUN TIN",
+                    "zh-Hant": "順天",
+                    "zh-Hans": "順天"
+                  },
+                  "destination": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026"
+                },
+                {
+                  "id": "KMB:26:outbound:2",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "CHOI HUNG STATION",
+                    "zh-Hant": "彩虹站",
+                    "zh-Hans": "彩虹站"
+                  },
+                  "destination": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026"
+                },
+                {
+                  "id": "KMB:26:inbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "bound": "inbound",
+                  "origin": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "destination": {
+                    "en": "SHUN TIN",
+                    "zh-Hant": "順天",
+                    "zh-Hans": "順天"
+                  },
+                  "sortKey": "0026"
+                },
+                {
+                  "id": "GMB:26:outbound:1",
+                  "operator": "GMB",
+                  "routeNo": "26",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "Kwun Tong",
+                    "zh-Hant": "觀塘",
+                    "zh-Hans": "觀塘"
+                  },
+                  "destination": {
+                    "en": "Star Ferry",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026",
+                  "region": "KLN"
+                },
+                {
+                  "id": "KMB:26M:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26M",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "KWUN TONG",
+                    "zh-Hant": "觀塘",
+                    "zh-Hans": "觀塘"
+                  },
+                  "destination": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026M"
+                }
+              ],
+              "stops": []
+            },
+            "mode": "routes",
+            "query": "",
+            "filter": {
+              "operators": [],
+              "categories": []
+            },
+            "recentRouteIds": ["KMB:26:outbound:2"],
+            "recentStopIds": [],
+            "locale": "en"
+          },
+          "expect": {
+            "chips": [
+              {
+                "key": "operator:GMB",
+                "label": "Minibus",
+                "active": false
+              },
+              {
+                "key": "operator:KMB",
+                "label": "KMB",
+                "active": false
+              },
+              {
+                "key": "category:night",
+                "label": "Night",
+                "active": false
+              },
+              {
+                "key": "category:airport",
+                "label": "Airport",
+                "active": false
+              },
+              {
+                "key": "category:express",
+                "label": "Express",
+                "active": false
+              }
+            ],
+            "keypad": {
+              "digits": [
+                {
+                  "char": "1",
+                  "enabled": false
+                },
+                {
+                  "char": "2",
+                  "enabled": true
+                },
+                {
+                  "char": "3",
+                  "enabled": false
+                },
+                {
+                  "char": "4",
+                  "enabled": false
+                },
+                {
+                  "char": "5",
+                  "enabled": false
+                },
+                {
+                  "char": "6",
+                  "enabled": false
+                },
+                {
+                  "char": "7",
+                  "enabled": false
+                },
+                {
+                  "char": "8",
+                  "enabled": false
+                },
+                {
+                  "char": "9",
+                  "enabled": false
+                },
+                {
+                  "char": "0",
+                  "enabled": false
+                }
+              ],
+              "letters": [],
+              "backspace": false
+            },
+            "list": {
+              "kind": "routes",
+              "routes": [
+                {
+                  "id": "KMB:26:outbound:2",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "destination": "Star Ferry",
+                  "origin": "Choi Hung Station"
+                }
+              ]
+            },
+            "source": "recents"
+          }
+        },
+        {
+          "name": "two-routes-with-the-same-ends-do-not-name-them",
+          "why": "An origin that is the same on both tells the rider nothing.",
+          "args": {
+            "index": {
+              "version": "origins01",
+              "routes": [
+                {
+                  "id": "KMB:26:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "SHUN TIN",
+                    "zh-Hant": "順天",
+                    "zh-Hans": "順天"
+                  },
+                  "destination": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026"
+                },
+                {
+                  "id": "KMB:26:outbound:2",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "bound": "outbound",
+                  "origin": {
+                    "en": "Shun Tin",
+                    "zh-Hant": "順天",
+                    "zh-Hans": "順天"
+                  },
+                  "destination": {
+                    "en": "STAR FERRY",
+                    "zh-Hant": "尖沙咀碼頭",
+                    "zh-Hans": "尖沙咀碼頭"
+                  },
+                  "sortKey": "0026"
+                }
+              ],
+              "stops": []
+            },
+            "mode": "routes",
+            "query": "26",
+            "filter": {
+              "operators": [],
+              "categories": []
+            },
+            "recentRouteIds": [],
+            "recentStopIds": [],
+            "locale": "en"
+          },
+          "expect": {
+            "chips": [
+              {
+                "key": "operator:KMB",
+                "label": "KMB",
+                "active": false
+              },
+              {
+                "key": "category:night",
+                "label": "Night",
+                "active": false
+              },
+              {
+                "key": "category:airport",
+                "label": "Airport",
+                "active": false
+              },
+              {
+                "key": "category:express",
+                "label": "Express",
+                "active": false
+              }
+            ],
+            "keypad": {
+              "digits": [
+                {
+                  "char": "1",
+                  "enabled": false
+                },
+                {
+                  "char": "2",
+                  "enabled": false
+                },
+                {
+                  "char": "3",
+                  "enabled": false
+                },
+                {
+                  "char": "4",
+                  "enabled": false
+                },
+                {
+                  "char": "5",
+                  "enabled": false
+                },
+                {
+                  "char": "6",
+                  "enabled": false
+                },
+                {
+                  "char": "7",
+                  "enabled": false
+                },
+                {
+                  "char": "8",
+                  "enabled": false
+                },
+                {
+                  "char": "9",
+                  "enabled": false
+                },
+                {
+                  "char": "0",
+                  "enabled": false
+                }
+              ],
+              "letters": [],
+              "backspace": true
+            },
+            "list": {
+              "kind": "routes",
+              "routes": [
+                {
+                  "id": "KMB:26:outbound:1",
+                  "operator": "KMB",
+                  "routeNo": "26",
+                  "destination": "Star Ferry"
+                },
+                {
+                  "id": "KMB:26:outbound:2",
+                  "operator": "KMB",
+                  "routeNo": "26",
                   "destination": "Star Ferry"
                 }
               ]
