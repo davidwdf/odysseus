@@ -18,7 +18,7 @@ Not yet tried on a phone. See [`docs/12`](./12-android.md).
 ## Next
 
 1. Try Android on a phone at real stops, and fix what that finds.
-2. The owner is trying three designs on Android: Home by distance, terminus squares in place of arrows, and codes on a
+2. The owner is trying three designs on Android: Home by distance, a route header with the destination alone, and codes on a
    stop's pins. What stays goes to the web too.
 3. Deploy the web app, when the owner wants it. First check the minibus API's request limit
    ([`docs/07`](./07-backlog.md)).

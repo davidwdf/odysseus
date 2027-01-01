@@ -125,7 +125,7 @@ fun StopSheet(
                 style = typography.bodySmall,
                 fontWeight = FontWeight.Bold,
             )
-            Towards(header.destination, header.circular)
+            Text(header.destination, color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
         }
         val fares = stopFares(row.fare, header.routeNo)
         Row(

@@ -47,7 +47,7 @@ the `DataSource` interface and the UI do not change.
       Copies with no timetable are dropped. Where both are real (Citybus), the one that runs most days keeps the plain
       id and the other gets its own.
 - [ ] **Three Android designs for the web**, once the owner has lived with them: Home by distance (`home#nearView`, which
-      then retires `homeView`), terminus squares in place of "→", and a pole's code on its pin (`MapPin.code`).
+      then retires `homeView`), a route header with the destination alone, and a pole's code on its pin (`MapPin.code`).
 - [ ] **Web:** MapLibre writes over a marker's own `transform`, so a stop page's chosen pin may not grow. Check on screen.
 - [ ] **Shareable links from Android.** They need the web app at a public address.
 - [ ] **Light Rail (LRT) & MTR heavy rail** — different domain (rail), but the canonical model can host it.

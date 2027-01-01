@@ -141,7 +141,7 @@ fun StopScreen(
         }
         Box(Modifier.fillMaxSize()) {
             PolePins(pins, lit)
-            MapSheet(sheet, head, halfway = view?.grouped == true) {
+            MapSheet(sheet, head) {
                 if (view == null) {
                     if (state.gone) QuietLine(stringResource(R.string.noLongerListed))
                     return@MapSheet

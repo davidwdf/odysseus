@@ -1,6 +1,8 @@
 package hk.nextbus.app.ui
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -9,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -35,8 +38,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Surface
@@ -75,6 +76,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -149,13 +151,9 @@ fun RouteScreen(
     }
     LaunchedEffect(found.route.id) { model.trace() }
     val notice = board.notice(view.lastUpdatedIso, connected)
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current.density
     UnderHeader({
         Header(
-            view.header, rememberTurn(found.route.id), tap, notice, sheet.detent != Detent.FULL, { sheet.opened },
-            { scope.launch { sheet.go(if (sheet.detent == Detent.FULL) Detent.HALF else Detent.FULL, density) } },
-            onBack, model::reverse,
+            view.header, tap, notice, sheet.detent != Detent.FULL, { sheet.opened }, onBack, model::reverse,
         )
     }) { head ->
         Stops(state, found, view, board, notice, sheet, head) { fact, seq ->
@@ -335,11 +333,12 @@ private fun Stops(
         val away by remember(hereIndex, bar) {
             derivedStateOf { list.wayTo(hereIndex, with(density) { bar.toPx() }) }
         }
-        // In the list, the rider's stop waits at the edge it went off.
+        // In the list, and not on the way up to it, the rider's stop waits at the edge it went off.
+        val arrived by remember(sheet) { derivedStateOf { sheet.opened < 0.02f } }
         for (edge in listOf(Way.UP, Way.DOWN)) {
             val side = if (edge == Way.UP) -1 else 1
             AnimatedVisibility(
-                here != null && listed && edge == away,
+                here != null && listed && arrived && edge == away,
                 Modifier
                     .align(if (edge == Way.UP) Alignment.TopCenter else Alignment.BottomCenter)
                     .padding(horizontal = 12.dp)
@@ -400,12 +399,10 @@ private fun HeaderChip(tap: RouteTap, operator: OperatorId, routeNo: String, mod
 @Composable
 private fun Header(
     header: RouteJourneyHeader,
-    turn: Turn,
     tap: RouteTap,
     notice: FeedNotice,
     mapped: Boolean,
     moved: () -> Float,
-    onMap: () -> Unit,
     onBack: () -> Unit,
     onReverse: () -> Unit,
 ) {
@@ -431,39 +428,36 @@ private fun Header(
         Row(HeaderRow, Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
             Box(Modifier.floats(moved, CircleShape)) { BackButton(onBack) }
             Row(
-                Modifier.weight(1f).floats(moved, RoundedCornerShape(24.dp)).padding(start = 8.dp, end = 8.dp),
+                Modifier.weight(1f).floats(moved, RoundedCornerShape(24.dp)).heightIn(min = 48.dp).padding(start = 8.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 HeaderChip(tap, header.operator, header.routeNo)
                 var asked by remember { mutableIntStateOf(0) }
-                Journey(
-                    header.origin, header.destination, header.circular,
+                AnimatedContent(
+                    header.destination,
                     Modifier
                         .weight(1f)
-                        .padding(start = 10.dp, top = 5.dp, bottom = 6.dp)
+                        .padding(start = 10.dp)
                         .pointerInput(Unit) { detectTapGestures { asked++ } }
                         .clearAndSetSemantics {
                             heading()
                             contentDescription = header.label
                         },
-                    turn,
-                    asked = asked,
-                )
+                    // The way back comes up from below as the way there leaves.
+                    transitionSpec = {
+                        val move = spring<IntOffset>(0.75f, Spring.StiffnessMediumLow)
+                        slideInVertically(move) { it / 2 } + fadeIn() togetherWith slideOutVertically(move) { -it / 2 } + fadeOut() using
+                            SizeTransform(clip = false)
+                    },
+                    contentAlignment = Alignment.CenterStart,
+                ) { Marquee(it, typography.titleMedium, asked) }
             }
-            Row(Modifier.floats(moved, CircleShape)) {
-                val map = stringResource(R.string.routePathLabel)
-                IconToggleButton(
-                    mapped,
-                    { onMap() },
-                    Modifier.semantics { contentDescription = map },
-                    colors = IconButtonDefaults.iconToggleButtonColors(checkedContainerColor = colorScheme.primary),
-                ) {
-                    Glyph(R.drawable.ic_map, if (mapped) colorScheme.onPrimary else colorScheme.onSurface, 22.dp)
-                }
-                if (header.reverseId != null) {
-                    val label = stringResource(R.string.reverseDirection)
-                    IconButton(onReverse, Modifier.semantics { contentDescription = label }) {
-                        val round by animateFloatAsState(turn.turns * 180f, spring(0.6f, Spring.StiffnessLow))
+            if (header.reverseId != null) {
+                val label = stringResource(R.string.reverseDirection)
+                var turns by remember { mutableIntStateOf(0) }
+                val round by animateFloatAsState(turns * 180f, spring(0.6f, Spring.StiffnessLow))
+                Box(Modifier.floats(moved, CircleShape)) {
+                    IconButton({ turns++; onReverse() }, Modifier.semantics { contentDescription = label }) {
                         Glyph(R.drawable.ic_swap, colorScheme.onSurface, 22.dp, Modifier.graphicsLayer { rotationZ = round })
                     }
                 }

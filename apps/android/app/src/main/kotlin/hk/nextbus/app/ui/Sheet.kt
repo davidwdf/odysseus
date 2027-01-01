@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
@@ -140,12 +141,11 @@ val HandleHeight = 22.dp
 val LowHeight = 148.dp
 
 /**
- * [head] is what the header covers, and where the sheet stops on its way up. Above half way a drag scrolls
- * the list only once the sheet is all the way up, so the two never fight over a finger. With [halfway] the list
- * scrolls beneath the map too, which goes on showing what is in it: then what is above the list lifts the sheet.
+ * [head] is what the header covers, and where the sheet stops on its way up. From half height the list scrolls, and
+ * the map goes on showing what is in it. The handle, and what else is above the list, lifts the sheet.
  */
 @Composable
-fun MapSheet(state: SheetState, head: Dp, low: Dp = LowHeight, halfway: Boolean = false, content: @Composable ColumnScope.() -> Unit) =
+fun MapSheet(state: SheetState, head: Dp, low: Dp = LowHeight, content: @Composable ColumnScope.() -> Unit) =
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val height = constraints.maxHeight
@@ -158,7 +158,7 @@ fun MapSheet(state: SheetState, head: Dp, low: Dp = LowHeight, halfway: Boolean 
             }
         }
         val scope = rememberCoroutineScope()
-        val lists = remember(state, density, halfway) { Lists(state, density, if (halfway) Detent.HALF else Detent.FULL) }
+        val lists = remember(state, density) { Lists(state, density) }
         val ground = colorScheme.background
         Column(
             Modifier
@@ -200,6 +200,7 @@ private fun Handle(state: SheetState) {
         Modifier
             .fillMaxWidth()
             .height(HandleHeight)
+            .pointerInput(state) { detectTapGestures { go(if (state.detent == Detent.HALF) Detent.FULL else Detent.HALF) } }
             .semantics {
                 contentDescription = if (state.detent == Detent.FULL) map else list
                 if (state.detent != Detent.FULL) expand(list) { go(if (state.detent == Detent.LOW) Detent.HALF else Detent.FULL) }
@@ -211,13 +212,13 @@ private fun Handle(state: SheetState) {
     }
 }
 
-/** The list inside a sheet scrolls only while the sheet is at [from] or higher. */
-private class Lists(private val sheet: SheetState, private val density: Density, private val from: Detent) : NestedScrollConnection {
-    private val up get() = sheet.y <= sheet.at(from)
+/** The list inside a sheet scrolls only while the sheet is at half height or higher. */
+private class Lists(private val sheet: SheetState, private val density: Density) : NestedScrollConnection {
+    private val up get() = sheet.y <= sheet.at(Detent.HALF)
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
         // A screen reader's own scrolling has no finger to move the sheet with.
-        if (source != NestedScrollSource.UserInput || up) Offset.Zero else Offset(0f, sheet.drag(available.y, from))
+        if (source != NestedScrollSource.UserInput || up) Offset.Zero else Offset(0f, sheet.drag(available.y, Detent.HALF))
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
         if (source == NestedScrollSource.UserInput && available.y > 0) Offset(0f, sheet.drag(available.y)) else Offset.Zero

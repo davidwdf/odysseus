@@ -32,14 +32,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -270,25 +267,14 @@ private fun LazyItemScope.slides() =
     Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null).background(colorScheme.background)
 
 /** Around the rider, everything they saved, or one hashtag of theirs. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Views(tags: List<String>, chosen: String, onChoose: (String) -> Unit) = Row(
     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter).selectableGroup(),
-    Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    Arrangement.spacedBy(8.dp),
 ) {
-    val views = listOf(NEAR to stringResource(R.string.homeNearYou), SAVED to stringResource(R.string.homeSaved)) + tags.map { it to "#$it" }
-    views.forEachIndexed { i, (view, label) ->
-        ToggleButton(
-            view == chosen,
-            { onChoose(view) },
-            Modifier.semantics { role = Role.RadioButton },
-            shapes = when (i) {
-                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                views.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-            },
-        ) { Text(label, maxLines = 1) }
-    }
+    Pill(stringResource(R.string.homeNearYou), chosen == NEAR, Role.RadioButton) { onChoose(NEAR) }
+    Pill(stringResource(R.string.homeSaved), chosen == SAVED, Role.RadioButton) { onChoose(SAVED) }
+    tags.forEach { tag -> Pill("#$tag", tag == chosen, Role.RadioButton) { onChoose(tag) } }
 }
 
 /** The rider's next bus, large enough to read on the way out of the door. */

@@ -118,19 +118,20 @@ navigation, and each screen lays a sheet over it (`Sheet.kt`): full, half, or lo
   left. Home aims again when the rider reaches another part of town, not at every step.
 - Material's `Scaffold` and `Surface` swallow touches, so these screens use `UnderHeader` instead and the map
   beneath still pans.
-- Home has one row of buttons: Near you, Saved, and the rider's hashtags. Near you is `home#nearView`: the next saved bus
+- Home has one row of pills: Near you, Saved, and the rider's hashtags. Near you is `home#nearView`: the next saved bus
   they can still catch, then places by distance, their own lines first. A place never moves because a bus came closer.
   Home asks for times at the saved poles and at the nearest place only.
 - A stop's page writes each pole's code on its pin, `ST512` (`MapPin.code`). Citybus and minibus poles have none, nor
   does one KMB pole in eight: those get a plain pin in the company's colour. The pole whose buses are at the top of the
-  list is larger on the map, so there the list scrolls at half height, and the handle lifts the sheet.
+  list is larger on the map.
+- The list scrolls at half height, beside its map. Dragging or tapping the handle lifts the sheet.
 - Pins that would overlap are spread apart, each with a line to its true spot.
 - The star saves a route at a stop; hashtags sort what is saved (ADR-197). Hold a saved route on Home to tag it.
 
 ## The route page is one drawing
 
-The header is the channel in small (`Journey.kt`): a square for each terminus, where it starts above where it ends. When
-the direction turns, the names trade places. Search results use the same mark.
+The header says only where the bus goes, as the bus does. Search results give both ends, with the channel's terminus
+squares (`Journey.kt`).
 
 The channel down the list and the line on the map are the same thing, `RouteLine.kt`, laid out two ways. `RouteShape`
 cuts the road at the stops, so a place on it is told in stops: 3.5 is halfway from the fourth to the fifth.
