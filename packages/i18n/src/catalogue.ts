@@ -65,6 +65,12 @@ export const CATALOGUE = {
     'zh-Hant': '搜尋路線號碼',
     'zh-Hans': '搜索路线号码',
   },
+  /** Home's search bar. */
+  searchBar: {
+    en: 'Search a route or stop',
+    'zh-Hant': '搜尋路線或車站',
+    'zh-Hans': '搜索路线或车站',
+  },
   // Search (Routes tab) — segment, prompts, filters
   searchSegRoutes: {
     en: 'Routes',
@@ -82,9 +88,9 @@ export const CATALOGUE = {
     'zh-Hans': '搜索车站或地点',
   },
   searchRoutePrompt: {
-    en: 'Tap in a route number',
-    'zh-Hant': '輸入路線號碼',
-    'zh-Hans': '输入路线号码',
+    en: 'Route number',
+    'zh-Hant': '路線號碼',
+    'zh-Hans': '路线号码',
   },
   searchStopPrompt: {
     en: 'Search by stop or place name',

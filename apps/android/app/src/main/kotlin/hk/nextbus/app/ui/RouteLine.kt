@@ -155,11 +155,14 @@ fun RouteLine(
     val label = typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
     val names = remember(words, label) { words.map { it to measurer.measure(it.text, label, maxLines = 1) } }
     val ahead = rememberAhead { mapped() >= 1f && !sheet.moving }
+    // Where the list has a panel of its own, the rail is in there and the line keeps off it.
+    val panel = with(LocalDensity.current) { LocalRoom.current.panel?.toPx() }
     Spacer(
         modifier.clipToBounds().drawBehind {
             val m = ease(mapped())
             val rows = rows(list, firstStop, kinds.size, listTop())
             val laid = Laid(this, shape, rows, camera, mapped())
+            val edge = size.width - (panel ?: 0f)
             /** By the number of the nearest stop: on its right, unless the star is there. */
             fun rider(stop: Offset, out: Float, scale: Float) {
                 val side = if (saved.getOrElse(nearest) { false }) -out else out
@@ -185,10 +188,10 @@ fun RouteLine(
                 if (alpha < 1f) canvas.restore()
             }
             // On the map it is behind the sheet, and on its way there it lets go of the list.
-            if (mapped() > 0f) clipRect(bottom = sheet.y) { route() }
+            if (mapped() > 0f) clipRect(right = edge, bottom = if (panel == null) sheet.y else size.height) { route() }
             layer(1 - ramp(0.5f, 0.92f, mapped()), lerp(listTop(), sheet.y, (mapped() / 0.05f).coerceIn(0f, 1f))) { route() }
             layer(ramp(0.55f, 1f, mapped()) * (1 - carded()), listTop()) {
-                val beside = Laid(this, shape, rows, camera, 0f)
+                val beside = Laid(this, shape, rows, camera, 0f, left = if (panel == null) 0f else edge)
                 rail(beside, tokens, ink, painter, kinds, numbers, chosen)
                 stars.forEachIndexed { i, star ->
                     val out = RailRadius.toPx() * CORNER
@@ -201,7 +204,7 @@ fun RouteLine(
     Spacer(
         modifier.clipToBounds().drawBehind {
             val t = ahead.value
-            if (t > 0f && t < 1f) clipRect(bottom = sheet.y) { ahead(Laid(this, shape, FloatArray(0), camera, 1f), t, known(), tokens, ink) }
+            if (t > 0f && t < 1f) clipRect(right = size.width - (panel ?: 0f), bottom = sheet.y) { ahead(Laid(this, shape, FloatArray(0), camera, 1f), t, known(), tokens, ink) }
         },
     )
 }
@@ -287,9 +290,11 @@ private class Laid(
     private val rows: FloatArray,
     private val camera: MapCamera,
     private val mapped: Float,
+    /** Where the list's own left edge is. */
+    left: Float = 0f,
 ) {
     private val gap = with(scope) { KerbGap.toPx() }
-    private val x = with(scope) { RailCentreX.toPx() }
+    private val x = with(scope) { RailCentreX.toPx() } + left
     private val height = scope.size.height
     val last = shape.last
 

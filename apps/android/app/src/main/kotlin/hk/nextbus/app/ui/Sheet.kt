@@ -17,11 +17,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -38,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -67,8 +71,13 @@ enum class Detent { FULL, HALF, LOW }
 /** Where a sheet's top edge is, in pixels down the screen. */
 @Stable
 class SheetState(initial: Detent = Detent.HALF) {
+    private var resting by mutableStateOf(initial)
+
     /** Where it rests, or is on its way to. */
-    var detent by mutableStateOf(initial)
+    val detent get() = if (beside) Detent.HALF else resting
+
+    /** It is a panel beside the map, and goes nowhere. */
+    var beside by mutableStateOf(false)
         private set
     var y by mutableFloatStateOf(0f)
         private set
@@ -81,7 +90,7 @@ class SheetState(initial: Detent = Detent.HALF) {
     fun at(detent: Detent) = stops[detent.ordinal]
 
     /** 0 with the list at its tallest, 1 from half way down. */
-    val opened: Float get() = part(Detent.FULL, Detent.HALF)
+    val opened: Float get() = if (beside) 1f else part(Detent.FULL, Detent.HALF)
 
     /** 0 at half height, 1 with only the card left. */
     val lowered: Float get() = part(Detent.HALF, Detent.LOW)
@@ -93,8 +102,16 @@ class SheetState(initial: Detent = Detent.HALF) {
 
     /** The screen's own size, or its header's, has been measured. */
     internal fun place(full: Float, half: Float, low: Float) {
+        beside = false
         stops = listOf(full, half, low)
         y = if (moving) y.coerceIn(full, low) else at(detent)
+    }
+
+    /** None of the map is under it: only what is [below] the screen's usable foot is. */
+    internal fun place(foot: Float) {
+        beside = true
+        stops = listOf(foot, foot, foot)
+        y = foot
     }
 
     /** Moves by a finger's travel, and says how much of it was used. */
@@ -112,7 +129,8 @@ class SheetState(initial: Detent = Detent.HALF) {
     }
 
     suspend fun go(to: Detent, density: Float, thrown: Boolean = false) = moves.mutate {
-        detent = to
+        if (beside) return@mutate
+        resting = to
         try {
             if (y == at(to)) return@mutate
             moving = true
@@ -127,7 +145,7 @@ class SheetState(initial: Detent = Detent.HALF) {
     }
 
     companion object {
-        val Saver = Saver<SheetState, String>({ it.detent.name }, { SheetState(Detent.valueOf(it)) })
+        val Saver = Saver<SheetState, String>({ it.resting.name }, { SheetState(Detent.valueOf(it)) })
     }
 }
 
@@ -150,6 +168,21 @@ fun MapSheet(state: SheetState, head: Dp, low: Dp = LowHeight, content: @Composa
         val density = LocalDensity.current
         val height = constraints.maxHeight
         val bar = navigationBar()
+        LocalRoom.current.panel?.let { panel ->
+            remember(height, bar, density) { state.place(height - with(density) { bar.toPx() }) }
+            Column(
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .width(panel)
+                    .shadow(6.dp)
+                    .background(colorScheme.background)
+                    .pointerInput(Unit) {}
+                    .padding(top = LocalPanelHead.current),
+                content = content,
+            )
+            return@BoxWithConstraints
+        }
         val full = with(density) { head.toPx() }
         remember(height, full, low, bar, density) {
             with(density) {
@@ -255,6 +288,7 @@ fun BoxScope.OverSheet(sheet: SheetState, modifier: Modifier = Modifier, content
     Box(
         modifier
             .align(Alignment.TopEnd)
+            .onMap()
             .graphicsLayer {
                 translationY = sheet.y - size.height
                 alpha = ((sheet.opened - 0.4f) / 0.4f).coerceIn(0f, 1f)

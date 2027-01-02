@@ -95,9 +95,7 @@ export const ORIGIN_BUS_DEPARTS_WITHIN_SEC = 120
 /**
  * The markers worth drawing on the rail: every inferred bus except one still parked at the origin.
  *
- * `markers` and `soonest` must be the same pair passed to `inferBusMarkers` — the suppression reads
- * stop 0's arrival to decide about stop 0's marker, so two different arrays would let the rail show
- * a bus judged against somebody else's clock reading.
+ * `soonest` must be the first of each list `inferBusMarkers` was given.
  *
  * A marker at index 0 with **no** arrival behind it cannot come out of `inferBusMarkers` (it only
  * emits a marker where a live reading exists), but it is suppressed anyway: there is no departure
@@ -679,12 +677,10 @@ export function routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): 
     }
   })
 
-  // The bus inference and its suppression read the **same** array, which is `visibleBusMarkers`' own
-  // documented requirement: two different arrays would let the rail show a bus judged against somebody
-  // else's clock reading. Composing them here is what makes that unrestatable.
-  const soonest = stops.map((s) => upcoming(s.eta?.arrivals, now, policy.maxArrivals)[0] ?? null)
+  const arrivals = stops.map((s) => upcoming(s.eta?.arrivals, now, policy.maxArrivals))
+  const soonest = arrivals.map((list) => list[0] ?? null)
   const byTarget = new Map(
-    visibleBusMarkers(inferBusMarkers(soonest, now), soonest, now).map((m) => [m.toIndex, m]),
+    visibleBusMarkers(inferBusMarkers(arrivals, now), soonest, now).map((m) => [m.toIndex, m]),
   )
   // Walked over the **rows** rather than over the markers, which is what puts the tokens in route order
   // and — the reason it is written this way — leaves no dead branch. Mapping the markers instead needs a

@@ -9,10 +9,11 @@
 "tabFavorites" = "收藏";
 "tabSettings" = "设置";
 "searchPlaceholder" = "搜索路线号码";
+"searchBar" = "搜索路线或车站";
 "searchSegRoutes" = "路线";
 "searchSegStops" = "车站";
 "searchStopPlaceholder" = "搜索车站或地点";
-"searchRoutePrompt" = "输入路线号码";
+"searchRoutePrompt" = "路线号码";
 "searchStopPrompt" = "以车站或地点名称搜索";
 "searchNoResults" = "没有相符结果";
 "searchRecent" = "最近";

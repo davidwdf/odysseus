@@ -18,6 +18,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,7 +35,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -51,6 +55,7 @@ import hk.nextbus.app.ui.HelpScreen
 import hk.nextbus.app.ui.HomeScreen
 import hk.nextbus.app.ui.LocalChipTravel
 import hk.nextbus.app.ui.LocalOnTop
+import hk.nextbus.app.ui.LocalRoom
 import hk.nextbus.app.ui.LocalStage
 import hk.nextbus.app.ui.LocalTiles
 import hk.nextbus.app.ui.NextBusTheme
@@ -60,6 +65,7 @@ import hk.nextbus.app.ui.SearchScreen
 import hk.nextbus.app.ui.SettingsScreen
 import hk.nextbus.app.ui.StopScreen
 import hk.nextbus.app.ui.isDark
+import hk.nextbus.app.ui.rememberRoom
 import hk.nextbus.app.ui.rememberStage
 import hk.nextbus.tokens.NextBusTokens.Motion
 import kotlinx.coroutines.flow.emitAll
@@ -143,6 +149,7 @@ private fun NextBus(container: Container, asked: MutableState<RouteTap?>) {
         SharedTransitionLayout(Modifier.windowInsetsPadding(sides)) {
             CompositionLocalProvider(
                 LocalChipTravel provides this, LocalTiles provides container.tiles, LocalStage provides stage,
+                LocalRoom provides rememberRoom(),
             ) {
                 Backdrop(stage, container.location.current)
                 NavDisplay(
@@ -163,6 +170,7 @@ private fun NextBus(container: Container, asked: MutableState<RouteTap?>) {
                                     hashtags = container.favourites.tags,
                                     onTag = container::toggleTag,
                                     online = container.online,
+                                    everywhere = { container.searchIndex.await().stops },
                                     onSearch = { stack.add(Search) },
                                     onSettings = { stack.add(Preferences) },
                                     onStop = { stack.add(Stop(it)) },
@@ -181,9 +189,9 @@ private fun NextBus(container: Container, asked: MutableState<RouteTap?>) {
                             }
                         }
                         entry<Preferences> {
-                            Opaque { SettingsScreen(container.look, container.location, container::clearRider, { stack.add(Help) }, back) }
+                            Page { SettingsScreen(container.look, container.location, container::clearRider, { stack.add(Help) }, back) }
                         }
-                        entry<Help> { Opaque { HelpScreen(back) } }
+                        entry<Help> { Page { HelpScreen(back) } }
                         entry<Stop> { key ->
                             OnTop(stack.last() == key) {
                                 StopScreen(
@@ -225,6 +233,11 @@ private fun OnTop(top: Boolean, content: @Composable () -> Unit) = CompositionLo
 @Composable
 private fun Opaque(content: @Composable () -> Unit) =
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
+
+/** A screen of text, no wider than it can be read across. */
+@Composable
+private fun Page(content: @Composable () -> Unit) =
+    Opaque { Box(Modifier.fillMaxSize(), Alignment.TopCenter) { Box(Modifier.widthIn(max = 600.dp)) { content() } } }
 
 /** The back gesture draws the screen off to the right, under the finger, baring the one below. */
 private fun follow(): ContentTransform =

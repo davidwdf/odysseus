@@ -65,7 +65,8 @@ before anything is deployed. The browser app keeps the Worker.
 - One request per pole for every operator. Citybus uses
   `https://rt.data.gov.hk/v1/transport/batch/stop-eta/CTB/{stop}?lang=`, not one call per route.
 - A whole route: one `route-eta` call for KMB, every pole at once (16 parallel per host) for Citybus and GMB.
-  Bus positions come from `inferBusMarkers` over a **complete** round, never a partial one.
+  Bus positions come from `inferBusMarkers` over a **complete** round, never a partial one. It compares the whole lists
+  of arrivals at two stops in a row: by the first alone, a bus between two that are close together is missed.
 - Citybus calls the far half of a loop "inbound"; our stop lists do not. `eta#citybusBound` settles which row it is.
 - A pole that did not answer is reported as failed and keeps its last reading (`retainFailedPoles`). A
   failure is never shown as "no buses".
@@ -118,6 +119,13 @@ navigation, and each screen lays a sheet over it (`Sheet.kt`): full, half, or lo
   left. Home aims again when the rider reaches another part of town, not at every step.
 - Material's `Scaffold` and `Surface` swallow touches, so these screens use `UnderHeader` instead and the map
   beneath still pans.
+- Where the window is 600 dp wide or more, an unfolded phone or one on its side, the sheet is a panel to the right of the
+  map, under the thumb, with the header over it (`Room.kt`, `LocalRoom`). Search has its keys on the right, and the cover
+  of a flip phone does too, with the letters in a row over the digits.
+- Home's header is a search bar that grows into the field on the search page. The settings have a button of their own
+  beside it, because they do not affect a search.
+- Home's map has every stop in Hong Kong as a dot, gathered into numbers where they would touch, and none at all further
+  out than a district (`Crowd.kt`). A tap on a dot opens the stop, and on a number moves in on it. The list does not change.
 - Home has one row of pills: Near you, Saved, and the rider's hashtags. Near you is `home#nearView`: the next saved bus
   they can still catch, then places by distance, their own lines first. A place never moves because a bus came closer.
   Home asks for times at the saved poles and at the nearest place only.
@@ -126,7 +134,9 @@ navigation, and each screen lays a sheet over it (`Sheet.kt`): full, half, or lo
   list is larger on the map.
 - The list scrolls at half height, beside its map. Dragging or tapping the handle lifts the sheet.
 - A stop's header has the place on one line and its street on the next (`stop-name#splitStopName`), after
-  a KMB stop sign (`ic_stop`). "Directions" opens the way there on foot in the phone's maps app.
+  a KMB stop sign (`ic_stop`). That sign means
+  a stop wherever there is an icon for one, and a winding line with three stops (`ic_route`) means a route. "Directions"
+  opens the way there on foot in the phone's maps app.
 - The rider is a blue arrow, over everything else on the map, pointing the way they face, or a dot where the phone cannot
   tell. `MapFoot` draws it.
 - Pins that would overlap are spread apart, each with a line to its true spot.
@@ -155,8 +165,7 @@ the rider's stop. A name too long for the
 header slides to its end and back once; a tap shows it again (`Marquee.kt`).
 
 **What floats:** over the map, the header comes apart into pieces and the stop that is picked out sits in a card at the foot. In
-the list that card appears only while that stop is off the screen, at the edge it went off. On the home
-page the search button floats, within a thumb's reach.
+the list that card appears only while that stop is off the screen, at the edge it went off.
 
 **One stop is picked out**, at first the one the rider came from. A tap on a stop, in the list or on the map, picks it
 instead: its row opens with larger times, the fare, a star and a bell, and the map moves to it. A second tap opens a sheet

@@ -67,6 +67,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
@@ -76,6 +77,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -122,6 +124,7 @@ import hk.nextbus.kernel.bearingOctantDeg
 import hk.nextbus.kernel.splitStopName
 import hk.nextbus.tokens.NextBusTokens.Motion
 import hk.nextbus.tokens.NextBusTokens.Radius
+import kotlin.math.floor
 import kotlinx.serialization.Serializable
 
 val Gutter = 16.dp
@@ -183,6 +186,43 @@ fun Modifier.travels(key: ChipKey?): Modifier {
             resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
         )
     }
+}
+
+/** Home's search bar becomes the field on the search page. */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun Modifier.searchBar(): Modifier {
+    val travel = LocalChipTravel.current ?: return this
+    return with(travel) {
+        sharedBounds(
+            rememberSharedContentState("search"),
+            LocalNavAnimatedContentScope.current,
+            boundsTransform = { _, _ -> spring(0.85f, Spring.StiffnessMediumLow) },
+            resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+        )
+    }
+}
+
+private val THERE_AND_BACK by lazy {
+    listOf("M4 7H20M8 3 4 7l4 4", "M4 17H20M16 21l4-4-4-4").map { PathParser().parsePathString(it).toPath() }
+}
+
+/** Two arrows, one for each way. With every change of [turns] they drive past each other, off one side and in at the other. */
+@Composable
+fun SwapArrows(turns: Int, tint: Color) {
+    val run by animateFloatAsState(turns.toFloat(), spring(0.8f, 110f))
+    Spacer(
+        Modifier.size(22.dp).clipToBounds().drawBehind {
+            val stroke = Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            // Past the last turn, the spring has gone a little too far and is on its way back.
+            val t = if (run >= turns) 1 + run - turns else run - floor(run)
+            val along = if (t < 0.5f) t * 2 * 26 else (t - 1) * 2 * 26
+            scale(size.width / 24, Offset.Zero) {
+                translate(-along) { drawPath(THERE_AND_BACK[0], tint, style = stroke) }
+                translate(along) { drawPath(THERE_AND_BACK[1], tint, style = stroke) }
+            }
+        },
+    )
 }
 
 /** When a line runs, if not all day and every day. */
@@ -429,7 +469,7 @@ fun Bearing(deg: Double?) {
 
 /** A piece of what floats over the map. */
 @Composable
-fun Modifier.floating(shape: Shape): Modifier = shadow(3.dp, shape).background(colorScheme.surface, shape)
+fun Modifier.floating(shape: Shape, ground: Color = colorScheme.surface): Modifier = shadow(3.dp, shape).background(ground, shape)
 
 val HeaderRow = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp, vertical = 6.dp)
 
@@ -636,9 +676,16 @@ private fun PillFace(label: String, glyph: Int?, ink: Color, ground: Color, acti
     Text(label, color = ink, style = typography.labelLarge, maxLines = 1)
 }
 
-/** One of two or three views. */
+/** One of two or three views. With [bare] they go by their [glyphs] alone. */
 @Composable
-fun Switch(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun Switch(
+    labels: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    glyphs: List<Int> = emptyList(),
+    bare: Boolean = false,
+) {
     val at by animateFloatAsState(selected.toFloat(), spring(0.75f, Spring.StiffnessMediumLow))
     val thumb = colorScheme.primary
     Row(
@@ -657,16 +704,19 @@ fun Switch(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifie
                 if (on) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
                 tween(Motion.base),
             )
-            Box(
+            Row(
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(Radius.full))
                     .selectable(on, role = Role.Tab) { onSelect(i) }
+                    .then(if (bare) Modifier.semantics { contentDescription = label } else Modifier)
                     .heightIn(min = 48.dp)
                     .padding(horizontal = 8.dp),
-                Alignment.Center,
+                Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                Alignment.CenterVertically,
             ) {
-                Text(
+                glyphs.getOrNull(i)?.let { Glyph(it, ink, 20.dp) }
+                if (!bare) Text(
                     label,
                     color = ink,
                     style = typography.labelLarge,

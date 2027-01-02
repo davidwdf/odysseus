@@ -9,10 +9,11 @@
 "tabFavorites" = "收藏";
 "tabSettings" = "設定";
 "searchPlaceholder" = "搜尋路線號碼";
+"searchBar" = "搜尋路線或車站";
 "searchSegRoutes" = "路線";
 "searchSegStops" = "車站";
 "searchStopPlaceholder" = "搜尋車站或地點";
-"searchRoutePrompt" = "輸入路線號碼";
+"searchRoutePrompt" = "路線號碼";
 "searchStopPrompt" = "以車站或地點名稱搜尋";
 "searchNoResults" = "沒有相符結果";
 "searchRecent" = "最近";

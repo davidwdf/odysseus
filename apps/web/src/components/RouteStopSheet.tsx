@@ -7,8 +7,8 @@ import {
   stopFares,
 } from '@nextbus/core'
 import { t } from '@nextbus/i18n'
-import { Baby, MapPin, Star } from 'lucide-react'
-import { JoyYouCard } from '../icons'
+import { Baby, Star } from 'lucide-react'
+import { JoyYouCard, StopSign } from '../icons'
 import { usePreferences } from '../lib/preferences'
 import { BottomSheet, SheetAction } from './BottomSheet'
 import { ArrivalSlot } from './RouteStopRow'
@@ -103,7 +103,7 @@ export function RouteStopSheet({
               is what stops this sheet and the row it came from disagreeing: on native it used to be a second
               spelling of `displayName` eleven lines away (WP6-6a). */}
           <div className="flex items-center gap-2">
-            <MapPin size={18} aria-hidden className="shrink-0 text-text" />
+            <StopSign size={18} aria-hidden className="shrink-0 text-text" />
             <h2 id={TITLE_ID} className="m-0 min-w-0 flex-1 text-h3 text-text">
               {row.name.label}
             </h2>
@@ -208,7 +208,7 @@ export function RouteStopSheet({
               <TagPicker favourite={favourite} />
             </div>
           ) : null}
-          <SheetAction icon={MapPin} label={t(locale, 'viewStop')} onClick={onViewStop} />
+          <SheetAction icon={StopSign} label={t(locale, 'viewStop')} onClick={onViewStop} />
         </>
       )}
     </BottomSheet>

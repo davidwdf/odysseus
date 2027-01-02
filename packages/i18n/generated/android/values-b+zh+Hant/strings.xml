@@ -9,10 +9,11 @@
 	<string name="tabFavorites">收藏</string>
 	<string name="tabSettings">設定</string>
 	<string name="searchPlaceholder">搜尋路線號碼</string>
+	<string name="searchBar">搜尋路線或車站</string>
 	<string name="searchSegRoutes">路線</string>
 	<string name="searchSegStops">車站</string>
 	<string name="searchStopPlaceholder">搜尋車站或地點</string>
-	<string name="searchRoutePrompt">輸入路線號碼</string>
+	<string name="searchRoutePrompt">路線號碼</string>
 	<string name="searchStopPrompt">以車站或地點名稱搜尋</string>
 	<string name="searchNoResults">沒有相符結果</string>
 	<string name="searchRecent">最近</string>

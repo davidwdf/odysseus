@@ -71,3 +71,21 @@ export const JoyYouCard = createLucideIcon('JoyYouCard', [
     },
   ],
 ])
+
+/**
+ * A **bus stop**, after KMB's sign: a round plate with its rows of route numbers, on a pole with a foot.
+ * `MapPin` is where the rider is, or a place on a map.
+ */
+export const StopSign = createLucideIcon('StopSign', [
+  ['circle', { cx: '12', cy: '8.5', r: '7', key: 'plate' }],
+  ['path', { d: 'M9 7h6M9 10h6', key: 'routes' }],
+  ['path', { d: 'M12 15.5V22M7.5 22h9', key: 'pole' }],
+])
+
+/** A **bus route**: a winding line with three stops on it. Lucide's `Route` has only the two ends, and reads as a way there. */
+export const BusRoute = createLucideIcon('BusRoute', [
+  ['path', { d: 'M4.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h12.5', key: 'line' }],
+  ['circle', { cx: '4.5', cy: '19', r: '2.6', fill: 'currentColor', stroke: 'none', key: 'first' }],
+  ['circle', { cx: '12', cy: '12', r: '2.6', fill: 'currentColor', stroke: 'none', key: 'middle' }],
+  ['circle', { cx: '19.5', cy: '5', r: '2.6', fill: 'currentColor', stroke: 'none', key: 'last' }],
+])

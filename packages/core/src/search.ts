@@ -469,18 +469,13 @@ export interface KeypadKey {
 }
 
 /**
- * The keypad, ready to draw.
- *
- * **The digit set and its order are here rather than in each component**, and that is not tidiness: both
- * keypads held their own `DIGIT_ROWS` — the same two rows of five, twice — so a renderer that adopted the
- * phone's 1-2-3 / 4-5-6 grid instead of the keyboard's 1-5 / 6-0 would have been a silent divergence in
- * muscle memory. Which characters exist and in what order is one answer; splitting ten of them into rows is
- * layout, and stays each renderer's.
+ * The keypad, ready to draw. The digits go from 1 to 9 and then 0, for a phone's pad; how they are laid out is
+ * each renderer's.
  */
 export interface SearchKeypad {
-  /** All ten digits, in keyboard order. */
+  /** All ten digits: 1 to 9, then 0. */
   digits: KeypadKey[]
-  /** Only the letters that can continue the current prefix — so the row disappears when none can. */
+  /** Only the letters that can continue the current prefix — so there may be none. */
   letters: KeypadKey[]
   /** Whether there is anything to delete. */
   backspace: boolean
@@ -568,7 +563,6 @@ export function searchView(input: SearchViewInput, opts: SearchViewOptions): Sea
 /** The categories a route list can be filtered by, in chip order. */
 const ROUTE_CATEGORIES: readonly RouteCategory[] = ['night', 'airport', 'express']
 
-/** The ten digits, in **keyboard** order — 1-5 then 6-0, not a phone's 1-2-3 grid. See `SearchKeypad`. */
 const KEYPAD_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
 
 /** Saved ids → the records the index still has for them, in save order. */

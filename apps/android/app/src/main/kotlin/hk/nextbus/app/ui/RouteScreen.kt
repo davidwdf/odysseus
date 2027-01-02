@@ -11,7 +11,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -59,15 +61,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -174,9 +175,11 @@ fun RouteScreen(
             onMore = { opened = true },
         )
     }
+    val beside = LocalRoom.current.panel != null
     UnderHeader({
         Header(
-            view.header, tap, notice, sheet.detent != Detent.FULL, { sheet.opened }, onBack, model::reverse,
+            view.header, tap, notice, !beside && sheet.detent != Detent.FULL, { if (beside) 0f else sheet.opened },
+            onBack, model::reverse,
         )
     }) { head ->
         Stops(
@@ -265,7 +268,10 @@ private fun Stops(
     val above = with(density) { head.toPx() }
     // What is over the list in its sheet, so the line knows where the list starts.
     var over by remember { mutableIntStateOf(0) }
-    val listTop = { sheet.y + with(density) { HandleHeight.toPx() } + over }
+    val panel = LocalRoom.current.panel
+    // The list has the header over it, whichever way up they are.
+    val headed = if (panel == null) head + HandleHeight else LocalPanelHead.current
+    val listTop = { over + if (panel == null) sheet.y + with(density) { HandleHeight.toPx() } else with(density) { headed.toPx() } }
     val bar = navigationBar()
     fun pick(i: Int, onMap: Boolean) {
         onPick(i)
@@ -366,7 +372,7 @@ private fun Stops(
         MapFoot(sheet) { above }
         if (state.path is RoutePathPresentation.Approximate) {
             Surface(
-                Modifier.align(Alignment.TopCenter).padding(top = head + 8.dp).graphicsLayer { alpha = ramp(0.5f, 1f, sheet.opened) },
+                Modifier.onMap().align(Alignment.TopCenter).padding(top = head + 8.dp).graphicsLayer { alpha = ramp(0.5f, 1f, sheet.opened) },
                 shape = CircleShape,
                 color = colorScheme.surface.copy(alpha = 0.9f),
             ) {
@@ -386,11 +392,12 @@ private fun Stops(
         for (edge in listOf(Way.UP, Way.DOWN)) {
             val side = if (edge == Way.UP) -1 else 1
             AnimatedVisibility(
-                here != null && listed && arrived && edge == away,
+                here != null && (panel != null || listed && arrived) && edge == away,
                 Modifier
-                    .align(if (edge == Way.UP) Alignment.TopCenter else Alignment.BottomCenter)
+                    .align(if (edge == Way.UP) Alignment.TopEnd else Alignment.BottomEnd)
+                    .then(if (panel == null) Modifier else Modifier.width(panel))
                     .padding(horizontal = 12.dp)
-                    .padding(top = head + HandleHeight + with(density) { over.toDp() } + 4.dp, bottom = bar + 12.dp),
+                    .padding(top = headed + with(density) { over.toDp() } + 4.dp, bottom = bar + 12.dp),
                 enter = fadeIn(tween(Motion.slow)) + slideInVertically(tween(Motion.slow)) { side * it / 2 },
                 exit = fadeOut(tween(Motion.base)) + slideOutVertically(tween(Motion.base)) { side * it / 2 },
             ) {
@@ -481,16 +488,18 @@ private fun Header(
                     header.destination,
                     Modifier
                         .weight(1f)
+                        .clipToBounds()
                         .padding(start = 7.dp)
                         .pointerInput(Unit) { detectTapGestures { asked++ } }
                         .clearAndSetSemantics {
                             heading()
                             contentDescription = header.label
                         },
-                    // The way back comes up from below as the way there leaves.
+                    // The way back drives in as the way there leaves, as the arrows do.
                     transitionSpec = {
                         val move = spring<IntOffset>(0.75f, Spring.StiffnessMediumLow)
-                        slideInVertically(move) { it / 2 } + fadeIn() togetherWith slideOutVertically(move) { -it / 2 } + fadeOut() using
+                        slideInHorizontally(move) { it / 2 } + fadeIn(tween(Motion.base, Motion.fast)) togetherWith
+                            slideOutHorizontally(move) { -it / 2 } + fadeOut(tween(Motion.fast)) using
                             SizeTransform(clip = false)
                     },
                     contentAlignment = Alignment.CenterStart,
@@ -499,10 +508,9 @@ private fun Header(
             if (header.reverseId != null) {
                 val label = stringResource(R.string.reverseDirection)
                 var turns by remember { mutableIntStateOf(0) }
-                val round by animateFloatAsState(turns * 180f, spring(0.6f, Spring.StiffnessLow))
                 Box(Modifier.floats(moved, CircleShape)) {
                     IconButton({ turns++; onReverse() }, Modifier.semantics { contentDescription = label }) {
-                        Glyph(R.drawable.ic_swap, colorScheme.onSurface, 22.dp, Modifier.graphicsLayer { rotationZ = round })
+                        SwapArrows(turns, colorScheme.onSurface)
                     }
                 }
             }
@@ -553,7 +561,7 @@ private val RouteFactKey.glyph
     get() = when (this) {
         RouteFactKey.FARE -> R.drawable.ic_fare
         RouteFactKey.TIMES -> R.drawable.ic_clock
-        RouteFactKey.STOPS -> R.drawable.ic_pin
+        RouteFactKey.STOPS -> R.drawable.ic_stop
     }
 
 /** The stop that is picked out opens up, and a second tap shows everything about it. Every other is a line with the next buses. */

@@ -156,7 +156,7 @@ fun PolePins(pins: Pins, lit: String?) {
     val land = Color(mapStyle().land)
     val ink = colorScheme.onSurface
     Spacer(
-        Modifier.fillMaxSize().clipToBounds().drawBehind {
+        Modifier.onMap().fillMaxSize().clipToBounds().drawBehind {
             val boxes = pins.on(camera)
             boxes.forEachIndexed { i, box ->
                 val spot = camera.at(pins.all[i].location)
@@ -223,7 +223,7 @@ fun PlacePins(pins: List<PlacePin>) {
     val (gold, onGold) = colorScheme.primary to colorScheme.onPrimary
     val (dot, ink) = colorScheme.secondary to colorScheme.onSurface
     Spacer(
-        Modifier.fillMaxSize().clipToBounds().drawBehind {
+        Modifier.onMap().fillMaxSize().clipToBounds().drawBehind {
             // The rider's own places last, over the rest, and first to be named.
             val order = pins.indices.sortedBy { (if (pins[it].saved) 2 else 0) - (if (pins[it].quiet) 1 else 0) }
             val taken = ArrayList<Rect>()

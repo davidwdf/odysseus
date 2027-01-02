@@ -22,17 +22,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
@@ -42,7 +44,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,7 +58,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -71,21 +74,20 @@ import hk.nextbus.app.coversRows
 import hk.nextbus.kernel.HomeElsewhere
 import hk.nextbus.kernel.HomeHero
 import hk.nextbus.kernel.HomeInput
+import hk.nextbus.kernel.LatLng
 import hk.nextbus.kernel.StopCardOptions
 import hk.nextbus.kernel.StopCardRow
 import hk.nextbus.kernel.StopCodeSplit
+import hk.nextbus.kernel.StopLite
 import hk.nextbus.kernel.haversineMeters
 import hk.nextbus.kernel.nearView
 import hk.nextbus.kernel.snapFix
 import hk.nextbus.kernel.tagView
 import hk.nextbus.kernel.tagsInUse
-import hk.nextbus.kernel.splitStopName
 import hk.nextbus.tokens.NextBusTokens.Radius
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-
-/** What the search button covers at the end of the list. */
-private val SearchRoom = 88.dp
+import kotlinx.coroutines.launch
 
 /** What Home can show, besides one hashtag. No hashtag starts with a space. */
 private const val NEAR = " near"
@@ -100,6 +102,8 @@ fun HomeScreen(
     hashtags: Flow<List<String>>,
     onTag: (favourite: String, tag: String) -> Unit,
     online: StateFlow<Boolean>,
+    /** Every place in Hong Kong. */
+    everywhere: suspend () -> List<StopLite>,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     onStop: (poleId: String) -> Unit,
@@ -143,25 +147,7 @@ fun HomeScreen(
     val density = LocalDensity.current
     val stage = LocalStage.current
     val notice = state.times.notice(connected)
-    UnderHeader({
-        val label = stringResource(R.string.tabSettings)
-        FloatingHeader(null, Triple(R.drawable.ic_settings, label, onSettings)) {
-            Glyph(R.drawable.ic_pin, colorScheme.primary, 20.dp)
-            Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
-                Text(
-                    view.anchor?.let { stringResource(R.string.homeNear, splitStopName(it.label).title) } ?: stringResource(R.string.homeTitle),
-                    style = typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-                val doubt = when {
-                    state.fix == null -> null
-                    approximate -> R.string.approximateLocation
-                    state.fix?.remembered == true -> R.string.lastKnownLocation
-                    else -> null
-                }
-                if (doubt != null) Text(stringResource(doubt), color = colorScheme.onSurfaceVariant, style = typography.bodySmall)
-            }
-        }
-    }) { head ->
+    UnderHeader({ SearchHeader(onSearch, onSettings) }) { head ->
         val pins = remember(view, everything, listed) {
             val shown = listed?.map { it.location }
             val starred = everything.map { it.location }.toSet()
@@ -177,6 +163,9 @@ fun HomeScreen(
                 )
             }
         }
+        val stops by produceState(emptyList<StopLite>()) { value = everywhere() }
+        val crowd = rememberCrowd(stops)
+        val scope = rememberCoroutineScope()
         val low = sheet.detent == Detent.LOW
         // The map follows the rider to another part of town, but not at every step they walk.
         val here = state.around?.firstOrNull()?.stop?.location
@@ -184,7 +173,23 @@ fun HomeScreen(
         LaunchedEffect(here) { if (here != null && area.let { it == null || haversineMeters(it, here) > NEW_AREA_M }) area = here }
         AimMap(
             key = "$chosen ${state.around.isNullOrEmpty()} ${pins.isNotEmpty()} $area $low",
-            onTap = { tap -> stage.camera.placeAt(pins, tap, density)?.let { onStop(it.id) } },
+            onTap = { tap ->
+                val pin = stage.camera.placeAt(pins, tap, density)
+                val bunch = if (pin == null) crowd.under(tap, stage.camera, density) else null
+                when {
+                    pin != null -> onStop(pin.id)
+                    bunch == null -> {}
+                    bunch.stops.size == 1 -> onStop(bunch.stops[0].id)
+                    else -> scope.launch {
+                        val camera = stage.camera
+                        val view = with(density) {
+                            val below = camera.size.height - sheet.at(if (low) Detent.LOW else Detent.HALF)
+                            camera.framing(bunch.stops.map { LatLng(it.lat, it.lng) }, 48.dp.toPx(), head.toPx(), below)
+                        }
+                        if (view != null) camera.glide(view)
+                    }
+                }
+            },
         ) { camera ->
             val places = listed?.map { it.location }?.ifEmpty { null }
                 ?: state.around?.map { it.stop.location }?.ifEmpty { null }?.plus(listOfNotNull(at))
@@ -197,11 +202,12 @@ fun HomeScreen(
             }
         }
         Box(Modifier.fillMaxSize()) {
+            CrowdDots(crowd, remember(pins) { pins.mapTo(HashSet()) { it.at } })
             PlacePins(pins)
             MapSheet(sheet, head) {
                 if (everything.isNotEmpty()) Views(used, chosen) { picked = it }
                 Notice(notice)
-                LazyColumn(Modifier.fillMaxSize(), list, sheetPadding(sheet, SearchRoom)) {
+                LazyColumn(Modifier.fillMaxSize(), list, sheetPadding(sheet)) {
                     if (listed != null) {
                         if (listed.isEmpty()) item("none") { QuietLine(stringResource(R.string.tagNone)) }
                         else item("top") { Spacer(Modifier.height(10.dp)) }
@@ -220,7 +226,10 @@ fun HomeScreen(
                         item("location") { Location(state, model::recheckAccess) }
                         return@LazyColumn
                     }
-                    if (approximate) item("precise") { UsePrecise(model::recheckAccess) }
+                    if (state.fix != null) {
+                        if (approximate) item("precise") { UsePrecise(model::recheckAccess) }
+                        else if (state.fix?.remembered == true) item("remembered") { QuietLine(stringResource(R.string.lastKnownLocation)) }
+                    }
                     view.hero?.let { hero ->
                         item("hero") {
                             Column(slides()) { NextBus(hero, onRoute) { held = hero.row to hero.stop } }
@@ -249,16 +258,44 @@ fun HomeScreen(
                 }
             }
             MapFoot(sheet) { with(density) { head.toPx() } }
-            val search = stringResource(R.string.tabSearch)
-            FloatingActionButton(
-                onSearch,
-                Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(Gutter).semantics { contentDescription = search },
-            ) { Glyph(R.drawable.ic_search, colorScheme.onPrimaryContainer, 24.dp) }
         }
     }
     held?.let { (row, stop) ->
         val favourite = row.favourite ?: return@let
         TagSheet(row.operator, row.routeNo, row.headline, stop, tags, favourite, { onTag(favourite, it) }) { held = null }
+    }
+}
+
+/** It looks like the field it turns into, and the settings keep out of it. */
+@Composable
+private fun SearchHeader(onSearch: () -> Unit, onSettings: () -> Unit) = Box {
+    ClockShade()
+    Row(
+        HeaderRow.statusBarsPadding().padding(horizontal = 4.dp),
+        Arrangement.spacedBy(8.dp),
+        Alignment.CenterVertically,
+    ) {
+        Row(
+            Modifier
+                .weight(1f)
+                .searchBar()
+                .floating(CircleShape, colorScheme.surfaceBright)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onSearch)
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 20.dp),
+            Arrangement.spacedBy(14.dp),
+            Alignment.CenterVertically,
+        ) {
+            Glyph(R.drawable.ic_search, colorScheme.primary, 22.dp)
+            Text(stringResource(R.string.searchBar), color = colorScheme.onSurfaceVariant, style = typography.bodyLarge, maxLines = 1)
+        }
+        val settings = stringResource(R.string.tabSettings)
+        Box(Modifier.floating(CircleShape, colorScheme.surfaceBright)) {
+            IconButton(onSettings, Modifier.size(56.dp).semantics { contentDescription = settings }) {
+                Glyph(R.drawable.ic_settings, colorScheme.onSurface, 22.dp)
+            }
+        }
     }
 }
 
@@ -345,8 +382,14 @@ private fun Elsewhere(far: HomeElsewhere, onClick: () -> Unit) = Row(
 @Composable
 private fun UsePrecise(onAnswer: () -> Unit) {
     val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { onAnswer() }
-    TextButton({ ask.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)) }, Modifier.padding(horizontal = 4.dp)) {
-        Text(stringResource(R.string.usePreciseLocation))
+    Row(Modifier.fillMaxWidth().padding(start = Gutter, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.approximateLocation), Modifier.weight(1f),
+            color = colorScheme.onSurfaceVariant, style = typography.bodyMedium,
+        )
+        TextButton({ ask.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)) }) {
+            Text(stringResource(R.string.usePreciseLocation))
+        }
     }
 }
 

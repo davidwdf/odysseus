@@ -9,10 +9,11 @@
 	<string name="tabFavorites">Favourites</string>
 	<string name="tabSettings">Settings</string>
 	<string name="searchPlaceholder">Search route number</string>
+	<string name="searchBar">Search a route or stop</string>
 	<string name="searchSegRoutes">Routes</string>
 	<string name="searchSegStops">Stops</string>
 	<string name="searchStopPlaceholder">Search stops &amp; places</string>
-	<string name="searchRoutePrompt">Tap in a route number</string>
+	<string name="searchRoutePrompt">Route number</string>
 	<string name="searchStopPrompt">Search by stop or place name</string>
 	<string name="searchNoResults">No matches</string>
 	<string name="searchRecent">Recent</string>

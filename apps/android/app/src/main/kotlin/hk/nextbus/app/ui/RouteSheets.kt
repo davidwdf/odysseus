@@ -261,7 +261,7 @@ fun StopSheet(
                 R.drawable.ic_watch,
                 stringResource(if (actions.watching) R.string.watching else R.string.watch), actions.watching, ask.toggle,
             )
-            BigButton(R.drawable.ic_pin, stringResource(R.string.viewStop)) { close(onStop) }
+            BigButton(R.drawable.ic_stop, stringResource(R.string.viewStop)) { close(onStop) }
         }
     }
 }
@@ -622,7 +622,7 @@ private fun Overview(sheet: RouteFactSheetView.Stops) {
         Headline(it, stringResource(R.string.overviewJourney), note = stringResource(R.string.overviewJourneyNote))
     }
     Tiles {
-        stats[RouteStatKind.STOPS]?.let { Tile(it, stringResource(R.string.stopsOnRoute), R.drawable.ic_pin) }
+        stats[RouteStatKind.STOPS]?.let { Tile(it, stringResource(R.string.stopsOnRoute), R.drawable.ic_stop) }
         stats[RouteStatKind.DISTANCE]?.let { Tile(it, stringResource(R.string.overviewDistance), R.drawable.ic_distance, stringResource(R.string.overviewDistanceNote)) }
     }
 }

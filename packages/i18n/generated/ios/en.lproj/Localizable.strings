@@ -9,10 +9,11 @@
 "tabFavorites" = "Favourites";
 "tabSettings" = "Settings";
 "searchPlaceholder" = "Search route number";
+"searchBar" = "Search a route or stop";
 "searchSegRoutes" = "Routes";
 "searchSegStops" = "Stops";
 "searchStopPlaceholder" = "Search stops & places";
-"searchRoutePrompt" = "Tap in a route number";
+"searchRoutePrompt" = "Route number";
 "searchStopPrompt" = "Search by stop or place name";
 "searchNoResults" = "No matches";
 "searchRecent" = "Recent";

@@ -21,46 +21,33 @@ export interface BusMarker {
 }
 
 /**
- * Infer bus positions along an ordered route from each stop's soonest arrival.
+ * Infer bus positions along an ordered route from each stop's arrivals, soonest first.
  *
- * **Drop-off detection (no vehicle id needed):** going forward along the route a single
- * bus reaches successive stops at *increasing* times. So a stop whose soonest arrival is
- * **sooner** than the previous stop's (or whose predecessor has no arrival) marks a
- * *distinct* bus heading to it — the lead bus has already left the earlier stop, which
- * now shows the bus *behind* it (a later time). Each such discontinuity is one bus.
+ * A bus reaches successive stops at increasing times, and buses are taken not to overtake. So a stop's
+ * list is its predecessor's with the buses between the two put in front, and how many that is comes
+ * from the smallest shift at which no bus reaches this stop sooner than the one before. Comparing only
+ * the first arrivals misses a bus whenever the one behind it is nearer its own next stop.
  *
- * Pure: pass `now` in. `soonest[i]` is the ISO arrival at stop `i`, or null if none.
- * ISO strings carry a fixed +08:00 offset, so lexical `>` is chronological.
+ * Pure: pass `now` in. ISO strings carry a fixed +08:00 offset, so lexical `>` is chronological.
  *
  * @spec route-position#inferBusMarkers
  */
-export function inferBusMarkers(soonest: Array<string | null>, now: number): BusMarker[] {
-  // Departed readings are discarded **before** the discontinuity scan, not during it.
-  //
-  // This ordering is the whole correctness of the function. A departed reading is a bus that has
-  // already gone but whose ETA has not refreshed yet — upstream only republishes about once a
-  // minute, so they are common, not exotic. Filtering inside the loop used to leave such a reading
-  // in place as stop `i-1`'s value, where it still acted as a predecessor: the bus genuinely
-  // approaching stop `i` was then judged "not a lead" (its predecessor's time being *earlier* than
-  // its own) and dropped as well. Both stops ended up with no marker, so a bus one minute away
-  // vanished from the route view entirely. The departed test and the lead test disagreed about
-  // which readings existed.
-  //
-  // Nulling them first makes a departed predecessor count as *absent*, which is what the drop-off
-  // rule above already says it should be. Strictly additive: it can only restore markers the old
-  // ordering discarded, never invent one, because a departed reading is excluded either way.
-  const live = soonest.map((a) => (a && !etaView(a, now).hasDeparted ? a : null))
+export function inferBusMarkers(arrivals: string[][], now: number): BusMarker[] {
+  // Departed readings go first: as a predecessor, one would hide the bus behind it.
+  const live = arrivals.map((list) => list.filter((a) => !etaView(a, now).hasDeparted))
+  return live.flatMap((list, i) => {
+    const first = list[0]
+    if (first === undefined || (i > 0 && busesBetween(live[i - 1] as string[], list) === 0))
+      return []
+    return [{ toIndex: i, atStop: etaView(first, now).isDue }]
+  })
+}
 
-  const markers: BusMarker[] = []
-  for (let i = 0; i < live.length; i++) {
-    const a = live[i]
-    if (!a) continue
-    const prev = i > 0 ? live[i - 1] : null
-    // A new (lead) bus is heading to stop i when the previous stop shows nothing, or a
-    // *later* bus (prev > a) — i.e. the lead bus has already passed the previous stop.
-    const isLead = !prev || prev > a
-    if (!isLead) continue
-    markers.push({ toIndex: i, atStop: etaView(a, now).isDue })
-  }
-  return markers
+/** How many of the buses due at a stop are already past the stop before it. */
+function busesBetween(before: string[], here: string[]): number {
+  if (before.length === 0) return here.length
+  const fits = (shift: number) => here.slice(shift).every((a, j) => a >= (before[j] ?? ''))
+  let shift = 0
+  while (!fits(shift)) shift++
+  return shift
 }

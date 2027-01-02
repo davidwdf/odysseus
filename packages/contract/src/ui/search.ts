@@ -73,14 +73,14 @@ const KEYPAD: SlotNode[] = [
     each: 'keypad.letters',
     of: [{ name: 'keypadLetter', text: { field: 'char' } }],
     invariant:
-      'Only the letters that can **continue the current prefix**, in `indexAlphabet`’s stable order — so the row shrinks as a rider types and disappears entirely when no letter can follow. A letter offered here always extends the prefix into some findable number, which is asserted as a corpus property.',
+      'Only the letters that can **continue the current prefix**, in `indexAlphabet`’s stable order — so there are fewer as a rider types and none when no letter can follow, which moves no digit. A letter offered here always extends the prefix into some findable number, which is asserted as a corpus property.',
   },
   {
     name: 'keypadDigits',
     each: 'keypad.digits',
     of: [{ name: 'keypadDigit', text: { field: 'char' } }],
     invariant:
-      'All ten, always, in **keyboard** order (1–5 then 6–0). An unusable key is drawn inert rather than removed, so the grid does not move under a rider’s thumb between taps — and the set and its order are the view’s, precisely so one renderer cannot adopt a phone’s 1-2-3 grid while the other keeps the keyboard’s. Whether a key is *live* is `enabled`, which this projection cannot see: it is a colour, and the suites assert it directly.',
+      'All ten, always, 1 to 9 and then 0, drawn as a phone’s pad: 1-2-3 on top and 0 under the 8, to the right of the letters. An unusable key is drawn inert rather than removed, so the grid does not move under a rider’s thumb between taps. Whether a key is *live* is `enabled`, which this projection cannot see: it is a colour, and the suites assert it directly.',
   },
 ]
 

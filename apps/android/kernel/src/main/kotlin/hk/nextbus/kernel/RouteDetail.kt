@@ -250,8 +250,8 @@ fun routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): RouteDetailV
         )
     }
     val viaSeq = (ends.destination as? RouteTerminus.Circular)?.let { loopViaSeq(rows, it.via) }
-    val soonest = stops.map { upcoming(it.eta?.arrivals, now, policy.maxArrivals).firstOrNull() }
-    val buses = visibleBusMarkers(inferBusMarkers(soonest, now), soonest, now)
+    val arrivals = stops.map { upcoming(it.eta?.arrivals, now, policy.maxArrivals) }
+    val buses = visibleBusMarkers(inferBusMarkers(arrivals, now), arrivals.map { it.firstOrNull() }, now)
         .map { railBus(it, rows[it.toIndex].name.label, labels) }
     return RouteDetailView(
         header = RouteJourneyHeader(
