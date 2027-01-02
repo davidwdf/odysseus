@@ -58,7 +58,6 @@ private data class SearchViewArgs(
 )
 
 private val SEARCH_LABELS = SearchLabels(
-    via = { "via $it" },
     operator = ::operatorLabel,
     category = {
         when (it) {

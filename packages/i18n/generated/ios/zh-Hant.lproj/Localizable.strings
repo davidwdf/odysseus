@@ -8,13 +8,11 @@
 "tabSearch" = "搜尋";
 "tabFavorites" = "收藏";
 "tabSettings" = "設定";
-"searchPlaceholder" = "搜尋路線號碼";
 "searchBar" = "搜尋路線或車站";
 "searchSegRoutes" = "路線";
 "searchSegStops" = "車站";
 "searchStopPlaceholder" = "搜尋車站或地點";
 "searchRoutePrompt" = "路線號碼";
-"searchStopPrompt" = "以車站或地點名稱搜尋";
 "searchNoResults" = "沒有相符結果";
 "searchRecent" = "最近";
 "searchClearRecent" = "清除";
@@ -30,7 +28,7 @@
 "homeCatchIt" = "趕得上";
 "homeSaved" = "已收藏";
 "homeAround" = "附近";
-"homeLeaveNow" = "要出發了";
+"homeLeaveNow" = "立即出發";
 "homeNearYou" = "附近";
 /* {n} → %1$@ */
 "homeLeaveIn" = "%1$@ 分鐘後出發";
@@ -59,8 +57,6 @@
 "mapLabel" = "地圖";
 "nothingDue" = "暫未有到站時間";
 "noLongerListed" = "此車站或路線已不再提供";
-/* {s} → %1$@ */
-"updatedAgo" = "%1$@ 秒前更新";
 /* {time} → %1$@ */
 "feedLastUpdated" = "最後更新 %1$@";
 "feedOffline" = "你目前離線，顯示最後取得的時間";
@@ -82,7 +78,6 @@
 "nearbyPrimeTitle" = "附近的巴士";
 "nearbyPrimeBody" = "開啟定位權限，即可查看你附近車站的即時到站時間。";
 "enableLocation" = "開啟定位";
-"comingSoon" = "即將推出";
 "settingsAppearance" = "外觀";
 "appearanceAuto" = "自動";
 "appearanceLight" = "淺色";
@@ -187,7 +182,6 @@
 "poleSideNorthwest" = "西北面";
 "poleTooCloseToTell" = "數步之內另有站柱 — 請看站牌";
 "directions" = "前往方法";
-"arrivalsHere" = "本站即將到站";
 "save" = "收藏";
 "saved" = "已收藏";
 "addFavorite" = "加入收藏";
@@ -199,17 +193,15 @@
 "watch" = "追蹤";
 "watching" = "追蹤中";
 "watchOffline" = "離線 — 顯示最後取得的時間";
-"watchScheduled" = "原定班次，非實時";
+"watchScheduled" = "預定班次，並非即時";
 /* watchLeaveIn: plural — see Localizable.stringsdict */
 "watchLeaveNow" = "立即出發";
 /* watchWalk: plural — see Localizable.stringsdict */
-"viewRoute" = "查看路線";
 "reverseDirection" = "反方向";
 /* {stop} → %1$@ */
 "busApproaching" = "巴士即將到達%1$@";
 "routeShowDetails" = "顯示路線詳情";
 "fareNoJoyYou" = "機場路線不設 $2 優惠。65 歲或以上，營辦商或另有長者車費。";
-"fareFromHere" = "由此起";
 /* {fare} → %1$@ */
 "fareHere" = "由此上車 %1$@";
 /* {stop} → %1$@ */
@@ -229,8 +221,6 @@
 "routeStopInterchange" = "轉乘站";
 /* {stop} → %1$@ */
 "busAtStop" = "巴士在%1$@";
-/* {place} → %1$@ */
-"via" = "經%1$@";
 "circular" = "循環線";
 /* {place} → %1$@ */
 "circularVia" = "經%1$@循環線";

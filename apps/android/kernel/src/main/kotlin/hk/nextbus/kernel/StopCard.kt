@@ -91,7 +91,7 @@ private fun stopCardRow(eta: Eta, opts: StopCardOptions): StopCardRow = cardRow(
     stopId = eta.stopId,
     operator = eta.operator,
     routeNo = eta.routeNo,
-    destination = eta.destination?.get(opts.locale),
+    destination = headsign(eta.destination, opts.locale),
     remark = remarkView(eta.remark, opts.locale, eta.remarkKind),
     readout = etaReadout(eta, opts.locale, opts.now, opts.policy),
 )
@@ -101,18 +101,17 @@ internal fun cardRow(
     stopId: String,
     operator: OperatorId,
     routeNo: String,
-    destination: String?,
+    destination: String,
     remark: RemarkView?,
     readout: EtaReadout,
 ): StopCardRow {
-    val hasDestination = !destination.isNullOrEmpty()
     return StopCardRow(
         routeId = routeId,
         stopId = stopId,
         operator = operator,
         routeNo = routeNo,
-        headline = if (hasDestination) titleCaseName(destination) else remark?.text,
-        remark = remark.takeIf { hasDestination },
+        headline = destination.ifEmpty { remark?.text },
+        remark = remark.takeIf { destination.isNotEmpty() },
         label = readout.label,
         urgency = readout.urgency,
         stale = readout.stale,

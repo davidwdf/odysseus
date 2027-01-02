@@ -39,7 +39,8 @@ Generated and committed; a stale copy fails `pnpm test`. Re-emit after changing 
    minibus route *number* is not an identity: it repeats across regions.
 5. **Semantic tokens only**, no raw hex in components. No Radix or shadcn.
 6. **Three languages, always** (en, zh-Hant, zh-Hans). UI text comes from `packages/i18n`. English is British
-   with `-ize`; code identifiers are exempt.
+   with `-ize`; code identifiers are exempt. One thing is said one way: `check:wording` holds the words to avoid,
+   and a route's destination is always `headsign()`.
 7. **Internal packages are source-only**, no build step. `esbuild` is pinned repo-wide on purpose.
 8. **Fix a generator, never its output.**
 

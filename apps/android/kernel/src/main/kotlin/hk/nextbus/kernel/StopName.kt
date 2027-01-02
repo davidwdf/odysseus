@@ -39,6 +39,22 @@ fun loopVia(destination: I18nText, locale: Locale): String? {
     return titleCaseName(stripCircular(name))
 }
 
+/** Where a loop goes, in words: [loopVia]'s place as "via Tai Kok Tsui". */
+fun viaPlace(place: String, locale: Locale): String = when (locale) {
+    Locale.ZH_HANT -> "經$place"
+    Locale.ZH_HANS -> "经$place"
+    else -> "via $place"
+}
+
+/**
+ * Where a route goes, as every screen says it: "Tuen Mun (North)", or "via Tai Kok Tsui" for a loop. Empty when
+ * the operator left it blank. The only reader of a route's destination (`scripts/check-wording.mjs`).
+ */
+fun headsign(destination: I18nText?, locale: Locale): String {
+    val name = destination?.get(locale)?.jsTrim()?.ifEmpty { null } ?: return ""
+    return loopVia(destination, locale)?.let { viaPlace(it, locale) } ?: titleCaseName(name)
+}
+
 /** Takes a trailing `(ST311)` off a name. */
 fun splitStopCode(name: String): StopCodeSplit {
     val (label, code) = TRAILING_CODE.matchEntire(name)?.destructured ?: return StopCodeSplit(name)

@@ -643,6 +643,102 @@
         }
       ]
     },
+    "headsign": {
+      "doc": "Where a route goes, as every screen says it. The one reader of a destination.",
+      "cases": [
+        {
+          "name": "a-loop-says-where-it-goes",
+          "why": "A loop has no far end to name, and \"(Circular)\" on one screen with \"via\" on another reads as two buses.",
+          "args": {
+            "destination": {
+              "en": "TAI KOK TSUI (CIRCULAR)",
+              "zh-Hant": "大角咀(循環線)",
+              "zh-Hans": "大角咀(循环线)"
+            },
+            "locale": "en"
+          },
+          "expect": "via Tai Kok Tsui"
+        },
+        {
+          "name": "a-loop-in-traditional-chinese",
+          "why": "The words are the rider’s language’s.",
+          "args": {
+            "destination": {
+              "en": "TAI KOK TSUI (CIRCULAR)",
+              "zh-Hant": "大角咀(循環線)",
+              "zh-Hans": "大角咀(循环线)"
+            },
+            "locale": "zh-Hant"
+          },
+          "expect": "經大角咀"
+        },
+        {
+          "name": "a-loop-in-simplified-chinese",
+          "why": "The words are the rider’s language’s.",
+          "args": {
+            "destination": {
+              "en": "TAI KOK TSUI (CIRCULAR)",
+              "zh-Hant": "大角咀(循環線)",
+              "zh-Hans": "大角咀(循环线)"
+            },
+            "locale": "zh-Hans"
+          },
+          "expect": "经大角咀"
+        },
+        {
+          "name": "a-route-with-two-ends",
+          "why": "The ordinary case: the name, repaired.",
+          "args": {
+            "destination": {
+              "en": "CHOI HUNG",
+              "zh-Hant": "彩虹",
+              "zh-Hans": "彩虹"
+            },
+            "locale": "en"
+          },
+          "expect": "Choi Hung"
+        },
+        {
+          "name": "brackets-in-a-destination-stay",
+          "why": "They are part of where the bus goes, not a pole’s code: the stop page used to drop them, and said only \"Sheung Wan\".",
+          "args": {
+            "destination": {
+              "en": "SHEUNG WAN (MACAO FERRY)",
+              "zh-Hant": "上環(港澳碼頭)",
+              "zh-Hans": "上环(港澳码头)"
+            },
+            "locale": "en"
+          },
+          "expect": "Sheung Wan (Macao Ferry)"
+        },
+        {
+          "name": "spaces-round-a-name-go",
+          "why": "A minibus feed sends \" Kai Ham \".",
+          "args": {
+            "destination": {
+              "en": " Kai Ham ",
+              "zh-Hant": "界咸",
+              "zh-Hans": "界咸"
+            },
+            "locale": "en"
+          },
+          "expect": "Kai Ham"
+        },
+        {
+          "name": "a-blank-name-is-nothing",
+          "why": "The screen falls back, as it does for a route the feed did not name.",
+          "args": {
+            "destination": {
+              "en": "",
+              "zh-Hant": "大角咀(循環線)",
+              "zh-Hans": "大角咀(循环线)"
+            },
+            "locale": "en"
+          },
+          "expect": ""
+        }
+      ]
+    },
     "poleNameKey": {
       "doc": "A pole name folded to what a rider could actually see a difference in — case, spaces (including the ideographic U+3000), and the ASCII/CJK punctuation pairs the feed mixes. COMPARED, NEVER DISPLAYED. It exists because the difference between two names is the honest way to tell two identically-headed poles apart (WP5-12), and a byte comparison would ship a lie: measured over build `ceb33eed99461e04`, 21 colliding heading groups have names that differ ONLY by case or punctuation, so a byte test calls them distinct, the screen prints the same words twice, and the app claims the ambiguity has been resolved. The character list is explicit rather than `NFKC` on purpose: NFKC would make the hand-port depend on a whole Unicode table agreeing across three languages, while this list is inspectable and pinnable here.",
       "cases": [

@@ -34,7 +34,7 @@ import {
   stopCardCaption,
 } from './stop-card'
 import { dedupeRoutes, type StopDetailRoute } from './stop-detail'
-import { titleCaseName } from './stop-name'
+import { headsign } from './stop-name'
 import type { Locale, StopDetail } from './types'
 
 /**
@@ -580,15 +580,13 @@ function favouriteRow(
 ): SortableRow {
   // Blank collapses to absent, deliberately: upstream really does send an empty `en`, and every decision
   // here was a truthiness test in JSX before it was a rule (see `stopCardRow`).
-  const destination = route.route.destination?.[locale] || undefined
+  const destination = headsign(route.route.destination, locale) || undefined
   const remark: RemarkView | undefined = remarkView(
     route.eta?.remark,
     locale,
     route.eta?.remarkKind,
   )
-  // The destination is title-cased; a remark standing in for one is not — a remark is already prose the
-  // operator wrote for a rider to read, where a stop or route name arrives ALL-CAPS.
-  const headline = destination === undefined ? remark?.text : titleCaseName(destination)
+  const headline = destination ?? remark?.text
   const reading = route.eta ? etaReadout(route.eta, locale, now, policy) : undefined
   const due = route.eta && nextArrival(route.eta, now, policy?.dueUnderSec)
   const frequency = formatFrequency(route.route.service, locale)

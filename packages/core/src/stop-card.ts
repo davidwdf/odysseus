@@ -37,7 +37,7 @@
 import { type EtaReadout, etaLineKey, etaReadout, type RemarkView, remarkView } from './eta'
 import { formatBearing, formatDistance, formatWalk } from './geo'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
-import { splitStopCode, titleCaseName } from './stop-name'
+import { headsign, splitStopCode, titleCaseName } from './stop-name'
 import type { Eta, EtaFailure, I18nText, Locale, NearbyStop, OperatorId } from './types'
 
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
@@ -305,12 +305,9 @@ function stopCardRow(
   // send an empty `en` — this package carries required corpus rows for it — and every decision below
   // was written as a truthiness test in JSX, so `''` behaved as "no destination" and fell through to
   // the remark. Comparing against `undefined` instead would silently change that on a real feed.
-  const destination = eta.destination?.[locale] || undefined
+  const destination = headsign(eta.destination, locale) || undefined
   const remark = remarkView(eta.remark, locale, eta.remarkKind)
-  // The destination is title-cased; a remark standing in for one is not. Not an oversight: stop and
-  // place names arrive ALL-CAPS from the operators and `titleCaseName` exists to repair them, whereas
-  // a remark is already prose the operator wrote for a rider to read.
-  const headline = destination === undefined ? remark?.text : titleCaseName(destination)
+  const headline = destination ?? remark?.text
   return {
     routeId: eta.routeId,
     stopId: eta.stopId,

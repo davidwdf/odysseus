@@ -115,7 +115,6 @@ describe('route-detail#routeDetailView', () => {
   const LABELS = {
     stopCount: (n: number) => `${n} stops`,
     holiday: 'hol',
-    via: (place: string) => `via ${place}`,
     circularVia: (place: string) => `Circular via ${place}`,
     busApproaching: (stop: string) => `Bus approaching ${stop}`,
     busAtStop: (stop: string) => `Bus at ${stop}`,
@@ -536,7 +535,6 @@ describe('route-detail#routeFactSheet', () => {
   const VIEW_LABELS = {
     stopCount: (n: number) => `${n} stops`,
     holiday: 'hol',
-    via: (place: string) => `via ${place}`,
     circularVia: (place: string) => `Circular via ${place}`,
     busApproaching: (stop: string) => `Bus approaching ${stop}`,
     busAtStop: (stop: string) => `Bus at ${stop}`,

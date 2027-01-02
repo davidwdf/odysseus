@@ -270,7 +270,6 @@ export function RouteDetail() {
         labels: {
           stopCount: (n) => t(locale, 'stopCount', { n }),
           holiday: t(locale, 'holiday'),
-          via: (place) => t(locale, 'via', { place }),
           circularVia: (place) => t(locale, 'circularVia', { place }),
           busApproaching: (stop) => t(locale, 'busApproaching', { stop }),
           busAtStop: (stop) => t(locale, 'busAtStop', { stop }),

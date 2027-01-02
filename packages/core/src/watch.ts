@@ -3,6 +3,7 @@ import { walkMinutes } from './geo'
 import { CLIENT_POLICY_DEFAULTS } from './policy'
 import { type RouteStopArrival, routeStopBoard, routeStopEta } from './route-detail'
 import { displayName, type StopCardName } from './stop-card'
+import { headsign } from './stop-name'
 import type { EtaReport, I18nText, Locale, OperatorId, ResolvedClientPolicy } from './types'
 
 /**
@@ -266,7 +267,7 @@ export function watchView(input: WatchViewInput): WatchView {
     routeNo: watch.routeNo,
     operator: watch.operator,
     stop: displayName(watch.stop[locale]),
-    destination: watch.destination[locale],
+    destination: headsign(watch.destination, locale),
     stand: watch.stand ? watch.stand[locale] : null,
     readout,
     subLine,

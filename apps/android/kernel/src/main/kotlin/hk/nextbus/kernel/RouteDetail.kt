@@ -197,9 +197,7 @@ data class RouteDetailView(
 class RouteDetailLabels(
     val stopCount: (Int) -> String,
     val holiday: String,
-    /** Where a loop goes, beside an icon that says it is one. */
-    val via: (place: String) -> String,
-    /** The same for a screen reader, which has no icon. */
+    /** Where a loop goes, for a screen reader, which has no icon to say it is one. */
     val circularVia: (place: String) -> String,
     val busApproaching: (stop: String) -> String,
     val busAtStop: (stop: String) -> String,
@@ -225,7 +223,7 @@ fun routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): RouteDetailV
         locale,
     )
     val (destination, label) = when (val far = ends.destination) {
-        is RouteTerminus.Circular -> labels.via(far.via) to labels.circularVia(far.via)
+        is RouteTerminus.Circular -> viaPlace(far.via, locale) to labels.circularVia(far.via)
         is RouteTerminus.Terminus -> far.name to "${ends.origin} – ${far.name}"
     }
     val hereIndex = if (opts.flipped) -1 else stops.indexOfFirst { it.stop.id == opts.arrivedFromStop }

@@ -117,7 +117,7 @@ private fun favouriteRow(row: StopDetailRoute, opts: StopCardOptions): StopCardR
         stopId = row.stopId,
         operator = route.operator,
         routeNo = route.routeNo,
-        destination = route.destination[opts.locale],
+        destination = headsign(route.destination, opts.locale),
         remark = remarkView(row.eta?.remark, opts.locale, row.eta?.remarkKind),
         readout = row.eta?.let { etaReadout(it, opts.locale, opts.now, opts.policy) }
             ?: EtaReadout(timetable, EtaUrgency.NONE, stale = false),

@@ -195,7 +195,6 @@ class SearchLabels(
     val operator: (OperatorId) -> String,
     val category: (RouteCategory) -> String,
     val region: (GmbRegion) -> String,
-    val via: (place: String) -> String,
 )
 
 data class SearchViewOptions(val locale: Locale, val labels: SearchLabels)
@@ -276,19 +275,17 @@ private fun <T> resolve(ids: List<String>, records: List<T>, idOf: (T) -> String
 
 private fun routeRow(route: RouteLite, routes: List<RouteLite>, locale: Locale, labels: SearchLabels): SearchRouteRow {
     val origin = titleCaseName(route.origin[locale])
-    fun via(of: RouteLite) = loopVia(of.destination, locale)
-    fun nameOf(of: RouteLite) = via(of)?.let(labels.via) ?: titleCaseName(of.destination[locale])
-    val destination = nameOf(route)
+    val destination = headsign(route.destination, locale)
     val ambiguous = routes.any {
         it.routeNo == route.routeNo && it.region == route.region &&
-            nameOf(it) == destination && titleCaseName(it.origin[locale]) != origin
+            headsign(it.destination, locale) == destination && titleCaseName(it.origin[locale]) != origin
     }
     return SearchRouteRow(
         id = route.id,
         operator = route.operator,
         routeNo = route.routeNo,
         destination = destination,
-        circular = if (via(route) == null) null else true,
+        circular = if (loopVia(route.destination, locale) == null) null else true,
         origin = origin.takeIf { ambiguous },
         region = route.region?.let(labels.region),
     )

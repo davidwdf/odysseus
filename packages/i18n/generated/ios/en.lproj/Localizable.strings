@@ -8,13 +8,11 @@
 "tabSearch" = "Search";
 "tabFavorites" = "Favourites";
 "tabSettings" = "Settings";
-"searchPlaceholder" = "Search route number";
 "searchBar" = "Search a route or stop";
 "searchSegRoutes" = "Routes";
 "searchSegStops" = "Stops";
 "searchStopPlaceholder" = "Search stops & places";
 "searchRoutePrompt" = "Route number";
-"searchStopPrompt" = "Search by stop or place name";
 "searchNoResults" = "No matches";
 "searchRecent" = "Recent";
 "searchClearRecent" = "Clear";
@@ -59,8 +57,6 @@
 "mapLabel" = "Map";
 "nothingDue" = "No arrivals due";
 "noLongerListed" = "This stop or route is no longer listed";
-/* {s} → %1$@ */
-"updatedAgo" = "updated %1$@s ago";
 /* {time} → %1$@ */
 "feedLastUpdated" = "Last updated %1$@";
 "feedOffline" = "You’re offline — showing the last times we had";
@@ -82,7 +78,6 @@
 "nearbyPrimeTitle" = "Buses near you";
 "nearbyPrimeBody" = "Allow location access to see real-time arrivals at the stops around you.";
 "enableLocation" = "Enable location";
-"comingSoon" = "Coming soon";
 "settingsAppearance" = "Appearance";
 "appearanceAuto" = "Auto";
 "appearanceLight" = "Light";
@@ -187,7 +182,6 @@
 "poleSideNorthwest" = "Northwest side";
 "poleTooCloseToTell" = "Another stop a few steps away — check the sign";
 "directions" = "Directions";
-"arrivalsHere" = "Next buses at this stop";
 "save" = "Save";
 "saved" = "Saved";
 "addFavorite" = "Add to favourites";
@@ -199,17 +193,15 @@
 "watch" = "Watch";
 "watching" = "Watching";
 "watchOffline" = "Offline — showing the last times";
-"watchScheduled" = "Timetabled, not live";
+"watchScheduled" = "Scheduled, not live";
 /* watchLeaveIn: plural — see Localizable.stringsdict */
 "watchLeaveNow" = "Leave now";
 /* watchWalk: plural — see Localizable.stringsdict */
-"viewRoute" = "View route";
 "reverseDirection" = "Reverse direction";
 /* {stop} → %1$@ */
 "busApproaching" = "Bus approaching %1$@";
 "routeShowDetails" = "Show route details";
 "fareNoJoyYou" = "No $2 fare on airport routes. From 65, the operator may charge you less.";
-"fareFromHere" = "From here";
 /* {fare} → %1$@ */
 "fareHere" = "%1$@ from here";
 /* {stop} → %1$@ */
@@ -229,8 +221,6 @@
 "routeStopInterchange" = "Interchange";
 /* {stop} → %1$@ */
 "busAtStop" = "Bus at %1$@";
-/* {place} → %1$@ */
-"via" = "via %1$@";
 "circular" = "Circular";
 /* {place} → %1$@ */
 "circularVia" = "Circular via %1$@";

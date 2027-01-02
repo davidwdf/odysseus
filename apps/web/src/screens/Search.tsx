@@ -120,7 +120,6 @@ export function Search() {
             operator: (op) => operatorName(op, locale),
             category: (c) => t(locale, CATEGORY_LABELS[c]),
             region: (r) => regionName(r, locale),
-            via: (place) => t(locale, 'via', { place }),
           },
         },
       )

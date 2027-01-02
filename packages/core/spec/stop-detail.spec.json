@@ -3198,7 +3198,7 @@
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
-                "destination": "Causeway Bay",
+                "destination": "Causeway Bay (Moreton Terrace)",
                 "readout": {
                   "kind": "eta",
                   "label": {
@@ -3461,7 +3461,7 @@
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "eta",
                       "label": {
@@ -3485,7 +3485,7 @@
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "none"
                     }
@@ -3731,7 +3731,7 @@
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "none"
                     }
@@ -3778,7 +3778,7 @@
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "eta",
                       "label": {
@@ -4064,7 +4064,7 @@
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "eta",
                       "label": {
@@ -4088,7 +4088,7 @@
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "none"
                     }
@@ -4220,7 +4220,7 @@
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
-                "destination": "Causeway Bay",
+                "destination": "Causeway Bay (Moreton Terrace)",
                 "readout": {
                   "kind": "headway",
                   "text": "every 10 – 15 min"
@@ -4330,7 +4330,7 @@
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
-                "destination": "Causeway Bay",
+                "destination": "Causeway Bay (Moreton Terrace)",
                 "readout": {
                   "kind": "headway",
                   "text": "Fixed times"
@@ -4599,7 +4599,7 @@
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "eta",
                       "label": {
@@ -4623,7 +4623,7 @@
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "none"
                     }
@@ -4875,7 +4875,7 @@
                     "stopId": "KMB:AFB9321F7CD2C2E4",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "eta",
                       "label": {
@@ -4929,7 +4929,7 @@
                     "stopId": "CTB:001992",
                     "operator": "CTB",
                     "routeNo": "969",
-                    "destination": "Causeway Bay",
+                    "destination": "Causeway Bay (Moreton Terrace)",
                     "readout": {
                       "kind": "none"
                     }
@@ -5662,7 +5662,7 @@
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
-                "destination": "Causeway Bay",
+                "destination": "Causeway Bay (Moreton Terrace)",
                 "readout": {
                   "kind": "eta",
                   "label": {
@@ -5786,7 +5786,7 @@
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
-                "destination": "Causeway Bay",
+                "destination": "Causeway Bay (Moreton Terrace)",
                 "remark": {
                   "text": "Scheduled Bus",
                   "kind": "scheduled"
@@ -6165,7 +6165,7 @@
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
-                "destination": "Causeway Bay",
+                "destination": "Causeway Bay (Moreton Terrace)",
                 "readout": {
                   "kind": "eta",
                   "label": {
@@ -6282,7 +6282,7 @@
                 "stopId": "CTB:001992",
                 "operator": "CTB",
                 "routeNo": "969",
-                "destination": "Causeway Bay",
+                "destination": "Causeway Bay (Moreton Terrace)",
                 "readout": {
                   "kind": "eta",
                   "label": {

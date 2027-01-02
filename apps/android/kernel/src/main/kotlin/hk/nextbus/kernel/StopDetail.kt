@@ -388,7 +388,7 @@ private fun placeRouteRow(line: StopDetailLine, starts: Long?, opts: PlaceDetail
         stopId = row.stopId,
         operator = route.operator,
         routeNo = route.routeNo,
-        destination = displayName(route.destination[opts.locale]).label,
+        destination = headsign(route.destination, opts.locale),
         remark = remarkView(row.eta?.remark, opts.locale, row.eta?.remarkKind),
         service = servicePattern(route.routeNo, line.services)
             ?.let { ServiceMark(it.night, serviceNote(it, opts.labels.service)) },

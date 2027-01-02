@@ -73,7 +73,6 @@ private data class StopEtaArgs(
 private val DETAIL_LABELS = RouteDetailLabels(
     stopCount = { "$it stops" },
     holiday = "hol",
-    via = { "via $it" },
     circularVia = { "Circular via $it" },
     busApproaching = { "Bus approaching $it" },
     busAtStop = { "Bus at $it" },

@@ -32,7 +32,7 @@ import {
   timetableDay,
 } from './service-hours'
 import { displayName, type StopCardName } from './stop-card'
-import { loopVia, splitStopCode, titleCaseName } from './stop-name'
+import { loopVia, splitStopCode, titleCaseName, viaPlace } from './stop-name'
 import type {
   Eta,
   EtaReport,
@@ -578,8 +578,6 @@ export interface RouteDetailLabels {
   stopCount: (n: number) => string
   /** The qualifier on a holiday fare, e.g. "hol". */
   holiday: string
-  /** "via Ravana Garden": where a loop goes, beside an icon that says it is one. */
-  via: (place: string) => string
   /** The same for a screen reader, which has no icon. */
   circularVia: (place: string) => string
   /**
@@ -642,7 +640,7 @@ export function routeDetailView(detail: RouteDetail, opts: RouteDetailOptions): 
   // flag and the sentence are read from one discriminant.
   const far = ends.destination
   const circular = far.kind === 'circular'
-  const destination = far.kind === 'circular' ? labels.via(far.via) : far.name
+  const destination = far.kind === 'circular' ? viaPlace(far.via, locale) : far.name
 
   // The anchor, and the flip that drops it. `-1` for "no anchor" is the value the reveal's second beat
   // already tests against, kept rather than an `undefined` a renderer would have to remember to check.

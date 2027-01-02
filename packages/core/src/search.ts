@@ -12,7 +12,7 @@ import type { z } from 'zod'
 // under local aliases because this module's own exports are the *search* rules, and a reader looking for
 // `displayName` should be sent to the module that declares it.
 import { displayName as displayNameOf } from './stop-card'
-import { loopVia, titleCaseName as titleCaseNameOf } from './stop-name'
+import { headsign, loopVia, titleCaseName as titleCaseNameOf } from './stop-name'
 import type { GmbRegion, Locale, OperatorId } from './types'
 
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
@@ -438,8 +438,6 @@ export interface SearchLabels {
   category: (category: RouteCategory) => string
   /** The rider-facing name of a GMB region — see `SearchRouteRow.region`. */
   region: (region: GmbRegion) => string
-  /** "via Ravana Garden": where a loop goes. */
-  via: (place: string) => string
 }
 
 export interface SearchViewOptions {
@@ -581,16 +579,12 @@ function routeRow(
   labels: SearchLabels,
 ): SearchRouteRow {
   const origin = titleCaseNameOf(route.origin[locale])
-  const nameOf = (r: RouteLite) => {
-    const via = loopVia(r.destination, locale)
-    return via === undefined ? titleCaseNameOf(r.destination[locale]) : labels.via(via)
-  }
-  const destination = nameOf(route)
+  const destination = headsign(route.destination, locale)
   const ambiguous = routes.some(
     (other) =>
       other.routeNo === route.routeNo &&
       other.region === route.region &&
-      nameOf(other) === destination &&
+      headsign(other.destination, locale) === destination &&
       titleCaseNameOf(other.origin[locale]) !== origin,
   )
   return {

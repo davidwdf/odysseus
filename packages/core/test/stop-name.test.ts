@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import corpus from '../spec/stop-name.spec.json'
 import {
+  headsign,
   isCircular,
   loopVia,
   poleFlagCode,
@@ -77,6 +78,21 @@ describe('stop-name#loopVia', () => {
       expect(loopVia(c.args.destination, c.args.locale) ?? null).toBe(c.expect)
     })
   }
+})
+
+describe('stop-name#headsign', () => {
+  for (const c of specCases<{ destination: I18nText; locale: Locale }, string>(
+    corpus,
+    'headsign',
+  )) {
+    it(c.name, () => {
+      expect(headsign(c.args.destination, c.args.locale)).toBe(c.expect)
+    })
+  }
+
+  it('has nothing to say of a route the feed did not name', () => {
+    expect(headsign(undefined, 'en')).toBe('')
+  })
 })
 
 describe('stop-name#stripCircular', () => {
