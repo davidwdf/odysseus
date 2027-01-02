@@ -8,12 +8,11 @@
 	<string name="tabSearch">搜尋</string>
 	<string name="tabFavorites">收藏</string>
 	<string name="tabSettings">設定</string>
-	<string name="searchPlaceholder">搜尋路線號碼</string>
+	<string name="searchBar">搜尋路線或車站</string>
 	<string name="searchSegRoutes">路線</string>
 	<string name="searchSegStops">車站</string>
 	<string name="searchStopPlaceholder">搜尋車站或地點</string>
-	<string name="searchRoutePrompt">輸入路線號碼</string>
-	<string name="searchStopPrompt">以車站或地點名稱搜尋</string>
+	<string name="searchRoutePrompt">路線號碼</string>
 	<string name="searchNoResults">沒有相符結果</string>
 	<string name="searchRecent">最近</string>
 	<string name="searchClearRecent">清除</string>
@@ -29,7 +28,7 @@
 	<string name="homeCatchIt">趕得上</string>
 	<string name="homeSaved">已收藏</string>
 	<string name="homeAround">附近</string>
-	<string name="homeLeaveNow">要出發了</string>
+	<string name="homeLeaveNow">立即出發</string>
 	<string name="homeNearYou">附近</string>
 	<!-- {n} → %1$s -->
 	<string name="homeLeaveIn">%1$s 分鐘後出發</string>
@@ -60,8 +59,6 @@
 	<string name="mapLabel">地圖</string>
 	<string name="nothingDue">暫未有到站時間</string>
 	<string name="noLongerListed">此車站或路線已不再提供</string>
-	<!-- {s} → %1$s -->
-	<string name="updatedAgo">%1$s 秒前更新</string>
 	<!-- {time} → %1$s -->
 	<string name="feedLastUpdated">最後更新 %1$s</string>
 	<string name="feedOffline">你目前離線，顯示最後取得的時間</string>
@@ -83,7 +80,6 @@
 	<string name="nearbyPrimeTitle">附近的巴士</string>
 	<string name="nearbyPrimeBody">開啟定位權限，即可查看你附近車站的即時到站時間。</string>
 	<string name="enableLocation">開啟定位</string>
-	<string name="comingSoon">即將推出</string>
 	<string name="settingsAppearance">外觀</string>
 	<string name="appearanceAuto">自動</string>
 	<string name="appearanceLight">淺色</string>
@@ -194,7 +190,6 @@
 	<string name="poleSideNorthwest">西北面</string>
 	<string name="poleTooCloseToTell">數步之內另有站柱 — 請看站牌</string>
 	<string name="directions">前往方法</string>
-	<string name="arrivalsHere">本站即將到站</string>
 	<string name="save">收藏</string>
 	<string name="saved">已收藏</string>
 	<string name="addFavorite">加入收藏</string>
@@ -206,7 +201,7 @@
 	<string name="watch">追蹤</string>
 	<string name="watching">追蹤中</string>
 	<string name="watchOffline">離線 — 顯示最後取得的時間</string>
-	<string name="watchScheduled">原定班次，非實時</string>
+	<string name="watchScheduled">預定班次，並非即時</string>
 	<plurals name="watchLeaveIn">
 		<item quantity="other">%1$d 分鐘後出發</item>
 	</plurals>
@@ -214,13 +209,11 @@
 	<plurals name="watchWalk">
 		<item quantity="other">步行 %1$d 分鐘</item>
 	</plurals>
-	<string name="viewRoute">查看路線</string>
 	<string name="reverseDirection">反方向</string>
 	<!-- {stop} → %1$s -->
 	<string name="busApproaching">巴士即將到達%1$s</string>
 	<string name="routeShowDetails">顯示路線詳情</string>
 	<string name="fareNoJoyYou">機場路線不設 $2 優惠。65 歲或以上，營辦商或另有長者車費。</string>
-	<string name="fareFromHere">由此起</string>
 	<!-- {fare} → %1$s -->
 	<string name="fareHere">由此上車 %1$s</string>
 	<!-- {stop} → %1$s -->
@@ -240,8 +233,6 @@
 	<string name="routeStopInterchange">轉乘站</string>
 	<!-- {stop} → %1$s -->
 	<string name="busAtStop">巴士在%1$s</string>
-	<!-- {place} → %1$s -->
-	<string name="via">經%1$s</string>
 	<string name="circular">循環線</string>
 	<!-- {place} → %1$s -->
 	<string name="circularVia">經%1$s循環線</string>

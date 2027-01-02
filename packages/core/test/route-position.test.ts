@@ -6,12 +6,12 @@ import { at, specCases } from './corpus'
 // One `describe` per `@spec` group in ../spec/route-position.spec.json.
 
 describe('route-position#inferBusMarkers', () => {
-  for (const c of specCases<{ soonest: Array<string | null>; nowIso: string }, BusMarker[]>(
+  for (const c of specCases<{ arrivals: string[][]; nowIso: string }, BusMarker[]>(
     corpus,
     'inferBusMarkers',
   )) {
     it(c.name, () => {
-      expect(inferBusMarkers(c.args.soonest, at(c.args.nowIso))).toEqual(c.expect)
+      expect(inferBusMarkers(c.args.arrivals, at(c.args.nowIso))).toEqual(c.expect)
     })
   }
 
@@ -19,11 +19,11 @@ describe('route-position#inferBusMarkers', () => {
     // A property over every row rather than a value: the route view draws these in sequence, so an
     // out-of-order marker list would paint buses in the wrong segments without any single row
     // necessarily failing.
-    for (const c of specCases<{ soonest: Array<string | null>; nowIso: string }, BusMarker[]>(
+    for (const c of specCases<{ arrivals: string[][]; nowIso: string }, BusMarker[]>(
       corpus,
       'inferBusMarkers',
     )) {
-      const indexes = inferBusMarkers(c.args.soonest, at(c.args.nowIso)).map((m) => m.toIndex)
+      const indexes = inferBusMarkers(c.args.arrivals, at(c.args.nowIso)).map((m) => m.toIndex)
       expect(indexes).toEqual([...indexes].sort((a, b) => a - b))
     }
   })

@@ -262,7 +262,6 @@ async function fixture(state: string): Promise<{ view: unknown; tree: RenderedTr
           operator: (op) => operatorLabel(op),
           category: (cat) => categoryLabel(cat),
           region: (region) => regionLabel(region),
-          via: (place: string) => t(LOCALE, 'via', { place }),
         },
       },
     ) satisfies SearchView,
@@ -332,7 +331,6 @@ describe('apps/web conforms to Search’s published spec, state by state', () =>
           operator: operatorLabel,
           category: categoryLabel,
           region: regionLabel,
-          via: (place) => t(LOCALE, 'via', { place }),
         },
       },
     )

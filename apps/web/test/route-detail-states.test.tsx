@@ -171,7 +171,6 @@ function caseNamed(name: string): CorpusCase {
 const labels = {
   stopCount: (n: number) => t(LOCALE, 'stopCount', { n }),
   holiday: t(LOCALE, 'holiday'),
-  via: (place: string) => t(LOCALE, 'via', { place }),
   circularVia: (place: string) => t(LOCALE, 'circularVia', { place }),
   busApproaching: (stop: string) => t(LOCALE, 'busApproaching', { stop }),
   busAtStop: (stop: string) => t(LOCALE, 'busAtStop', { stop }),

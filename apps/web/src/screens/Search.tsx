@@ -1,14 +1,6 @@
 import { type RouteCategory, type RouteFilter, searchView, toggleSearchChip } from '@nextbus/core'
 import { operatorName, type PlainMessageKey, regionName, t } from '@nextbus/i18n'
-import {
-  ArrowRight,
-  ChevronRight,
-  MapPin,
-  RotateCw,
-  Route,
-  Search as SearchIcon,
-  X,
-} from 'lucide-react'
+import { ArrowRight, ChevronRight, RotateCw, Search as SearchIcon, X } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { FilterChips } from '../components/FilterChips'
 import { RouteChip } from '../components/RouteChip'
@@ -16,6 +8,7 @@ import { RouteKeypad } from '../components/RouteKeypad'
 import { StopName } from '../components/StopName'
 import { useScrollRestoration } from '../hooks/useScrollRestoration'
 import { useSearchIndex } from '../hooks/useSearchIndex'
+import { BusRoute, StopSign } from '../icons'
 import { usePreferences } from '../lib/preferences'
 import { formatFilter, parseFilter } from '../lib/searchParams'
 import { useLocale } from '../providers/LocaleProvider'
@@ -127,7 +120,6 @@ export function Search() {
             operator: (op) => operatorName(op, locale),
             category: (c) => t(locale, CATEGORY_LABELS[c]),
             region: (r) => regionName(r, locale),
-            via: (place) => t(locale, 'via', { place }),
           },
         },
       )
@@ -193,7 +185,7 @@ export function Search() {
             // accepts typing as well and the pad becomes an accelerator. `inputMode="text"` rather than
             // `numeric`: route numbers carry letters (`A10`, `NA37`, `269D`).
             <div className="mx-4 mb-1 mt-1 flex h-12 items-center gap-2 rounded-xl border border-border bg-surface px-4 focus-within:border-accent">
-              <Route aria-hidden width={18} height={18} className="shrink-0 text-subtle" />
+              <BusRoute aria-hidden width={18} height={18} className="shrink-0 text-subtle" />
               <input
                 value={routeQuery}
                 onChange={(e) => setRouteQuery(e.target.value.toUpperCase())}
@@ -409,8 +401,8 @@ function Segment({
     <div className="flex flex-1 gap-1 rounded-pill bg-surface-2 p-1">
       {(
         [
-          ['routes', routesLabel, Route],
-          ['stops', stopsLabel, MapPin],
+          ['routes', routesLabel, BusRoute],
+          ['stops', stopsLabel, StopSign],
         ] as const
       ).map(([value, label, Glyph]) => (
         <button

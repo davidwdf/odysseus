@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -28,7 +29,6 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -38,6 +38,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -112,7 +113,7 @@ fun Backdrop(stage: MapStage, rider: Flow<Fix>) {
     val label = stringResource(R.string.mapLabel)
     TileMap(
         stage.camera,
-        Modifier.fillMaxSize().semantics { contentDescription = label },
+        Modifier.onMap().fillMaxSize().semantics { contentDescription = label },
         onTap = { stage.onTap?.invoke(it) },
         hidden = { stage.covered() },
     )
@@ -127,6 +128,8 @@ fun AimMap(key: Any?, covered: () -> Boolean = { false }, onTap: (Offset) -> Uni
     val stage = LocalStage.current
     val camera = stage.camera
     val top = LocalOnTop.current
+    // A phone that has been unfolded has another map to fill.
+    val key = "$key ${LocalRoom.current.panel != null}"
     val tap by rememberUpdatedState(onTap)
     val hidden by rememberUpdatedState(covered)
     var left by rememberSaveable { mutableStateOf<DoubleArray?>(null) }
@@ -142,11 +145,11 @@ fun AimMap(key: Any?, covered: () -> Boolean = { false }, onTap: (Offset) -> Uni
     }
     LaunchedEffect(top, key, camera.size) {
         if (!top || camera.size == Size.Zero) return@LaunchedEffect
-        val back = left?.takeIf { aimed == key.toString() }
+        val back = left?.takeIf { aimed == key }
         left = null
-        if (back == null && aimed == key.toString()) return@LaunchedEffect
+        if (back == null && aimed == key) return@LaunchedEffect
         val to = back?.let(MapCamera::View) ?: view(camera) ?: return@LaunchedEffect
-        aimed = key.toString()
+        aimed = key
         if (hidden()) camera.cut(to) else camera.glide(to)
     }
 }
@@ -159,7 +162,7 @@ fun AimMap(key: Any?, covered: () -> Boolean = { false }, onTap: (Offset) -> Uni
 fun BoxScope.MapFoot(sheet: SheetState, above: () -> Float) {
     val stage = LocalStage.current
     Spacer(
-        Modifier.fillMaxSize().drawBehind {
+        Modifier.onMap().fillMaxSize().clipToBounds().drawBehind {
             val fix = stage.fix
             if (fix == null || sheet.opened == 0f) return@drawBehind
             clipRect(bottom = sheet.y) { rider(stage.camera, fix, locationMark(HeadingSources(stage.compassDeg, fix.courseDeg))) }
@@ -192,18 +195,28 @@ fun BoxScope.MapFoot(sheet: SheetState, above: () -> Float) {
     }
 }
 
-/** Lays [header] over [content], which is told how much of it the header covers. */
+/**
+ * Lays [header] over [content], which is told how much of the map the header covers: none of it where the list has
+ * a panel of its own, and the header with it.
+ */
 @Composable
-fun UnderHeader(header: @Composable () -> Unit, content: @Composable (head: Dp) -> Unit) =
+fun UnderHeader(header: @Composable () -> Unit, content: @Composable (head: Dp) -> Unit) {
+    val panel = LocalRoom.current.panel
+    val clock = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
-        val top = subcompose(0, header).map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-        val height = top.maxOfOrNull { it.height } ?: 0
-        val body = subcompose(1) { content(height.toDp()) }.map { it.measure(constraints) }
+        val width = panel?.roundToPx() ?: constraints.maxWidth
+        val top = subcompose(0, header).map { it.measure(constraints.copy(minWidth = 0, maxWidth = width, minHeight = 0)) }
+        val height = (top.maxOfOrNull { it.height } ?: 0).toDp()
+        val body = subcompose(1) {
+            if (panel == null) content(height)
+            else CompositionLocalProvider(LocalPanelHead provides height) { content(clock) }
+        }.map { it.measure(constraints) }
         layout(constraints.maxWidth, constraints.maxHeight) {
             body.forEach { it.place(0, 0) }
-            top.forEach { it.place(0, 0) }
+            top.forEach { it.place(constraints.maxWidth - width, 0) }
         }
     }
+}
 
 /** Enough of a shade over the map for the clock to be read. */
 @Composable

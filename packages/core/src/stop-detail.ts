@@ -44,7 +44,7 @@ import {
   type TimetabledService,
 } from './service-hours'
 import { displayName, type StopCardName } from './stop-card'
-import { isFlagCode, poleFlagCode, poleNameKey } from './stop-name'
+import { headsign, isFlagCode, poleFlagCode, poleNameKey } from './stop-name'
 import type { LatLng, Locale, OperatorId, ResolvedClientPolicy, StopDetail } from './types'
 
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
@@ -1056,7 +1056,7 @@ function placeRouteRow(
     stopId: route.stopId,
     operator: route.route.operator,
     routeNo: route.route.routeNo,
-    destination: displayName(route.route.destination[locale]).label,
+    destination: headsign(route.route.destination, locale),
     ...(remark === undefined ? {} : { remark }),
     // Keyed on the **raw** pole, which is what a rider saved: a line they starred at one kerb of a merged
     // place is not starred at the other, and `formatFavoriteRouteKey` is the one place that pair is spelled.

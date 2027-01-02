@@ -21,6 +21,7 @@ import { useClientPolicy } from '../hooks/useClientPolicy'
 import { useLiveEtas } from '../hooks/useLiveEtas'
 import { useLocation } from '../hooks/useLocation'
 import { useOnline } from '../hooks/useOnline'
+import { StopSign } from '../icons'
 import { usePreferences } from '../lib/preferences'
 import { useStableValue } from '../lib/useStableValue'
 import { useMapIntent } from '../map/MapSurface'
@@ -333,6 +334,7 @@ export function PlaceDetail() {
         label={view?.name.label ?? ''}
         fallbackName={t(locale, 'routesAtStop')}
         labelVisible
+        labelIcon={StopSign}
         initial={DEFAULT_DETENT}
         onDetentChange={(detent) => setSheetFraction(detent.fraction)}
         scrollerRef={scroller}

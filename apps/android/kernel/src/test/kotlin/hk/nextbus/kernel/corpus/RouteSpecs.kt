@@ -29,10 +29,10 @@ val routeMarkersSpec = spec("route-markers") {
     group("routeMarkers", Matching(tolerances)) { a: MarkersArgs -> routeMarkers(a.stops, a.line) }
 }
 
-@Serializable private data class SoonestArgs(val soonest: List<String?>, val nowIso: String)
+@Serializable private data class ArrivalsArgs(val arrivals: List<List<String>>, val nowIso: String)
 
 val routePositionSpec = spec("route-position") {
-    group("inferBusMarkers") { a: SoonestArgs -> inferBusMarkers(a.soonest, at(a.nowIso)) }
+    group("inferBusMarkers") { a: ArrivalsArgs -> inferBusMarkers(a.arrivals, at(a.nowIso)) }
 }
 
 // This corpus writes stops as [lng, lat] too.

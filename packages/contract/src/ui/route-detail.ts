@@ -158,7 +158,7 @@ const STOP_ROWS: SlotNode = {
         },
       ],
       invariant:
-        'Up to the served `maxArrivals`, soonest first, in the **feed’s** order rather than one we impose: the operators publish soonest-first and `arrivals[0]` is what the bus inference reads, so sorting here would hide a feed that had stopped doing that from the one place a rider would notice.',
+        'Up to the served `maxArrivals`, soonest first, in the **feed’s** order rather than one we impose: the operators publish soonest-first and the bus inference reads them that way, so sorting here would hide a feed that had stopped doing that from the one place a rider would notice.',
     },
     {
       name: 'stopIncomplete',
@@ -363,7 +363,7 @@ export const ROUTE_DETAIL_SPEC: ComponentSpec = {
     busMidRoute: {
       must: 'A token per inferred bus, each named for the stop it is approaching.',
       mustNot:
-        'A token per stop with a reading. Every stop ahead of a bus reports it, so that would draw the same bus a dozen times — which is what `inferBusMarkers`’ drop-off detection exists to prevent.',
+        'A token per stop with a reading. Every stop ahead of a bus reports it, so that would draw the same bus a dozen times — which is what `inferBusMarkers` exists to prevent.',
       enforcement: { shows: [FACTS, ROUTE_PATH, FEED_NOTICE, STOP_ROWS, STOP_ACTIONS, RAIL_BUSES] },
     },
 

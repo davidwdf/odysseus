@@ -158,9 +158,11 @@ class MapCamera(private val density: Float) {
         val east = lngToWorldX(bounds.east, 1.0)
         val north = latToWorldY(bounds.north, 1.0)
         val south = latToWorldY(bounds.south, 1.0)
+        // A strip of map, on a small screen, cannot spare that much.
+        val high = (size.height - above - below).coerceAtLeast(1f)
         val zoom = minOf(
             log2((size.width - 2 * margin) / ((east - west) * TILE_SIZE * density)),
-            log2((size.height - above - below - 2 * margin).coerceAtLeast(1f) / ((south - north) * TILE_SIZE * density)),
+            log2((high - 2 * margin.coerceAtMost(high / 4)) / ((south - north) * TILE_SIZE * density)),
             closest,
         )
         val near = clampZoom(zoom, MAP_ZOOMS)

@@ -10,6 +10,7 @@ import hk.nextbus.kernel.SettingsLabels
 import hk.nextbus.kernel.aboutView
 import hk.nextbus.kernel.faqView
 import hk.nextbus.kernel.isCircular
+import hk.nextbus.kernel.headsign
 import hk.nextbus.kernel.loopVia
 import hk.nextbus.kernel.poleFlagCode
 import hk.nextbus.kernel.poleNameKey
@@ -71,6 +72,7 @@ val stopNameSpec = spec("stop-name") {
     group("isCircular") { a: NameArgs -> isCircular(a.name) }
     group("stripCircular") { a: NameArgs -> stripCircular(a.name) }
     group("loopVia") { a: LoopArgs -> loopVia(a.destination, a.locale) }
+    group("headsign") { a: LoopArgs -> headsign(a.destination, a.locale) }
     group("poleNameKey") { a: LabelArgs -> poleNameKey(a.label) }
     group("poleFlagCode") { a: FlagArgs -> poleFlagCode(a.name, a.locale) }
 }

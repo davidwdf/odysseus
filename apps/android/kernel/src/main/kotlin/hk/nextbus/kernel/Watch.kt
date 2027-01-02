@@ -112,7 +112,7 @@ fun watchView(input: WatchViewInput): WatchView {
         routeNo = watch.routeNo,
         operator = watch.operator,
         stop = displayName(watch.stop[locale]),
-        destination = watch.destination[locale],
+        destination = headsign(watch.destination, locale),
         stand = watch.stand?.get(locale),
         readout = readout,
         subLine = subLineFor(

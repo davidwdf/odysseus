@@ -12,7 +12,7 @@ import type { z } from 'zod'
 // under local aliases because this module's own exports are the *search* rules, and a reader looking for
 // `displayName` should be sent to the module that declares it.
 import { displayName as displayNameOf } from './stop-card'
-import { loopVia, titleCaseName as titleCaseNameOf } from './stop-name'
+import { headsign, loopVia, titleCaseName as titleCaseNameOf } from './stop-name'
 import type { GmbRegion, Locale, OperatorId } from './types'
 
 // `@spec <module>#<export>` below means: that export's behaviour is pinned by the language-neutral
@@ -438,8 +438,6 @@ export interface SearchLabels {
   category: (category: RouteCategory) => string
   /** The rider-facing name of a GMB region — see `SearchRouteRow.region`. */
   region: (region: GmbRegion) => string
-  /** "via Ravana Garden": where a loop goes. */
-  via: (place: string) => string
 }
 
 export interface SearchViewOptions {
@@ -469,18 +467,13 @@ export interface KeypadKey {
 }
 
 /**
- * The keypad, ready to draw.
- *
- * **The digit set and its order are here rather than in each component**, and that is not tidiness: both
- * keypads held their own `DIGIT_ROWS` — the same two rows of five, twice — so a renderer that adopted the
- * phone's 1-2-3 / 4-5-6 grid instead of the keyboard's 1-5 / 6-0 would have been a silent divergence in
- * muscle memory. Which characters exist and in what order is one answer; splitting ten of them into rows is
- * layout, and stays each renderer's.
+ * The keypad, ready to draw. The digits go from 1 to 9 and then 0, for a phone's pad; how they are laid out is
+ * each renderer's.
  */
 export interface SearchKeypad {
-  /** All ten digits, in keyboard order. */
+  /** All ten digits: 1 to 9, then 0. */
   digits: KeypadKey[]
-  /** Only the letters that can continue the current prefix — so the row disappears when none can. */
+  /** Only the letters that can continue the current prefix — so there may be none. */
   letters: KeypadKey[]
   /** Whether there is anything to delete. */
   backspace: boolean
@@ -568,7 +561,6 @@ export function searchView(input: SearchViewInput, opts: SearchViewOptions): Sea
 /** The categories a route list can be filtered by, in chip order. */
 const ROUTE_CATEGORIES: readonly RouteCategory[] = ['night', 'airport', 'express']
 
-/** The ten digits, in **keyboard** order — 1-5 then 6-0, not a phone's 1-2-3 grid. See `SearchKeypad`. */
 const KEYPAD_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
 
 /** Saved ids → the records the index still has for them, in save order. */
@@ -587,16 +579,12 @@ function routeRow(
   labels: SearchLabels,
 ): SearchRouteRow {
   const origin = titleCaseNameOf(route.origin[locale])
-  const nameOf = (r: RouteLite) => {
-    const via = loopVia(r.destination, locale)
-    return via === undefined ? titleCaseNameOf(r.destination[locale]) : labels.via(via)
-  }
-  const destination = nameOf(route)
+  const destination = headsign(route.destination, locale)
   const ambiguous = routes.some(
     (other) =>
       other.routeNo === route.routeNo &&
       other.region === route.region &&
-      nameOf(other) === destination &&
+      headsign(other.destination, locale) === destination &&
       titleCaseNameOf(other.origin[locale]) !== origin,
   )
   return {

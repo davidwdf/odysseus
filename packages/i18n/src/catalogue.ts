@@ -60,10 +60,11 @@ export const CATALOGUE = {
     'zh-Hant': '設定',
     'zh-Hans': '设置',
   },
-  searchPlaceholder: {
-    en: 'Search route number',
-    'zh-Hant': '搜尋路線號碼',
-    'zh-Hans': '搜索路线号码',
+  /** Home's search bar. */
+  searchBar: {
+    en: 'Search a route or stop',
+    'zh-Hant': '搜尋路線或車站',
+    'zh-Hans': '搜索路线或车站',
   },
   // Search (Routes tab) — segment, prompts, filters
   searchSegRoutes: {
@@ -82,14 +83,9 @@ export const CATALOGUE = {
     'zh-Hans': '搜索车站或地点',
   },
   searchRoutePrompt: {
-    en: 'Tap in a route number',
-    'zh-Hant': '輸入路線號碼',
-    'zh-Hans': '输入路线号码',
-  },
-  searchStopPrompt: {
-    en: 'Search by stop or place name',
-    'zh-Hant': '以車站或地點名稱搜尋',
-    'zh-Hans': '以车站或地点名称搜索',
+    en: 'Route number',
+    'zh-Hant': '路線號碼',
+    'zh-Hans': '路线号码',
   },
   searchNoResults: {
     en: 'No matches',
@@ -197,8 +193,8 @@ export const CATALOGUE = {
    */
   homeLeaveNow: {
     en: 'leave now',
-    'zh-Hant': '要出發了',
-    'zh-Hans': '要出发了',
+    'zh-Hant': '立即出發',
+    'zh-Hans': '立即出发',
   },
   // ── Home by distance, on Android.
   homeNearYou: {
@@ -357,12 +353,6 @@ export const CATALOGUE = {
     'zh-Hant': '此車站或路線已不再提供',
     'zh-Hans': '此车站或路线已不再提供',
   },
-  /** Template — replace {s} with seconds. */
-  updatedAgo: {
-    en: 'updated {s}s ago',
-    'zh-Hant': '{s} 秒前更新',
-    'zh-Hans': '{s} 秒前更新',
-  },
   /**
    * The screen-level freshness notice (ADR-133). Three sentences for three states a rider can act on
    * differently — and deliberately **no fourth** for an upstream board refusing, which `etasUnavailable`
@@ -480,11 +470,6 @@ export const CATALOGUE = {
     en: 'Enable location',
     'zh-Hant': '開啟定位',
     'zh-Hans': '开启定位',
-  },
-  comingSoon: {
-    en: 'Coming soon',
-    'zh-Hant': '即將推出',
-    'zh-Hans': '即将推出',
   },
   // Settings — appearance (the one Ink theme, auto/light/dark)
   settingsAppearance: {
@@ -729,9 +714,7 @@ export const CATALOGUE = {
     'zh-Hans': '到站时间有多新？',
   },
   // "grey out" over-described the shipped cue: the whole stale treatment is `opacity.etaStale`, and the
-  // urgency colour is retained, so a stale figure fades rather than turning grey. ADR-008's "updated Ns
-  // ago" chip has never been built (`updatedAgo` is in this catalogue and no renderer calls it), so this
-  // answer describes what ships rather than what was promised.
+  // urgency colour is retained, so a stale figure fades rather than turning grey.
   faqFreshnessA: {
     en: 'Live arrival times refresh about once a minute at source — we can never be fresher than that, and a figure we think has gone stale is faded rather than shown as current.',
     'zh-Hant':
@@ -1129,12 +1112,6 @@ export const CATALOGUE = {
   },
   /** Stop detail: walking directions there, in the phone's own maps app. */
   directions: { en: 'Directions', 'zh-Hant': '前往方法', 'zh-Hans': '前往方法' },
-  /** Route detail, when opened from a stop: the route's upcoming arrivals here. */
-  arrivalsHere: {
-    en: 'Next buses at this stop',
-    'zh-Hant': '本站即將到站',
-    'zh-Hans': '本站即将到站',
-  },
   save: {
     en: 'Save',
     'zh-Hant': '收藏',
@@ -1208,9 +1185,9 @@ export const CATALOGUE = {
    * sentence. The remark itself is still drawn in full on the card.
    */
   watchScheduled: {
-    en: 'Timetabled, not live',
-    'zh-Hant': '原定班次，非實時',
-    'zh-Hans': '原定班次，非实时',
+    en: 'Scheduled, not live',
+    'zh-Hant': '預定班次，並非即時',
+    'zh-Hans': '预定班次，并非实时',
   },
   /**
    * The line a watch exists for: your walk against the next bus (`proposals/00`'s P13).
@@ -1236,12 +1213,6 @@ export const CATALOGUE = {
     en: '{n, plural, one{# min walk} other{# min walk}}',
     'zh-Hant': '{n, plural, other{步行 # 分鐘}}',
     'zh-Hans': '{n, plural, other{步行 # 分钟}}',
-  },
-  /** The card's shortcut back to the whole route. `viewStop` above is its sibling for the pole. */
-  viewRoute: {
-    en: 'View route',
-    'zh-Hant': '查看路線',
-    'zh-Hans': '查看路线',
   },
   /** Route header: accessible label for the reverse-direction toggle / FAB (ADR-046). */
   reverseDirection: {
@@ -1303,22 +1274,7 @@ export const CATALOGUE = {
     'zh-Hant': '機場路線不設 $2 優惠。65 歲或以上，營辦商或另有長者車費。',
     'zh-Hans': '机场路线不设 $2 优惠。65 岁或以上，营办商或另有长者车费。',
   },
-  /**
-   * The heading over the fare block in a stop's action sheet.
-   *
-   * "From here" rather than "Fare": the figures are what it costs to board **at or after this stop**,
-   * which is the question a rider who has just tapped that stop is asking, and a bare "$6.7" could as
-   * easily be read as the fare to *reach* it.
-   *
-   * It briefly led a sticky stage header in the stop list instead (ADR-158). The owner's verdict was
-   * that sticky text reads as a *title* — a section, a date — and a price is not one, which is why the
-   * whole block moved into the sheet where the stop it belongs to is already named.
-   */
-  fareFromHere: {
-    en: 'From here',
-    'zh-Hant': '由此起',
-    'zh-Hans': '由此起',
-  },
+  /** What it costs to board at this stop, said so because a bare "$6.7" could be the fare to reach it. */
   fareHere: { en: '{fare} from here', 'zh-Hant': '由此上車 {fare}', 'zh-Hans': '由此上车 {fare}' },
   /** In the fare sheet, under what it costs to board at {stop}. */
   fareFrom: { en: 'From {stop}', 'zh-Hant': '由{stop}起', 'zh-Hans': '由{stop}起' },
@@ -1422,8 +1378,6 @@ export const CATALOGUE = {
     'zh-Hant': '巴士在{stop}',
     'zh-Hans': '巴士在{stop}',
   },
-  /** Where a loop goes, beside an icon that says it is one. `{place}` is where it turns back. */
-  via: { en: 'via {place}', 'zh-Hant': '經{place}', 'zh-Hans': '经{place}' },
   /** The name of that icon. */
   circular: { en: 'Circular', 'zh-Hant': '循環線', 'zh-Hans': '循环线' },
   /** Both, for a screen reader (ADR-046). */

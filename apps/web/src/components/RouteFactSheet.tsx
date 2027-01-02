@@ -1,7 +1,7 @@
 import type { ConcessionClass, Locale, RouteFactSheetView, RouteStatKind } from '@nextbus/core'
 import { t } from '@nextbus/i18n'
-import { Baby, Clock, type LucideIcon, MapPin, Ruler } from 'lucide-react'
-import { JoyYouCard } from '../icons'
+import { Baby, Clock, type LucideIcon, Ruler } from 'lucide-react'
+import { JoyYouCard, StopSign } from '../icons'
 import { BottomSheet } from './BottomSheet'
 import { SheetScroll } from './sheet/SheetScroll'
 
@@ -74,7 +74,7 @@ const TITLE_ID = 'route-fact-sheet-title'
 
 /** Which glyph denotes each concept — the same four concepts the RN sheet draws, from the web icon set. */
 const STAT_GLYPH: Record<RouteStatKind, LucideIcon> = {
-  stops: MapPin,
+  stops: StopSign,
   journey: Clock,
   distance: Ruler,
 }

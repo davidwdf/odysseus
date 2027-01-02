@@ -15,7 +15,7 @@ import {
 } from '@nextbus/core'
 import { serviceLabels, t } from '@nextbus/i18n'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ClockFading, CreditCard, type LucideIcon, MapPin, Star } from 'lucide-react'
+import { ClockFading, CreditCard, type LucideIcon, Star } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { dataSource } from '../adapters/datasource'
@@ -36,6 +36,7 @@ import { useOnline } from '../hooks/useOnline'
 import { useRailFlip } from '../hooks/useRailFlip'
 import { useRiderPosition } from '../hooks/useRiderPosition'
 import { useRoutePath } from '../hooks/useRoutePath'
+import { StopSign } from '../icons'
 import { usePreferences } from '../lib/preferences'
 import { useStableValue } from '../lib/useStableValue'
 import { useMapIntent, useSharedMap } from '../map/MapSurface'
@@ -269,7 +270,6 @@ export function RouteDetail() {
         labels: {
           stopCount: (n) => t(locale, 'stopCount', { n }),
           holiday: t(locale, 'holiday'),
-          via: (place) => t(locale, 'via', { place }),
           circularVia: (place) => t(locale, 'circularVia', { place }),
           busApproaching: (stop) => t(locale, 'busApproaching', { stop }),
           busAtStop: (stop) => t(locale, 'busAtStop', { stop }),
@@ -924,7 +924,7 @@ export function RouteDetail() {
 const GLYPH: Record<RouteFactKey, LucideIcon> = {
   fare: CreditCard,
   times: ClockFading,
-  stops: MapPin,
+  stops: StopSign,
 }
 
 function FactGlyph({ fact }: { fact: RouteFactKey }) {

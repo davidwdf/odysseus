@@ -56,7 +56,6 @@ private fun Resources.serviceLabels() = ServiceLabels(
 fun Resources.routeLabels() = RouteDetailLabels(
     stopCount = ::stopCount,
     holiday = getString(R.string.holiday),
-    via = { getString(R.string.via, it) },
     circularVia = { getString(R.string.circularVia, it) },
     busApproaching = { getString(R.string.busApproaching, it) },
     busAtStop = { getString(R.string.busAtStop, it) },
@@ -72,7 +71,6 @@ fun Resources.factLabels() = RouteFactLabels(
 )
 
 fun Resources.searchLabels() = SearchLabels(
-    via = { getString(R.string.via, it) },
     operator = ::operatorName,
     category = {
         getString(

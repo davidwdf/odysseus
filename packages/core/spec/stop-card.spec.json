@@ -523,7 +523,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "routeNo": "284",
-                "headline": "Ravana Garden (Circular)",
+                "headline": "via Ravana Garden",
                 "remark": null,
                 "label": {
                   "kind": "mins",
@@ -538,7 +538,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "routeNo": "83K",
-                "headline": "Sha Tin Central (Circular)",
+                "headline": "via Sha Tin Central",
                 "remark": null,
                 "label": {
                   "kind": "mins",
@@ -2777,7 +2777,7 @@
                 "stopId": "GMB:20010695",
                 "operator": "GMB",
                 "routeNo": "66K",
-                "headline": "Kau To (Circular)",
+                "headline": "via Kau To",
                 "remark": null,
                 "label": {
                   "kind": "due",
@@ -3616,7 +3616,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "routeNo": "284",
-                "headline": "Ravana Garden (Circular)",
+                "headline": "via Ravana Garden",
                 "remark": null,
                 "label": {
                   "kind": "mins",
@@ -3631,7 +3631,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "routeNo": "83K",
-                "headline": "Sha Tin Central (Circular)",
+                "headline": "via Sha Tin Central",
                 "remark": null,
                 "label": {
                   "kind": "mins",
@@ -4047,7 +4047,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "routeNo": "284",
-                "headline": "Ravana Garden (Circular)",
+                "headline": "via Ravana Garden",
                 "remark": null,
                 "label": {
                   "kind": "mins",
@@ -4062,7 +4062,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "routeNo": "83K",
-                "headline": "Sha Tin Central (Circular)",
+                "headline": "via Sha Tin Central",
                 "remark": null,
                 "label": {
                   "kind": "mins",
@@ -4469,7 +4469,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "routeNo": "284",
-                "headline": "Ravana Garden (Circular)",
+                "headline": "via Ravana Garden",
                 "remark": null,
                 "label": {
                   "kind": "mins",
@@ -4484,7 +4484,7 @@
                 "stopId": "KMB:548DAB3A4F71EB68",
                 "operator": "KMB",
                 "routeNo": "83K",
-                "headline": "Sha Tin Central (Circular)",
+                "headline": "via Sha Tin Central",
                 "remark": null,
                 "label": {
                   "kind": "mins",
@@ -5465,7 +5465,7 @@
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "routeNo": "284",
-                  "headline": "Ravana Garden (Circular)",
+                  "headline": "via Ravana Garden",
                   "remark": null,
                   "label": {
                     "kind": "mins",
@@ -5480,7 +5480,7 @@
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "routeNo": "83K",
-                  "headline": "Sha Tin Central (Circular)",
+                  "headline": "via Sha Tin Central",
                   "remark": null,
                   "label": {
                     "kind": "mins",
@@ -6601,7 +6601,7 @@
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "routeNo": "284",
-                  "headline": "Ravana Garden (Circular)",
+                  "headline": "via Ravana Garden",
                   "remark": null,
                   "label": {
                     "kind": "mins",
@@ -6616,7 +6616,7 @@
                   "stopId": "KMB:548DAB3A4F71EB68",
                   "operator": "KMB",
                   "routeNo": "83K",
-                  "headline": "Sha Tin Central (Circular)",
+                  "headline": "via Sha Tin Central",
                   "remark": null,
                   "label": {
                     "kind": "mins",

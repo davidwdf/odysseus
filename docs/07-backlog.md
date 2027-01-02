@@ -651,7 +651,7 @@ them; they belong to the hardening list above rather than to WP6-8):
       is the reason and it generalises — *a fade is a comparative cue with nothing to compare against*.
       **The relative-age half is still owed** and is deliberately not bundled: it is the "last updated,
       and four different reasons" row under *Infra / hardening* below. `stop-row.spec.json`'s `stale`
-      state still asks for it, and `updatedAgo` is still unused in the catalogue.
+      state still asks for it.
 - [x] ✅ **Nothing announces or moves focus on a route change** — **fixed 2026-08-11 on `apps/web`**
       ([ADR-126](./08-decision-log.md#adr-126--the-navigation-moment-and-the-documents-language)): focus
       moves to the new screen's `<main>` **only when the navigation orphaned it**, so a tab link keeps

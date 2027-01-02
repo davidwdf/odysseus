@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import {
   type ReactNode,
   type RefObject,
@@ -49,6 +50,7 @@ export function DraggableSheet({
   onDetentChange,
   label,
   labelVisible = false,
+  labelIcon: LabelIcon,
   fallbackName,
   onContentScroll,
   pinned,
@@ -71,6 +73,8 @@ export function DraggableSheet({
    * or the projection grows a duplicate and a screen reader hears the place named twice (ADR-189).
    */
   labelVisible?: boolean
+  /** What kind of thing `label` names, drawn before it. */
+  labelIcon?: LucideIcon
   /**
    * The region's accessible name for the frames where `label` is empty — a screen whose title is data
    * that has not arrived.
@@ -212,10 +216,15 @@ export function DraggableSheet({
         <h2
           id={headingId}
           className={
-            labelVisible ? 'm-0 truncate px-4 pb-1 font-semibold text-h3 text-text' : 'sr-only'
+            labelVisible
+              ? 'm-0 flex items-center gap-2 px-4 pb-1 font-semibold text-h3 text-text'
+              : 'sr-only'
           }
         >
-          {label}
+          {LabelIcon && labelVisible ? (
+            <LabelIcon aria-hidden size={22} className="shrink-0 text-accent" />
+          ) : null}
+          <span className="min-w-0 truncate">{label}</span>
         </h2>
       ) : null}
       {pinned}

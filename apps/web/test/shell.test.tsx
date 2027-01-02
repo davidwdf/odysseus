@@ -169,13 +169,13 @@ describe('every declared destination opens, and none of them is blank', () => {
     // **The last of these assertions, and it inverts.** From WP6-0 this test mounted whichever destination
     // was still a placeholder and asserted it said so — `/stop/:id`, then `/route/:id`, then `/faq`, each
     // one dying as its screen landed. WP6-7 ports the last three, so what is left to assert is the
-    // absence: no destination in the app draws `comingSoon`, and `Placeholder.tsx` is deleted.
+    // absence: no destination in the app says "Coming soon", and `Placeholder.tsx` is deleted.
     //
     // Asserted over *every* destination rather than over the one that happened to be last, because that is
     // the claim that cannot go stale — a ninth destination added without a screen fails here.
     for (const destination of DESTINATIONS) {
       const path = destination.path.replace(':id', encodeURIComponent('KMB:A/B'))
-      expect(renderedText(remount(path)), path).not.toContain(t('en', 'comingSoon'))
+      expect(renderedText(remount(path)), path).not.toContain('Coming soon')
     }
   })
 
@@ -271,7 +271,7 @@ describe('the locale override switches the UI and survives a cold start', () => 
     click(button(TRADITIONAL))
     const text = renderedText(container)
     expect(text).toContain(t('zh-Hant', 'tabSettings'))
-    // A second string, and a section heading rather than the placeholder's `comingSoon` that used to stand
+    // A second string, and a section heading rather than the placeholder's "Coming soon" that used to stand
     // here: WP6-7 replaced the shell's scaffolding with the real Settings screen, so the page now has
     // headings of its own to switch. Two strings rather than one because the heading and the title come
     // through different call sites.

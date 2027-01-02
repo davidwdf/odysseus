@@ -110,6 +110,30 @@ export function loopVia(destination: I18nText, locale: Locale): string | undefin
   return titleCaseName(stripCircular(name))
 }
 
+const VIA: Record<Locale, (place: string) => string> = {
+  en: (place) => `via ${place}`,
+  'zh-Hant': (place) => `經${place}`,
+  'zh-Hans': (place) => `经${place}`,
+}
+
+/** Where a loop goes, in words: `loopVia`'s place as "via Tai Kok Tsui". */
+export function viaPlace(place: string, locale: Locale): string {
+  return VIA[locale](place)
+}
+
+/** Where a route goes, as every screen says it: "Tuen Mun (North)", or "via Tai Kok Tsui" for a loop.
+ * Empty when the operator left it blank. The only reader of a route's `destination`, so that two screens
+ * cannot name one bus differently (`scripts/check-wording.mjs`).
+ *
+ * @spec stop-name#headsign
+ */
+export function headsign(destination: I18nText | undefined, locale: Locale): string {
+  const name = destination?.[locale]?.trim()
+  if (!destination || !name) return ''
+  const via = loopVia(destination, locale)
+  return via === undefined ? titleCaseName(name) : viaPlace(via, locale)
+}
+
 /** Split a trailing parenthesised stop code: "Foo Bar (ST311)" → { label: "Foo Bar", code: "ST311" }.
  *
  * @spec stop-name#splitStopCode

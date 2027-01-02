@@ -287,14 +287,9 @@ const ALLOWLIST = [
   },
   {
     file: 'apps/web/src/components/RouteKeypad.tsx',
-    rule: 'capping',
-    snippet: 'keypad.digits.slice(0, 5)',
-    why:
-      'Splitting the ten digits the view hands over into two rows of five — **layout, and the only decision ' +
-      'left in this file**. Which characters exist and in what order is `SearchKeypad`’s, precisely so a ' +
-      'renderer cannot adopt a phone’s 1-2-3 grid where the other uses a keyboard’s 1-5 / 6-0; how many fit ' +
-      'on a line is the renderer’s. Nothing is dropped: `5 + 5` is every key, which the corpus asserts as ' +
-      '`digits.length === 10` on every case.',
+    rule: 'arithmetic',
+    snippet: 'Math.ceil(keypad.letters.length / ROWS)',
+    why: 'How many columns the letters take, four to a column: layout. Every letter the view gives is drawn.',
   },
   {
     file: 'apps/web/src/components/RouteKeypad.tsx',

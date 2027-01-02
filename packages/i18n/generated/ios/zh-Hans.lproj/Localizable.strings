@@ -8,12 +8,11 @@
 "tabSearch" = "搜索";
 "tabFavorites" = "收藏";
 "tabSettings" = "设置";
-"searchPlaceholder" = "搜索路线号码";
+"searchBar" = "搜索路线或车站";
 "searchSegRoutes" = "路线";
 "searchSegStops" = "车站";
 "searchStopPlaceholder" = "搜索车站或地点";
-"searchRoutePrompt" = "输入路线号码";
-"searchStopPrompt" = "以车站或地点名称搜索";
+"searchRoutePrompt" = "路线号码";
 "searchNoResults" = "没有相符结果";
 "searchRecent" = "最近";
 "searchClearRecent" = "清除";
@@ -29,7 +28,7 @@
 "homeCatchIt" = "赶得上";
 "homeSaved" = "已收藏";
 "homeAround" = "附近";
-"homeLeaveNow" = "要出发了";
+"homeLeaveNow" = "立即出发";
 "homeNearYou" = "附近";
 /* {n} → %1$@ */
 "homeLeaveIn" = "%1$@ 分钟后出发";
@@ -58,8 +57,6 @@
 "mapLabel" = "地图";
 "nothingDue" = "暂未有到站时间";
 "noLongerListed" = "此车站或路线已不再提供";
-/* {s} → %1$@ */
-"updatedAgo" = "%1$@ 秒前更新";
 /* {time} → %1$@ */
 "feedLastUpdated" = "最后更新 %1$@";
 "feedOffline" = "你目前离线，显示最后取得的时间";
@@ -81,7 +78,6 @@
 "nearbyPrimeTitle" = "附近的巴士";
 "nearbyPrimeBody" = "开启定位权限，即可查看你附近车站的实时到站时间。";
 "enableLocation" = "开启定位";
-"comingSoon" = "即将推出";
 "settingsAppearance" = "外观";
 "appearanceAuto" = "自动";
 "appearanceLight" = "浅色";
@@ -186,7 +182,6 @@
 "poleSideNorthwest" = "西北面";
 "poleTooCloseToTell" = "数步之内另有站柱 — 请看站牌";
 "directions" = "前往方法";
-"arrivalsHere" = "本站即将到站";
 "save" = "收藏";
 "saved" = "已收藏";
 "addFavorite" = "加入收藏";
@@ -198,17 +193,15 @@
 "watch" = "追踪";
 "watching" = "追踪中";
 "watchOffline" = "离线 — 显示最后取得的时间";
-"watchScheduled" = "原定班次，非实时";
+"watchScheduled" = "预定班次，并非实时";
 /* watchLeaveIn: plural — see Localizable.stringsdict */
 "watchLeaveNow" = "立即出发";
 /* watchWalk: plural — see Localizable.stringsdict */
-"viewRoute" = "查看路线";
 "reverseDirection" = "反方向";
 /* {stop} → %1$@ */
 "busApproaching" = "巴士即将到达%1$@";
 "routeShowDetails" = "显示路线详情";
 "fareNoJoyYou" = "机场路线不设 $2 优惠。65 岁或以上，营办商或另有长者车费。";
-"fareFromHere" = "由此起";
 /* {fare} → %1$@ */
 "fareHere" = "由此上车 %1$@";
 /* {stop} → %1$@ */
@@ -228,8 +221,6 @@
 "routeStopInterchange" = "转乘站";
 /* {stop} → %1$@ */
 "busAtStop" = "巴士在%1$@";
-/* {place} → %1$@ */
-"via" = "经%1$@";
 "circular" = "循环线";
 /* {place} → %1$@ */
 "circularVia" = "经%1$@循环线";

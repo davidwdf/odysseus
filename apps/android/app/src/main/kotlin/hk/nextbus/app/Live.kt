@@ -121,8 +121,8 @@ data class PoleTimes(val etas: List<Eta> = emptyList(), val board: Board = Board
 fun busMarkers(detail: RouteDetail, round: LiveRoute, now: Long): List<BusMarker> {
     val refused = round.failed.mapTo(mutableSetOf()) { it.stopId }
     val known = detail.stops.withIndex().filter { it.value.stop.id !in refused }
-    val soonest = known.map { (_, stop) -> upcoming(round.etas[stop.seq]?.arrivals, now).firstOrNull() }
-    return visibleBusMarkers(inferBusMarkers(soonest, now), soonest, now)
+    val arrivals = known.map { (_, stop) -> upcoming(round.etas[stop.seq]?.arrivals, now) }
+    return visibleBusMarkers(inferBusMarkers(arrivals, now), arrivals.map { it.firstOrNull() }, now)
         .map { it.copy(toIndex = known[it.toIndex].index) }
 }
 

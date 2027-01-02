@@ -224,7 +224,12 @@ the kernel: a pure label with no rule, whose `en` output was `"1 stops"` — the
 `why` prescribed a plural-aware i18n key over a per-platform `n === 1` branch. The other six label
 tables (`DUE_LABEL`, `MIN_LABEL`, `EVERY_LABEL`, `ABOUT_LABEL`, `WALK_LABEL`, `COMPASS_LABELS`)
 stay: each is an uninflected unit word attached to a real rule that a port reproduces from the
-corpus. See ADR-054.
+corpus. See ADR-054. `VIA` joined them for the same reason: `headsign()` is the one place a route's
+destination becomes words, and it has to say "via Ravana Garden" for a loop.
+
+**`pnpm check:wording` keeps one thing said one way**, across the web, the kernels and the Android app: no
+destination read except through `headsign()`, no words typed into a Kotlin screen, the same Chinese for the
+same English, no unused strings, and a short list of words we avoid (`AVOID` in the script; add to it).
 
 #### `packages/i18n/generated/` — what a native developer needs to know
 Committed so a reviewer sees it in the diff and a consumer with no Node toolchain can read it, and

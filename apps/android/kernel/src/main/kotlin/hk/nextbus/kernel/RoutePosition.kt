@@ -6,12 +6,21 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class BusMarker(val toIndex: Int, val atStop: Boolean)
 
-/** A bus is ahead of a stop whenever that stop's next arrival is sooner than the one before it. */
-fun inferBusMarkers(soonest: List<String?>, now: Long): List<BusMarker> {
-    val live = soonest.map { arrival -> arrival?.takeUnless { etaView(it, now).hasDeparted } }
-    return live.mapIndexedNotNull { i, arrival ->
-        val previous = live.getOrNull(i - 1)
-        if (arrival == null || (previous != null && previous <= arrival)) null
-        else BusMarker(i, etaView(arrival, now).isDue)
+/** From each stop's arrivals, soonest first: a bus ahead of every stop that lists one the stop before has not got. */
+fun inferBusMarkers(arrivals: List<List<String>>, now: Long): List<BusMarker> {
+    // As a predecessor, a bus that has left would hide the one behind it.
+    val live = arrivals.map { list -> list.filterNot { etaView(it, now).hasDeparted } }
+    return live.mapIndexedNotNull { i, list ->
+        val first = list.firstOrNull()
+        if (first == null || (i > 0 && busesBetween(live[i - 1], list) == 0)) null
+        else BusMarker(i, etaView(first, now).isDue)
     }
 }
+
+/**
+ * How many of the buses due at a stop are already past the one before it: the smallest shift of one list against
+ * the other at which no bus gets [here] sooner than it gets to [before].
+ */
+private fun busesBetween(before: List<String>, here: List<String>): Int =
+    if (before.isEmpty()) here.size
+    else (0..here.size).first { shift -> here.drop(shift).zip(before).all { (after, earlier) -> after >= earlier } }
